@@ -70,13 +70,13 @@ enum ConsentType {
 
 // ---------- Better Auth tabloları ----------
 model User {
-  id            String    @id
+  id            String   @id
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String   @unique
+  emailVerified Boolean  @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   sessions      Session[]
   accounts      Account[]
@@ -181,4 +181,26 @@ model WeightEntry {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date])
+}
+
+// ---------- Kataloglar ----------
+model Exercise {
+  id               String   @id @default(cuid())
+  externalId       String   @unique // free-exercise-db id'si, seed'de eşleştirme için
+  nameEn           String
+  nameTr           String?
+  category         String // strength, stretching, cardio, plyometrics ...
+  level            String // beginner, intermediate, expert
+  force            String? // push, pull, static
+  mechanic         String? // compound, isolation
+  equipment        String? // barbell, dumbbell, body only ...
+  primaryMuscles   String[]
+  secondaryMuscles String[]
+  instructionsEn   String[]
+  images           String[]
+  youtubeVideoId   String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([category])
 }
