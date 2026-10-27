@@ -1,36 +1,18 @@
-"use client";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 
-import { authClient } from "@/lib/auth-client";
-
-export default function Home() {
-  const { data: session, isPending } = authClient.useSession();
-
-  if (isPending) return <p className="p-8">Yükleniyor...</p>;
+export default async function LandingPage() {
+  const session = await getSession();
+  if (session) redirect("/today");
 
   return (
-    <main className="p-8 space-y-4">
-      {session ? (
-        <>
-          <p>
-            Merhaba {session.user.name} ({session.user.email})
-          </p>
-          <button
-            className="rounded bg-neutral-900 px-4 py-2 text-white"
-            onClick={() => authClient.signOut()}
-          >
-            Çıkış yap
-          </button>
-        </>
-      ) : (
-        <button
-          className="rounded bg-neutral-900 px-4 py-2 text-white"
-          onClick={() =>
-            authClient.signIn.social({ provider: "google", callbackURL: "/" })
-          }
-        >
-          Google ile giriş yap
-        </button>
-      )}
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 p-6">
+      <h1 className="text-3xl font-bold">ShapeOnYou</h1>
+      <p className="text-neutral-600">
+        Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.
+      </p>
+      <GoogleSignInButton />
     </main>
   );
 }
