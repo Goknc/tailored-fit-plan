@@ -1,0 +1,116 @@
+import type { ACTIVITY_LEVELS, GOALS, PACES, SEXES } from "../profile/enums";
+import {
+  ACTIVITY_FACTORS,
+  FAT_MIN_SHARE,
+  GAIN_RATE,
+  KCAL_PER_GRAM,
+  KCAL_PER_KG,
+  LOSS_RATE,
+  MAX_WEEKLY_LOSS_KG,
+  MIN_KCAL,
+  PROTEIN_G_PER_KG,
+  PROTEIN_MAX_SHARE,
+} from "./constants";
+
+type Sex = (typeof SEXES)[number];
+type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
+type Goal = (typeof GOALS)[number];
+type Pace = (typeof PACES)[number];
+
+export type NutritionInput = {
+  sex: Sex;
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  activityLevel: ActivityLevel;
+  goal: Goal;
+  pace: Pace;
+};
+
+export type NutritionPlan = {
+  bmr: number;
+  tdee: number;
+  targetKcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  /** Negatif: kayıp, pozitif: kazanç (kg/hafta) */
+  expectedWeeklyChangeKg: number;
+  /** Hedef kalori alt sınıra çekildiyse true; arayüzde açıklama gösterilir */
+  clampedToFloor: boolean;
+};
+
+/** Mifflin-St Jeor bazal metabolizma hızı (kcal/gün) */
+export function calculateBmr({
+  sex,
+  weightKg,
+  heightCm,
+  age,
+}: Pick<NutritionInput, "sex" | "weightKg" | "heightCm" | "age">): number {
+  const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+  return sex === "MALE" ? base + 5 : base - 161;
+}
+
+/** Günlük toplam enerji harcaması (kcal/gün) */
+export function calculateTdee(bmr: number, activityLevel: ActivityLevel): number {
+  return bmr * ACTIVITY_FACTORS[activityLevel];
+}
+
+/** Hedef ve hıza göre planlanan haftalık kilo değişimi (kg). Kayıp en fazla 1 kg. */
+export function plannedWeeklyChangeKg(goal: Goal, pace: Pace, weightKg: number): number {
+  switch (goal) {
+    case "LOSE":
+      return -Math.min(weightKg * LOSS_RATE[pace], MAX_WEEKLY_LOSS_KG);
+    case "GAIN":
+      return weightKg * GAIN_RATE[pace];
+    case "MAINTAIN":
+      return 0;
+  }
+}
+
+/** Kalori hedefini cinsiyete göre alt sınırın altına düşürmez. */
+export function applyCalorieFloor(kcal: number, sex: Sex): { kcal: number; clamped: boolean } {
+  const floor = MIN_KCAL[sex];
+  return kcal < floor ? { kcal: floor, clamped: true } : { kcal, clamped: false };
+}
+
+/** Kalori hedefinden protein, yağ ve karbonhidrat gramlarını hesaplar. */
+export function calculateMacros(
+  kcal: number,
+  weightKg: number,
+  goal: Goal,
+): { proteinG: number; fatG: number; carbG: number } {
+  const proteinByWeight = weightKg * PROTEIN_G_PER_KG[goal];
+  const proteinCap = (kcal * PROTEIN_MAX_SHARE) / KCAL_PER_GRAM.protein;
+  const protein = Math.min(proteinByWeight, proteinCap);
+  const fat = (kcal * FAT_MIN_SHARE) / KCAL_PER_GRAM.fat;
+  const remaining = kcal - protein * KCAL_PER_GRAM.protein - fat * KCAL_PER_GRAM.fat;
+  const carb = Math.max(0, remaining / KCAL_PER_GRAM.carb);
+
+  return {
+    proteinG: Math.round(protein),
+    fatG: Math.round(fat),
+    carbG: Math.round(carb),
+  };
+}
+
+/** Profil bilgilerinden tam beslenme planını hesaplar. Ara değerler yuvarlanmadan kullanılır. */
+export function calculateNutritionPlan(input: NutritionInput): NutritionPlan {
+  const bmr = calculateBmr(input);
+  const tdee = calculateTdee(bmr, input.activityLevel);
+  const planned = plannedWeeklyChangeKg(input.goal, input.pace, input.weightKg);
+  const rawTarget = tdee + (planned * KCAL_PER_KG) / 7;
+  const { kcal, clamped } = applyCalorieFloor(rawTarget, input.sex);
+
+  // Alt sınıra çekildiyse beklenen değişim de buna göre yeniden hesaplanır
+  const expected = ((kcal - tdee) * 7) / KCAL_PER_KG;
+
+  return {
+    bmr: Math.round(bmr),
+    tdee: Math.round(tdee),
+    targetKcal: Math.round(kcal),
+    ...calculateMacros(kcal, input.weightKg, input.goal),
+    expectedWeeklyChangeKg: Math.round(expected * 100) / 100,
+    clampedToFloor: clamped,
+  };
+}
