@@ -1,0 +1,71 @@
+import { z } from "zod";
+import {
+  ACTIVITY_LEVELS,
+  DIET_PREFS,
+  EXPERIENCES,
+  GOALS,
+  PACES,
+  SEXES,
+  SPLIT_TYPES,
+  TRAINING_ENVS,
+} from "./enums";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const MIN_AGE = 18;
+const MAX_AGE = 100;
+
+/** "YYYY-MM-DD" biçimindeki doğum tarihinden bugünkü yaşı hesaplar. */
+export function ageOn(birthDate: string, today: Date = new Date()): number {
+  const [y, m, d] = birthDate.split("-").map(Number);
+  let age = today.getFullYear() - y;
+  const month = today.getMonth() + 1;
+  if (month < m || (month === m && today.getDate() < d)) age--;
+  return age;
+}
+
+/** "Mantar, bamya , Ciğer" → ["mantar", "bamya", "ciğer"] */
+export function parseExcludedFoods(text: string): string[] {
+  const items = text
+    .split(",")
+    .map((s) => s.trim().toLocaleLowerCase("tr"))
+    .filter(Boolean);
+  return [...new Set(items)].slice(0, 30);
+}
+
+export const onboardingSchema = z.object({
+  kvkk: z.boolean().refine((v) => v, "Devam etmek için KVKK açık rıza metnini onaylamalısın"),
+  disclaimer: z.boolean().refine((v) => v, "Devam etmek için bu uyarıyı onaylamalısın"),
+
+  sex: z.enum(SEXES, { message: "Cinsiyetini seç" }),
+  birthDate: z
+    .string()
+    .regex(DATE_RE, "Doğum tarihini gir")
+    .refine(
+      (v) => !DATE_RE.test(v) || ageOn(v) >= MIN_AGE,
+      "ShapeOnYou'yu kullanmak için en az 18 yaşında olmalısın",
+    )
+    .refine((v) => !DATE_RE.test(v) || ageOn(v) <= MAX_AGE, "Geçerli bir doğum tarihi gir"),
+  heightCm: z
+    .number({ message: "Boyunu gir" })
+    .int("Tam sayı gir")
+    .min(120, "Boy 120–230 cm arasında olmalı")
+    .max(230, "Boy 120–230 cm arasında olmalı"),
+  weightKg: z
+    .number({ message: "Kilonu gir" })
+    .min(35, "Kilo 35–250 kg arasında olmalı")
+    .max(250, "Kilo 35–250 kg arasında olmalı"),
+
+  goal: z.enum(GOALS, { message: "Bir hedef seç" }),
+  pace: z.enum(PACES),
+  activityLevel: z.enum(ACTIVITY_LEVELS, { message: "Aktivite seviyeni seç" }),
+
+  trainingEnv: z.enum(TRAINING_ENVS, { message: "Nerede çalışacağını seç" }),
+  daysPerWeek: z.number({ message: "Haftada kaç gün çalışacağını seç" }).int().min(2).max(6),
+  experience: z.enum(EXPERIENCES, { message: "Seviyeni seç" }),
+  splitType: z.enum(SPLIT_TYPES),
+
+  dietPrefs: z.array(z.enum(DIET_PREFS)),
+  excludedFoods: z.string().max(300, "En fazla 300 karakter yazabilirsin"),
+});
+
+export type OnboardingValues = z.infer<typeof onboardingSchema>;

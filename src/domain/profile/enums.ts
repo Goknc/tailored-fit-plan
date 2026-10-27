@@ -1,0 +1,17 @@
+export const SEXES = ["MALE", "FEMALE"] as const;
+export const ACTIVITY_LEVELS = ["SEDENTARY", "LIGHT", "MODERATE", "HIGH", "VERY_HIGH"] as const;
+export const GOALS = ["LOSE", "MAINTAIN", "GAIN"] as const;
+export const PACES = ["SLOW", "MEDIUM", "FAST"] as const;
+export const TRAINING_ENVS = ["GYM", "HOME", "BODYWEIGHT"] as const;
+export const EXPERIENCES = ["BEGINNER", "INTERMEDIATE", "ADVANCED"] as const;
+export const SPLIT_TYPES = ["AUTO", "FULL_BODY", "UPPER_LOWER", "PPL", "BRO_SPLIT"] as const;
+export const DIET_PREFS = [
+  "VEGETARIAN",
+  "VEGAN",
+  "PESCATARIAN",
+  "LACTOSE_FREE",
+  "GLUTEN_FREE",
+  "LOW_FODMAP",
+  "LOW_CARB",
+] as const;
+export const DAYS_PER_WEEK = ["2", "3", "4", "5", "6"] as const;
