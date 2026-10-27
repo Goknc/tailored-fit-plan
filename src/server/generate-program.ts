@@ -1,0 +1,147 @@
+import { prisma } from "@/lib/prisma";
+import { ageOn } from "@/domain/profile/onboarding-schema";
+import { calculateNutritionPlan } from "@/domain/nutrition/calculate";
+import { resolveSplit } from "@/domain/training/split";
+import { buildWeekLayout } from "@/domain/training/week-layout";
+import { selectCandidates } from "@/domain/training/candidates";
+import { createGroqProvider } from "@/ai/groq";
+import {
+  AiResponseError,
+  assignRefs,
+  buildWorkoutMessages,
+  exerciseCountLimits,
+  parseWorkoutResponse,
+  type PlanDayInput,
+  type ValidatedPlan,
+} from "@/ai/workout-plan";
+
+const PROGRAM_LENGTH_DAYS = 28;
+const MAX_ATTEMPTS = 2;
+
+export class ProfileIncompleteError extends Error {}
+
+export async function generateProgram(userId: string) {
+  const profile = await prisma.profile.findUnique({ where: { userId } });
+  const weight = await prisma.weightEntry.findFirst({
+    where: { userId },
+    orderBy: { date: "desc" },
+  });
+  if (!profile || !weight) throw new ProfileIncompleteError();
+
+  // 1. Hesaplamalar (kod)
+  const input = {
+    sex: profile.sex,
+    age: ageOn(profile.birthDate.toISOString().slice(0, 10)),
+    heightCm: profile.heightCm,
+    weightKg: Number(weight.weightKg),
+    activityLevel: profile.activityLevel,
+    goal: profile.goal,
+    pace: profile.pace,
+  };
+  const nutrition = calculateNutritionPlan(input);
+  const { split, adjusted } = resolveSplit(
+    profile.splitType,
+    profile.daysPerWeek,
+    profile.experience,
+  );
+
+  // 2. İskelet ve adaylar (kod)
+  const catalog = await prisma.exercise.findMany({
+    where: { category: "strength" },
+    select: {
+      id: true,
+      nameEn: true,
+      level: true,
+      mechanic: true,
+      equipment: true,
+      primaryMuscles: true,
+    },
+  });
+  const days: PlanDayInput[] = buildWeekLayout(split, profile.daysPerWeek).map((t, i) => ({
+    dayIndex: i + 1,
+    key: t.key,
+    focus: t.focus,
+    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience),
+  }));
+
+  // 3. Hareket seçimi ve açıklama (AI), doğrulamayla birlikte
+  const refs = assignRefs(days);
+  const limits = exerciseCountLimits(profile.experience);
+  const messages = buildWorkoutMessages(
+    {
+      sex: profile.sex,
+      age: input.age,
+      goal: profile.goal,
+      experience: profile.experience,
+      trainingEnv: profile.trainingEnv,
+      daysPerWeek: profile.daysPerWeek,
+      split,
+      targetKcal: nutrition.targetKcal,
+      proteinG: nutrition.proteinG,
+      carbG: nutrition.carbG,
+      fatG: nutrition.fatG,
+      expectedWeeklyChangeKg: nutrition.expectedWeeklyChangeKg,
+    },
+    days,
+    refs,
+    limits,
+  );
+
+  const provider = createGroqProvider();
+  let plan: ValidatedPlan | null = null;
+  let lastError: unknown = null;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS && !plan; attempt++) {
+    try {
+      plan = parseWorkoutResponse(await provider.completeJson(messages), days, refs, limits);
+    } catch (error) {
+      if (!(error instanceof AiResponseError)) throw error;
+      console.warn(`AI cevabı geçersiz (deneme ${attempt}):`, error.message);
+      lastError = error;
+    }
+  }
+  if (!plan) throw lastError;
+  const validPlan = plan;
+
+  // 4. Kaydet: eski aktif program arşive, yenisi aktif
+  const startDate = new Date(new Date().toISOString().slice(0, 10));
+  const endDate = new Date(startDate);
+  endDate.setUTCDate(endDate.getUTCDate() + PROGRAM_LENGTH_DAYS - 1);
+
+  return prisma.$transaction(async (tx) => {
+    await tx.program.updateMany({
+      where: { userId, status: "ACTIVE" },
+      data: { status: "ARCHIVED" },
+    });
+
+    return tx.program.create({
+      data: {
+        userId,
+        startDate,
+        endDate,
+        ...nutrition,
+        splitType: split,
+        splitAdjusted: adjusted,
+        aiExplanation: validPlan.explanation,
+        aiProvider: provider.name,
+        aiModel: provider.model,
+        inputsSnapshot: {
+          ...input,
+          trainingEnv: profile.trainingEnv,
+          daysPerWeek: profile.daysPerWeek,
+          experience: profile.experience,
+          splitRequested: profile.splitType,
+        },
+        workoutDays: {
+          create: validPlan.days.map((d) => ({
+            dayIndex: d.dayIndex,
+            key: days[d.dayIndex - 1].key,
+            exercises: {
+              create: d.exercises.map((e, i) => ({ ...e, order: i + 1 })),
+            },
+          })),
+        },
+      },
+      select: { id: true },
+    });
+  });
+}

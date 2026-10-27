@@ -68,6 +68,11 @@ enum ConsentType {
   DISCLAIMER
 }
 
+enum ProgramStatus {
+  ACTIVE
+  ARCHIVED
+}
+
 // ---------- Better Auth tabloları ----------
 model User {
   id            String   @id
@@ -83,6 +88,7 @@ model User {
   profile       Profile?
   consents      Consent[]
   weightEntries WeightEntry[]
+  programs      Program[]
 
   @@map("user")
 }
@@ -185,8 +191,8 @@ model WeightEntry {
 
 // ---------- Kataloglar ----------
 model Exercise {
-  id               String   @id @default(cuid())
-  externalId       String   @unique // free-exercise-db id'si, seed'de eşleştirme için
+  id               String            @id @default(cuid())
+  externalId       String            @unique // free-exercise-db id'si, seed'de eşleştirme için
   nameEn           String
   nameTr           String?
   category         String // strength, stretching, cardio, plyometrics ...
@@ -199,8 +205,64 @@ model Exercise {
   instructionsEn   String[]
   images           String[]
   youtubeVideoId   String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  workoutExercises WorkoutExercise[]
 
   @@index([category])
+}
+
+// ---------- Program ----------
+model Program {
+  id                     String        @id @default(cuid())
+  userId                 String
+  status                 ProgramStatus @default(ACTIVE)
+  startDate              DateTime      @db.Date
+  endDate                DateTime      @db.Date
+  bmr                    Int
+  tdee                   Int
+  targetKcal             Int
+  proteinG               Int
+  carbG                  Int
+  fatG                   Int
+  expectedWeeklyChangeKg Decimal       @db.Decimal(4, 2)
+  clampedToFloor         Boolean
+  splitType              SplitType
+  splitAdjusted          Boolean
+  aiExplanation          String
+  aiProvider             String
+  aiModel                String
+  inputsSnapshot         Json
+  createdAt              DateTime      @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutDays WorkoutDay[]
+
+  @@index([userId, status])
+}
+
+model WorkoutDay {
+  id        String            @id @default(cuid())
+  programId String
+  dayIndex  Int
+  key       String
+  exercises WorkoutExercise[]
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, dayIndex])
+}
+
+model WorkoutExercise {
+  id           String @id @default(cuid())
+  workoutDayId String
+  exerciseId   String
+  order        Int
+  sets         Int
+  repsMin      Int
+  repsMax      Int
+  restSec      Int
+
+  workoutDay WorkoutDay @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
+  exercise   Exercise   @relation(fields: [exerciseId], references: [id])
 }

@@ -1,0 +1,179 @@
+import { z } from "zod";
+import type { CatalogExercise } from "../domain/training/candidates";
+import type { ChatMessage } from "./provider";
+
+export class AiResponseError extends Error {}
+
+export type PlanDayInput = {
+  dayIndex: number;
+  key: string;
+  focus: readonly string[];
+  candidates: CatalogExercise[];
+};
+
+export type ProfileSummary = {
+  sex: string;
+  age: number;
+  goal: string;
+  experience: string;
+  trainingEnv: string;
+  daysPerWeek: number;
+  split: string;
+  targetKcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  expectedWeeklyChangeKg: number;
+};
+
+export type CountLimits = { min: number; max: number };
+
+export type ValidatedPlan = {
+  explanation: string;
+  days: {
+    dayIndex: number;
+    exercises: {
+      exerciseId: string;
+      sets: number;
+      repsMin: number;
+      repsMax: number;
+      restSec: number;
+    }[];
+  }[];
+};
+
+export function exerciseCountLimits(experience: string): CountLimits {
+  return experience === "BEGINNER" ? { min: 3, max: 5 } : { min: 4, max: 7 };
+}
+
+/** Her aday harekete kısa bir referans verir: e1, e2, ... */
+export function assignRefs(days: PlanDayInput[]): Map<string, string> {
+  const refs = new Map<string, string>();
+  let n = 1;
+  for (const day of days) {
+    for (const c of day.candidates) {
+      if (!refs.has(c.id)) refs.set(c.id, `e${n++}`);
+    }
+  }
+  return refs;
+}
+
+export function buildWorkoutMessages(
+  profile: ProfileSummary,
+  days: PlanDayInput[],
+  refs: Map<string, string>,
+  limits: CountLimits,
+): ChatMessage[] {
+  const system = [
+    "You are an experienced strength coach designing a weekly workout plan.",
+    "Choose exercises ONLY from the candidate list given for each day.",
+    "Rules:",
+    "- Respond with a single JSON object and nothing else.",
+    `- For each day choose ${limits.min} to ${limits.max} exercises from THAT day's candidates, using their ref (e.g. "e12"). Never invent refs. No duplicates within a day.`,
+    "- Put compound movements first, isolation movements after.",
+    "- Cover the day's focus muscles in a balanced way.",
+    "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
+    "- Beginners get fewer sets and simpler movements.",
+    '- "explanation": 3-5 short, plain sentences in Turkish explaining why this split, training volume and the given calorie target fit the user. Do not give medical advice. Do not change the numbers you are given.',
+    'JSON shape: {"explanation": string, "days": [{"dayIndex": number, "exercises": [{"ref": string, "sets": number, "repsMin": number, "repsMax": number, "restSec": number}]}]}',
+  ].join("\n");
+
+  const user = JSON.stringify({
+    user: profile,
+    days: days.map((d) => ({
+      dayIndex: d.dayIndex,
+      type: d.key,
+      focus: d.focus,
+      candidates: d.candidates.map((c) => ({
+        ref: refs.get(c.id),
+        name: c.nameEn,
+        muscles: c.primaryMuscles,
+        mechanic: c.mechanic,
+        equipment: c.equipment,
+      })),
+    })),
+  });
+
+  return [
+    { role: "system", content: system },
+    { role: "user", content: user },
+  ];
+}
+
+const exerciseSchema = z
+  .object({
+    ref: z.string(),
+    sets: z.number().int().min(2).max(5),
+    repsMin: z.number().int().min(5).max(20),
+    repsMax: z.number().int().min(5).max(20),
+    restSec: z.number().int().min(45).max(180),
+  })
+  .refine((e) => e.repsMin <= e.repsMax, "repsMin, repsMax'tan büyük olamaz");
+
+const responseSchema = z.object({
+  explanation: z.string().min(20).max(1500),
+  days: z.array(
+    z.object({
+      dayIndex: z.number().int(),
+      exercises: z.array(exerciseSchema),
+    }),
+  ),
+});
+
+/**
+ * AI cevabını doğrular: geçerli JSON mu, sayılar aralıkta mı,
+ * her gün var mı, seçilen hareketler o günün adayları arasında mı?
+ */
+export function parseWorkoutResponse(
+  raw: string,
+  days: PlanDayInput[],
+  refs: Map<string, string>,
+  limits: CountLimits,
+): ValidatedPlan {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    throw new AiResponseError("Cevap geçerli JSON değil");
+  }
+
+  const parsed = responseSchema.safeParse(json);
+  if (!parsed.success) throw new AiResponseError(parsed.error.message);
+
+  const idByRef = new Map([...refs].map(([id, ref]) => [ref, id]));
+
+  const result = days.map((day) => {
+    const aiDay = parsed.data.days.find((d) => d.dayIndex === day.dayIndex);
+    if (!aiDay) throw new AiResponseError(`${day.dayIndex}. gün eksik`);
+
+    const allowed = new Set(day.candidates.map((c) => c.id));
+    const seen = new Set<string>();
+
+    const exercises = aiDay.exercises.map((e) => {
+      const id = idByRef.get(e.ref);
+      if (!id || !allowed.has(id)) {
+        throw new AiResponseError(`${day.dayIndex}. günde geçersiz hareket: ${e.ref}`);
+      }
+      if (seen.has(id)) {
+        throw new AiResponseError(`${day.dayIndex}. günde tekrar eden hareket: ${e.ref}`);
+      }
+      seen.add(id);
+      return {
+        exerciseId: id,
+        sets: e.sets,
+        repsMin: e.repsMin,
+        repsMax: e.repsMax,
+        restSec: e.restSec,
+      };
+    });
+
+    if (exercises.length < limits.min || exercises.length > limits.max) {
+      throw new AiResponseError(
+        `${day.dayIndex}. günde ${exercises.length} hareket var, ${limits.min}-${limits.max} olmalı`,
+      );
+    }
+    return { dayIndex: day.dayIndex, exercises };
+  });
+
+  return { explanation: parsed.data.explanation.trim(), days: result };
+}
