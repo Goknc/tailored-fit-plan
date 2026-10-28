@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +20,7 @@ import {
   SPLIT_TYPES,
   TRAINING_ENVS,
 } from "@/domain/profile/enums";
+import { canChooseWeightLoss } from "@/domain/profile/bmi";
 import { onboardingSchema, type OnboardingValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 
@@ -87,6 +88,19 @@ export function OnboardingForm() {
   });
   const { errors, isSubmitting } = form.formState;
   const goal = form.watch("goal");
+  const weightKg = form.watch("weightKg");
+  const heightCm = form.watch("heightCm");
+
+  // Boy veya kilo henüz girilmediyse seçeneği gizlemiyoruz; girildiyse VKİ'ye bakıyoruz
+  const lossAllowed =
+    !Number.isFinite(weightKg) ||
+    !Number.isFinite(heightCm) ||
+    canChooseWeightLoss(weightKg, heightCm);
+
+  // "Kilo vermek" seçilip sonra geri dönülerek kilo/boy değiştirilirse seçimi temizle
+  useEffect(() => {
+    if (!lossAllowed && goal === "LOSE") form.resetField("goal");
+  }, [lossAllowed, goal, form]);
 
   async function next() {
     const valid = await form.trigger(STEP_FIELDS[step]);
@@ -203,12 +217,17 @@ export function OnboardingForm() {
               name="goal"
               render={({ field }) => (
                 <SingleChoice
-                  options={toOptions(GOALS, e.goal)}
+                  options={toOptions(GOALS, e.goal).filter(
+                    (o) => o.value !== "LOSE" || lossAllowed,
+                  )}
                   value={field.value}
                   onChange={field.onChange}
                 />
               )}
             />
+            {!lossAllowed && (
+              <p className="text-xs text-muted-foreground">{t.goal.lossBlocked}</p>
+            )}
           </Field>
           {goal && goal !== "MAINTAIN" && (
             <Field label={t.goal.pace} error={errors.pace?.message}>
@@ -360,6 +379,7 @@ export function OnboardingForm() {
             <dt className="text-muted-foreground">{t.diet.excluded}</dt>
             <dd>{values.excludedFoods || t.summary.none}</dd>
           </dl>
+          {errors.goal?.message && <FieldError message={errors.goal.message} />}
           {serverError && <FieldError message={serverError} />}
         </div>
       )}

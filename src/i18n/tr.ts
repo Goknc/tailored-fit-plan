@@ -26,6 +26,8 @@ export const tr = {
       goal: "Hedefin ne?",
       pace: "Ne kadar hızlı?",
       activity: "Günlük aktivite seviyen",
+      lossBlocked:
+        "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme hedefini sunmuyoruz.",
     },
     training: {
       env: "Nerede çalışacaksın?",

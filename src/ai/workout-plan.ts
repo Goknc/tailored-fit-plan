@@ -74,6 +74,7 @@ export function buildWorkoutMessages(
     "- Cover the day's focus muscles in a balanced way.",
     "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
     "- Beginners get fewer sets and simpler movements.",
+    "- Do not make exaggerated or absolute claims (e.g. 'maximizes fat burning', 'guaranteed results'). Keep a modest, realistic tone.",
     '- "explanation": 3-5 short, plain sentences in Turkish explaining why this split, training volume and the given calorie target fit the user. Do not give medical advice. Do not change the numbers you are given.',
     'JSON shape: {"explanation": string, "days": [{"dayIndex": number, "exercises": [{"ref": string, "sets": number, "repsMin": number, "repsMax": number, "restSec": number}]}]}',
   ].join("\n");
