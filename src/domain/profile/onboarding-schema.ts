@@ -33,53 +33,86 @@ export function parseExcludedFoods(text: string): string[] {
   return [...new Set(items)].slice(0, 30);
 }
 
+/** Profil alanları: onboarding ve profil düzenleme ortak kullanır */
+const profileFields = {
+  sex: z.enum(SEXES, { message: "Cinsiyetini seç" }),
+  birthDate: z
+    .string()
+    .regex(DATE_RE, "Doğum tarihini gir")
+    .refine(
+      (v) => !DATE_RE.test(v) || ageOn(v) >= MIN_AGE,
+      "ShapeOnYou'yu kullanmak için en az 18 yaşında olmalısın",
+    )
+    .refine((v) => !DATE_RE.test(v) || ageOn(v) <= MAX_AGE, "Geçerli bir doğum tarihi gir"),
+  heightCm: z
+    .number({ message: "Boyunu gir" })
+    .int("Tam sayı gir")
+    .min(120, "Boy 120–230 cm arasında olmalı")
+    .max(230, "Boy 120–230 cm arasında olmalı"),
+  weightKg: z
+    .number({ message: "Kilonu gir" })
+    .min(35, "Kilo 35–250 kg arasında olmalı")
+    .max(250, "Kilo 35–250 kg arasında olmalı"),
+
+  goal: z.enum(GOALS, { message: "Bir hedef seç" }),
+  pace: z.enum(PACES),
+  activityLevel: z.enum(ACTIVITY_LEVELS, { message: "Aktivite seviyeni seç" }),
+
+  trainingEnv: z.enum(TRAINING_ENVS, { message: "Nerede çalışacağını seç" }),
+  daysPerWeek: z.number({ message: "Haftada kaç gün çalışacağını seç" }).int().min(2).max(6),
+  experience: z.enum(EXPERIENCES, { message: "Seviyeni seç" }),
+  splitType: z.enum(SPLIT_TYPES),
+
+  dietPrefs: z.array(z.enum(DIET_PREFS)),
+  excludedFoods: z.string().max(300, "En fazla 300 karakter yazabilirsin"),
+};
+
+/**
+ * Tek tek geçerli alanların birlikte geçersiz olduğu durum:
+ * 230 cm ve 36 kg ayrı ayrı aralıkta, ama birlikte kilo vermek tehlikeli
+ */
+function checkWeightLossAllowed(
+  data: { goal: string; weightKg: number; heightCm: number },
+  ctx: z.RefinementCtx,
+) {
+  if (data.goal === "LOSE" && !canChooseWeightLoss(data.weightKg, data.heightCm)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["goal"],
+      message:
+        "Vücut kitle indeksin 18.5'in altında; kilo vermek sağlıklı olmaz. Kilonu korumayı ya da kas kazanmayı seçebilirsin.",
+    });
+  }
+}
+
+export const profileSchema = z.object(profileFields).superRefine(checkWeightLossAllowed);
+
 export const onboardingSchema = z
   .object({
     kvkk: z.boolean().refine((v) => v, "Devam etmek için KVKK açık rıza metnini onaylamalısın"),
     disclaimer: z.boolean().refine((v) => v, "Devam etmek için bu uyarıyı onaylamalısın"),
-
-    sex: z.enum(SEXES, { message: "Cinsiyetini seç" }),
-    birthDate: z
-      .string()
-      .regex(DATE_RE, "Doğum tarihini gir")
-      .refine(
-        (v) => !DATE_RE.test(v) || ageOn(v) >= MIN_AGE,
-        "ShapeOnYou'yu kullanmak için en az 18 yaşında olmalısın",
-      )
-      .refine((v) => !DATE_RE.test(v) || ageOn(v) <= MAX_AGE, "Geçerli bir doğum tarihi gir"),
-    heightCm: z
-      .number({ message: "Boyunu gir" })
-      .int("Tam sayı gir")
-      .min(120, "Boy 120–230 cm arasında olmalı")
-      .max(230, "Boy 120–230 cm arasında olmalı"),
-    weightKg: z
-      .number({ message: "Kilonu gir" })
-      .min(35, "Kilo 35–250 kg arasında olmalı")
-      .max(250, "Kilo 35–250 kg arasında olmalı"),
-
-    goal: z.enum(GOALS, { message: "Bir hedef seç" }),
-    pace: z.enum(PACES),
-    activityLevel: z.enum(ACTIVITY_LEVELS, { message: "Aktivite seviyeni seç" }),
-
-    trainingEnv: z.enum(TRAINING_ENVS, { message: "Nerede çalışacağını seç" }),
-    daysPerWeek: z.number({ message: "Haftada kaç gün çalışacağını seç" }).int().min(2).max(6),
-    experience: z.enum(EXPERIENCES, { message: "Seviyeni seç" }),
-    splitType: z.enum(SPLIT_TYPES),
-
-    dietPrefs: z.array(z.enum(DIET_PREFS)),
-    excludedFoods: z.string().max(300, "En fazla 300 karakter yazabilirsin"),
+    ...profileFields,
   })
-  .superRefine((data, ctx) => {
-    // Tek tek geçerli alanların birlikte geçersiz olduğu durum:
-    // 230 cm ve 36 kg ayrı ayrı aralıkta, ama birlikte kilo vermek tehlikeli
-    if (data.goal === "LOSE" && !canChooseWeightLoss(data.weightKg, data.heightCm)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["goal"],
-        message:
-          "Vücut kitle indeksin 18.5'in altında; kilo vermek sağlıklı olmaz. Kilonu korumayı ya da kas kazanmayı seçebilirsin.",
-      });
-    }
-  });
+  .superRefine(checkWeightLossAllowed);
+
+export type ProfileValues = z.infer<typeof profileSchema>;
+
+/** Form değerlerini Profile tablosunun alanlarına çevirir (kilo ayrı tabloda tutulur). */
+export function toProfileData(d: ProfileValues) {
+  return {
+    sex: d.sex,
+    birthDate: new Date(d.birthDate),
+    heightCm: d.heightCm,
+    activityLevel: d.activityLevel,
+    goal: d.goal,
+    pace: d.goal === "MAINTAIN" ? ("SLOW" as const) : d.pace,
+    trainingEnv: d.trainingEnv,
+    daysPerWeek: d.daysPerWeek,
+    experience: d.experience,
+    splitType: d.splitType,
+    dietPrefs: d.dietPrefs,
+    excludedFoods: parseExcludedFoods(d.excludedFoods),
+  };
+}
 
 export type OnboardingValues = z.infer<typeof onboardingSchema>;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, parseExcludedFoods } from "../../src/domain/profile/onboarding-schema";
+import {
+  ageOn,
+  onboardingSchema,
+  parseExcludedFoods,
+  profileSchema,
+  toProfileData,
+} from "../../src/domain/profile/onboarding-schema";
 
 describe("ageOn", () => {
   const today = new Date(2026, 9, 27); // 27 Ekim 2026 (aylar 0'dan başlar)
@@ -36,5 +42,64 @@ describe("parseExcludedFoods", () => {
   it("en fazla 30 öğe tutar", () => {
     const many = Array.from({ length: 40 }, (_, i) => `besin${i}`).join(",");
     expect(parseExcludedFoods(many)).toHaveLength(30);
+  });
+});
+describe("profileSchema", () => {
+  const valid = {
+    sex: "MALE",
+    birthDate: "1995-05-10",
+    heightCm: 180,
+    weightKg: 80,
+    goal: "LOSE",
+    pace: "SLOW",
+    activityLevel: "MODERATE",
+    trainingEnv: "GYM",
+    daysPerWeek: 4,
+    experience: "BEGINNER",
+    splitType: "AUTO",
+    dietPrefs: [],
+    excludedFoods: "",
+  } as const;
+
+  it("onay kutuları olmadan geçerli profili kabul eder", () => {
+    expect(profileSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("onboarding şeması aynı profili onaylar olmadan reddeder", () => {
+    expect(onboardingSchema.safeParse(valid).success).toBe(false);
+  });
+
+  it("VKİ 18.5 altında kilo verme hedefini reddeder (230 cm / 36 kg)", () => {
+    const result = profileSchema.safeParse({ ...valid, heightCm: 230, weightKg: 36 });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].path).toEqual(["goal"]);
+  });
+
+  it("VKİ 18.5 altında kilo koruma hedefini kabul eder", () => {
+    const result = profileSchema.safeParse({ ...valid, heightCm: 230, weightKg: 36, goal: "MAINTAIN" });
+    expect(result.success).toBe(true);
+  });
+});
+
+describe("toProfileData", () => {
+  it("koruma hedefinde hızı SLOW olarak kaydeder", () => {
+    const data = toProfileData({
+      sex: "FEMALE",
+      birthDate: "1990-01-01",
+      heightCm: 165,
+      weightKg: 60,
+      goal: "MAINTAIN",
+      pace: "FAST",
+      activityLevel: "LIGHT",
+      trainingEnv: "HOME",
+      daysPerWeek: 3,
+      experience: "BEGINNER",
+      splitType: "AUTO",
+      dietPrefs: ["VEGAN"],
+      excludedFoods: "Mantar, bamya",
+    });
+    expect(data.pace).toBe("SLOW");
+    expect(data.excludedFoods).toEqual(["mantar", "bamya"]);
+    expect(data).not.toHaveProperty("weightKg");
   });
 });

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
@@ -67,6 +68,9 @@ export default async function ProgramPage() {
         <DisclaimerBand />
         <p>{t.empty}</p>
         <p className="text-sm text-neutral-600">{n.floor(floorKcal)}</p>
+        <Link href="/settings" className="block text-sm underline">
+          {t.editProfile}
+        </Link>
         <GenerateProgramButton hasProgram={false} />
       </main>
     );
@@ -82,6 +86,9 @@ export default async function ProgramPage() {
           {t.week(week, PROGRAM_WEEKS)} ·{" "}
           {t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}
         </p>
+        <Link href="/settings" className="text-sm underline">
+          {t.editProfile}
+        </Link>
       </header>
 
       <DisclaimerBand />

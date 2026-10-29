@@ -1,0 +1,260 @@
+"use client";
+
+import { useEffect } from "react";
+import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { MultiChoice, SingleChoice, type ChoiceOption } from "@/components/choice-group";
+import {
+  ACTIVITY_LEVELS,
+  DAYS_PER_WEEK,
+  DIET_PREFS,
+  EXPERIENCES,
+  GOALS,
+  PACES,
+  SEXES,
+  SPLIT_TYPES,
+  TRAINING_ENVS,
+} from "@/domain/profile/enums";
+import { canChooseWeightLoss } from "@/domain/profile/bmi";
+import type { ProfileValues } from "@/domain/profile/onboarding-schema";
+import { tr } from "@/i18n/tr";
+
+// Onboarding sihirbazı ve profil düzenleme sayfası bu bölümleri ortak kullanır.
+
+const t = tr.onboarding;
+const e = tr.enums;
+
+type ProfileForm = UseFormReturn<ProfileValues>;
+
+function toOptions<T extends string>(
+  values: readonly T[],
+  labels: Record<T, string>,
+  hints?: Record<T, string>,
+): ChoiceOption<T>[] {
+  return values.map((value) => ({ value, label: labels[value], description: hints?.[value] }));
+}
+
+export function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="text-sm text-red-600">{message}</p>;
+}
+
+function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      {children}
+      <FieldError message={error} />
+    </div>
+  );
+}
+
+export function BodyFields({ form }: { form: ProfileForm }) {
+  const { errors } = form.formState;
+  return (
+    <div className="space-y-5">
+      <Field label={t.body.sex} error={errors.sex?.message}>
+        <Controller
+          control={form.control}
+          name="sex"
+          render={({ field }) => (
+            <SingleChoice
+              columns={2}
+              options={toOptions(SEXES, e.sex)}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </Field>
+      <Field label={t.body.birthDate} error={errors.birthDate?.message}>
+        <Input type="date" {...form.register("birthDate")} />
+      </Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label={t.body.height} error={errors.heightCm?.message}>
+          <Input
+            type="number"
+            inputMode="numeric"
+            {...form.register("heightCm", { valueAsNumber: true })}
+          />
+        </Field>
+        <Field label={t.body.weight} error={errors.weightKg?.message}>
+          <Input
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            {...form.register("weightKg", { valueAsNumber: true })}
+          />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+export function GoalFields({ form }: { form: ProfileForm }) {
+  const { errors } = form.formState;
+  const [goal, weightKg, heightCm] = useWatch({
+    control: form.control,
+    name: ["goal", "weightKg", "heightCm"],
+  });
+
+  // Boy veya kilo henüz girilmediyse seçeneği gizlemiyoruz; girildiyse VKİ'ye bakıyoruz
+  const lossAllowed =
+    !Number.isFinite(weightKg) ||
+    !Number.isFinite(heightCm) ||
+    canChooseWeightLoss(weightKg, heightCm);
+
+  // "Kilo vermek" seçiliyken kilo/boy VKİ'yi sınırın altına düşürürse seçimi temizle.
+  // resetField kullanılmaz: profil düzenlemede varsayılan değer zaten "LOSE" olabilir.
+  useEffect(() => {
+    if (!lossAllowed && goal === "LOSE") {
+      form.setValue("goal", undefined as unknown as ProfileValues["goal"]);
+    }
+  }, [lossAllowed, goal, form]);
+
+  return (
+    <div className="space-y-5">
+      <Field label={t.goal.goal} error={errors.goal?.message}>
+        <Controller
+          control={form.control}
+          name="goal"
+          render={({ field }) => (
+            <SingleChoice
+              options={toOptions(GOALS, e.goal).filter((o) => o.value !== "LOSE" || lossAllowed)}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        {!lossAllowed && <p className="text-xs text-muted-foreground">{t.goal.lossBlocked}</p>}
+      </Field>
+      {goal && goal !== "MAINTAIN" && (
+        <Field label={t.goal.pace} error={errors.pace?.message}>
+          <Controller
+            control={form.control}
+            name="pace"
+            render={({ field }) => (
+              <SingleChoice
+                options={toOptions(PACES, e.pace, goal === "LOSE" ? e.paceHint : undefined)}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        </Field>
+      )}
+      <Field label={t.goal.activity} error={errors.activityLevel?.message}>
+        <Controller
+          control={form.control}
+          name="activityLevel"
+          render={({ field }) => (
+            <SingleChoice
+              options={toOptions(ACTIVITY_LEVELS, e.activityLevel)}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </Field>
+    </div>
+  );
+}
+
+export function TrainingFields({ form }: { form: ProfileForm }) {
+  const { errors } = form.formState;
+  return (
+    <div className="space-y-5">
+      <Field label={t.training.env} error={errors.trainingEnv?.message}>
+        <Controller
+          control={form.control}
+          name="trainingEnv"
+          render={({ field }) => (
+            <SingleChoice
+              options={toOptions(TRAINING_ENVS, e.trainingEnv)}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </Field>
+      <Field label={t.training.days} error={errors.daysPerWeek?.message}>
+        <Controller
+          control={form.control}
+          name="daysPerWeek"
+          render={({ field }) => (
+            <SingleChoice
+              columns={3}
+              options={DAYS_PER_WEEK.map((d) => ({ value: d, label: t.training.daysOption(d) }))}
+              value={field.value ? String(field.value) : undefined}
+              onChange={(v) => field.onChange(Number(v))}
+            />
+          )}
+        />
+      </Field>
+      <Field label={t.training.experience} error={errors.experience?.message}>
+        <Controller
+          control={form.control}
+          name="experience"
+          render={({ field }) => (
+            <SingleChoice
+              columns={3}
+              options={toOptions(EXPERIENCES, e.experience)}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </Field>
+      <Field label={t.training.split} error={errors.splitType?.message}>
+        <Controller
+          control={form.control}
+          name="splitType"
+          render={({ field }) => (
+            <SingleChoice
+              columns={2}
+              options={toOptions(SPLIT_TYPES, e.splitType)}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </Field>
+    </div>
+  );
+}
+
+export function DietFields({ form }: { form: ProfileForm }) {
+  const { errors } = form.formState;
+  return (
+    <div className="space-y-5">
+      <Field label={t.diet.prefs} error={errors.dietPrefs?.message}>
+        <Controller
+          control={form.control}
+          name="dietPrefs"
+          render={({ field }) => (
+            <MultiChoice
+              columns={2}
+              options={toOptions(DIET_PREFS, e.dietPref)}
+              value={field.value ?? []}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <p className="text-xs text-muted-foreground">{t.diet.prefsHint}</p>
+      </Field>
+      <Field label={t.diet.excluded} error={errors.excludedFoods?.message}>
+        <Textarea placeholder={t.diet.excludedHint} {...form.register("excludedFoods")} />
+      </Field>
+    </div>
+  );
+}

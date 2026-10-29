@@ -1,27 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useForm, type FieldPath } from "react-hook-form";
+import { useForm, type FieldPath, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { MultiChoice, SingleChoice, type ChoiceOption } from "@/components/choice-group";
 import {
-  ACTIVITY_LEVELS,
-  DAYS_PER_WEEK,
-  DIET_PREFS,
-  EXPERIENCES,
-  GOALS,
-  PACES,
-  SEXES,
-  SPLIT_TYPES,
-  TRAINING_ENVS,
-} from "@/domain/profile/enums";
-import { canChooseWeightLoss } from "@/domain/profile/bmi";
-import { onboardingSchema, type OnboardingValues } from "@/domain/profile/onboarding-schema";
+  BodyFields,
+  DietFields,
+  FieldError,
+  GoalFields,
+  TrainingFields,
+} from "@/components/profile-fields";
+import {
+  onboardingSchema,
+  type OnboardingValues,
+  type ProfileValues,
+} from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 
 const t = tr.onboarding;
@@ -37,37 +32,6 @@ const STEP_FIELDS: FieldPath<OnboardingValues>[][] = [
   [],
 ];
 const LAST_STEP = STEP_FIELDS.length - 1;
-
-function toOptions<T extends string>(
-  values: readonly T[],
-  labels: Record<T, string>,
-  hints?: Record<T, string>,
-): ChoiceOption<T>[] {
-  return values.map((value) => ({ value, label: labels[value], description: hints?.[value] }));
-}
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return <p className="text-sm text-red-600">{message}</p>;
-}
-
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
-      {children}
-      <FieldError message={error} />
-    </div>
-  );
-}
 
 export function OnboardingForm() {
   const router = useRouter();
@@ -87,20 +51,8 @@ export function OnboardingForm() {
     },
   });
   const { errors, isSubmitting } = form.formState;
-  const goal = form.watch("goal");
-  const weightKg = form.watch("weightKg");
-  const heightCm = form.watch("heightCm");
-
-  // Boy veya kilo henüz girilmediyse seçeneği gizlemiyoruz; girildiyse VKİ'ye bakıyoruz
-  const lossAllowed =
-    !Number.isFinite(weightKg) ||
-    !Number.isFinite(heightCm) ||
-    canChooseWeightLoss(weightKg, heightCm);
-
-  // "Kilo vermek" seçilip sonra geri dönülerek kilo/boy değiştirilirse seçimi temizle
-  useEffect(() => {
-    if (!lossAllowed && goal === "LOSE") form.resetField("goal");
-  }, [lossAllowed, goal, form]);
+  // Onboarding değerleri profil alanlarının üst kümesi; ortak bölümler profil tipiyle çalışır
+  const profileForm = form as unknown as UseFormReturn<ProfileValues>;
 
   async function next() {
     const valid = await form.trigger(STEP_FIELDS[step]);
@@ -170,178 +122,10 @@ export function OnboardingForm() {
         </div>
       )}
 
-      {step === 1 && (
-        <div className="space-y-5">
-          <Field label={t.body.sex} error={errors.sex?.message}>
-            <Controller
-              control={form.control}
-              name="sex"
-              render={({ field }) => (
-                <SingleChoice
-                  columns={2}
-                  options={toOptions(SEXES, e.sex)}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-          </Field>
-          <Field label={t.body.birthDate} error={errors.birthDate?.message}>
-            <Input type="date" {...form.register("birthDate")} />
-          </Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label={t.body.height} error={errors.heightCm?.message}>
-              <Input
-                type="number"
-                inputMode="numeric"
-                {...form.register("heightCm", { valueAsNumber: true })}
-              />
-            </Field>
-            <Field label={t.body.weight} error={errors.weightKg?.message}>
-              <Input
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                {...form.register("weightKg", { valueAsNumber: true })}
-              />
-            </Field>
-          </div>
-        </div>
-      )}
-
-      {step === 2 && (
-        <div className="space-y-5">
-          <Field label={t.goal.goal} error={errors.goal?.message}>
-            <Controller
-              control={form.control}
-              name="goal"
-              render={({ field }) => (
-                <SingleChoice
-                  options={toOptions(GOALS, e.goal).filter(
-                    (o) => o.value !== "LOSE" || lossAllowed,
-                  )}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            {!lossAllowed && (
-              <p className="text-xs text-muted-foreground">{t.goal.lossBlocked}</p>
-            )}
-          </Field>
-          {goal && goal !== "MAINTAIN" && (
-            <Field label={t.goal.pace} error={errors.pace?.message}>
-              <Controller
-                control={form.control}
-                name="pace"
-                render={({ field }) => (
-                  <SingleChoice
-                    options={toOptions(PACES, e.pace, goal === "LOSE" ? e.paceHint : undefined)}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            </Field>
-          )}
-          <Field label={t.goal.activity} error={errors.activityLevel?.message}>
-            <Controller
-              control={form.control}
-              name="activityLevel"
-              render={({ field }) => (
-                <SingleChoice
-                  options={toOptions(ACTIVITY_LEVELS, e.activityLevel)}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-          </Field>
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="space-y-5">
-          <Field label={t.training.env} error={errors.trainingEnv?.message}>
-            <Controller
-              control={form.control}
-              name="trainingEnv"
-              render={({ field }) => (
-                <SingleChoice
-                  options={toOptions(TRAINING_ENVS, e.trainingEnv)}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-          </Field>
-          <Field label={t.training.days} error={errors.daysPerWeek?.message}>
-            <Controller
-              control={form.control}
-              name="daysPerWeek"
-              render={({ field }) => (
-                <SingleChoice
-                  columns={3}
-                  options={DAYS_PER_WEEK.map((d) => ({ value: d, label: t.training.daysOption(d) }))}
-                  value={field.value ? String(field.value) : undefined}
-                  onChange={(v) => field.onChange(Number(v))}
-                />
-              )}
-            />
-          </Field>
-          <Field label={t.training.experience} error={errors.experience?.message}>
-            <Controller
-              control={form.control}
-              name="experience"
-              render={({ field }) => (
-                <SingleChoice
-                  columns={3}
-                  options={toOptions(EXPERIENCES, e.experience)}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-          </Field>
-          <Field label={t.training.split} error={errors.splitType?.message}>
-            <Controller
-              control={form.control}
-              name="splitType"
-              render={({ field }) => (
-                <SingleChoice
-                  columns={2}
-                  options={toOptions(SPLIT_TYPES, e.splitType)}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-          </Field>
-        </div>
-      )}
-
-      {step === 4 && (
-        <div className="space-y-5">
-          <Field label={t.diet.prefs} error={errors.dietPrefs?.message}>
-            <Controller
-              control={form.control}
-              name="dietPrefs"
-              render={({ field }) => (
-                <MultiChoice
-                  columns={2}
-                  options={toOptions(DIET_PREFS, e.dietPref)}
-                  value={field.value ?? []}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            <p className="text-xs text-muted-foreground">{t.diet.prefsHint}</p>
-          </Field>
-          <Field label={t.diet.excluded} error={errors.excludedFoods?.message}>
-            <Textarea placeholder={t.diet.excludedHint} {...form.register("excludedFoods")} />
-          </Field>
-        </div>
-      )}
+      {step === 1 && <BodyFields form={profileForm} />}
+      {step === 2 && <GoalFields form={profileForm} />}
+      {step === 3 && <TrainingFields form={profileForm} />}
+      {step === 4 && <DietFields form={profileForm} />}
 
       {step === 5 && (
         <div className="space-y-3 text-sm">

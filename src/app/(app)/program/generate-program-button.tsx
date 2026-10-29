@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,18 +10,23 @@ import { tr } from "@/i18n/tr";
 const t = tr.program;
 
 type ErrorCode = keyof typeof t.errors;
+type GenerateError = { message: string; fixInProfile: boolean };
 
-function errorMessage(code: unknown): string {
-  return typeof code === "string" && code in t.errors
-    ? t.errors[code as ErrorCode]
-    : t.errors.unknown;
+/** Bu hatalar profil düzenlenerek giderilir; mesajın yanına profil linki konur */
+const PROFILE_FIXABLE: readonly string[] = ["weight_loss_blocked", "profile_incomplete"];
+
+function toError(code: unknown): GenerateError {
+  if (typeof code !== "string" || !(code in t.errors)) {
+    return { message: t.errors.unknown, fixInProfile: false };
+  }
+  return { message: t.errors[code as ErrorCode], fixInProfile: PROFILE_FIXABLE.includes(code) };
 }
 
 /** Programı API üzerinden üretir; mevcut program varsa önce onay ister. */
 export function GenerateProgramButton({ hasProgram }: { hasProgram: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<GenerateError | null>(null);
 
   async function generate() {
     if (hasProgram && !window.confirm(t.regenerateConfirm)) return;
@@ -33,9 +39,9 @@ export function GenerateProgramButton({ hasProgram }: { hasProgram: boolean }) {
         return;
       }
       const body = await res.json().catch(() => null);
-      setError(errorMessage(body?.error));
+      setError(toError(body?.error));
     } catch {
-      setError(t.errors.unknown);
+      setError(toError(null));
     } finally {
       setPending(false);
     }
@@ -54,7 +60,19 @@ export function GenerateProgramButton({ hasProgram }: { hasProgram: boolean }) {
       </Button>
       <div aria-live="polite" className="text-sm">
         {pending && <p className="text-neutral-600">{t.generating}</p>}
-        {error && <p className="text-red-600">{error}</p>}
+        {error && (
+          <p className="text-red-600">
+            {error.message}
+            {error.fixInProfile && (
+              <>
+                {" "}
+                <Link href="/settings" className="underline">
+                  {t.editProfile}
+                </Link>
+              </>
+            )}
+          </p>
+        )}
       </div>
     </div>
   );

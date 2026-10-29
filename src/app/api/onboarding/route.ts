@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { CONSENT_VERSION } from "@/domain/consent";
-import { onboardingSchema, parseExcludedFoods } from "@/domain/profile/onboarding-schema";
+import { onboardingSchema, toProfileData } from "@/domain/profile/onboarding-schema";
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
@@ -34,23 +34,7 @@ export async function POST(request: Request) {
         { userId, type: "DISCLAIMER", textVersion: CONSENT_VERSION },
       ],
     }),
-    prisma.profile.create({
-      data: {
-        userId,
-        sex: d.sex,
-        birthDate: new Date(d.birthDate),
-        heightCm: d.heightCm,
-        activityLevel: d.activityLevel,
-        goal: d.goal,
-        pace: d.goal === "MAINTAIN" ? "SLOW" : d.pace,
-        trainingEnv: d.trainingEnv,
-        daysPerWeek: d.daysPerWeek,
-        experience: d.experience,
-        splitType: d.splitType,
-        dietPrefs: d.dietPrefs,
-        excludedFoods: parseExcludedFoods(d.excludedFoods),
-      },
-    }),
+    prisma.profile.create({ data: { userId, ...toProfileData(d) } }),
     prisma.weightEntry.create({
       data: { userId, date: today, weightKg: d.weightKg },
     }),

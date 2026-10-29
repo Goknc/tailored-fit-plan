@@ -16,6 +16,9 @@ export default async function TodayPage() {
       <Link href="/program" className={buttonVariants()}>
         {t.programLink}
       </Link>
+      <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
+        {t.settingsLink}
+      </Link>
       <SignOutButton />
     </main>
   );
