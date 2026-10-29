@@ -5,15 +5,21 @@ import { canChooseWeightLoss } from "@/domain/profile/bmi";
 import type { ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 import { ProfileEditForm } from "./profile-edit-form";
+import { ExcludedExercises } from "./excluded-exercises";
 
 const t = tr.settings;
 
 export default async function SettingsPage() {
   const user = await requireOnboardedUser();
 
-  const [profile, weight] = await Promise.all([
+  const [profile, weight, excluded] = await Promise.all([
     prisma.profile.findUniqueOrThrow({ where: { userId: user.id } }),
     prisma.weightEntry.findFirst({ where: { userId: user.id }, orderBy: { date: "desc" } }),
+    prisma.excludedExercise.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      include: { exercise: { select: { nameEn: true, nameTr: true } } },
+    }),
   ]);
   const weightKg = weight ? Number(weight.weightKg) : undefined;
   // VKİ kuralından önce kaydedilmiş "kilo vermek" hedefi forma gelmez; kullanıcı yeniden seçer
@@ -53,6 +59,12 @@ export default async function SettingsPage() {
         </p>
       )}
       <ProfileEditForm defaultValues={defaultValues} />
+      <ExcludedExercises
+        items={excluded.map((e) => ({
+          exerciseId: e.exerciseId,
+          name: e.exercise.nameTr ?? e.exercise.nameEn,
+        }))}
+      />
     </main>
   );
 }

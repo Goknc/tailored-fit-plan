@@ -81,6 +81,14 @@ export const tr = {
     goToProgram: "Programını yeniden oluşturmak için programına git",
     invalid: "Bazı alanlar eksik veya hatalı. Kırmızıyla işaretli alanları kontrol et.",
     saveError: "Kaydedilemedi. Lütfen tekrar dene.",
+    excluded: {
+      title: "Önerilmeyecek hareketler",
+      intro: "Bu hareketler yeni programlarında ve alternatiflerde çıkmaz. Kaldırırsan tekrar önerilebilir.",
+      empty: "Henüz listede hareket yok. Programında bir hareketi değiştirirken \"bir daha önerme\" kutusunu işaretleyerek ekleyebilirsin.",
+      remove: "Kaldır",
+      removing: "Kaldırılıyor...",
+      error: "Kaldırılamadı. Lütfen tekrar dene.",
+    },
   },
   program: {
     title: "Programım",
