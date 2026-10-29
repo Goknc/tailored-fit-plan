@@ -284,3 +284,75 @@ model ExcludedExercise {
 
   @@id([userId, exerciseId])
 }
+
+// ---------- Besinler ----------
+enum FoodCategory {
+  BREAKFAST
+  BREAD
+  SOUP
+  MEAT
+  FISH
+  VEGETABLE
+  SALAD
+  LEGUME
+  GRAIN
+  PASTRY
+  DESSERT
+  DRINK
+  DAIRY
+  SNACK
+  FRUIT
+  BASIC
+}
+
+enum ServingUnit {
+  PLATE // tabak
+  BOWL // kase
+  PIECE // adet
+  SLICE // dilim
+  PORTION // porsiyon
+  GLASS // su bardağı
+  TEA_GLASS // çay bardağı
+  CUP_SMALL // fincan
+  TABLESPOON // yemek kaşığı
+  TEASPOON // tatlı kaşığı
+  HANDFUL // avuç
+  CAN // kutu
+  SCOOP // ölçek / top
+}
+
+/// Beslenme tercihi kontrolü için içerik etiketleri (tahmini)
+enum FoodTag {
+  MEAT
+  FISH
+  DAIRY
+  EGG
+  GLUTEN
+  HIGH_FODMAP
+  HONEY
+}
+
+enum FoodSource {
+  ESTIMATE // AI/elle tahmin, arayüzde "tahmini" etiketiyle gösterilir
+  USDA // USDA FoodData Central
+}
+
+/// Değerler bir porsiyon (servingUnit) içindir; gram girişinde servingGrams'a oranlanır
+model Food {
+  id           String       @id @default(cuid())
+  key          String       @unique // seed'de eşleştirme için kalıcı kimlik
+  nameTr       String
+  category     FoodCategory
+  servingUnit  ServingUnit
+  servingGrams Int
+  kcal         Int
+  proteinG     Float
+  carbG        Float
+  fatG         Float
+  tags         FoodTag[]
+  source       FoodSource   @default(ESTIMATE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([category])
+}

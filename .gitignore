@@ -52,3 +52,5 @@ next-env.d.ts
 skills-lock.json
 # toplu video çekiminin ürettiği gözden geçirme listesi
 video-review.md
+# besin listesi gözden geçirme tablosu (foods.json'dan üretilir)
+foods-review.md

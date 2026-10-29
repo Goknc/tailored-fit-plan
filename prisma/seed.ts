@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { isValidVideoId } from "../src/domain/training/exercise-media";
+import { foodSeedSchema } from "../src/domain/nutrition/foods";
 
 type RawExercise = {
   id: string;
@@ -72,8 +73,35 @@ async function applyVideoOverrides() {
   console.log(`✓ ${Object.keys(overrides).length} video override uygulandı`);
 }
 
+/**
+ * Besin listesi (porsiyon başına değerler). key ile eşleşir; dosyada değişen
+ * değerler güncellenir. Dosyadan silinen besin DB'de kalır (kayıtlar ona bağlı olabilir).
+ */
+async function seedFoods() {
+  const file = join(process.cwd(), "prisma", "seed-data", "foods.json");
+  const foods = foodSeedSchema.array().parse(JSON.parse(readFileSync(file, "utf-8")));
+
+  for (const f of foods) {
+    const data = {
+      nameTr: f.name,
+      category: f.category,
+      servingUnit: f.unit,
+      servingGrams: f.grams,
+      kcal: f.kcal,
+      proteinG: f.protein,
+      carbG: f.carb,
+      fatG: f.fat,
+      tags: f.tags,
+    };
+    await prisma.food.upsert({ where: { key: f.key }, create: { key: f.key, ...data }, update: data });
+  }
+
+  console.log(`✓ ${foods.length} besin yüklendi`);
+}
+
 seedExercises()
   .then(applyVideoOverrides)
+  .then(seedFoods)
   .catch((error) => {
     console.error(error);
     process.exit(1);

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest",
     "test:run": "vitest run",
-    "videos:fetch": "tsx prisma/fetch-videos.ts"
+    "videos:fetch": "tsx prisma/fetch-videos.ts",
+    "foods:review": "tsx prisma/foods-review.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
