@@ -83,12 +83,13 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  sessions      Session[]
-  accounts      Account[]
-  profile       Profile?
-  consents      Consent[]
-  weightEntries WeightEntry[]
-  programs      Program[]
+  sessions          Session[]
+  accounts          Account[]
+  profile           Profile?
+  consents          Consent[]
+  weightEntries     WeightEntry[]
+  programs          Program[]
+  excludedExercises ExcludedExercise[]
 
   @@map("user")
 }
@@ -191,8 +192,8 @@ model WeightEntry {
 
 // ---------- Kataloglar ----------
 model Exercise {
-  id               String            @id @default(cuid())
-  externalId       String            @unique // free-exercise-db id'si, seed'de eşleştirme için
+  id               String             @id @default(cuid())
+  externalId       String             @unique // free-exercise-db id'si, seed'de eşleştirme için
   nameEn           String
   nameTr           String?
   category         String // strength, stretching, cardio, plyometrics ...
@@ -205,9 +206,10 @@ model Exercise {
   instructionsEn   String[]
   images           String[]
   youtubeVideoId   String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
   workoutExercises WorkoutExercise[]
+  excludedBy       ExcludedExercise[]
 
   @@index([category])
 }
@@ -265,4 +267,18 @@ model WorkoutExercise {
 
   workoutDay WorkoutDay @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
   exercise   Exercise   @relation(fields: [exerciseId], references: [id])
+}
+
+/**
+ * Kullanıcının "bir daha önerme" dediği hareketler; yeni programlarda aday olmaz
+ */
+model ExcludedExercise {
+  userId     String
+  exerciseId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, exerciseId])
 }

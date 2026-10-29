@@ -10,6 +10,7 @@ import {
 } from "@/domain/training/program-view";
 import { tr } from "@/i18n/tr";
 import { GenerateProgramButton } from "./generate-program-button";
+import { SwapExercise } from "./swap-exercise";
 
 const t = tr.program;
 const n = t.nutrition;
@@ -138,11 +139,15 @@ export default async function ProgramPage() {
             </h3>
             <ol className="space-y-2">
               {day.exercises.map((we) => (
-                <li key={we.id} className="flex flex-col">
-                  <span>{we.exercise.nameTr ?? we.exercise.nameEn}</span>
-                  <span className="text-sm text-neutral-600">
-                    {t.setsReps(we.sets, formatReps(we.repsMin, we.repsMax))} · {t.rest(we.restSec)}
-                  </span>
+                <li key={we.id}>
+                  <div className="flex flex-col">
+                    <span>{we.exercise.nameTr ?? we.exercise.nameEn}</span>
+                    <span className="text-sm text-neutral-600">
+                      {t.setsReps(we.sets, formatReps(we.repsMin, we.repsMax))} ·{" "}
+                      {t.rest(we.restSec)}
+                    </span>
+                  </div>
+                  <SwapExercise key={we.exerciseId} workoutExerciseId={we.id} />
                 </li>
               ))}
             </ol>

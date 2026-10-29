@@ -14,7 +14,7 @@ export type CatalogExercise = {
   primaryMuscles: string[];
 };
 
-const LEVELS_BY_EXPERIENCE: Record<Experience, readonly string[]> = {
+export const LEVELS_BY_EXPERIENCE: Record<Experience, readonly string[]> = {
   BEGINNER: ["beginner"],
   INTERMEDIATE: ["beginner", "intermediate"],
   ADVANCED: ["beginner", "intermediate", "expert"],

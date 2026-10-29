@@ -5,6 +5,7 @@ import { calculateNutritionPlan } from "@/domain/nutrition/calculate";
 import { resolveSplit } from "@/domain/training/split";
 import { buildWeekLayout } from "@/domain/training/week-layout";
 import { selectCandidates } from "@/domain/training/candidates";
+import { excludedExerciseIds } from "@/server/exercise-swap";
 import { createGroqProvider } from "@/ai/groq";
 import {
   AiResponseError,
@@ -53,7 +54,8 @@ export async function generateProgram(userId: string) {
     profile.experience,
   );
 
-  // 2. İskelet ve adaylar (kod)
+  // 2. İskelet ve adaylar (kod); kullanıcının "bir daha önerme" dedikleri aday olmaz
+  const excludedIds = await excludedExerciseIds(userId);
   const catalog = await prisma.exercise.findMany({
     where: { category: "strength" },
     select: {
@@ -69,7 +71,7 @@ export async function generateProgram(userId: string) {
     dayIndex: i + 1,
     key: t.key,
     focus: t.focus,
-    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience),
+    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds),
   }));
 
   // 3. Hareket seçimi ve açıklama (AI), doğrulamayla birlikte
