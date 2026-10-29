@@ -192,24 +192,26 @@ model WeightEntry {
 
 // ---------- Kataloglar ----------
 model Exercise {
-  id               String             @id @default(cuid())
-  externalId       String             @unique // free-exercise-db id'si, seed'de eşleştirme için
-  nameEn           String
-  nameTr           String?
-  category         String // strength, stretching, cardio, plyometrics ...
-  level            String // beginner, intermediate, expert
-  force            String? // push, pull, static
-  mechanic         String? // compound, isolation
-  equipment        String? // barbell, dumbbell, body only ...
-  primaryMuscles   String[]
-  secondaryMuscles String[]
-  instructionsEn   String[]
-  images           String[]
-  youtubeVideoId   String?
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  workoutExercises WorkoutExercise[]
-  excludedBy       ExcludedExercise[]
+  id                String             @id @default(cuid())
+  externalId        String             @unique // free-exercise-db id'si, seed'de eşleştirme için
+  nameEn            String
+  nameTr            String?
+  category          String // strength, stretching, cardio, plyometrics ...
+  level             String // beginner, intermediate, expert
+  force             String? // push, pull, static
+  mechanic          String? // compound, isolation
+  equipment         String? // barbell, dumbbell, body only ...
+  primaryMuscles    String[]
+  secondaryMuscles  String[]
+  instructionsEn    String[]
+  images            String[]
+  youtubeVideoId    String?
+  /// YouTube araması yapıldıysa zamanı; sonuç çıkmadıysa tekrar aranmaz
+  youtubeSearchedAt DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  workoutExercises  WorkoutExercise[]
+  excludedBy        ExcludedExercise[]
 
   @@index([category])
 }

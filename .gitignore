@@ -50,3 +50,5 @@ next-env.d.ts
 .claude/
 .windsurf/
 skills-lock.json
+# toplu video çekiminin ürettiği gözden geçirme listesi
+video-review.md

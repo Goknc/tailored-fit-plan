@@ -131,6 +131,17 @@ export const tr = {
     day: (index: number) => `${index}. gün`,
     setsReps: (sets: number, reps: string) => `${sets} set × ${reps} tekrar`,
     rest: (sec: number) => `${sec} sn dinlenme`,
+    exercise: {
+      close: "Kapat",
+      loading: "Yükleniyor...",
+      loadError: "Hareket bilgisi yüklenemedi. Lütfen tekrar dene.",
+      videoTitle: (name: string) => `${name} nasıl yapılır`,
+      moreVideos: "YouTube'da başka videolar",
+      searchVideo: "Bu hareketin videosunu YouTube'da ara",
+      imageAlt: (name: string, n: number) => `${name}, ${n}. pozisyon`,
+      howTo: "Nasıl yapılır?",
+      instructionsNote: "Anlatım şimdilik İngilizce; Türkçe çevirisi eklenecek.",
+    },
     swap: {
       open: "Değiştir",
       close: "Vazgeç",

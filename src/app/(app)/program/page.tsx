@@ -11,6 +11,7 @@ import {
 import { tr } from "@/i18n/tr";
 import { GenerateProgramButton } from "./generate-program-button";
 import { SwapExercise } from "./swap-exercise";
+import { ExerciseDialog } from "./exercise-dialog";
 
 const t = tr.program;
 const n = t.nutrition;
@@ -141,7 +142,10 @@ export default async function ProgramPage() {
               {day.exercises.map((we) => (
                 <li key={we.id}>
                   <div className="flex flex-col">
-                    <span>{we.exercise.nameTr ?? we.exercise.nameEn}</span>
+                    <ExerciseDialog
+                      exerciseId={we.exerciseId}
+                      name={we.exercise.nameTr ?? we.exercise.nameEn}
+                    />
                     <span className="text-sm text-neutral-600">
                       {t.setsReps(we.sets, formatReps(we.repsMin, we.repsMax))} ·{" "}
                       {t.rest(we.restSec)}

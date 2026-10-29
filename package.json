@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "videos:fetch": "tsx prisma/fetch-videos.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

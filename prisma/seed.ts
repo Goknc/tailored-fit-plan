@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { isValidVideoId } from "../src/domain/training/exercise-media";
 
 type RawExercise = {
   id: string;
@@ -41,7 +42,7 @@ async function seedExercises() {
     };
 
     // upsert: varsa günceller, yoksa ekler. nameTr ve youtubeVideoId'ye dokunmaz,
-    // yani sonradan elle girdiğimiz çeviriler ve videolar seed tekrar çalışınca silinmez.
+    // yani sonradan girilen çeviriler ve API'nin bulduğu videolar seed tekrar çalışınca silinmez.
     await prisma.exercise.upsert({
       where: { externalId: ex.id },
       create: { externalId: ex.id, ...data },
@@ -52,7 +53,27 @@ async function seedExercises() {
   console.log(`✓ ${exercises.length} hareket yüklendi`);
 }
 
+/**
+ * Elle seçilen videolar: { "<free-exercise-db id>": "<YouTube video id>" }.
+ * API'nin otomatik bulduğu videonun üzerine yazar; yanlış videoyu düzeltmenin yolu budur.
+ */
+async function applyVideoOverrides() {
+  const file = join(process.cwd(), "prisma", "seed-data", "video-overrides.json");
+  const overrides: Record<string, string> = JSON.parse(readFileSync(file, "utf-8"));
+
+  for (const [externalId, videoId] of Object.entries(overrides)) {
+    if (!isValidVideoId(videoId)) throw new Error(`Geçersiz video id: ${externalId} → ${videoId}`);
+    await prisma.exercise.update({
+      where: { externalId },
+      data: { youtubeVideoId: videoId, youtubeSearchedAt: new Date() },
+    });
+  }
+
+  console.log(`✓ ${Object.keys(overrides).length} video override uygulandı`);
+}
+
 seedExercises()
+  .then(applyVideoOverrides)
   .catch((error) => {
     console.error(error);
     process.exit(1);
