@@ -116,7 +116,7 @@ export function OnboardingForm() {
     });
     // 409: profil zaten var (ör. başka sekmede tamamlanmış) → yine içeri al
     if (res.ok || res.status === 409) {
-      router.replace("/today");
+      router.replace("/program");
       router.refresh();
       return;
     }

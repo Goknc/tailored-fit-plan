@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ageOn } from "@/domain/profile/onboarding-schema";
+import { canChooseWeightLoss } from "@/domain/profile/bmi";
 import { calculateNutritionPlan } from "@/domain/nutrition/calculate";
 import { resolveSplit } from "@/domain/training/split";
 import { buildWeekLayout } from "@/domain/training/week-layout";
@@ -19,6 +20,8 @@ const PROGRAM_LENGTH_DAYS = 28;
 const MAX_ATTEMPTS = 2;
 
 export class ProfileIncompleteError extends Error {}
+/** VKİ 18.5 altındayken kilo verme hedefiyle program istenirse */
+export class WeightLossBlockedError extends Error {}
 
 export async function generateProgram(userId: string) {
   const profile = await prisma.profile.findUnique({ where: { userId } });
@@ -27,6 +30,11 @@ export async function generateProgram(userId: string) {
     orderBy: { date: "desc" },
   });
   if (!profile || !weight) throw new ProfileIncompleteError();
+  // Onboarding'deki kontrolün sunucu tarafı: kural eklenmeden önce kaydedilmiş
+  // profiller ve sonradan değişen kilo da bu kapıdan geçer.
+  if (profile.goal === "LOSE" && !canChooseWeightLoss(Number(weight.weightKg), profile.heightCm)) {
+    throw new WeightLossBlockedError();
+  }
 
   // 1. Hesaplamalar (kod)
   const input = {

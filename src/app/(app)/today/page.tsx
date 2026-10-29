@@ -1,13 +1,21 @@
+import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/session";
 import { SignOutButton } from "@/components/sign-out-button";
+import { buttonVariants } from "@/components/ui/button";
+import { tr } from "@/i18n/tr";
+
+const t = tr.today;
 
 export default async function TodayPage() {
   const user = await requireOnboardedUser();
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
-      <h1 className="text-2xl font-bold">Bugün</h1>
-      <p>Merhaba {user.name}, ana sayfa yakında burada.</p>
+      <h1 className="text-2xl font-bold">{t.title}</h1>
+      <p>{t.greeting(user.name)}</p>
+      <Link href="/program" className={buttonVariants()}>
+        {t.programLink}
+      </Link>
       <SignOutButton />
     </main>
   );

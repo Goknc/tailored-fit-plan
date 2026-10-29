@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
+import { tr } from "@/i18n/tr";
 
 export function SignOutButton() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export function SignOutButton() {
         })
       }
     >
-      Çıkış yap
+      {tr.common.signOut}
     </Button>
   );
 }

@@ -75,7 +75,8 @@ export function buildWorkoutMessages(
     "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
     "- Beginners get fewer sets and simpler movements.",
     "- Do not make exaggerated or absolute claims (e.g. 'maximizes fat burning', 'guaranteed results'). Keep a modest, realistic tone.",
-    '- "explanation": 3-5 short, plain sentences in Turkish explaining why this split, training volume and the given calorie target fit the user. Do not give medical advice. Do not change the numbers you are given.',
+    '- "explanation": 3-5 short, plain sentences in Turkish explaining why this split, training volume and the given calorie target fit the user. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.',
+    "- In the explanation do not state specific set, rep or rest numbers; the user sees them in the plan, and a mismatch is confusing.",
     'JSON shape: {"explanation": string, "days": [{"dayIndex": number, "exercises": [{"ref": string, "sets": number, "repsMin": number, "repsMax": number, "restSec": number}]}]}',
   ].join("\n");
 

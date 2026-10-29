@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AiRateLimitError } from "@/ai/provider";
-import { generateProgram, ProfileIncompleteError } from "@/server/generate-program";
+import {
+  generateProgram,
+  ProfileIncompleteError,
+  WeightLossBlockedError,
+} from "@/server/generate-program";
 
 /** Kullanıcı başına 24 saatte en fazla bu kadar program üretilebilir (AI kotasını korur) */
 const DAILY_LIMIT = 5;
@@ -27,6 +31,9 @@ export async function POST(request: Request) {
     console.error("Program üretilemedi:", error);
     if (error instanceof ProfileIncompleteError) {
       return NextResponse.json({ error: "profile_incomplete" }, { status: 409 });
+    }
+    if (error instanceof WeightLossBlockedError) {
+      return NextResponse.json({ error: "weight_loss_blocked" }, { status: 409 });
     }
     if (error instanceof AiRateLimitError) {
       return NextResponse.json({ error: "ai_busy" }, { status: 503 });

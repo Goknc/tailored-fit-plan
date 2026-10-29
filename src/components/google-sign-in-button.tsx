@@ -2,6 +2,7 @@
 
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
+import { tr } from "@/i18n/tr";
 
 export function GoogleSignInButton() {
   return (
@@ -10,7 +11,7 @@ export function GoogleSignInButton() {
         authClient.signIn.social({ provider: "google", callbackURL: "/today" })
       }
     >
-      Google ile giriş yap
+      {tr.common.signIn}
     </Button>
   );
 }
