@@ -1,0 +1,38 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { todayIn } from "@/domain/date";
+import { isLoggableDate } from "@/domain/nutrition/meal-log";
+import { activityInputSchema } from "@/domain/training/activity";
+import {
+  addActivityLog,
+  WeightMissingError,
+  WorkoutDayNotFoundError,
+} from "@/server/workout-log";
+
+export async function POST(request: Request) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const parsed = activityInputSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "invalid", issues: parsed.error.issues }, { status: 400 });
+  }
+  if (!isLoggableDate(parsed.data.date, todayIn())) {
+    return NextResponse.json({ error: "invalid_date" }, { status: 400 });
+  }
+
+  try {
+    const log = await addActivityLog(session.user.id, parsed.data);
+    return NextResponse.json({ id: log.id }, { status: 201 });
+  } catch (error) {
+    if (error instanceof WorkoutDayNotFoundError) {
+      return NextResponse.json({ error: "not_found" }, { status: 404 });
+    }
+    if (error instanceof WeightMissingError) {
+      return NextResponse.json({ error: "weight_missing" }, { status: 409 });
+    }
+    throw error;
+  }
+}

@@ -91,6 +91,8 @@ model User {
   programs          Program[]
   excludedExercises ExcludedExercise[]
   mealEntries       MealEntry[]
+  workoutLogs       WorkoutLog[]
+  activityLogs      ActivityLog[]
 
   @@map("user")
 }
@@ -193,8 +195,8 @@ model WeightEntry {
 
 // ---------- Kataloglar ----------
 model Exercise {
-  id                String             @id @default(cuid())
-  externalId        String             @unique // free-exercise-db id'si, seed'de eşleştirme için
+  id                String               @id @default(cuid())
+  externalId        String               @unique // free-exercise-db id'si, seed'de eşleştirme için
   nameEn            String
   nameTr            String?
   category          String // strength, stretching, cardio, plyometrics ...
@@ -209,10 +211,11 @@ model Exercise {
   youtubeVideoId    String?
   /// YouTube araması yapıldıysa zamanı; sonuç çıkmadıysa tekrar aranmaz
   youtubeSearchedAt DateTime?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
   workoutExercises  WorkoutExercise[]
   excludedBy        ExcludedExercise[]
+  loggedIn          WorkoutLogExercise[]
 
   @@index([category])
 }
@@ -247,11 +250,13 @@ model Program {
 }
 
 model WorkoutDay {
-  id        String            @id @default(cuid())
-  programId String
-  dayIndex  Int
-  key       String
-  exercises WorkoutExercise[]
+  id           String            @id @default(cuid())
+  programId    String
+  dayIndex     Int
+  key          String
+  exercises    WorkoutExercise[]
+  logs         WorkoutLog[]
+  activityLogs ActivityLog[]
 
   program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
 
@@ -270,6 +275,63 @@ model WorkoutExercise {
 
   workoutDay WorkoutDay @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
   exercise   Exercise   @relation(fields: [exerciseId], references: [id])
+}
+
+/// Yapılan antrenman. Kilo ve yakım kayıt anında sabitlenir, sonraki tartılar geçmişi değiştirmez
+model WorkoutLog {
+  id           String   @id @default(cuid())
+  userId       String
+  date         DateTime @db.Date
+  workoutDayId String
+  durationMin  Int
+  weightKg     Decimal  @db.Decimal(5, 2)
+  kcalBurned   Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutDay WorkoutDay           @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
+  exercises  WorkoutLogExercise[]
+
+  @@unique([userId, date, workoutDayId])
+}
+
+/// Yürüyüş, esneme gibi program dışı aktivite. MET, kilo ve net yakım kayıt anında sabitlenir.
+/// workoutDayId: o gün hangi antrenmanın altına eklendiği; dinlenme gününde boş
+model ActivityLog {
+  id           String   @id @default(cuid())
+  userId       String
+  date         DateTime @db.Date
+  workoutDayId String?
+  activity     String
+  durationMin  Int
+  met          Float
+  weightKg     Decimal  @db.Decimal(5, 2)
+  kcalBurned   Int
+  createdAt    DateTime @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutDay WorkoutDay? @relation(fields: [workoutDayId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+}
+
+/// Kayıttaki hareket; program sonradan değişse de yapılan hareket ve plan kopyası korunur.
+/// plannedSets 0 ise hareket plan dışı eklenmiştir
+model WorkoutLogExercise {
+  id            String @id @default(cuid())
+  workoutLogId  String
+  exerciseId    String
+  order         Int
+  plannedSets   Int
+  completedSets Int
+  /// Set başına yapılan tekrar; bu alan eklenmeden önceki kayıtlarda boş
+  reps          Int?
+
+  workoutLog WorkoutLog @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
+  exercise   Exercise   @relation(fields: [exerciseId], references: [id])
+
+  @@index([workoutLogId])
 }
 
 /**

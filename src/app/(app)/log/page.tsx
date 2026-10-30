@@ -1,28 +1,16 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { addDays, todayIn } from "@/domain/date";
+import { todayIn } from "@/domain/date";
 import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import { getDayLog } from "@/server/meal-log";
+import { activityKcalOn } from "@/server/workout-log";
+import { DayNav } from "@/components/day-nav";
 import { tr } from "@/i18n/tr";
 import { MealSection } from "./meal-section";
 
 const t = tr.log;
-
-const dateFormat = new Intl.DateTimeFormat("tr-TR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-
-function dayLabel(date: string, today: string): string {
-  if (date === today) return t.today;
-  if (date === addDays(today, -1)) return t.yesterday;
-  return dateFormat.format(new Date(`${date}T00:00:00Z`));
-}
 
 function ProgressBar({ value, target }: { value: number; target: number }) {
   const share = target > 0 ? Math.min(value / target, 1) : 0;
@@ -55,8 +43,9 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const date = typeof requested === "string" ? requested : today;
   if (!isLoggableDate(date, today)) redirect("/log");
 
-  const [log, program] = await Promise.all([
+  const [log, activityKcal, program] = await Promise.all([
     getDayLog(user.id, date),
+    activityKcalOn(user.id, date),
     prisma.program.findFirst({
       where: { userId: user.id, status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
@@ -64,8 +53,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
     }),
   ]);
   const hasEstimated = log.meals.some((m) => m.entries.some((e) => e.food.estimated));
-  const prev = addDays(date, -1);
-  const next = addDays(date, 1);
+  const budget = (program?.targetKcal ?? 0) + activityKcal;
   const n = tr.program.nutrition;
 
   return (
@@ -75,27 +63,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
           {tr.settings.back}
         </Link>
         <h1 className="text-2xl font-bold">{t.title}</h1>
-        <nav className="flex items-center justify-between">
-          {isLoggableDate(prev, today) ? (
-            <Link href={`/log?date=${prev}`} aria-label={t.prevDay} className="p-2">
-              <ChevronLeft className="size-5" />
-            </Link>
-          ) : (
-            <span className="p-2" />
-          )}
-          <span className="font-medium">{dayLabel(date, today)}</span>
-          {date < today ? (
-            <Link
-              href={next === today ? "/log" : `/log?date=${next}`}
-              aria-label={t.nextDay}
-              className="p-2"
-            >
-              <ChevronRight className="size-5" />
-            </Link>
-          ) : (
-            <span className="p-2" />
-          )}
-        </nav>
+        <DayNav basePath="/log" date={date} today={today} />
       </header>
 
       <section aria-labelledby="totals-title" className="space-y-3 rounded-xl border p-4">
@@ -103,13 +71,16 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         {program ? (
           <>
             <div className="space-y-1">
-              <p className="text-lg font-bold">{t.totals.ofTarget(log.total.kcal, program.targetKcal)}</p>
-              <ProgressBar value={log.total.kcal} target={program.targetKcal} />
+              <p className="text-lg font-bold">{t.totals.ofTarget(log.total.kcal, budget)}</p>
+              <ProgressBar value={log.total.kcal} target={budget} />
               <p className="text-sm text-neutral-600">
-                {log.total.kcal <= program.targetKcal
-                  ? t.totals.remaining(program.targetKcal - log.total.kcal)
-                  : t.totals.over(log.total.kcal - program.targetKcal)}
+                {log.total.kcal <= budget
+                  ? t.totals.remaining(budget - log.total.kcal)
+                  : t.totals.over(log.total.kcal - budget)}
               </p>
+              {activityKcal > 0 && (
+                <p className="text-xs text-neutral-600">{t.totals.activityBonus(activityKcal)}</p>
+              )}
             </div>
             <MacroRow label={n.protein} eaten={log.total.proteinG} target={program.proteinG} />
             <MacroRow label={n.carb} eaten={log.total.carbG} target={program.carbG} />
