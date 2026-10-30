@@ -5,6 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { isValidVideoId } from "../src/domain/training/exercise-media";
 import { foodSeedSchema } from "../src/domain/nutrition/foods";
+import { foldForSearch } from "../src/domain/nutrition/meal-log";
 
 type RawExercise = {
   id: string;
@@ -84,6 +85,7 @@ async function seedFoods() {
   for (const f of foods) {
     const data = {
       nameTr: f.name,
+      searchName: foldForSearch(f.name),
       category: f.category,
       servingUnit: f.unit,
       servingGrams: f.grams,

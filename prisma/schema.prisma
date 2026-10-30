@@ -90,6 +90,7 @@ model User {
   weightEntries     WeightEntry[]
   programs          Program[]
   excludedExercises ExcludedExercise[]
+  mealEntries       MealEntry[]
 
   @@map("user")
 }
@@ -351,8 +352,37 @@ model Food {
   fatG         Float
   tags         FoodTag[]
   source       FoodSource   @default(ESTIMATE)
+  /// Türkçe karakterleri sadeleştirilmiş küçük harf ad: "cig kofte" araması "Çiğ köfte"yi bulur
+  searchName   String       @default("")
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+  mealEntries  MealEntry[]
 
   @@index([category])
+}
+
+enum Meal {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+/// Günlük yemek kaydı. Değerler kaydedilmez, besinden hesaplanır (besin düzeltilince kayıt da düzelir)
+model MealEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime @db.Date
+  meal      Meal
+  foodId    String
+  servings  Float
+  /// Gramla girildiyse girilen gram (gösterim için); porsiyonla girildiyse null
+  grams     Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food @relation(fields: [foodId], references: [id])
+
+  @@index([userId, date])
 }
