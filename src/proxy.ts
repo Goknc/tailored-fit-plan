@@ -14,6 +14,7 @@ export const config = {
   matcher: [
     "/today/:path*",
     "/log/:path*",
+    "/workout/:path*",
     "/program/:path*",
     "/progress/:path*",
     "/settings/:path*",

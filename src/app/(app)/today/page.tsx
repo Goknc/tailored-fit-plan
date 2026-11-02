@@ -19,6 +19,9 @@ export default async function TodayPage() {
       <Link href="/workout" className={buttonVariants()}>
         {t.workoutLink}
       </Link>
+      <Link href="/progress" className={buttonVariants({ variant: "outline" })}>
+        {t.progressLink}
+      </Link>
       <Link href="/program" className={buttonVariants({ variant: "outline" })}>
         {t.programLink}
       </Link>
