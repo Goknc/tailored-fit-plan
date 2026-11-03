@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { CONSENT_VERSION } from "@/domain/consent";
+import { CONSENT_TYPES, CONSENT_VERSION } from "@/domain/consent";
 import { onboardingSchema, toProfileData } from "@/domain/profile/onboarding-schema";
 
 export async function POST(request: Request) {
@@ -29,10 +29,7 @@ export async function POST(request: Request) {
   // Üç kayıt ya hep birlikte yazılır ya hiç yazılmaz
   await prisma.$transaction([
     prisma.consent.createMany({
-      data: [
-        { userId, type: "KVKK", textVersion: CONSENT_VERSION },
-        { userId, type: "DISCLAIMER", textVersion: CONSENT_VERSION },
-      ],
+      data: CONSENT_TYPES.map((type) => ({ userId, type, textVersion: CONSENT_VERSION })),
     }),
     prisma.profile.create({ data: { userId, ...toProfileData(d) } }),
     prisma.weightEntry.create({

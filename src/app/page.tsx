@@ -8,7 +8,7 @@ export default async function LandingPage() {
   if (session) redirect("/today");
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 p-6">
+    <main className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center gap-6 p-6">
       <h1 className="text-3xl font-bold">ShapeOnYou</h1>
       <p className="text-neutral-600">
         {tr.landing.tagline}

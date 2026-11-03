@@ -91,6 +91,9 @@ export const onboardingSchema = z
   .object({
     kvkk: z.boolean().refine((v) => v, "Devam etmek için KVKK açık rıza metnini onaylamalısın"),
     disclaimer: z.boolean().refine((v) => v, "Devam etmek için bu uyarıyı onaylamalısın"),
+    crossBorder: z
+      .boolean()
+      .refine((v) => v, "Program oluşturabilmemiz için yurt dışı aktarım onayı gerekiyor"),
     ...profileFields,
   })
   .superRefine(checkWeightLossAllowed);

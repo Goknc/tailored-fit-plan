@@ -27,6 +27,7 @@ describe("onboardingSchema: VKİ ile hedef kontrolü", () => {
   const base = {
     kvkk: true,
     disclaimer: true,
+    crossBorder: true,
     sex: "MALE",
     birthDate: "1990-01-01",
     heightCm: 230,

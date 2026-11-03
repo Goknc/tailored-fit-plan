@@ -9,11 +9,13 @@ export const tr = {
     submitError: "Bir şeyler ters gitti. Lütfen tekrar dene.",
     consent: {
       intro:
-        "Sana özel program oluşturabilmemiz için boy, kilo, yaş gibi bilgilerini işlememiz gerekiyor. Devam etmeden önce iki onayına ihtiyacımız var.",
+        "Sana özel program oluşturabilmemiz için boy, kilo, yaş gibi bilgilerini işlememiz gerekiyor. Devam etmeden önce üç onayına ihtiyacımız var.",
       kvkk:
         "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, hedef, yemek ve antrenman kayıtları) programımı oluşturmak amacıyla işlenmesine açık rıza veriyorum.",
       disclaimer:
         "ShapeOnYou'nun tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını; önerilerin yapay zekâ destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
+      crossBorder:
+        "Programımın oluşturulması için yaşım, cinsiyetim, hedefim, beslenme tercihlerim, antrenman bilgilerim ve hesaplanan kalori/makro değerlerimin yurt dışındaki yapay zekâ sağlayıcılarına (Groq Inc. ve Google LLC, ABD) aktarılmasına açık rıza veriyorum. Adım, e-postam ve kilo geçmişim aktarılmaz.",
       readMore: "Aydınlatma metni",
     },
     body: {
@@ -63,6 +65,46 @@ export const tr = {
     error: "Kaydedilemedi. Lütfen tekrar dene.",
     decline: "Onaylamak istemiyorsan aşağıdan verilerini indirebilir ve hesabını silebilirsin.",
   },
+  meta: {
+    title: "ShapeOnYou",
+    description: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
+  },
+  footer: {
+    copyright: (year: number) => `© ${year} ShapeOnYou`,
+    about: "Hakkında",
+    privacy: "Aydınlatma metni",
+  },
+  about: {
+    title: "Hakkında",
+    intro:
+      "ShapeOnYou, hedefine göre kalori ve makro hedefi hesaplayan, sana özel antrenman programı ve örnek menüler hazırlayan, yemek ve antrenman kayıtlarını takip etmeni sağlayan bir uygulamadır.",
+    sections: [
+      {
+        title: "Nasıl çalışır?",
+        body: [
+          "Sayıları kod hesaplar: bazal metabolizma (Mifflin-St Jeor), günlük harcama, kalori hedefi, makrolar, porsiyonlar ve yakılan kalori bilinen formüllerle hesaplanır. Kalori hedefin cinsiyetine göre güvenlik alt sınırının altına hiçbir zaman inmez.",
+          "Yapay zekâ yalnızca bu sınırların içinde içerik seçer: aday listeden hareketleri ve besinleri seçer, \"neden\" açıklamasını yazar. Sınırların dışına çıkan bir plan kaydedilmez.",
+          "Her 4 haftalık döngünün sonunda tartılarına göre kalori hedefinde ayar önerilir; öneriyi kabul edip etmemek sana kalmıştır.",
+        ],
+      },
+      {
+        title: "Veriler nereden geliyor?",
+        body: [
+          "Hareketler açık kaynak free-exercise-db veri setinden, videolar YouTube'dan gelir. Besin değerleri yaklaşık tahminlerdir ve \"tahmini\" etiketiyle gösterilir.",
+        ],
+      },
+      {
+        title: "Sınırlar",
+        body: [
+          "ShapeOnYou bir sağlık hizmeti değildir; tıbbi, diyetisyen veya antrenör tavsiyesinin yerini tutmaz. Gebelik, emzirme, kronik hastalık, yeme bozukluğu veya ilaç kullanımı gibi durumlarda programı uygulamadan önce bir uzmana danış.",
+        ],
+      },
+      {
+        title: "İletişim",
+        body: ["Soru ve önerilerin için: [e-posta adresi]"],
+      },
+    ],
+  },
   privacy: {
     title: "Kişisel verilerin işlenmesine ilişkin aydınlatma metni",
     updated: (version: string) => `Metin sürümü: ${version}`,
@@ -98,7 +140,7 @@ export const tr = {
       {
         title: "Aktarım",
         body: [
-          "Program oluşturulurken yapay zekâ sağlayıcılarına (Groq Inc., Google LLC — yurt dışı) yalnızca yaş, cinsiyet, hedef, beslenme tercihleri, antrenman bilgileri ve hesaplanan kalori/makro değerleri gönderilir; adın, e-postan ve kilo geçmişin gönderilmez.",
+          "Program oluşturulurken yapay zekâ sağlayıcılarına (Groq Inc. ve Google LLC, ABD) yalnızca yaş, cinsiyet, hedef, beslenme tercihleri, antrenman bilgileri ve hesaplanan kalori/makro değerleri gönderilir; adın, e-postan ve kilo geçmişin gönderilmez. Bu yurt dışı aktarım KVKK m.9 uyarınca ayrıca verdiğin açık rızaya dayanır.",
           "Giriş işlemi için Google ile kimlik doğrulama kullanılır. Veriler [barındırma ve veritabanı sağlayıcısı] üzerinde saklanır.",
         ],
       },

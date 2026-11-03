@@ -10,6 +10,7 @@ describe("missingConsents", () => {
         [
           { type: "KVKK", textVersion: v },
           { type: "DISCLAIMER", textVersion: v },
+          { type: "CROSS_BORDER", textVersion: v },
         ],
         v,
       ),
@@ -22,6 +23,7 @@ describe("missingConsents", () => {
         [
           { type: "KVKK", textVersion: "2026-10-v1" },
           { type: "DISCLAIMER", textVersion: v },
+          { type: "CROSS_BORDER", textVersion: v },
         ],
         v,
       ),
@@ -29,6 +31,6 @@ describe("missingConsents", () => {
   });
 
   it("hiç onay yoksa ikisi de eksik", () => {
-    expect(missingConsents([], v)).toEqual(["KVKK", "DISCLAIMER"]);
+    expect(missingConsents([], v)).toEqual(["KVKK", "DISCLAIMER", "CROSS_BORDER"]);
   });
 });

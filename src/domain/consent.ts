@@ -1,7 +1,7 @@
 /** Onay metinleri değiştiğinde artırılır; kullanıcılar yeni metni yeniden onaylar */
-export const CONSENT_VERSION = "2026-10-v1";
+export const CONSENT_VERSION = "2026-11-v2";
 
-export const CONSENT_TYPES = ["KVKK", "DISCLAIMER"] as const;
+export const CONSENT_TYPES = ["KVKK", "DISCLAIMER", "CROSS_BORDER"] as const;
 type ConsentType = (typeof CONSENT_TYPES)[number];
 
 /** Güncel sürümü onaylanmamış onay türleri; boşsa kullanıcı devam edebilir */

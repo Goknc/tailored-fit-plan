@@ -66,6 +66,8 @@ enum DietPref {
 enum ConsentType {
   KVKK
   DISCLAIMER
+  /// Yapay zekâ sağlayıcılarına yurt dışı aktarım (KVKK m.9)
+  CROSS_BORDER
 }
 
 enum ProgramStatus {
