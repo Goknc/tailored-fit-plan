@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasCurrentConsents } from "@/server/consent";
 
 export async function getSession() {
   return auth.api.getSession({ headers: await headers() });
@@ -22,9 +23,13 @@ export async function hasProfile(userId: string) {
   return profile !== null;
 }
 
-/** Giriş yapmamışsa ana sayfaya, profili yoksa onboarding'e yönlendirir. */
+/**
+ * Giriş yapmamışsa ana sayfaya, profili yoksa onboarding'e, onay metinleri güncellendiyse
+ * ve yenisini onaylamadıysa yeniden onay sayfasına yönlendirir.
+ */
 export async function requireOnboardedUser() {
   const user = await requireUser();
   if (!(await hasProfile(user.id))) redirect("/onboarding");
+  if (!(await hasCurrentConsents(user.id))) redirect("/consent");
   return user;
 }

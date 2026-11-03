@@ -1,4 +1,5 @@
 import { SignOutButton } from "@/components/sign-out-button";
+import { AccountData } from "@/components/account-data";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { canChooseWeightLoss } from "@/domain/profile/bmi";
@@ -62,6 +63,7 @@ export default async function SettingsPage() {
           name: e.exercise.nameTr ?? e.exercise.nameEn,
         }))}
       />
+      <AccountData />
       <SignOutButton />
     </main>
   );

@@ -54,6 +54,84 @@ export const tr = {
     disclaimerBand:
       "Bu program tıbbi veya diyetisyen tavsiyesi değildir; öneriler yapay zekâ destekli ve tahminidir. Gebelik, kronik hastalık veya ilaç kullanımı varsa önce bir uzmana danış.",
   },
+  consent: {
+    title: "Onay metinleri güncellendi",
+    intro:
+      "Kişisel verilerinin işlenmesiyle ilgili metinlerimizi güncelledik. Uygulamayı kullanmaya devam etmek için güncel metinleri okuyup onaylaman gerekiyor.",
+    submit: "Onaylıyorum, devam et",
+    submitting: "Kaydediliyor...",
+    error: "Kaydedilemedi. Lütfen tekrar dene.",
+    decline: "Onaylamak istemiyorsan aşağıdan verilerini indirebilir ve hesabını silebilirsin.",
+  },
+  privacy: {
+    title: "Kişisel verilerin işlenmesine ilişkin aydınlatma metni",
+    updated: (version: string) => `Metin sürümü: ${version}`,
+    draftNote: "Taslak: yayından önce hukuki olarak gözden geçirilecek.",
+    back: "Geri dön",
+    sections: [
+      {
+        title: "Veri sorumlusu",
+        body: [
+          "6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusu [Veri sorumlusunun adı/unvanı], iletişim: [e-posta adresi].",
+        ],
+      },
+      {
+        title: "İşlenen veriler",
+        body: [
+          "Kimlik ve iletişim: Google hesabından gelen adın ve e-posta adresin.",
+          "Sağlık verisi niteliğindeki veriler: cinsiyet, doğum tarihi, boy, kilo ve tartı geçmişi, hedef, aktivite seviyesi, beslenme tercihleri, yemediğin besinler, yemek ve antrenman kayıtların.",
+          "Uygulama kayıtları: oluşturulan programlar, onay kayıtların (hangi metin sürümünü ne zaman onayladığın).",
+        ],
+      },
+      {
+        title: "İşleme amaçları",
+        body: [
+          "Sana özel kalori/makro hedefi, antrenman programı ve örnek menüler oluşturmak; günlük kayıtlarını ve ilerlemeni göstermek; hesabını yönetmek.",
+        ],
+      },
+      {
+        title: "Hukuki sebep",
+        body: [
+          "Sağlık verisi niteliğindeki bilgilerin KVKK m.6 uyarınca açık rızana dayanılarak işlenir. Kimlik ve iletişim bilgilerin hesabının kurulması ve hizmetin sunulması için (m.5/2-c) işlenir.",
+        ],
+      },
+      {
+        title: "Aktarım",
+        body: [
+          "Program oluşturulurken yapay zekâ sağlayıcılarına (Groq Inc., Google LLC — yurt dışı) yalnızca yaş, cinsiyet, hedef, beslenme tercihleri, antrenman bilgileri ve hesaplanan kalori/makro değerleri gönderilir; adın, e-postan ve kilo geçmişin gönderilmez.",
+          "Giriş işlemi için Google ile kimlik doğrulama kullanılır. Veriler [barındırma ve veritabanı sağlayıcısı] üzerinde saklanır.",
+        ],
+      },
+      {
+        title: "Saklama süresi",
+        body: [
+          "Verilerin hesabın açık olduğu sürece saklanır. Hesabını sildiğinde tüm verilerin kalıcı olarak silinir.",
+        ],
+      },
+      {
+        title: "Hakların",
+        body: [
+          "KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, aktarıldığı üçüncü kişileri bilme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsin.",
+          "Verilerinin tamamını Profil sayfasındaki \"Verilerim\" bölümünden indirebilir, hesabını aynı yerden silebilirsin. Açık rızanı geri almak hesabını silmekle mümkündür. Diğer talepler için: [e-posta adresi].",
+        ],
+      },
+    ],
+  },
+  account: {
+    title: "Verilerim",
+    intro: "KVKK kapsamında bizde tutulan tüm verilerini indirebilir ya da hesabını tamamen silebilirsin.",
+    privacyLink: "Aydınlatma metni",
+    export: "Verilerimi indir (JSON)",
+    deleteTitle: "Hesabımı sil",
+    deleteWarning:
+      "Profilin, tartıların, yemek ve antrenman kayıtların, programların ve onayların kalıcı olarak silinir. Bu işlem geri alınamaz.",
+    deleteOpen: "Hesabımı silmek istiyorum",
+    deleteConfirmLabel: (word: string) => `Onaylamak için büyük harflerle ${word} yaz`,
+    deleteSubmit: "Hesabımı kalıcı olarak sil",
+    deleting: "Siliniyor...",
+    cancel: "Vazgeç",
+    deleteError: "Hesap silinemedi. Lütfen tekrar dene.",
+  },
   landing: {
     tagline: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
   },
@@ -266,6 +344,7 @@ export const tr = {
         "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
       ai_busy: "Yapay zekâ servisi şu an yoğun. Birkaç dakika sonra tekrar dene.",
       generation_failed: "Program oluşturulamadı. Lütfen tekrar dene.",
+      consent_required: "Onay metinlerimiz güncellendi. Devam etmek için sayfayı yenileyip yeni metni onayla.",
       unknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
     },
     week: (week: number, total: number) => `${week}. hafta / ${total}`,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AiRateLimitError } from "@/ai/provider";
+import { hasCurrentConsents } from "@/server/consent";
 import {
   generateProgram,
   ProfileIncompleteError,
@@ -17,6 +18,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const userId = session.user.id;
+  // Veriler AI'a gönderilmeden önce güncel açık rıza şart
+  if (!(await hasCurrentConsents(userId))) {
+    return NextResponse.json({ error: "consent_required" }, { status: 403 });
+  }
 
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const recent = await prisma.program.count({ where: { userId, createdAt: { gte: since } } });
