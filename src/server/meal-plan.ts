@@ -17,7 +17,8 @@ import {
 } from "@/domain/nutrition/meal-plan";
 import type { DIET_PREFS } from "@/domain/profile/enums";
 
-const MAX_ATTEMPTS = 2;
+/** Menü cevabı antrenmandan daha sık sınıra takılıyor (kalori + protein birlikte tutmalı) */
+const MAX_ATTEMPTS = 3;
 
 export type PlannedMenus = { explanation: string; menus: MenuItem[][] };
 

@@ -2,8 +2,10 @@ import { z } from "zod";
 import { MEALS } from "../domain/nutrition/meal-log";
 import {
   MEAL_ITEM_LIMITS,
+  MAX_PLAN_SERVINGS,
   MEAL_KCAL_SHARE,
   MENU_COUNT,
+  MENU_MIN_PROTEIN_SHARE,
   type Meal,
   type PlanFood,
 } from "../domain/nutrition/meal-plan";
@@ -40,7 +42,7 @@ export function buildMealPlanMessages(
 ): ChatMessage[] {
   const limits = MEALS.map(
     (m) =>
-      `${m}: ${MEAL_ITEM_LIMITS[m].min}-${MEAL_ITEM_LIMITS[m].max} foods, about ${Math.round(MEAL_KCAL_SHARE[m] * 100)}% of daily calories`,
+      `${m}: ${MEAL_ITEM_LIMITS[m].min}-${MEAL_ITEM_LIMITS[m].max} foods, about ${Math.round(MEAL_KCAL_SHARE[m] * profile.targetKcal)} kcal`,
   ).join("; ");
 
   const system = [
@@ -52,8 +54,8 @@ export function buildMealPlanMessages(
     `- Each menu has the meals BREAKFAST, LUNCH, DINNER, SNACK. ${limits}.`,
     "- Use refs (e.g. \"f12\"). Never invent refs. No food twice in the same menu.",
     "- Build realistic Turkish meals: breakfast foods for breakfast, a main dish with a side (e.g. soup, salad, bread, yogurt, rice) for lunch and dinner.",
-    "- The daily protein target matters: in every menu include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes) to reach it.",
-    "- Prefer foods whose per-serving calories make the daily target reachable with normal portions.",
+    `- Every menu must reach at least ${Math.round(profile.proteinG * MENU_MIN_PROTEIN_SHARE)} g protein (target ${profile.proteinG} g): include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes).`,
+    `- Portions will be 0.5 to ${MAX_PLAN_SERVINGS} servings, ideally close to 1. Choose foods so that each meal's kcal is reachable with such portions: for high calorie targets pick more and calorie-dense foods, for low targets lighter ones.`,
     "- Do not make exaggerated or absolute claims. Keep a modest, realistic tone.",
     '- "explanation": 2-4 short, plain sentences in Turkish explaining how these menus fit the user\'s goal and preferences. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.',
     'JSON shape: {"explanation": string, "menus": [{"menuIndex": number, "meals": {"BREAKFAST": [ref], "LUNCH": [ref], "DINNER": [ref], "SNACK": [ref]}}]}',

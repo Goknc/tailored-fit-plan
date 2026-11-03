@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { CatalogExercise } from "../domain/training/candidates";
-import type { ChatMessage } from "./provider";
+import { AiResponseError, type ChatMessage } from "./provider";
 
-export class AiResponseError extends Error {}
+export { AiResponseError };
 
 export type PlanDayInput = {
   dayIndex: number;
@@ -66,7 +66,7 @@ export function buildWorkoutMessages(
 ): ChatMessage[] {
   const system = [
     "You are an experienced strength coach designing a weekly workout plan.",
-    "Choose exercises ONLY from the candidate list given for each day.",
+    "Choose exercises ONLY from the candidate refs listed for each day.",
     "Rules:",
     "- Respond with a single JSON object and nothing else.",
     `- For each day choose ${limits.min} to ${limits.max} exercises from THAT day's candidates, using their ref (e.g. "e12"). Never invent refs. No duplicates within a day.`,
@@ -80,21 +80,19 @@ export function buildWorkoutMessages(
     'JSON shape: {"explanation": string, "days": [{"dayIndex": number, "exercises": [{"ref": string, "sets": number, "repsMin": number, "repsMax": number, "restSec": number}]}]}',
   ].join("\n");
 
-  const user = JSON.stringify({
-    user: profile,
-    days: days.map((d) => ({
-      dayIndex: d.dayIndex,
-      type: d.key,
-      focus: d.focus,
-      candidates: d.candidates.map((c) => ({
-        ref: refs.get(c.id),
-        name: c.nameEn,
-        muscles: c.primaryMuscles,
-        mechanic: c.mechanic,
-        equipment: c.equipment,
-      })),
-    })),
-  });
+  // Token sınırı için: aday hareketler bir kez, kısa satırlar halinde; günler yalnızca ref listesi
+  const unique = new Map(days.flatMap((d) => d.candidates).map((c) => [c.id, c]));
+  const user = [
+    `user: ${JSON.stringify(profile)}`,
+    "exercises as ref|name|primary muscles|mechanic|equipment:",
+    ...[...unique.values()].map((c) =>
+      [refs.get(c.id), c.nameEn, c.primaryMuscles.join(","), c.mechanic ?? "-", c.equipment ?? "-"].join("|"),
+    ),
+    "days as dayIndex|type|focus|candidate refs:",
+    ...days.map((d) =>
+      [d.dayIndex, d.key, d.focus.join(","), d.candidates.map((c) => refs.get(c.id)).join(",")].join("|"),
+    ),
+  ].join("\n");
 
   return [
     { role: "system", content: system },

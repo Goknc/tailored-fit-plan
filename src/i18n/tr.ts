@@ -258,7 +258,7 @@ export const tr = {
     regenerate: "Programı yeniden oluştur",
     regenerateConfirm:
       "Mevcut programın arşive alınacak ve yenisi oluşturulacak. Devam edilsin mi?",
-    generating: "Programın hazırlanıyor, bu 10–30 saniye sürebilir...",
+    generating: "Programın hazırlanıyor, bu 1–2 dakika sürebilir...",
     errors: {
       daily_limit: "Bugün için program oluşturma sınırına ulaştın. Yarın tekrar deneyebilirsin.",
       profile_incomplete: "Profilin eksik görünüyor. Lütfen önce profil bilgilerini tamamla.",

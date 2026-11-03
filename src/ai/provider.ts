@@ -8,3 +8,5 @@ export interface AiProvider {
 }
 
 export class AiRateLimitError extends Error {}
+/** Model geçersiz/eksik cevap verdi; aynı istek yeniden denenebilir */
+export class AiResponseError extends Error {}

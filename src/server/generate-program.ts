@@ -7,7 +7,7 @@ import { buildWeekLayout } from "@/domain/training/week-layout";
 import { selectCandidates } from "@/domain/training/candidates";
 import { excludedExerciseIds } from "@/server/exercise-swap";
 import { planMenus } from "@/server/meal-plan";
-import { createGroqProvider } from "@/ai/groq";
+import { createAiProvider } from "@/ai";
 import {
   AiResponseError,
   assignRefs,
@@ -98,7 +98,7 @@ export async function generateProgram(userId: string) {
     limits,
   );
 
-  const provider = createGroqProvider();
+  const provider = createAiProvider();
   async function planWorkout(): Promise<ValidatedPlan> {
     let lastError: unknown = null;
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
