@@ -17,29 +17,29 @@ const ITEMS = [
   { href: "/settings", label: t.settings, Icon: User },
 ] as const;
 
-/** Uygulama sayfaları arasında alt menü; alt sayfalarda (ör. /program/history) üst sayfa seçili görünür */
+/** Üstte sabit menü; alt sayfalarda (ör. /program/history) üst sayfa seçili görünür */
 export function AppNav() {
   const pathname = usePathname();
 
   return (
-    <nav
-      aria-label={t.label}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-white pb-[env(safe-area-inset-bottom)]"
-    >
-      <ul className="mx-auto grid max-w-md grid-cols-6">
+    <nav aria-label={t.label} className="sticky top-0 z-40 border-b bg-white">
+      {/* 6 sekme masaüstünde tek satıra sığar; dar ekranda yana kayar */}
+      <ul className="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-4 sm:justify-center">
         {ITEMS.map(({ href, label, Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
-            <li key={href}>
+            <li key={href} className="shrink-0">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 py-2 text-[11px] leading-tight",
-                  active ? "font-semibold text-neutral-900" : "text-neutral-500",
+                  "flex items-center gap-1.5 border-b-2 px-2 py-3 text-sm",
+                  active
+                    ? "border-neutral-900 font-semibold text-neutral-900"
+                    : "border-transparent text-neutral-500 hover:text-neutral-900",
                 )}
               >
-                <Icon aria-hidden className="size-5" strokeWidth={active ? 2.5 : 2} />
+                <Icon aria-hidden className="size-4" />
                 {label}
               </Link>
             </li>
