@@ -7,6 +7,7 @@ export function createGeminiProvider(apiKey: string): AiProvider {
     label: "Gemini",
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     apiKey,
-    model: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
+    model: process.env.GEMINI_MODEL ?? "gemini-3.6-flash",
+    reasoningEffort: process.env.GEMINI_REASONING_EFFORT ?? "low",
   });
 }

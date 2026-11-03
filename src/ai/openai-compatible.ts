@@ -1,7 +1,7 @@
 import { AiRateLimitError, AiResponseError, type AiProvider, type ChatMessage } from "./provider";
 
-/** Dakikalık token kotası dolunca sağlayıcının söylediği kadar beklenir; toplamda en fazla bu kadar */
-const MAX_TOTAL_WAIT_SEC = 60;
+/** Dakikalık token kotası dolunca sağlayıcının söylediği kadar beklenir; varsayılan toplam üst sınır */
+const DEFAULT_MAX_WAIT_SEC = 60;
 
 /** OpenAI uyumlu chat/completions uç noktası olan sağlayıcılar (Groq, Gemini) */
 export function createOpenAiCompatibleProvider(options: {
@@ -10,8 +10,13 @@ export function createOpenAiCompatibleProvider(options: {
   url: string;
   apiKey: string;
   model: string;
+  /** Düşünen modellerde cevap süresini kısaltmak için (ör. "low") */
+  reasoningEffort?: string;
+  /** Kota için toplam bekleme üst sınırı (sn); yedek sağlayıcı varken kısa tutulur */
+  maxWaitSec?: number;
 }): AiProvider {
-  const { name, label, url, apiKey, model } = options;
+  const { name, label, url, apiKey, model, reasoningEffort } = options;
+  const maxWaitSec = options.maxWaitSec ?? DEFAULT_MAX_WAIT_SEC;
 
   return {
     name,
@@ -28,6 +33,7 @@ export function createOpenAiCompatibleProvider(options: {
             model,
             messages,
             temperature: 0.4,
+            ...(reasoningEffort && { reasoning_effort: reasoningEffort }),
             response_format: { type: "json_object" },
           }),
         });
@@ -37,7 +43,7 @@ export function createOpenAiCompatibleProvider(options: {
       while (res.status === 429) {
         // Beklenen süre geçince kota hâlâ yetmeyebilir; bu yüzden döngü
         const wait = Number(res.headers.get("retry-after"));
-        if (!(wait > 0) || waited + wait > MAX_TOTAL_WAIT_SEC) break;
+        if (!(wait > 0) || waited + wait > maxWaitSec) break;
         await new Promise((resolve) => setTimeout(resolve, wait * 1000));
         waited += wait;
         res = await send();
