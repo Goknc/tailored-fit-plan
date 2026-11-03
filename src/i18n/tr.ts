@@ -323,6 +323,15 @@ export const tr = {
     why: "Neden bu program?",
     splitAdjusted: (split: string) =>
       `Seçtiğin program tipi haftalık gün sayınla uyumlu olmadığı için ${split} programına geçildi.`,
+    menus: {
+      title: "Örnek menüler",
+      menu: (index: number) => `${index}. menü`,
+      kcal: (kcal: number) => `${kcal} kcal`,
+      totals: (p: number, c: number, f: number) =>
+        `Protein ${p} g · Karbonhidrat ${c} g · Yağ ${f} g`,
+      note: "Porsiyonlar günlük hedefine göre hesaplandı; değerler yaklaşıktır. Menüleri istediğin gibi karıştırabilir, benzer besinlerle değiştirebilirsin.",
+      none: "Bu program örnek menülerden önce oluşturulmuş. Yeni program oluşturduğunda menülerin de hazırlanır.",
+    },
     training: "Haftalık antrenman",
     day: (index: number) => `${index}. gün`,
     setsReps: (sets: number, reps: string) => `${sets} set × ${reps} tekrar`,

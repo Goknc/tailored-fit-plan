@@ -6,6 +6,7 @@ import { resolveSplit } from "@/domain/training/split";
 import { buildWeekLayout } from "@/domain/training/week-layout";
 import { selectCandidates } from "@/domain/training/candidates";
 import { excludedExerciseIds } from "@/server/exercise-swap";
+import { planMenus } from "@/server/meal-plan";
 import { createGroqProvider } from "@/ai/groq";
 import {
   AiResponseError,
@@ -98,21 +99,36 @@ export async function generateProgram(userId: string) {
   );
 
   const provider = createGroqProvider();
-  let plan: ValidatedPlan | null = null;
-  let lastError: unknown = null;
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS && !plan; attempt++) {
-    try {
-      plan = parseWorkoutResponse(await provider.completeJson(messages), days, refs, limits);
-    } catch (error) {
-      if (!(error instanceof AiResponseError)) throw error;
-      console.warn(`AI cevabı geçersiz (deneme ${attempt}):`, error.message);
-      lastError = error;
+  async function planWorkout(): Promise<ValidatedPlan> {
+    let lastError: unknown = null;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      try {
+        return parseWorkoutResponse(await provider.completeJson(messages), days, refs, limits);
+      } catch (error) {
+        if (!(error instanceof AiResponseError)) throw error;
+        console.warn(`AI cevabı geçersiz (deneme ${attempt}):`, error.message);
+        lastError = error;
+      }
     }
+    throw lastError;
   }
-  if (!plan) throw lastError;
-  const validPlan = plan;
 
-  // 4. Kaydet: eski aktif program arşive, yenisi aktif
+  // 4. Örnek menüler (AI besin seçer, kod porsiyonlar). Sağlayıcının dakikalık token
+  // sınırı düşük olduğu için antrenmandan sonra, sırayla istenir.
+  const validPlan = await planWorkout();
+  const menus = await planMenus(provider, {
+    sex: profile.sex,
+    age: input.age,
+    goal: profile.goal,
+    dietPrefs: profile.dietPrefs,
+    excludedFoods: profile.excludedFoods,
+    targetKcal: nutrition.targetKcal,
+    proteinG: nutrition.proteinG,
+    carbG: nutrition.carbG,
+    fatG: nutrition.fatG,
+  });
+
+  // 5. Kaydet: eski aktif program arşive, yenisi aktif
   const startDate = new Date(new Date().toISOString().slice(0, 10));
   const endDate = new Date(startDate);
   endDate.setUTCDate(endDate.getUTCDate() + PROGRAM_LENGTH_DAYS - 1);
@@ -133,6 +149,7 @@ export async function generateProgram(userId: string) {
         splitType: split,
         splitAdjusted: adjusted,
         aiExplanation: validPlan.explanation,
+        dietExplanation: menus.explanation,
         aiProvider: provider.name,
         aiModel: provider.model,
         inputsSnapshot: {
@@ -141,6 +158,7 @@ export async function generateProgram(userId: string) {
           daysPerWeek: profile.daysPerWeek,
           experience: profile.experience,
           splitRequested: profile.splitType,
+          dietPrefs: profile.dietPrefs,
         },
         workoutDays: {
           create: validPlan.days.map((d) => ({
@@ -148,6 +166,19 @@ export async function generateProgram(userId: string) {
             key: days[d.dayIndex - 1].key,
             exercises: {
               create: d.exercises.map((e, i) => ({ ...e, order: i + 1 })),
+            },
+          })),
+        },
+        menuDays: {
+          create: menus.menus.map((items, i) => ({
+            menuIndex: i + 1,
+            items: {
+              create: items.map((item, order) => ({
+                meal: item.meal,
+                foodId: item.food.id,
+                servings: item.servings,
+                order: order + 1,
+              })),
             },
           })),
         },

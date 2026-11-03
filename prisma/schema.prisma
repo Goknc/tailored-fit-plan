@@ -244,6 +244,8 @@ model Program {
   splitType              SplitType
   splitAdjusted          Boolean
   aiExplanation          String
+  /// Örnek menülerin AI açıklaması; menüsüz eski programlarda boş
+  dietExplanation        String        @default("")
   aiProvider             String
   aiModel                String
   inputsSnapshot         Json
@@ -251,6 +253,7 @@ model Program {
 
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   workoutDays WorkoutDay[]
+  menuDays    MenuDay[]
 
   @@index([userId, status])
 }
@@ -281,6 +284,30 @@ model WorkoutExercise {
 
   workoutDay WorkoutDay @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
   exercise   Exercise   @relation(fields: [exerciseId], references: [id])
+}
+
+/// Programın örnek günlük menüsü. Besinleri AI seçer, porsiyonları kod hesaplar
+model MenuDay {
+  id        String     @id @default(cuid())
+  programId String
+  menuIndex Int
+  items     MenuItem[]
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, menuIndex])
+}
+
+model MenuItem {
+  id        String  @id @default(cuid())
+  menuDayId String
+  meal      Meal
+  foodId    String
+  servings  Decimal @db.Decimal(3, 1)
+  order     Int
+
+  menuDay MenuDay @relation(fields: [menuDayId], references: [id], onDelete: Cascade)
+  food    Food    @relation(fields: [foodId], references: [id])
 }
 
 /// Yapılan antrenman. Kilo ve yakım kayıt anında sabitlenir, sonraki tartılar geçmişi değiştirmez
@@ -425,6 +452,7 @@ model Food {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   mealEntries  MealEntry[]
+  menuItems    MenuItem[]
 
   @@index([category])
 }

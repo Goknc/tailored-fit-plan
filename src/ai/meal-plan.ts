@@ -1,0 +1,141 @@
+import { z } from "zod";
+import { MEALS } from "../domain/nutrition/meal-log";
+import {
+  MEAL_ITEM_LIMITS,
+  MEAL_KCAL_SHARE,
+  MENU_COUNT,
+  type Meal,
+  type PlanFood,
+} from "../domain/nutrition/meal-plan";
+import { AiResponseError } from "./workout-plan";
+import type { ChatMessage } from "./provider";
+
+export type MealPlanCandidate = PlanFood & { servingUnit: string };
+
+export type DietSummary = {
+  sex: string;
+  age: number;
+  goal: string;
+  dietPrefs: readonly string[];
+  targetKcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+};
+
+export type ValidatedMealPlan<T extends PlanFood = PlanFood> = {
+  explanation: string;
+  menus: Record<Meal, T[]>[];
+};
+
+/** Her aday besine kısa bir referans verir: f1, f2, ... */
+export function assignFoodRefs(foods: readonly PlanFood[]): Map<string, string> {
+  return new Map(foods.map((f, i) => [f.id, `f${i + 1}`]));
+}
+
+export function buildMealPlanMessages(
+  profile: DietSummary,
+  candidates: readonly MealPlanCandidate[],
+  refs: Map<string, string>,
+): ChatMessage[] {
+  const limits = MEALS.map(
+    (m) =>
+      `${m}: ${MEAL_ITEM_LIMITS[m].min}-${MEAL_ITEM_LIMITS[m].max} foods, about ${Math.round(MEAL_KCAL_SHARE[m] * 100)}% of daily calories`,
+  ).join("; ");
+
+  const system = [
+    "You are a dietitian planning sample daily menus from traditional Turkish foods.",
+    "Choose foods ONLY from the candidate list. Portion sizes are calculated later by code; you only choose foods.",
+    "Rules:",
+    "- Respond with a single JSON object and nothing else.",
+    `- Create exactly ${MENU_COUNT} different daily menus (menuIndex 1..${MENU_COUNT}). Vary the foods between menus.`,
+    `- Each menu has the meals BREAKFAST, LUNCH, DINNER, SNACK. ${limits}.`,
+    "- Use refs (e.g. \"f12\"). Never invent refs. No food twice in the same menu.",
+    "- Build realistic Turkish meals: breakfast foods for breakfast, a main dish with a side (e.g. soup, salad, bread, yogurt, rice) for lunch and dinner.",
+    "- The daily protein target matters: in every menu include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes) to reach it.",
+    "- Prefer foods whose per-serving calories make the daily target reachable with normal portions.",
+    "- Do not make exaggerated or absolute claims. Keep a modest, realistic tone.",
+    '- "explanation": 2-4 short, plain sentences in Turkish explaining how these menus fit the user\'s goal and preferences. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.',
+    'JSON shape: {"explanation": string, "menus": [{"menuIndex": number, "meals": {"BREAKFAST": [ref], "LUNCH": [ref], "DINNER": [ref], "SNACK": [ref]}}]}',
+  ].join("\n");
+
+  // ~200 besin: token sınırına takılmamak için kategori başlıkları altında kısa satırlar
+  const byCategory = Map.groupBy(candidates, (c) => c.category);
+  const user = [
+    `user: ${JSON.stringify(profile)}`,
+    "candidates per serving, as ref|name|kcal|protein g:",
+    ...[...byCategory].flatMap(([category, foods]) => [
+      `# ${category}`,
+      ...foods.map((c) => `${refs.get(c.id)}|${c.nameTr}|${c.kcal}|${Math.round(c.proteinG)}`),
+    ]),
+  ].join("\n");
+
+  return [
+    { role: "system", content: system },
+    { role: "user", content: user },
+  ];
+}
+
+const refList = z.array(z.string());
+
+const responseSchema = z.object({
+  explanation: z.string().min(20).max(1000),
+  menus: z.array(
+    z.object({
+      menuIndex: z.number().int(),
+      meals: z.object({ BREAKFAST: refList, LUNCH: refList, DINNER: refList, SNACK: refList }),
+    }),
+  ),
+});
+
+/**
+ * AI cevabını doğrular: geçerli JSON mu, her menü var mı, besinler aday listesinde mi,
+ * öğünlerdeki besin sayısı sınırlar içinde mi, bir menüde aynı besin tekrar ediyor mu?
+ */
+export function parseMealPlanResponse<T extends PlanFood>(
+  raw: string,
+  candidates: readonly T[],
+  refs: Map<string, string>,
+): ValidatedMealPlan<T> {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    throw new AiResponseError("Cevap geçerli JSON değil");
+  }
+
+  const parsed = responseSchema.safeParse(json);
+  if (!parsed.success) throw new AiResponseError(parsed.error.message);
+
+  const foodByRef = new Map(candidates.map((c) => [refs.get(c.id), c]));
+
+  const menus = Array.from({ length: MENU_COUNT }, (_, i) => {
+    const menuIndex = i + 1;
+    const aiMenu = parsed.data.menus.find((m) => m.menuIndex === menuIndex);
+    if (!aiMenu) throw new AiResponseError(`${menuIndex}. menü eksik`);
+
+    const seen = new Set<string>();
+    const meals = {} as Record<Meal, T[]>;
+    for (const meal of MEALS) {
+      const foods = aiMenu.meals[meal].map((ref) => {
+        const food = foodByRef.get(ref);
+        if (!food) throw new AiResponseError(`${menuIndex}. menüde geçersiz besin: ${ref}`);
+        if (seen.has(food.id)) {
+          throw new AiResponseError(`${menuIndex}. menüde tekrar eden besin: ${ref}`);
+        }
+        seen.add(food.id);
+        return food;
+      });
+      const { min, max } = MEAL_ITEM_LIMITS[meal];
+      if (foods.length < min || foods.length > max) {
+        throw new AiResponseError(
+          `${menuIndex}. menü ${meal}: ${foods.length} besin var, ${min}-${max} olmalı`,
+        );
+      }
+      meals[meal] = foods;
+    }
+    return meals;
+  });
+
+  return { explanation: parsed.data.explanation.trim(), menus };
+}

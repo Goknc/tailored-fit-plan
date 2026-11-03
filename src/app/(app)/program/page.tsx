@@ -16,6 +16,7 @@ import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
 import { SwapExercise } from "./swap-exercise";
 import { ExerciseDialog } from "./exercise-dialog";
+import { Menus } from "./menus";
 
 const t = tr.program;
 const n = t.nutrition;
@@ -60,6 +61,28 @@ export default async function ProgramPage() {
             exercises: {
               orderBy: { order: "asc" },
               include: { exercise: { select: { nameEn: true, nameTr: true } } },
+            },
+          },
+        },
+        menuDays: {
+          orderBy: { menuIndex: "asc" },
+          include: {
+            items: {
+              orderBy: { order: "asc" },
+              include: {
+                food: {
+                  select: {
+                    nameTr: true,
+                    servingUnit: true,
+                    servingGrams: true,
+                    kcal: true,
+                    proteinG: true,
+                    carbG: true,
+                    fatG: true,
+                    source: true,
+                  },
+                },
+              },
             },
           },
         },
@@ -152,6 +175,21 @@ export default async function ProgramPage() {
         )}
         <p className="whitespace-pre-line">{program.aiExplanation}</p>
       </section>
+
+      {program.menuDays.length > 0 ? (
+        <Menus
+          explanation={program.dietExplanation}
+          days={program.menuDays.map((d) => ({
+            ...d,
+            items: d.items.map((i) => ({ ...i, servings: Number(i.servings) })),
+          }))}
+        />
+      ) : (
+        <section aria-labelledby="menus-title" className="space-y-2">
+          <h2 id="menus-title" className="font-semibold">{t.menus.title}</h2>
+          <p className="text-sm text-neutral-600">{t.menus.none}</p>
+        </section>
+      )}
 
       <section aria-labelledby="training-title" className="space-y-3">
         <h2 id="training-title" className="font-semibold">
