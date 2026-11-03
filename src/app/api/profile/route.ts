@@ -18,7 +18,7 @@ export async function PUT(request: Request) {
 
   const userId = session.user.id;
   const [existing, lastWeight] = await Promise.all([
-    prisma.profile.findUnique({ where: { userId }, select: { id: true } }),
+    prisma.profile.findUnique({ where: { userId }, select: { activityLevel: true } }),
     prisma.weightEntry.findFirst({ where: { userId }, orderBy: { date: "desc" } }),
   ]);
   if (!existing) {
@@ -29,9 +29,14 @@ export async function PUT(request: Request) {
   const today = new Date(new Date().toISOString().slice(0, 10));
   // Kilo değişmediyse her kayıtta yeni tartı girişi oluşturma; değiştiyse bugünün tartısı olur
   const weightChanged = !lastWeight || Number(lastWeight.weightKg) !== d.weightKg;
+  // Kalori ayarı eski aktivite seviyesine göre gözlenen farkı düzeltiyordu; seviye değişince geçersiz
+  const resetAdjustment = existing.activityLevel !== d.activityLevel;
 
   await prisma.$transaction([
-    prisma.profile.update({ where: { userId }, data: toProfileData(d) }),
+    prisma.profile.update({
+      where: { userId },
+      data: { ...toProfileData(d), ...(resetAdjustment ? { kcalAdjustment: 0 } : {}) },
+    }),
     ...(weightChanged
       ? [
           prisma.weightEntry.upsert({

@@ -13,7 +13,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { shortDate, type DayPoint } from "@/domain/progress";
+import { formatDayMonth } from "@/domain/date";
+import type { DayPoint } from "@/domain/progress";
 import { tr } from "@/i18n/tr";
 
 const t = tr.progress.charts;
@@ -26,7 +27,7 @@ const margin = { top: 8, right: 8, left: 0, bottom: 0 };
 const tick = { fill: "var(--muted-foreground)", fontSize: 12 };
 const xAxis = {
   dataKey: "date",
-  tickFormatter: shortDate,
+  tickFormatter: formatDayMonth,
   tick,
   tickLine: false,
   axisLine: { stroke: "var(--border)" },
@@ -45,7 +46,7 @@ function dayTooltip(unit: string) {
     if (!active || !point?.payload) return null;
     return (
       <div className="rounded-lg border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-sm">
-        <p className="text-muted-foreground">{shortDate(point.payload.date)}</p>
+        <p className="text-muted-foreground">{formatDayMonth(point.payload.date)}</p>
         <p className="font-medium">
           {typeof point.value === "number" ? t.value(point.value, unit) : t.noEntry}
         </p>

@@ -4,10 +4,10 @@ import {
   buildDays,
   datesInRange,
   parseRange,
-  shortDate,
   summarize,
   type DayPoint,
 } from "../../src/domain/progress";
+import { formatDayMonth } from "../../src/domain/date";
 
 describe("parseRange", () => {
   it.each([
@@ -34,9 +34,10 @@ describe("datesInRange", () => {
   });
 });
 
-describe("shortDate", () => {
-  it("Türkçe kısa tarih", () => {
-    expect(shortDate("2026-10-31")).toBe("31 Eki");
+describe("formatDayMonth", () => {
+  it("ay adı kısaltılmadan yazılır", () => {
+    expect(formatDayMonth("2026-10-31")).toBe("31 Ekim");
+    expect(formatDayMonth("2026-11-02")).toBe("2 Kasım");
   });
 });
 

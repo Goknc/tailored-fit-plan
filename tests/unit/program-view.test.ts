@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatReps, formatSignedKg, programWeek } from "../../src/domain/training/program-view";
+import { formatReps, formatSignedKcal, formatSignedKg, programWeek } from "../../src/domain/training/program-view";
 
 describe("formatReps", () => {
   it("aralığı tire ile gösterir", () => {
@@ -33,5 +33,15 @@ describe("formatSignedKg", () => {
     [0, "0"],
   ])("%d → %s", (kg, expected) => {
     expect(formatSignedKg(kg)).toBe(expected);
+  });
+});
+
+describe("formatSignedKcal", () => {
+  it.each([
+    [-150, "-150"],
+    [100, "+100"],
+    [0, "0"],
+  ])("%s → %s", (kcal, expected) => {
+    expect(formatSignedKcal(kcal)).toBe(expected);
   });
 });

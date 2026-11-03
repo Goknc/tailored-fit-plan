@@ -140,6 +140,34 @@ describe("calculateNutritionPlan", () => {
     expect(plan.expectedWeeklyChangeKg).toBe(-0.35);
   });
 
+  describe("kalori ayarı", () => {
+    const input = {
+      sex: "MALE" as const,
+      age: 30,
+      heightCm: 180,
+      weightKg: 80,
+      activityLevel: "MODERATE" as const,
+      goal: "LOSE" as const,
+      pace: "SLOW" as const,
+    };
+
+    it("ayar hedefe eklenir, beklenen değişim ve TDEE değişmez", () => {
+      // TDEE 2759 (formül) − 200 → hedef 2319 − 200 = 2119
+      const plan = calculateNutritionPlan(input, -200);
+      expect(plan.targetKcal).toBe(2119);
+      expect(plan.tdee).toBe(2759);
+      expect(plan.expectedWeeklyChangeKg).toBe(-0.4);
+    });
+
+    it("ayarlı hedef alt sınırın altına inmez; beklenen değişim ayarlı harcamaya göre", () => {
+      // TDEE 2759 − 1100 = 1659 → ham hedef 1219 < 1500; beklenen (1500 − 1659) · 7 / 7700
+      const plan = calculateNutritionPlan(input, -1100);
+      expect(plan.targetKcal).toBe(1500);
+      expect(plan.clampedToFloor).toBe(true);
+      expect(plan.expectedWeeklyChangeKg).toBe(-0.14);
+    });
+  });
+
   it("koruma hedefinde hedef kalori TDEE'ye eşit", () => {
     const plan = calculateNutritionPlan({
       sex: "MALE",

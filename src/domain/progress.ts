@@ -8,17 +8,6 @@ export function parseRange(value: unknown): Range {
   return RANGES.find((r) => String(r) === value) ?? DEFAULT_RANGE;
 }
 
-const shortDateFormat = new Intl.DateTimeFormat("tr-TR", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-
-/** "2026-10-31" → "31 Eki" */
-export function shortDate(date: string): string {
-  return shortDateFormat.format(new Date(`${date}T00:00:00Z`));
-}
-
 /** Bugünle biten, eskiden yeniye gün listesi */
 export function datesInRange(today: string, days: number): string[] {
   return Array.from({ length: days }, (_, i) => addDays(today, i - days + 1));

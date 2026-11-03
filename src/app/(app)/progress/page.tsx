@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/session";
-import { todayIn } from "@/domain/date";
+import { formatDayMonth, todayIn } from "@/domain/date";
 import {
   DEFAULT_RANGE,
   RANGES,
   datesInRange,
   parseRange,
-  shortDate,
   summarize,
   type DayPoint,
 } from "@/domain/progress";
@@ -49,7 +48,7 @@ function DaysTable({ days }: { days: DayPoint[] }) {
         <tbody className="divide-y">
           {rows.toReversed().map((d) => (
             <tr key={d.date}>
-              <th scope="row" className="py-1 text-left font-normal">{shortDate(d.date)}</th>
+              <th scope="row" className="py-1 text-left font-normal">{formatDayMonth(d.date)}</th>
               <td className="py-1">{d.kcal ?? t.table.empty}</td>
               <td className="py-1">{d.burn ?? t.table.empty}</td>
               <td className="py-1">{d.weightKg ?? t.table.empty}</td>

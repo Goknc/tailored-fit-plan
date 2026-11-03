@@ -47,7 +47,7 @@ export async function generateProgram(userId: string) {
     goal: profile.goal,
     pace: profile.pace,
   };
-  const nutrition = calculateNutritionPlan(input);
+  const nutrition = calculateNutritionPlan(input, profile.kcalAdjustment);
   const { split, adjusted } = resolveSplit(
     profile.splitType,
     profile.daysPerWeek,
@@ -129,6 +129,7 @@ export async function generateProgram(userId: string) {
         startDate,
         endDate,
         ...nutrition,
+        kcalAdjustment: profile.kcalAdjustment,
         splitType: split,
         splitAdjusted: adjusted,
         aiExplanation: validPlan.explanation,

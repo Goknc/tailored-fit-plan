@@ -94,16 +94,20 @@ export function calculateMacros(
   };
 }
 
-/** Profil bilgilerinden tam beslenme planını hesaplar. Ara değerler yuvarlanmadan kullanılır. */
-export function calculateNutritionPlan(input: NutritionInput): NutritionPlan {
+/**
+ * Profil bilgilerinden tam beslenme planını hesaplar. Ara değerler yuvarlanmadan kullanılır.
+ * `kcalAdjustment`, önceki döngülerde gözlenen kilo değişimine göre harcama tahminini düzeltir.
+ */
+export function calculateNutritionPlan(input: NutritionInput, kcalAdjustment = 0): NutritionPlan {
   const bmr = calculateBmr(input);
   const tdee = calculateTdee(bmr, input.activityLevel);
+  const adjustedTdee = tdee + kcalAdjustment;
   const planned = plannedWeeklyChangeKg(input.goal, input.pace, input.weightKg);
-  const rawTarget = tdee + (planned * KCAL_PER_KG) / 7;
+  const rawTarget = adjustedTdee + (planned * KCAL_PER_KG) / 7;
   const { kcal, clamped } = applyCalorieFloor(rawTarget, input.sex);
 
   // Alt sınıra çekildiyse beklenen değişim de buna göre yeniden hesaplanır
-  const expected = ((kcal - tdee) * 7) / KCAL_PER_KG;
+  const expected = ((kcal - adjustedTdee) * 7) / KCAL_PER_KG;
 
   return {
     bmr: Math.round(bmr),

@@ -19,3 +19,8 @@ export function formatSignedKg(kg: number): string {
   if (kg === 0) return "0";
   return `${kg > 0 ? "+" : ""}${kg.toFixed(1)}`;
 }
+
+/** Kalori ayarını işaretli gösterir: "-150", "+100", "0" */
+export function formatSignedKcal(kcal: number): string {
+  return kcal > 0 ? `+${kcal}` : `${kcal}`;
+}

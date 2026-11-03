@@ -2,13 +2,17 @@ import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
+import { todayIn } from "@/domain/date";
 import {
   formatReps,
+  formatSignedKcal,
   formatSignedKg,
   PROGRAM_WEEKS,
   programWeek,
 } from "@/domain/training/program-view";
+import { getCycleReview } from "@/server/weight-cycle";
 import { tr } from "@/i18n/tr";
+import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
 import { SwapExercise } from "./swap-exercise";
 import { ExerciseDialog } from "./exercise-dialog";
@@ -43,7 +47,8 @@ function MacroStat({ label, grams }: { label: string; grams: number }) {
 export default async function ProgramPage() {
   const user = await requireOnboardedUser();
 
-  const [profile, program] = await Promise.all([
+  const today = todayIn();
+  const [profile, program, review] = await Promise.all([
     prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { sex: true } }),
     prisma.program.findFirst({
       where: { userId: user.id, status: "ACTIVE" },
@@ -60,6 +65,7 @@ export default async function ProgramPage() {
         },
       },
     }),
+    getCycleReview(user.id, today),
   ]);
   const floorKcal = MIN_KCAL[profile.sex];
 
@@ -78,7 +84,8 @@ export default async function ProgramPage() {
     );
   }
 
-  const week = programWeek(program.startDate, new Date());
+  const week = programWeek(program.startDate, new Date(`${today}T00:00:00Z`));
+  const cycleEnded = review?.programId === program.id && review.ended;
 
   return (
     <main className="mx-auto max-w-md space-y-6 p-6">
@@ -88,12 +95,26 @@ export default async function ProgramPage() {
           {t.week(week, PROGRAM_WEEKS)} ·{" "}
           {t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}
         </p>
-        <Link href="/settings" className="text-sm underline">
-          {t.editProfile}
-        </Link>
+        <div className="flex gap-4 text-sm">
+          <Link href="/settings" className="underline">
+            {t.editProfile}
+          </Link>
+          <Link href="/program/history" className="underline">
+            {t.historyLink}
+          </Link>
+        </div>
       </header>
 
       <DisclaimerBand />
+
+      {cycleEnded && review && (
+        <CycleReview
+          expectedWeeklyChangeKg={review.expectedWeeklyChangeKg}
+          observedWeeklyChangeKg={review.observedWeeklyChangeKg}
+          suggestion={review.suggestion}
+          reviewed={review.reviewed}
+        />
+      )}
 
       <section aria-labelledby="nutrition-title" className="space-y-3 rounded-xl border p-4">
         <h2 id="nutrition-title" className="font-semibold">{n.title}</h2>
@@ -108,6 +129,9 @@ export default async function ProgramPage() {
         <div className="space-y-1 text-sm text-neutral-600">
           <p>{n.weeklyChange(formatSignedKg(Number(program.expectedWeeklyChangeKg)))}</p>
           <p>{n.tdee(program.bmr, program.tdee)}</p>
+          {program.kcalAdjustment !== 0 && (
+            <p>{n.adjustment(formatSignedKcal(program.kcalAdjustment))}</p>
+          )}
           <p>
             {n.floor(floorKcal)}. {n.floorHint}
           </p>
@@ -159,7 +183,7 @@ export default async function ProgramPage() {
         ))}
       </section>
 
-      <GenerateProgramButton hasProgram />
+      {!cycleEnded && <GenerateProgramButton hasProgram />}
     </main>
   );
 }

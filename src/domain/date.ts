@@ -30,3 +30,14 @@ export function toDbDate(date: string): Date {
 export function fromDbDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+const dayMonthFormat = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** "2026-10-31" → "31 Ekim" */
+export function formatDayMonth(date: string): string {
+  return dayMonthFormat.format(new Date(`${date}T00:00:00Z`));
+}

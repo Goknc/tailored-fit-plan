@@ -32,3 +32,17 @@ export const FAT_MIN_SHARE = 0.25;
 export const PROTEIN_MAX_SHARE = 0.4;
 
 export const KCAL_PER_GRAM = { protein: 4, carb: 4, fat: 9 } as const;
+/** Döngü sonunda gerçek ve beklenen haftalık değişim farkı bunu aşarsa kalori ayarı önerilir (kg/hafta) */
+export const ADJUSTMENT_TOLERANCE_KG = 0.15;
+
+/** Önerilen kalori ayarı bu adıma yuvarlanır */
+export const ADJUSTMENT_STEP_KCAL = 50;
+
+/** Bir döngüde önerilebilecek en büyük ayar (kcal/gün) */
+export const MAX_CYCLE_ADJUSTMENT_KCAL = 250;
+
+/** Kabul edilen ayarların toplamı bu aralıkta kalır (kcal/gün) */
+export const MAX_TOTAL_ADJUSTMENT_KCAL = 500;
+
+/** Kilo eğilimi hesaplamak için tartıların yayılması gereken en kısa süre (gün) */
+export const MIN_TREND_SPAN_DAYS = 14;

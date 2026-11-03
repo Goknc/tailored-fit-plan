@@ -65,6 +65,26 @@ export const tr = {
     logLink: "Yemek günlüğü",
     workoutLink: "Antrenman kaydı",
     progressLink: "İlerlemem",
+    weighIn: {
+      title: "Haftalık tartı",
+      prompt: "Haftada bir, tercihen sabah aç karnına tartılman ilerlemeni daha doğru gösterir.",
+      label: "Bugünkü kilon (kg)",
+      save: "Kaydet",
+      saved: "Kaydedildi.",
+      done: (kg: string, date: string) => `Bu hafta tartıldın: ${kg} kg (${date})`,
+      edit: "Bugün tekrar tartıldıysan kilonu güncelle",
+      unusual: (previousKg: string, date: string, diffKg: string) =>
+        `Son tartın ${date} tarihinde ${previousKg} kg idi. Bu kadar kısa sürede ${diffKg} kg fark pek olası değil; yazarken bir hata olmuş olabilir mi?`,
+      confirm: "Evet, doğru",
+      fix: "Düzelteyim",
+      invalid: "Kilo 35–250 kg arasında olmalı, en fazla bir ondalık.",
+      error: "Kaydedilemedi. Lütfen tekrar dene.",
+    },
+    cycle: {
+      week: (week: number, total: number) => `Programının ${week}. haftası (${total} haftalık)`,
+      ended: "4 haftalık programın tamamlandı. Sonuçlarına bakıp yeni programını oluşturalım.",
+      endedLink: "Programıma git",
+    },
   },
   log: {
     title: "Yemek günlüğü",
@@ -246,6 +266,43 @@ export const tr = {
       unknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
     },
     week: (week: number, total: number) => `${week}. hafta / ${total}`,
+    historyLink: "Program geçmişi",
+    cycleEnd: {
+      title: "Döngü sonu değerlendirmesi",
+      expected: (kg: string) => `Beklenen haftalık değişim: ${kg} kg`,
+      observed: (kg: string) => `Tartılarına göre gerçekleşen: ${kg} kg/hafta`,
+      noData:
+        "Kalori ayarı önerebilmemiz için bu döngüde en az iki hafta arayla iki tartı gerekiyordu. Yeni programda haftalık tartıyı unutma.",
+      onTrack: "Kilo değişimin beklenene yakın; kalori hedefini değiştirmeye gerek yok.",
+      limited:
+        "Beklenenden farklı ilerledin, ancak hedefin güvenlik sınırında olduğu için daha fazla ayar önermiyoruz.",
+      suggestMore: (kcal: number) =>
+        `Beklenenden hızlı ilerledin. Yeni programda günlük hedefini ${kcal} kcal artırmanı öneriyoruz.`,
+      suggestLess: (kcal: number) =>
+        `Beklenenden yavaş ilerledin. Yeni programda günlük hedefini ${kcal} kcal azaltmanı öneriyoruz.`,
+      suggestNote:
+        "Tartı su ve sindirime göre günden güne oynar; öneri tahminidir. Hedef kalorin güvenlik alt sınırının altına hiçbir zaman inmez.",
+      accept: "Öneriyi uygula",
+      skip: "Hedefim aynı kalsın",
+      applied: (kcal: string) => `Kalori ayarı kaydedildi (${kcal} kcal). Şimdi yeni programını oluşturabilirsin.`,
+      kept: "Hedefin aynı kalacak. Şimdi yeni programını oluşturabilirsin.",
+      next: "Yeni 4 haftalık programını oluşturabilirsin.",
+      error: "İşlem yapılamadı. Lütfen sayfayı yenileyip tekrar dene.",
+    },
+    history: {
+      title: "Program geçmişi",
+      back: "Programıma dön",
+      empty: "Henüz bir programın yok.",
+      active: "Aktif",
+      archived: "Arşiv",
+      replacedEarly: "Erken değiştirildi",
+      target: (kcal: number) => `Hedef ${kcal} kcal`,
+      adjustment: (kcal: string) => `Kalori ayarı ${kcal} kcal`,
+      expected: (kg: string) => `Beklenen ${kg} kg/hafta`,
+      observed: (kg: string) => `Gerçekleşen ${kg} kg/hafta`,
+      weights: (start: string, end: string) => `${start} kg → ${end} kg`,
+      startWeight: (kg: string) => `Başlangıç ${kg} kg`,
+    },
     dateRange: (start: string, end: string) => `${start} – ${end}`,
     nutrition: {
       title: "Günlük hedefin",
@@ -260,6 +317,8 @@ export const tr = {
       clamped: (kcal: number) =>
         `Hesaplanan hedefin ${kcal} kcal'lik güvenlik alt sınırının altında kaldığı için hedefin bu sınıra yükseltildi. Bu yüzden kilo kaybın seçtiğin hızdan biraz yavaş olabilir.`,
       tdee: (bmr: number, tdee: number) => `Bazal metabolizma ${bmr} kcal · Günlük harcama ${tdee} kcal`,
+      adjustment: (kcal: string) =>
+        `Önceki döngülerdeki kilo değişimine göre günlük harcama tahminine ${kcal} kcal ayar uygulandı.`,
     },
     why: "Neden bu program?",
     splitAdjusted: (split: string) =>
