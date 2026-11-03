@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { SignOutButton } from "@/components/sign-out-button";
-import { buttonVariants } from "@/components/ui/button";
 import { formatDayMonth, fromDbDate, todayIn } from "@/domain/date";
 import { PROGRAM_WEEKS, programWeek } from "@/domain/training/program-view";
 import { needsWeighIn } from "@/domain/weight";
@@ -50,22 +48,6 @@ export default async function TodayPage() {
         last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
       />
 
-      <Link href="/log" className={buttonVariants()}>
-        {t.logLink}
-      </Link>
-      <Link href="/workout" className={buttonVariants()}>
-        {t.workoutLink}
-      </Link>
-      <Link href="/progress" className={buttonVariants({ variant: "outline" })}>
-        {t.progressLink}
-      </Link>
-      <Link href="/program" className={buttonVariants({ variant: "outline" })}>
-        {t.programLink}
-      </Link>
-      <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
-        {t.settingsLink}
-      </Link>
-      <SignOutButton />
     </main>
   );
 }

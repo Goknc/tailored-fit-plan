@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SignOutButton } from "@/components/sign-out-button";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { canChooseWeightLoss } from "@/domain/profile/bmi";
@@ -47,9 +47,6 @@ export default async function SettingsPage() {
   return (
     <main className="mx-auto max-w-md space-y-6 p-6">
       <header className="space-y-1">
-        <Link href="/today" className="text-sm text-neutral-600 underline">
-          {t.back}
-        </Link>
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <p className="text-sm text-neutral-600">{t.intro}</p>
       </header>
@@ -65,6 +62,7 @@ export default async function SettingsPage() {
           name: e.exercise.nameTr ?? e.exercise.nameEn,
         }))}
       />
+      <SignOutButton />
     </main>
   );
 }

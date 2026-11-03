@@ -89,9 +89,6 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
       <header className="space-y-2">
-        <Link href="/today" className="text-sm text-neutral-600 underline">
-          {tr.settings.back}
-        </Link>
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <DayNav basePath="/workout" date={date} today={today} />
       </header>

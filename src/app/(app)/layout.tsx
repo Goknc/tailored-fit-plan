@@ -1,4 +1,5 @@
 import { requireOnboardedUser } from "@/lib/session";
+import { AppNav } from "@/components/app-nav";
 
 export default async function AppLayout({
   children,
@@ -6,5 +7,11 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   await requireOnboardedUser();
-  return <>{children}</>;
+  return (
+    <>
+      {/* Alt menü sabit; içerik altında kalmasın */}
+      <div className="pb-20">{children}</div>
+      <AppNav />
+    </>
+  );
 }

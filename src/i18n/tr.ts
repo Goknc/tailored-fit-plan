@@ -57,14 +57,18 @@ export const tr = {
   landing: {
     tagline: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
   },
+  nav: {
+    label: "Ana menü",
+    today: "Bugün",
+    log: "Yemek",
+    workout: "Antrenman",
+    program: "Program",
+    progress: "İlerleme",
+    settings: "Profil",
+  },
   today: {
     title: "Bugün",
     greeting: (name: string) => `Merhaba ${name}, ana sayfa yakında burada.`,
-    programLink: "Programım",
-    settingsLink: "Profilim",
-    logLink: "Yemek günlüğü",
-    workoutLink: "Antrenman kaydı",
-    progressLink: "İlerlemem",
     weighIn: {
       title: "Haftalık tartı",
       prompt: "Haftada bir, tercihen sabah aç karnına tartılman ilerlemeni daha doğru gösterir.",
@@ -223,7 +227,6 @@ export const tr = {
   settings: {
     title: "Profilim",
     intro: "Bilgilerini güncelleyebilirsin. Değişiklikler bir sonraki oluşturacağın programda geçerli olur.",
-    back: "← Ana sayfa",
     sections: {
       body: "Vücut bilgisi",
       goal: "Hedef",

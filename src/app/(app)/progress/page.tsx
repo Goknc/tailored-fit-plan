@@ -71,9 +71,6 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
       <header className="space-y-2">
-        <Link href="/today" className="text-sm text-neutral-600 underline">
-          {tr.settings.back}
-        </Link>
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <nav aria-label={t.rangeLabel} className="flex gap-2">
           {RANGES.map((r) => (
