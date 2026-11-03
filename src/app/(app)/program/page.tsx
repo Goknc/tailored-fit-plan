@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
-import { todayIn } from "@/domain/date";
+import { APP_TIME_ZONE, todayIn } from "@/domain/date";
 import {
   formatReps,
   formatSignedKcal,
@@ -11,6 +11,7 @@ import {
   programWeek,
 } from "@/domain/training/program-view";
 import { getCycleReview } from "@/server/weight-cycle";
+import { nextGenerationAt } from "@/domain/program-limit";
 import { tr } from "@/i18n/tr";
 import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
@@ -26,6 +27,15 @@ const dateFormat = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
   timeZone: "UTC",
+});
+
+// Sunucunun değil, uygulamanın saat dilimi (Türkiye)
+const availableAtFormat = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: APP_TIME_ZONE,
 });
 
 function DisclaimerBand() {
@@ -109,6 +119,8 @@ export default async function ProgramPage() {
 
   const week = programWeek(program.startDate, new Date(`${today}T00:00:00Z`));
   const cycleEnded = review?.programId === program.id && review.ended;
+  // Arşivdekiler dahil en son oluşturulan program; aktif program her zaman en yenisi
+  const availableAt = nextGenerationAt(program.createdAt, new Date());
 
   return (
     <main className="mx-auto max-w-md space-y-6 p-6">
@@ -221,7 +233,14 @@ export default async function ProgramPage() {
         ))}
       </section>
 
-      {!cycleEnded && <GenerateProgramButton hasProgram />}
+      {!cycleEnded &&
+        (availableAt ? (
+          <p className="text-sm text-neutral-600">
+            {t.regenerateAvailableAt(availableAtFormat.format(availableAt))}
+          </p>
+        ) : (
+          <GenerateProgramButton hasProgram />
+        ))}
     </main>
   );
 }

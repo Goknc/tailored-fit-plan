@@ -376,11 +376,13 @@ export const tr = {
     empty: "Henüz bir programın yok. Bilgilerine göre kalori hedefini hesaplayıp haftalık antrenman programını hazırlayalım.",
     generate: "Programımı oluştur",
     regenerate: "Programı yeniden oluştur",
+    regenerateAvailableAt: (when: string) =>
+      `Programını son 24 saat içinde oluşturdun. Günde bir kez oluşturulabildiği için ${when} sonra yeniden oluşturabilirsin.`,
     regenerateConfirm:
       "Mevcut programın arşive alınacak ve yenisi oluşturulacak. Devam edilsin mi?",
     generating: "Programın hazırlanıyor, bu 1–2 dakika sürebilir...",
     errors: {
-      daily_limit: "Bugün için program oluşturma sınırına ulaştın. Yarın tekrar deneyebilirsin.",
+      daily_limit: "Günde bir kez program oluşturabilirsin. Yarın tekrar deneyebilirsin.",
       profile_incomplete: "Profilin eksik görünüyor. Lütfen önce profil bilgilerini tamamla.",
       weight_loss_blocked:
         "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",

@@ -9,8 +9,10 @@ import {
   WeightLossBlockedError,
 } from "@/server/generate-program";
 
-/** Kullanıcı başına 24 saatte en fazla bu kadar program üretilebilir (AI kotasını korur) */
-const DAILY_LIMIT = 5;
+import { nextGenerationAt } from "@/domain/program-limit";
+
+/** İki AI isteği ve kota beklemesiyle 20 sn – 2 dk sürebilir; Vercel'de erken kesilmesin */
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
@@ -23,10 +25,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "consent_required" }, { status: 403 });
   }
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const recent = await prisma.program.count({ where: { userId, createdAt: { gte: since } } });
-  if (recent >= DAILY_LIMIT) {
-    return NextResponse.json({ error: "daily_limit" }, { status: 429 });
+  const last = await prisma.program.findFirst({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  const availableAt = nextGenerationAt(last?.createdAt ?? null, new Date());
+  if (availableAt) {
+    return NextResponse.json(
+      { error: "daily_limit", availableAt: availableAt.toISOString() },
+      { status: 429 },
+    );
   }
 
   try {
