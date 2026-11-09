@@ -81,9 +81,9 @@ function WeightForm() {
         </Button>
       </div>
       <div aria-live="polite" className="text-sm">
-        {saved && <p className="text-neutral-600">{t.saved}</p>}
+        {saved && <p className="text-muted-foreground">{t.saved}</p>}
         {unusual && (
-          <div role="alert" className="space-y-2 rounded-lg bg-amber-50 p-3 text-amber-900">
+          <div role="alert" className="space-y-2 rounded-lg bg-amber-500/10 p-3 text-amber-900 dark:text-amber-200">
             <p>
               {t.unusual(
                 unusual.previous.weightKg.toFixed(1),
@@ -109,7 +109,7 @@ function WeightForm() {
             </div>
           </div>
         )}
-        {error && <p className="text-red-600">{error}</p>}
+        {error && <p className="text-destructive">{error}</p>}
       </div>
     </form>
   );
@@ -125,20 +125,21 @@ export function WeighInCard({
   last: { weightKg: string; date: string } | null;
 }) {
   return (
-    <section aria-labelledby="weigh-in-title" className="space-y-2 rounded-xl border p-4">
-      <h2 id="weigh-in-title" className="font-semibold">
+    <section aria-labelledby="weigh-in-title" className="space-y-3 rounded-2xl border bg-card p-5">
+      <h2 id="weigh-in-title" className="flex items-center gap-2.5 font-semibold">
+        <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
         {t.title}
       </h2>
       {due || !last ? (
         <>
-          <p className="text-sm text-neutral-600">{t.prompt}</p>
+          <p className="text-sm text-muted-foreground">{t.prompt}</p>
           <WeightForm />
         </>
       ) : (
         <>
           <p className="text-sm">{t.done(last.weightKg, last.date)}</p>
           <details>
-            <summary className="cursor-pointer text-sm text-neutral-600 underline">{t.edit}</summary>
+            <summary className="cursor-pointer text-sm text-muted-foreground underline">{t.edit}</summary>
             <div className="pt-2">
               <WeightForm />
             </div>

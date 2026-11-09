@@ -18,10 +18,10 @@ export default async function ConsentPage() {
     <main className="mx-auto max-w-md space-y-6 p-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-bold">{t.title}</h1>
-        <p className="text-sm text-neutral-600">{t.intro}</p>
+        <p className="text-sm text-muted-foreground">{t.intro}</p>
       </header>
       <ConsentForm />
-      <p className="text-sm text-neutral-600">{t.decline}</p>
+      <p className="text-sm text-muted-foreground">{t.decline}</p>
       <AccountData />
       <SignOutButton />
     </main>

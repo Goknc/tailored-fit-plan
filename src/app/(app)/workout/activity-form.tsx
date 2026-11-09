@@ -95,7 +95,7 @@ export function ActivityForm({
       </div>
 
       {weightKg !== null && durationValid && (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-muted-foreground">
           {t.activityPreview(estimateActivityKcal(ACTIVITIES[activity], weightKg, durationMin))}
         </p>
       )}
@@ -109,9 +109,9 @@ export function ActivityForm({
       >
         {t.addActivity}
       </Button>
-      {added && <p className="text-sm text-neutral-600">{t.activityAdded}</p>}
-      {error && <p className="text-sm text-red-600">{t.error}</p>}
-      <p className="text-xs text-neutral-600">{t.activityNote}</p>
+      {added && <p className="text-sm text-muted-foreground">{t.activityAdded}</p>}
+      {error && <p className="text-sm text-destructive">{t.error}</p>}
+      <p className="text-xs text-muted-foreground">{t.activityNote}</p>
     </div>
   );
 }

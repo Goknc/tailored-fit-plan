@@ -1,0 +1,44 @@
+import { prisma } from "@/lib/prisma";
+
+/** Aktif program; antrenman günleri (hareketlerle) ve örnek menüler (besinlerle) dahil */
+export async function getActiveProgram(userId: string) {
+  return prisma.program.findFirst({
+    where: { userId, status: "ACTIVE" },
+    orderBy: { createdAt: "desc" },
+    include: {
+      workoutDays: {
+        orderBy: { dayIndex: "asc" },
+        include: {
+          exercises: {
+            orderBy: { order: "asc" },
+            include: { exercise: { select: { nameEn: true, nameTr: true, primaryMuscles: true, images: true } } },
+          },
+        },
+      },
+      menuDays: {
+        orderBy: { menuIndex: "asc" },
+        include: {
+          items: {
+            orderBy: { order: "asc" },
+            include: {
+              food: {
+                select: {
+                  nameTr: true,
+                  servingUnit: true,
+                  servingGrams: true,
+                  kcal: true,
+                  proteinG: true,
+                  carbG: true,
+                  fatG: true,
+                  source: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+export type ActiveProgram = NonNullable<Awaited<ReturnType<typeof getActiveProgram>>>;

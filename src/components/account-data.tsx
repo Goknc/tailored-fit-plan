@@ -36,11 +36,11 @@ export function AccountData() {
   }
 
   return (
-    <section aria-labelledby="account-title" className="space-y-3 rounded-xl border p-4">
+    <section aria-labelledby="account-title" className="space-y-3 rounded-2xl border bg-card p-5">
       <h2 id="account-title" className="font-semibold">
         {t.title}
       </h2>
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-muted-foreground">
         {t.intro}{" "}
         <a href="/privacy" target="_blank" className="underline">
           {t.privacyLink}
@@ -52,9 +52,9 @@ export function AccountData() {
 
       <div className="space-y-2 border-t pt-3">
         <h3 className="text-sm font-medium">{t.deleteTitle}</h3>
-        <p className="text-sm text-neutral-600">{t.deleteWarning}</p>
+        <p className="text-sm text-muted-foreground">{t.deleteWarning}</p>
         {!open ? (
-          <Button variant="outline" className="text-red-700" onClick={() => setOpen(true)}>
+          <Button variant="outline" className="text-destructive" onClick={() => setOpen(true)}>
             {t.deleteOpen}
           </Button>
         ) : (
@@ -82,7 +82,7 @@ export function AccountData() {
                 {t.cancel}
               </Button>
             </div>
-            {error && <p className="text-sm text-red-600">{t.deleteError}</p>}
+            {error && <p className="text-sm text-destructive">{t.deleteError}</p>}
           </div>
         )}
       </div>

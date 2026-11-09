@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { ArrowLeftRight, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { tr } from "@/i18n/tr";
 
 const t = tr.program.swap;
 
-type Alternative = { id: string; name: string; equipment: string | null };
+type Alternative = { id: string; name: string; equipment: string | null; image: string | null };
 
 function equipmentLabel(equipment: string | null): string {
   const key = equipment ?? "body only";
@@ -63,18 +64,20 @@ export function SwapExercise({ workoutExerciseId }: { workoutExerciseId: string 
     <div>
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="sm"
         aria-expanded={open}
         onClick={() => void toggle()}
+        className="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
       >
+        {open ? <X aria-hidden /> : <ArrowLeftRight aria-hidden />}
         {open ? t.close : t.open}
       </Button>
 
       {open && (
-        <div className="mt-2 space-y-3 rounded-lg bg-neutral-100 p-3 dark:bg-neutral-800">
+        <div className="mt-3 space-y-3 rounded-lg border bg-muted/40 p-3">
           {!alternatives && !error && (
-            <p className="flex items-center gap-2 text-sm text-neutral-600">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden />
               {t.loading}
             </p>
@@ -82,19 +85,20 @@ export function SwapExercise({ workoutExerciseId }: { workoutExerciseId: string 
           {alternatives?.length === 0 && <p className="text-sm">{t.empty}</p>}
           {alternatives && alternatives.length > 0 && (
             <>
-              <p className="text-sm text-neutral-600">{t.intro}</p>
-              <ul className="space-y-1">
+              <p className="text-sm text-muted-foreground">{t.intro}</p>
+              <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
                 {alternatives.map((alt) => (
                   <li key={alt.id}>
                     <button
                       type="button"
                       disabled={savingId !== null}
                       onClick={() => void choose(alt.id)}
-                      className="flex w-full items-center justify-between gap-2 rounded-md border bg-background p-2 text-left text-sm hover:border-primary disabled:opacity-50"
+                      className="flex w-full items-center gap-3 rounded-lg border bg-background p-2 text-left text-sm transition-colors hover:border-primary disabled:opacity-50"
                     >
-                      <span>
+                      <ExerciseThumb image={alt.image} width={60} />
+                      <span className="min-w-0 flex-1">
                         <span className="block">{alt.name}</span>
-                        <span className="text-xs text-neutral-600">
+                        <span className="text-xs text-muted-foreground">
                           {equipmentLabel(alt.equipment)}
                         </span>
                       </span>
@@ -117,7 +121,7 @@ export function SwapExercise({ workoutExerciseId }: { workoutExerciseId: string 
             </>
           )}
           <div aria-live="polite">
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
         </div>
       )}

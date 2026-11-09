@@ -1,22 +1,28 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Activity, Clock, Dumbbell, Flame } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { todayIn } from "@/domain/date";
 import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import type { ActivityKey } from "@/domain/training/activity";
-import { formatReps } from "@/domain/training/program-view";
-import { DEFAULT_EXTRA_REPS } from "@/domain/training/workout-log";
+import { estimateDayMinutes, formatReps } from "@/domain/training/program-view";
+import { DEFAULT_EXTRA_REPS, splitKcalBySets } from "@/domain/training/workout-log";
 import { getWorkoutDay } from "@/server/workout-log";
 import { DayNav } from "@/components/day-nav";
+import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
 import { tr } from "@/i18n/tr";
 import { ActivityForm } from "./activity-form";
 import { DeleteLogButton } from "./delete-log-button";
-import { WorkoutForm } from "./workout-form";
+import { WorkoutDayCard } from "./workout-form";
+import { ExerciseMediaTrigger } from "../program/exercise-dialog";
 
 const t = tr.workout;
 const p = tr.program;
 
 type DayRef = { key: string; dayIndex: number };
+type WorkoutDayData = Awaited<ReturnType<typeof getWorkoutDay>>;
+type Log = WorkoutDayData["logs"][number];
+type ActivityRow = WorkoutDayData["activities"][number];
 
 function dayTitle(day: DayRef): string {
   return `${p.day(day.dayIndex)} · ${p.dayKeys[day.key] ?? day.key}`;
@@ -26,21 +32,16 @@ function sumKcal(rows: { kcalBurned: number }[]): number {
   return rows.reduce((sum, row) => sum + row.kcalBurned, 0);
 }
 
-function ActivityRows({
-  activities,
-}: {
-  activities: { id: string; activity: string; durationMin: number; kcalBurned: number }[];
-}) {
+function ActivityRows({ activities }: { activities: ActivityRow[] }) {
   if (activities.length === 0) return null;
   return (
-    <ul className="divide-y">
+    <ul className="divide-y rounded-xl border bg-background/40">
       {activities.map((a) => (
-        <li key={a.id} className="flex items-start justify-between gap-2 py-1">
-          <p className="text-xs text-neutral-600">
-            <span className="text-foreground">
-              {t.activities[a.activity as ActivityKey] ?? a.activity}
-            </span>{" "}
-            · {t.activitySummary(a.durationMin, a.kcalBurned)}
+        <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2">
+          <p className="flex items-center gap-2 text-sm">
+            <Activity className="size-4 text-amber-400" aria-hidden />
+            <span className="font-medium">{t.activities[a.activity as ActivityKey] ?? a.activity}</span>
+            <span className="text-muted-foreground">· {t.activitySummary(a.durationMin, a.kcalBurned)}</span>
           </p>
           <DeleteLogButton url={`/api/activities/${a.id}`} />
         </li>
@@ -50,10 +51,57 @@ function ActivityRows({
 }
 
 function doneLabel(e: { plannedSets: number; completedSets: number; reps: number | null }) {
-  const sets =
-    e.plannedSets === 0 ? t.setsDone(e.completedSets) : t.setsOf(e.completedSets, e.plannedSets);
+  const sets = e.plannedSets === 0 ? t.setsDone(e.completedSets) : t.setsOf(e.completedSets, e.plannedSets);
   const label = e.reps !== null && e.completedSets > 0 ? t.withReps(sets, e.reps) : sets;
   return e.plannedSets === 0 ? `${label} (${t.extraTag})` : label;
+}
+
+/** Kayıtlı günün özeti: süre/yakım, yapılan hareketler (hareket başına tahmini yakım) ve aktiviteler */
+function LoggedSummary({ log, activities }: { log: Log | undefined; activities: ActivityRow[] }) {
+  const parts = log ? splitKcalBySets(log.kcalBurned, log.exercises.map((e) => e.completedSets)) : [];
+  return (
+    <div className="space-y-3">
+      {log && (
+        <>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Clock className="size-4" aria-hidden />
+            {t.summary(log.durationMin, log.kcalBurned)}
+          </p>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {log.exercises.map((e, i) => e.completedSets > 0 && (
+              <li key={e.id} className="overflow-hidden rounded-xl border bg-background/40">
+                <ExerciseMediaTrigger
+                  exerciseId={e.exerciseId}
+                  name={e.exercise.nameTr ?? e.exercise.nameEn}
+                  image={e.exercise.images[0] ?? null}
+                />
+                <div className="space-y-0.5 p-3">
+                  <p className="text-sm font-semibold">{e.exercise.nameTr ?? e.exercise.nameEn}</p>
+                  <p className="text-xs text-muted-foreground">{doneLabel(e)}</p>
+                  {parts[i] > 0 && (
+                    <p className="text-xs font-medium text-primary tabular-nums">{t.exerciseKcal(parts[i])}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <ActivityRows activities={activities} />
+    </div>
+  );
+}
+
+function SectionTitle({ children, hint }: { children: React.ReactNode; hint?: string }) {
+  return (
+    <div>
+      <h2 className="flex items-center gap-2.5 font-semibold">
+        <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
+        {children}
+      </h2>
+      {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+    </div>
+  );
 }
 
 export default async function WorkoutPage({ searchParams }: PageProps<"/workout">) {
@@ -65,127 +113,119 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
 
   const { logs, activities, days, weightKg } = await getWorkoutDay(user.id, date);
   const totalKcal = sumKcal([...logs, ...activities]);
-
-  // Aynı programın günü: o güne ait antrenman ve aktiviteler tek grupta
-  const dayIds = new Set([
-    ...logs.map((l) => l.workoutDayId),
-    ...activities.flatMap((a) => a.workoutDayId ?? []),
-  ]);
-  const groups = [...dayIds]
-    .map((id) => {
-      const log = logs.find((l) => l.workoutDayId === id);
-      const dayActivities = activities.filter((a) => a.workoutDayId === id);
-      return {
-        id,
-        day: (log?.workoutDay ?? dayActivities[0].workoutDay) as DayRef,
-        log,
-        activities: dayActivities,
-        kcal: sumKcal([...(log ? [log] : []), ...dayActivities]),
-      };
-    })
-    .sort((a, b) => a.day.dayIndex - b.day.dayIndex);
   const looseActivities = activities.filter((a) => a.workoutDayId === null);
 
-  return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <DayNav basePath="/workout" date={date} today={today} />
-      </header>
+  const cards = (days ?? []).map((day) => {
+    const log = logs.find((l) => l.workoutDayId === day.id);
+    const dayActivities = activities.filter((a) => a.workoutDayId === day.id);
+    return { day, log, dayActivities, logged: Boolean(log) || dayActivities.length > 0 };
+  });
+  const loggedCards = cards.filter((c) => c.logged);
+  const plannedCards = cards.filter((c) => !c.logged);
 
-      {(logs.length > 0 || activities.length > 0) && (
-        <section aria-labelledby="logged-title" className="space-y-4 rounded-xl border p-4">
-          <h2 id="logged-title" className="font-semibold">
-            {t.logged} · {t.totalBurned(totalKcal)}
-          </h2>
-          {groups.map((group) => (
-            <article key={group.id} className="space-y-2 border-t pt-3">
-              <h3 className="text-sm font-semibold">
-                {dayTitle(group.day)} · {t.totalBurned(group.kcal)}
-              </h3>
-              {group.log && (
-                <div className="space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-neutral-600">
-                      {t.summary(group.log.durationMin, group.log.kcalBurned)}
-                    </p>
-                    <DeleteLogButton url={`/api/workouts/${group.log.id}`} />
-                  </div>
-                  <ul className="text-xs text-neutral-600">
-                    {group.log.exercises.map((e) => (
-                      <li key={e.id}>
-                        {e.exercise.nameTr ?? e.exercise.nameEn}: {doneLabel(e)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <ActivityRows activities={group.activities} />
-            </article>
-          ))}
-          {looseActivities.length > 0 && (
-            <article className="space-y-2 border-t pt-3">
-              <h3 className="text-sm font-semibold">{t.otherActivities}</h3>
-              <ActivityRows activities={looseActivities} />
-            </article>
-          )}
-          <p className="text-xs text-neutral-600">{t.estimateNote}</p>
-        </section>
-      )}
+  function renderCard({ day, log, dayActivities }: (typeof cards)[number]) {
+    const kcal = sumKcal([...(log ? [log] : []), ...dayActivities]);
+    return (
+      <WorkoutDayCard
+        key={day.id}
+        date={date}
+        workoutDayId={day.id}
+        dayKey={day.key}
+        dayIndex={day.dayIndex}
+        title={dayTitle(day)}
+        meta={
+          log || dayActivities.length > 0
+            ? `${t.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))} · ${t.totalBurned(kcal)}`
+            : t.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))
+        }
+        loggedDuration={log?.durationMin ?? null}
+        loggedExtras={
+          // Programda artık olmayan hareketler de (değiştirilenler) plan dışı olarak korunur
+          log?.exercises
+            .filter((e) => !day.exercises.some((we) => we.exerciseId === e.exerciseId))
+            .map((e) => ({
+              exerciseId: e.exerciseId,
+              name: e.exercise.nameTr ?? e.exercise.nameEn,
+              image: e.exercise.images[0] ?? null,
+              completedSets: e.completedSets,
+              reps: e.reps ?? DEFAULT_EXTRA_REPS,
+            })) ?? []
+        }
+        weightKg={weightKg}
+        exercises={day.exercises.map((we) => ({
+          id: we.id,
+          exerciseId: we.exerciseId,
+          name: we.exercise.nameTr ?? we.exercise.nameEn,
+          image: we.exercise.images[0] ?? null,
+          plannedSets: we.sets,
+          plannedReps: formatReps(we.repsMin, we.repsMax),
+          defaultReps: we.repsMin,
+          logged: log?.exercises.find((e) => e.exerciseId === we.exerciseId) ?? null,
+        }))}
+        summary={log || dayActivities.length > 0 ? <LoggedSummary log={log} activities={dayActivities} /> : undefined}
+        headerExtra={log ? <DeleteLogButton url={`/api/workouts/${log.id}`} /> : undefined}
+      />
+    );
+  }
+
+  return (
+    <main className="space-y-6">
+      <PageHeader title={t.title} />
+      <div className="rounded-2xl border bg-card px-2 py-1">
+        <DayNav basePath="/workout" date={date} today={today} />
+      </div>
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard icon={Flame} label={t.summaryBurn} value={`${totalKcal} kcal`} />
+        <StatCard icon={Dumbbell} label={t.summaryWorkouts} value={logs.length} />
+        <StatCard icon={Activity} label={t.summaryActivities} value={activities.length} />
+      </section>
 
       {days === null ? (
-        <Link href="/program" className="block text-sm underline">
-          {t.noProgram}
-        </Link>
+        <Panel>
+          <Link href="/program" className="text-sm underline">
+            {t.noProgram}
+          </Link>
+        </Panel>
       ) : (
-        days.map((day) => {
-          const log = logs.find((l) => l.workoutDayId === day.id);
-          return (
-            <section
-              key={day.id}
-              aria-labelledby={`day-${day.id}`}
-              className="space-y-2 rounded-xl border p-4"
-            >
-              <h2 id={`day-${day.id}`} className="font-semibold">
-                {dayTitle(day)}
-              </h2>
-              <WorkoutForm
-                date={date}
-                workoutDayId={day.id}
-                loggedDuration={log?.durationMin ?? null}
-                loggedExtras={
-                  // Programda artık olmayan hareketler de (değiştirilenler) plan dışı olarak korunur
-                  log?.exercises
-                    .filter((e) => !day.exercises.some((we) => we.exerciseId === e.exerciseId))
-                    .map((e) => ({
-                      exerciseId: e.exerciseId,
-                      name: e.exercise.nameTr ?? e.exercise.nameEn,
-                      completedSets: e.completedSets,
-                      reps: e.reps ?? DEFAULT_EXTRA_REPS,
-                    })) ?? []
-                }
-                weightKg={weightKg}
-                exercises={day.exercises.map((we) => ({
-                  id: we.id,
-                  exerciseId: we.exerciseId,
-                  name: we.exercise.nameTr ?? we.exercise.nameEn,
-                  plannedSets: we.sets,
-                  plannedReps: formatReps(we.repsMin, we.repsMax),
-                  defaultReps: we.repsMin,
-                  logged: log?.exercises.find((e) => e.exerciseId === we.exerciseId) ?? null,
-                }))}
-              />
+        <>
+          {loggedCards.length > 0 && (
+            <section className="space-y-3">
+              <SectionTitle>
+                {t.logged} · {t.totalBurned(sumKcal([...logs, ...activities.filter((a) => a.workoutDayId)]))}
+              </SectionTitle>
+              {loggedCards.map(renderCard)}
             </section>
-          );
-        })
+          )}
+          <section className="space-y-3">
+            <SectionTitle hint={plannedCards.length > 0 ? t.plannedHint : undefined}>{t.plannedTitle}</SectionTitle>
+            {plannedCards.length > 0 ? (
+              plannedCards.map(renderCard)
+            ) : (
+              <Panel>
+                <p className="text-sm text-muted-foreground">{t.allLogged}</p>
+              </Panel>
+            )}
+          </section>
+        </>
       )}
 
-      <details className="rounded-xl border p-4">
-        <summary className="cursor-pointer text-sm font-medium">{t.onlyActivity}</summary>
-        <div className="mt-3">
-          <ActivityForm date={date} workoutDayId={null} weightKg={weightKg} />
+      <Panel title={t.onlyActivityTitle} id="activity-title">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">{t.onlyActivityHint}</p>
+            <ActivityForm date={date} workoutDayId={null} weightKg={weightKg} />
+          </div>
+          {looseActivities.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">{t.otherActivities}</p>
+              <ActivityRows activities={looseActivities} />
+            </div>
+          )}
         </div>
-      </details>
+      </Panel>
+
+      <p className="text-xs text-muted-foreground">{t.estimateNote}</p>
     </main>
   );
 }

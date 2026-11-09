@@ -26,11 +26,11 @@ export function MealSection({
   const titleId = `meal-${meal}`;
 
   return (
-    <section aria-labelledby={titleId} className="space-y-2 rounded-xl border p-4">
+    <section aria-labelledby={titleId} className="space-y-2 rounded-2xl border bg-card p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 id={titleId} className="font-semibold">
           {t.meals[meal]}
-          {kcal > 0 && <span className="ml-2 text-sm font-normal text-neutral-600">{kcal} kcal</span>}
+          {kcal > 0 && <span className="ml-2 text-sm font-normal text-muted-foreground">{kcal} kcal</span>}
         </h2>
         <Button
           type="button"
@@ -58,7 +58,7 @@ export function MealSection({
           ))}
         </ul>
       ) : (
-        !adding && <p className="text-sm text-neutral-600">{t.empty}</p>
+        !adding && <p className="text-sm text-muted-foreground">{t.empty}</p>
       )}
     </section>
   );

@@ -19,12 +19,12 @@ export default async function ProgramHistoryPage() {
   const programs = await getProgramHistory(user.id);
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="max-w-4xl space-y-5">
       <header className="space-y-1">
-        <Link href="/program" className="text-sm text-neutral-600 underline">
+        <Link href="/program" className="text-sm text-muted-foreground underline">
           {t.back}
         </Link>
-        <h1 className="text-2xl font-bold">{t.title}</h1>
+        <h1 className="font-hero text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
       </header>
 
       {programs.length === 0 ? (
@@ -32,19 +32,19 @@ export default async function ProgramHistoryPage() {
       ) : (
         <ol className="space-y-3">
           {programs.map((p) => (
-            <li key={p.id} className="space-y-1 rounded-xl border p-4">
+            <li key={p.id} className="space-y-1 rounded-2xl border bg-card p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="font-medium">
                   {tr.program.dateRange(dateFormat.format(p.startDate), dateFormat.format(p.endDate))}
                 </h2>
-                <span className="shrink-0 text-xs text-neutral-600">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {p.status === "ACTIVE" ? t.active : p.replacedEarly ? t.replacedEarly : t.archived}
                 </span>
               </div>
               <p className="text-sm">
                 {t.target(p.targetKcal)} · {tr.enums.splitType[p.splitType]}
               </p>
-              <div className="space-y-0.5 text-sm text-neutral-600">
+              <div className="space-y-0.5 text-sm text-muted-foreground">
                 <p>{t.expected(formatSignedKg(p.expectedWeeklyChangeKg))}</p>
                 {p.observedWeeklyChangeKg !== null && (
                   <p>{t.observed(formatSignedKg(p.observedWeeklyChangeKg))}</p>

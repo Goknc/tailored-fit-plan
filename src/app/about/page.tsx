@@ -7,13 +7,13 @@ export default function AboutPage() {
   return (
     <main className="mx-auto max-w-md space-y-6 p-6">
       <header className="space-y-2">
-        <Link href="/" className="text-sm text-neutral-600 underline">
+        <Link href="/" className="text-sm text-muted-foreground underline">
           {tr.privacy.back}
         </Link>
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <p>{t.intro}</p>
       </header>
-      <p role="note" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+      <p role="note" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
         {tr.common.disclaimerBand}
       </p>
       {t.sections.map((section) => (

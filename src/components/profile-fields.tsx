@@ -38,7 +38,7 @@ function toOptions<T extends string>(
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="text-sm text-red-600">{message}</p>;
+  return <p className="text-sm text-destructive">{message}</p>;
 }
 
 function Field({

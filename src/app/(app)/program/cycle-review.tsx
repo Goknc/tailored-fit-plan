@@ -61,11 +61,11 @@ export function CycleReview({
   }
 
   return (
-    <section aria-labelledby="cycle-end-title" className="space-y-3 rounded-xl border border-amber-300 p-4">
+    <section aria-labelledby="cycle-end-title" className="space-y-3 rounded-2xl border border-amber-500/40 bg-card p-5">
       <h2 id="cycle-end-title" className="font-semibold">
         {t.title}
       </h2>
-      <div className="space-y-1 text-sm text-neutral-600">
+      <div className="space-y-1 text-sm text-muted-foreground">
         <p>{t.expected(formatSignedKg(expectedWeeklyChangeKg))}</p>
         {observedWeeklyChangeKg !== null && (
           <p>{t.observed(formatSignedKg(observedWeeklyChangeKg))}</p>
@@ -75,7 +75,7 @@ export function CycleReview({
       {!reviewed && !result && (
         <>
           <p>{suggestionText(suggestion)}</p>
-          {needsDecision && <p className="text-xs text-neutral-600">{t.suggestNote}</p>}
+          {needsDecision && <p className="text-xs text-muted-foreground">{t.suggestNote}</p>}
         </>
       )}
 
@@ -97,7 +97,7 @@ export function CycleReview({
           <GenerateProgramButton hasProgram={false} />
         </>
       )}
-      {error && <p className="text-sm text-red-600">{t.error}</p>}
+      {error && <p className="text-sm text-destructive">{t.error}</p>}
     </section>
   );
 }

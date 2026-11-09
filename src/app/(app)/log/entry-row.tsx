@@ -71,10 +71,10 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
           <p className="text-sm">
             {entry.food.name}
             {entry.food.estimated && (
-              <span className="ml-2 rounded bg-muted px-1 text-xs text-neutral-600">{t.estimated}</span>
+              <span className="ml-2 rounded bg-muted px-1 text-xs text-muted-foreground">{t.estimated}</span>
             )}
           </p>
-          <p className="text-xs text-neutral-600">
+          <p className="text-xs text-muted-foreground">
             {amountLabel(entry)} · {entry.nutrition.kcal} kcal
           </p>
         </div>
@@ -161,7 +161,7 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
               {t.delete}
             </Button>
           </div>
-          {error && <p className="text-sm text-red-600">{t.error}</p>}
+          {error && <p className="text-sm text-destructive">{t.error}</p>}
         </div>
       )}
     </li>

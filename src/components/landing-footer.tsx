@@ -13,7 +13,7 @@ const explore = [
 /** Ana sayfaya özel koyu footer (diğer sayfalarda SiteFooter kullanılır) */
 export function LandingFooter() {
   return (
-    <footer className="border-t border-white/10 bg-neutral-950 text-white">
+    <footer className="border-t border-white/10 text-white">
       <div className="mx-auto grid max-w-[120rem] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-8 lg:px-16 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
           <span className="font-script text-4xl">ShapeOnYou</span>

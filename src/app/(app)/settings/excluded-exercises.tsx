@@ -29,9 +29,9 @@ export function ExcludedExercises({ items }: { items: ExcludedItem[] }) {
   }
 
   return (
-    <section className="space-y-3 rounded-xl border p-4">
+    <section className="space-y-3 rounded-2xl border bg-card p-5">
       <h2 className="font-semibold">{t.title}</h2>
-      <p className="text-sm text-neutral-600">{items.length ? t.intro : t.empty}</p>
+      <p className="text-sm text-muted-foreground">{items.length ? t.intro : t.empty}</p>
       {items.length > 0 && (
         <ul className="space-y-2">
           {items.map((item) => (
@@ -51,7 +51,7 @@ export function ExcludedExercises({ items }: { items: ExcludedItem[] }) {
         </ul>
       )}
       <div aria-live="polite">
-        {error && <p className="text-sm text-red-600">{t.error}</p>}
+        {error && <p className="text-sm text-destructive">{t.error}</p>}
       </div>
     </section>
   );

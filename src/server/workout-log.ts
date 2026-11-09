@@ -41,7 +41,7 @@ export async function getWorkoutDay(userId: string, date: string) {
         workoutDay: { select: { key: true, dayIndex: true } },
         exercises: {
           orderBy: { order: "asc" },
-          include: { exercise: { select: { nameEn: true, nameTr: true } } },
+          include: { exercise: { select: { nameEn: true, nameTr: true, images: true } } },
         },
       },
     }),
@@ -59,7 +59,7 @@ export async function getWorkoutDay(userId: string, date: string) {
           include: {
             exercises: {
               orderBy: { order: "asc" },
-              include: { exercise: { select: { nameEn: true, nameTr: true } } },
+              include: { exercise: { select: { nameEn: true, nameTr: true, images: true } } },
             },
           },
         },
@@ -133,10 +133,10 @@ export async function searchExercises(query: string) {
     },
     orderBy: { nameEn: "asc" },
     take: EXERCISE_SEARCH_POOL,
-    select: { id: true, nameEn: true, nameTr: true },
+    select: { id: true, nameEn: true, nameTr: true, images: true },
   });
   return exercises
-    .map((e) => ({ id: e.id, name: e.nameTr ?? e.nameEn }))
+    .map((e) => ({ id: e.id, name: e.nameTr ?? e.nameEn, image: e.images[0] ?? null }))
     .sort((a, b) => a.name.length - b.name.length)
     .slice(0, EXERCISE_SEARCH_LIMIT);
 }

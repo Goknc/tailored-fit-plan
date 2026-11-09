@@ -9,6 +9,7 @@ const catalogSelect = {
   mechanic: true,
   equipment: true,
   primaryMuscles: true,
+  images: true,
 } as const;
 
 export class SwapNotFoundError extends Error {}
@@ -65,6 +66,7 @@ export async function getAlternatives(userId: string, workoutExerciseId: string)
     name: e.nameTr ?? e.nameEn,
     equipment: e.equipment,
     mechanic: e.mechanic,
+    image: e.images[0] ?? null,
   }));
 }
 

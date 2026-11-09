@@ -1,58 +1,86 @@
 import Link from "next/link";
+import { Activity, Flame, HeartPulse, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
-import { formatDayMonth, todayIn } from "@/domain/date";
-import {
-  DEFAULT_RANGE,
-  RANGES,
-  datesInRange,
-  parseRange,
-  summarize,
-  type DayPoint,
-} from "@/domain/progress";
+import { prisma } from "@/lib/prisma";
+import { formatDayMonth, fromDbDate, todayIn } from "@/domain/date";
+import { DEFAULT_RANGE, RANGES, datesInRange, parseRange, summarize, type DayPoint } from "@/domain/progress";
+import { calculateBmi } from "@/domain/profile/bmi";
+import { PROGRAM_WEEKS, formatSignedKg, programWeek } from "@/domain/training/program-view";
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
+import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
+import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { ProgressCharts } from "./progress-charts";
 
 const t = tr.progress;
+const k = tr.tracking;
+const WEIGHT_LOG_LIMIT = 12;
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+/** VKİ ölçeği: gösterilen aralık ve sınırlar (Dünya Sağlık Örgütü) */
+const BMI_MIN = 15;
+const BMI_MAX = 40;
+const BMI_BANDS = [
+  { key: "under", from: BMI_MIN, to: 18.5, color: "bg-sky-400" },
+  { key: "normal", from: 18.5, to: 25, color: "bg-emerald-400" },
+  { key: "over", from: 25, to: 30, color: "bg-amber-400" },
+  { key: "obese", from: 30, to: BMI_MAX, color: "bg-red-400" },
+] as const;
+
+function BmiStatus({ bmi }: { bmi: number }) {
+  const band = BMI_BANDS.find((b) => bmi < b.to) ?? BMI_BANDS[BMI_BANDS.length - 1];
+  const pos = ((Math.min(Math.max(bmi, BMI_MIN), BMI_MAX) - BMI_MIN) / (BMI_MAX - BMI_MIN)) * 100;
   return (
-    <div className="rounded-xl border p-3">
-      <p className="text-xs text-neutral-600">{label}</p>
-      <p className="font-bold">{value}</p>
-      {hint && <p className="text-xs text-neutral-600">{hint}</p>}
+    <div className="space-y-3">
+      <p className="text-center text-sm font-semibold text-primary">{k.bmiLevels[band.key]}</p>
+      <div className="relative pt-3">
+        <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+          {BMI_BANDS.map((b) => (
+            <div key={b.key} className={cn(b.color, "opacity-80")} style={{ width: `${((b.to - b.from) / (BMI_MAX - BMI_MIN)) * 100}%` }} />
+          ))}
+        </div>
+        <span
+          aria-hidden
+          className="absolute top-0 size-3.5 -translate-x-1/2 rounded-full border-2 border-card bg-foreground shadow"
+          style={{ left: `${pos}%`, top: "calc(0.75rem - 3px)" }}
+        />
+      </div>
+      <div className="flex justify-between text-[11px] text-muted-foreground">
+        {BMI_BANDS.map((b) => (
+          <span key={b.key}>{k.bmiLevels[b.key]}</span>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">{k.bmiNote}</p>
     </div>
   );
 }
 
 function DaysTable({ days }: { days: DayPoint[] }) {
-  const rows = days.filter(
-    (d) => d.kcal !== null || d.burn !== null || d.weightKg !== null || d.workouts > 0,
-  );
+  const rows = days.filter((d) => d.kcal !== null || d.burn !== null || d.weightKg !== null || d.workouts > 0);
   if (rows.length === 0) return null;
 
   return (
-    <details className="rounded-xl border p-4">
+    <details className="rounded-2xl border bg-card p-5">
       <summary className="cursor-pointer text-sm font-medium">{t.table.title}</summary>
-      <table className="mt-3 w-full text-right text-xs tabular-nums">
-        <thead className="text-neutral-600">
+      <table className="mt-3 w-full text-right text-sm tabular-nums">
+        <thead className="text-xs text-muted-foreground">
           <tr>
-            <th scope="col" className="py-1 text-left font-medium">{t.table.date}</th>
-            <th scope="col" className="py-1 font-medium">{t.table.kcal}</th>
-            <th scope="col" className="py-1 font-medium">{t.table.burn}</th>
-            <th scope="col" className="py-1 font-medium">{t.table.weight}</th>
-            <th scope="col" className="py-1 font-medium">{t.table.workouts}</th>
+            <th scope="col" className="py-2 text-left font-medium">{t.table.date}</th>
+            <th scope="col" className="py-2 font-medium">{t.table.kcal}</th>
+            <th scope="col" className="py-2 font-medium">{t.table.burn}</th>
+            <th scope="col" className="py-2 font-medium">{t.table.weight}</th>
+            <th scope="col" className="py-2 font-medium">{t.table.workouts}</th>
           </tr>
         </thead>
         <tbody className="divide-y">
           {rows.toReversed().map((d) => (
             <tr key={d.date}>
-              <th scope="row" className="py-1 text-left font-normal">{formatDayMonth(d.date)}</th>
-              <td className="py-1">{d.kcal ?? t.table.empty}</td>
-              <td className="py-1">{d.burn ?? t.table.empty}</td>
-              <td className="py-1">{d.weightKg ?? t.table.empty}</td>
-              <td className="py-1">{d.workouts || t.table.empty}</td>
+              <th scope="row" className="py-2 text-left font-normal">{formatDayMonth(d.date)}</th>
+              <td className="py-2">{d.kcal ?? t.table.empty}</td>
+              <td className="py-2">{d.burn ?? t.table.empty}</td>
+              <td className="py-2">{d.weightKg ?? t.table.empty}</td>
+              <td className="py-2">{d.workouts || t.table.empty}</td>
             </tr>
           ))}
         </tbody>
@@ -61,49 +89,168 @@ function DaysTable({ days }: { days: DayPoint[] }) {
   );
 }
 
-export default async function ProgressPage({ searchParams }: PageProps<"/progress">) {
+export default async function TrackingPage({ searchParams }: PageProps<"/progress">) {
   const user = await requireOnboardedUser();
+  const today = todayIn();
   const range = parseRange((await searchParams).range);
-  const { days, targetKcal } = await getProgress(user.id, datesInRange(todayIn(), range));
+
+  const [{ days, targetKcal }, profile, entries, program] = await Promise.all([
+    getProgress(user.id, datesInRange(today, range)),
+    prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { heightCm: true, goal: true } }),
+    prisma.weightEntry.findMany({
+      where: { userId: user.id },
+      orderBy: { date: "desc" },
+      take: WEIGHT_LOG_LIMIT + 1,
+      select: { date: true, weightKg: true },
+    }),
+    prisma.program.findFirst({
+      where: { userId: user.id, status: "ACTIVE" },
+      orderBy: { createdAt: "desc" },
+      select: { startDate: true, expectedWeeklyChangeKg: true },
+    }),
+  ]);
+
   const summary = summarize(days);
   const s = t.stats;
+  const log = entries.map((e) => ({ date: fromDbDate(e.date), weightKg: Number(e.weightKg) }));
+  const current = log[0] ?? null;
+  const bmi = current ? calculateBmi(current.weightKg, profile.heightCm) : null;
+  const rangeWeights = days.flatMap((d) => (d.weightKg === null ? [] : [{ date: d.date, weightKg: d.weightKg }]));
+  const week = program ? programWeek(program.startDate, new Date(`${today}T00:00:00Z`)) : null;
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <nav aria-label={t.rangeLabel} className="flex gap-2">
-          {RANGES.map((r) => (
-            <Link
-              key={r}
-              href={r === DEFAULT_RANGE ? "/progress" : `/progress?range=${r}`}
-              aria-current={r === range ? "page" : undefined}
-              className={buttonVariants({ size: "sm", variant: r === range ? "default" : "outline" })}
-            >
-              {t.range(r)}
-            </Link>
-          ))}
-        </nav>
-      </header>
+    <main className="space-y-6">
+      <PageHeader
+        title={k.title}
+        subtitle={k.subtitle}
+        actions={
+          <nav aria-label={t.rangeLabel} className="flex gap-2">
+            {RANGES.map((r) => (
+              <Link
+                key={r}
+                href={r === DEFAULT_RANGE ? "/progress" : `/progress?range=${r}`}
+                aria-current={r === range ? "page" : undefined}
+                className={buttonVariants({ variant: r === range ? "default" : "outline" })}
+              >
+                {t.range(r)}
+              </Link>
+            ))}
+          </nav>
+        }
+      />
 
-      <section className="grid grid-cols-2 gap-2">
-        <Stat
+      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          icon={Scale}
+          label={k.currentWeight}
+          value={current ? `${current.weightKg.toFixed(1)} kg` : s.none}
+          hint={summary.weightChange === null ? undefined : `${s.weightChangeValue(summary.weightChange)} · ${t.range(range)}`}
+        />
+        <StatCard icon={HeartPulse} label={k.bmi} value={bmi ? bmi.toFixed(1) : s.none} />
+        <StatCard
+          icon={Flame}
           label={s.avgKcal}
           value={summary.avgKcal === null ? s.none : s.avgKcalValue(summary.avgKcal)}
           hint={summary.avgKcal === null ? undefined : s.avgKcalHint(summary.loggedDays)}
         />
-        <Stat label={s.workouts} value={s.workoutsValue(summary.workouts)} />
-        <Stat label={s.burn} value={s.burnValue(summary.totalBurn)} />
-        <Stat
-          label={s.weightChange}
-          value={summary.weightChange === null ? s.none : s.weightChangeValue(summary.weightChange)}
-          hint={summary.weightChange === null ? undefined : s.weightChangeHint}
-        />
+        <StatCard icon={Activity} label={s.workouts} value={s.workoutsValue(summary.workouts)} hint={s.burnValue(summary.totalBurn)} />
       </section>
 
-      <ProgressCharts days={days} targetKcal={targetKcal} />
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Panel title={tr.progress.charts.weight} id="weight-trend" className="lg:col-span-2">
+          {rangeWeights.length > 0 ? (
+            <WeightTrendChart points={rangeWeights} height={280} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{t.charts.noWeight}</p>
+          )}
+        </Panel>
+        <div className="grid gap-5">
+          <Panel title={k.bmiStatus} id="bmi-status">
+            {bmi ? <BmiStatus bmi={bmi} /> : <p className="text-sm text-muted-foreground">{s.none}</p>}
+          </Panel>
+          <Panel title={k.cycle} id="cycle-progress">
+            {program && week ? (
+              <div className="space-y-3">
+                <p className="text-sm font-semibold">{k.cycleWeek(week, PROGRAM_WEEKS)}</p>
+                <div className="flex gap-1.5" aria-hidden>
+                  {Array.from({ length: PROGRAM_WEEKS }, (_, i) => (
+                    <div key={i} className={cn("h-2 flex-1 rounded-full", i < week ? "bg-primary" : "bg-muted")} />
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {k.expected(`${formatSignedKg(Number(program.expectedWeeklyChangeKg))} kg`)}
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{k.noProgram}</p>
+            )}
+          </Panel>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <ProgressCharts days={days} targetKcal={targetKcal} />
+      </div>
+
+      <Panel title={k.weightLog} id="weight-log">
+        {log.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{k.weightLogEmpty}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm tabular-nums">
+              <thead className="text-xs tracking-wider text-muted-foreground uppercase">
+                <tr className="border-b">
+                  <th scope="col" className="py-3 text-left font-medium">{k.col.date}</th>
+                  <th scope="col" className="py-3 text-right font-medium">{k.col.weight}</th>
+                  <th scope="col" className="py-3 text-right font-medium">{k.col.change}</th>
+                  <th scope="col" className="py-3 text-right font-medium">{k.col.bmi}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {log.slice(0, WEIGHT_LOG_LIMIT).map((row, i) => {
+                  const prev = log[i + 1];
+                  const change = prev ? Math.round((row.weightKg - prev.weightKg) * 10) / 10 : null;
+                  // Değişim hedef yönündeyse yeşil, tersiyse sarı; kilo korumada nötr
+                  const toward =
+                    change === null || change === 0 || profile.goal === "MAINTAIN"
+                      ? null
+                      : (change < 0) === (profile.goal === "LOSE");
+                  return (
+                    <tr key={row.date}>
+                      <th scope="row" className="py-3 text-left font-normal">{formatDayMonth(row.date)}</th>
+                      <td className="py-3 text-right font-semibold">{row.weightKg.toFixed(1)} kg</td>
+                      <td className="py-3 text-right">
+                        {change === null ? (
+                          <span className="text-muted-foreground">{k.first}</span>
+                        ) : (
+                          <span
+                            className={cn(
+                              "rounded-md px-1.5 py-0.5 text-xs font-medium",
+                              toward === null
+                                ? "bg-muted text-muted-foreground"
+                                : toward
+                                  ? "bg-emerald-500/15 text-emerald-400"
+                                  : "bg-amber-500/15 text-amber-400",
+                            )}
+                          >
+                            {formatSignedKg(change)} kg
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 text-right text-muted-foreground">
+                        {calculateBmi(row.weightKg, profile.heightCm).toFixed(1)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
       <DaysTable days={days} />
-      <p className="text-xs text-neutral-600">{tr.workout.estimateNote}</p>
+      <p className="text-xs text-muted-foreground">{tr.workout.estimateNote}</p>
     </main>
   );
 }

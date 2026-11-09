@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { tr } from "@/i18n/tr";
+import { dotsOnGreen } from "@/components/landing-styles";
 
 const t = tr.landing;
 
@@ -64,7 +65,7 @@ function Chip({ children }: { children: React.ReactNode }) {
 /** Banner'ın en altındaki rakamlar şeridi (ilk ekranın parçası) */
 export function Stats() {
   return (
-    <div className="relative z-10 border-t border-white/10 bg-black/75 backdrop-blur-sm">
+    <div className="relative z-10 border-t border-white/10 bg-black/85 backdrop-blur-sm">
       <dl className="mx-auto grid max-w-[120rem] grid-cols-2 gap-y-6 px-4 py-6 sm:px-8 lg:grid-cols-4 lg:px-16 lg:py-8">
         {t.stats.map((s) => (
           <div key={s.label} className="text-center">
@@ -84,12 +85,16 @@ export function Stats() {
   );
 }
 
-/** Yeşil bölümün üstünde ve altında siyaha yumuşak geçiş */
-function GreenFades({ bottomTo = "from-black" }: { bottomTo?: string }) {
+/**
+ * Yeşil bölümün üstünde ve altında siyaha uzun, yumuşak geçiş.
+ * Siyah katman maskeyle kademeli olarak eritilir.
+ */
+function GreenFades() {
+  const layer = "pointer-events-none absolute inset-x-0 h-56 bg-black lg:h-[26rem]";
   return (
     <>
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black to-transparent lg:h-40" />
-      <div aria-hidden className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t to-transparent lg:h-40 ${bottomTo}`} />
+      <div aria-hidden className={`${layer} top-0 [mask-image:linear-gradient(to_bottom,black_0%,rgb(0_0_0/0.85)_25%,rgb(0_0_0/0.5)_55%,rgb(0_0_0/0.2)_80%,transparent_100%)]`} />
+      <div aria-hidden className={`${layer} bottom-0 [mask-image:linear-gradient(to_top,black_0%,rgb(0_0_0/0.85)_25%,rgb(0_0_0/0.5)_55%,rgb(0_0_0/0.2)_80%,transparent_100%)]`} />
     </>
   );
 }
@@ -112,7 +117,7 @@ function ServiceItem({ icon: Icon, label }: { icon: LucideIcon; label: string })
 function Services() {
   const s = t.services;
   return (
-    <section id="hizmetler" className="bg-dots relative bg-[oklch(0.62_0.14_155)] px-4 py-32 text-black sm:px-8 lg:px-16 lg:py-44">
+    <section id="hizmetler" className={`${dotsOnGreen} relative bg-[oklch(0.62_0.14_155)] px-4 py-56 text-black sm:px-8 lg:px-16 lg:py-[26rem]`}>
       <GreenFades />
       <div className="relative mx-auto grid max-w-[120rem] items-center gap-14 lg:grid-cols-[1fr_auto_1fr]">
         <div className="text-center lg:order-2">
@@ -174,7 +179,7 @@ const nutritionIcons = [Calculator, UtensilsCrossed, Soup];
 
 function Nutrition() {
   return (
-    <section id="beslenme" className="scroll-mt-4 bg-gradient-to-b from-black via-neutral-900/60 to-black px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
+    <section id="beslenme" className="scroll-mt-4 bg-gradient-to-b from-transparent via-white/[0.025] to-transparent px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
       <div className="mx-auto grid max-w-[120rem] items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl sm:aspect-[4/3] lg:aspect-[4/5]">
           <Image
@@ -335,7 +340,7 @@ const trackingIcons = [UtensilsCrossed, Flame, LineChart, Scale];
 
 function Tracking() {
   return (
-    <section id="takip" className="scroll-mt-4 bg-gradient-to-b from-black via-neutral-900/60 to-black px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
+    <section id="takip" className="scroll-mt-4 bg-gradient-to-b from-transparent via-white/[0.025] to-transparent px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
       <div className="mx-auto max-w-[120rem]">
         <SectionHeading index="04" eyebrow={t.tracking.eyebrow} title={t.tracking.title} />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -393,8 +398,8 @@ function Trust() {
 
 function FinalCta() {
   return (
-    <section className="bg-dots relative overflow-hidden bg-[oklch(0.62_0.14_155)] px-4 py-32 text-center text-black sm:px-8 lg:px-16 lg:py-44">
-      <GreenFades bottomTo="from-neutral-950" />
+    <section className={`${dotsOnGreen} relative overflow-hidden bg-[oklch(0.62_0.14_155)] px-4 py-56 text-center text-black sm:px-8 lg:px-16 lg:py-[26rem]`}>
+      <GreenFades />
       <Dumbbell
         aria-hidden
         className="pointer-events-none absolute top-1/2 right-[8%] size-48 -translate-y-1/2 rotate-12 text-black/10 sm:size-72"

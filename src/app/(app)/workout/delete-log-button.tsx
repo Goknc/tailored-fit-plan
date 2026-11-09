@@ -29,7 +29,7 @@ export function DeleteLogButton({ url }: { url: string }) {
       <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void remove()}>
         {t.delete}
       </Button>
-      {error && <p className="text-sm text-red-600">{t.error}</p>}
+      {error && <p className="text-sm text-destructive">{t.error}</p>}
     </div>
   );
 }

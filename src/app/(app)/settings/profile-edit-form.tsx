@@ -20,7 +20,7 @@ const t = tr.settings;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 rounded-xl border p-4">
+    <section className="space-y-4 rounded-2xl border bg-card p-5">
       <h2 className="font-semibold">{title}</h2>
       {children}
     </section>
@@ -75,7 +75,7 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
 
       <div aria-live="polite" className="space-y-2 text-sm">
         {status === "saved" && (
-          <p className="rounded-lg bg-green-50 p-3 text-green-900">
+          <p className="rounded-lg bg-emerald-500/10 p-3 text-emerald-900 dark:text-emerald-200">
             {t.saved}{" "}
             <Link href="/program" className="underline">
               {t.goToProgram}

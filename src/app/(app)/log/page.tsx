@@ -29,7 +29,7 @@ function MacroRow({ label, eaten, target }: { label: string; eaten: number; targ
     <div className="space-y-1">
       <div className="flex justify-between text-xs">
         <span>{label}</span>
-        <span className="text-neutral-600">{t.totals.macro(Math.round(eaten), target)}</span>
+        <span className="text-muted-foreground">{t.totals.macro(Math.round(eaten), target)}</span>
       </div>
       <ProgressBar value={eaten} target={target} />
     </div>
@@ -57,26 +57,26 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const n = tr.program.nutrition;
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="max-w-4xl space-y-5">
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold">{t.title}</h1>
+        <h1 className="font-hero text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
         <DayNav basePath="/log" date={date} today={today} />
       </header>
 
-      <section aria-labelledby="totals-title" className="space-y-3 rounded-xl border p-4">
+      <section aria-labelledby="totals-title" className="space-y-3 rounded-2xl border bg-card p-5">
         <h2 id="totals-title" className="font-semibold">{t.totals.title}</h2>
         {program ? (
           <>
             <div className="space-y-1">
               <p className="text-lg font-bold">{t.totals.ofTarget(log.total.kcal, budget)}</p>
               <ProgressBar value={log.total.kcal} target={budget} />
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-muted-foreground">
                 {log.total.kcal <= budget
                   ? t.totals.remaining(budget - log.total.kcal)
                   : t.totals.over(log.total.kcal - budget)}
               </p>
               {activityKcal > 0 && (
-                <p className="text-xs text-neutral-600">{t.totals.activityBonus(activityKcal)}</p>
+                <p className="text-xs text-muted-foreground">{t.totals.activityBonus(activityKcal)}</p>
               )}
             </div>
             <MacroRow label={n.protein} eaten={log.total.proteinG} target={program.proteinG} />
@@ -99,7 +99,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         <MealSection key={m.meal} meal={m.meal} date={date} entries={m.entries} kcal={m.total.kcal} />
       ))}
 
-      {hasEstimated && <p className="text-xs text-neutral-600">{t.estimatedNote}</p>}
+      {hasEstimated && <p className="text-xs text-muted-foreground">{t.estimatedNote}</p>}
     </main>
   );
 }

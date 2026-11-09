@@ -46,13 +46,13 @@ export default async function SettingsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6">
+    <main className="max-w-4xl space-y-5">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <p className="text-sm text-neutral-600">{t.intro}</p>
+        <h1 className="font-hero text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
+        <p className="text-sm text-muted-foreground">{t.intro}</p>
       </header>
       {goalBlocked && (
-        <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <p role="alert" className="rounded-lg bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
           {t.goalBlocked}
         </p>
       )}

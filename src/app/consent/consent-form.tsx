@@ -69,7 +69,7 @@ export function ConsentForm() {
       <Button disabled={busy || !kvkk || !disclaimer || !crossBorder} onClick={() => void submit()}>
         {busy ? t.submitting : t.submit}
       </Button>
-      {error && <p className="text-sm text-red-600">{t.error}</p>}
+      {error && <p className="text-sm text-destructive">{t.error}</p>}
     </div>
   );
 }

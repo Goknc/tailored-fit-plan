@@ -48,27 +48,29 @@ function HeroLine({ line }: { line: string }) {
 export function LandingHero() {
   return (
     <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-black text-white">
-      {/* Sol / üst: kadın */}
+      {/* Sol / üst: erkek */}
       <div className="absolute inset-x-0 top-0 h-[58%] [clip-path:polygon(0_0,100%_0,100%_100%,0_72.4%)] md:inset-x-auto md:inset-y-0 md:left-0 md:h-auto md:w-[58%] md:[clip-path:polygon(0_0,72.4%_0,100%_100%,0_100%)]">
-        <Image
-          src="/hero/woman.jpg"
-          alt=""
-          fill
-          loading="eager"
-          sizes="(min-width: 768px) 58vw, 100vw"
-          className="object-cover object-[0%_30%] saturate-[0.8]"
-        />
-      </div>
-
-      {/* Sağ / alt: erkek */}
-      <div className="absolute inset-x-0 bottom-0 h-[58%] [clip-path:polygon(0_0,100%_27.6%,100%_100%,0_100%)] md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-[58%] md:[clip-path:polygon(0_0,100%_0,100%_100%,27.6%_100%)]">
         <Image
           src="/hero/man.jpg"
           alt=""
           fill
           loading="eager"
+          quality={90}
           sizes="(min-width: 768px) 58vw, 100vw"
-          className="object-cover object-[50%_40%] brightness-125 saturate-[0.8]"
+          className="object-cover object-[50%_35%] saturate-[0.8]"
+        />
+      </div>
+
+      {/* Sağ / alt: kadın */}
+      <div className="absolute inset-x-0 bottom-0 h-[58%] [clip-path:polygon(0_0,100%_27.6%,100%_100%,0_100%)] md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-[58%] md:[clip-path:polygon(0_0,100%_0,100%_100%,27.6%_100%)]">
+        <Image
+          src="/hero/woman.jpg"
+          alt=""
+          fill
+          loading="eager"
+          quality={90}
+          sizes="(min-width: 768px) 58vw, 100vw"
+          className="object-cover object-[68%_30%] saturate-[0.85]"
         />
       </div>
 

@@ -5,8 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -21,7 +19,6 @@ const t = tr.progress.charts;
 const n = tr.program.nutrition;
 
 const CHART_HEIGHT = 200;
-const WEIGHT_PADDING_KG = 1;
 
 const margin = { top: 8, right: 8, left: 0, bottom: 0 };
 const tick = { fill: "var(--muted-foreground)", fontSize: 12 };
@@ -70,13 +67,14 @@ function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="space-y-2 rounded-xl border p-4">
-      <h2 id={id} className="font-semibold">
+    <section aria-labelledby={id} className="space-y-3 rounded-2xl border bg-card p-5">
+      <h2 id={id} className="flex items-center gap-2.5 font-semibold">
+        <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
         {title}
       </h2>
-      {note && !empty && <p className="text-xs text-neutral-600">{note}</p>}
+      {note && !empty && <p className="text-xs text-muted-foreground">{note}</p>}
       {empty ? (
-        <p className="text-sm text-neutral-600">{empty}</p>
+        <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
         <div style={{ height: CHART_HEIGHT }}>{children}</div>
       )}
@@ -93,7 +91,6 @@ export function ProgressCharts({
 }) {
   const hasKcal = days.some((d) => d.kcal !== null);
   const hasBurn = days.some((d) => d.burn !== null);
-  const hasWeight = days.some((d) => d.weightKg !== null);
 
   return (
     <>
@@ -146,33 +143,6 @@ export function ProgressCharts({
         </ResponsiveContainer>
       </ChartCard>
 
-      <ChartCard id="weight-chart" title={t.weight} empty={hasWeight ? null : t.noWeight}>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={days} margin={margin}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis {...xAxis} />
-            <YAxis
-              {...yAxis}
-              domain={[
-                (min: number) => Math.floor(min - WEIGHT_PADDING_KG),
-                (max: number) => Math.ceil(max + WEIGHT_PADDING_KG),
-              ]}
-              allowDecimals={false}
-            />
-            <Tooltip content={dayTooltip("kg")} cursor={{ stroke: "var(--muted-foreground)" }} />
-            {/* Tartı seyrek girilir: aradaki günler atlanıp noktalar birleştirilir */}
-            <Line
-              dataKey="weightKg"
-              connectNulls
-              stroke="var(--chart-3)"
-              strokeWidth={2}
-              dot={{ r: 4, fill: "var(--chart-3)", stroke: "var(--background)", strokeWidth: 2 }}
-              activeDot={{ r: 5 }}
-              isAnimationActive={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </ChartCard>
     </>
   );
 }

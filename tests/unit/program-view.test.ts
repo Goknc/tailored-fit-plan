@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatReps, formatSignedKcal, formatSignedKg, programWeek } from "../../src/domain/training/program-view";
+import {
+  estimateDayMinutes,
+  formatReps,
+  formatSignedKcal,
+  formatSignedKg,
+  programWeek,
+  weekdayIndex,
+} from "../../src/domain/training/program-view";
 
 describe("formatReps", () => {
   it("aralığı tire ile gösterir", () => {
@@ -43,5 +50,23 @@ describe("formatSignedKcal", () => {
     [0, "0"],
   ])("%s → %s", (kcal, expected) => {
     expect(formatSignedKcal(kcal)).toBe(expected);
+  });
+});
+
+describe("estimateDayMinutes", () => {
+  it("her set için çalışma ve dinlenme süresini toplar", () => {
+    // 3 × (40 + 80) = 360 sn, 4 × (40 + 50) = 360 sn → 12 dk
+    expect(estimateDayMinutes([{ sets: 3, restSec: 80 }, { sets: 4, restSec: 50 }])).toBe(12);
+  });
+
+  it("hareket yoksa 0 döner", () => {
+    expect(estimateDayMinutes([])).toBe(0);
+  });
+});
+
+describe("weekdayIndex", () => {
+  it("Pazartesi 0, Pazar 6 döner", () => {
+    expect(weekdayIndex("2026-11-09")).toBe(0);
+    expect(weekdayIndex("2026-11-15")).toBe(6);
   });
 });

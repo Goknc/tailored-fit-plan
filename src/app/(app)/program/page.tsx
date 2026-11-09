@@ -4,20 +4,20 @@ import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
 import { APP_TIME_ZONE, todayIn } from "@/domain/date";
 import {
-  formatReps,
   formatSignedKcal,
   formatSignedKg,
   PROGRAM_WEEKS,
   programWeek,
 } from "@/domain/training/program-view";
 import { getCycleReview } from "@/server/weight-cycle";
+import { getActiveProgram } from "@/server/active-program";
+import { ArrowRight, Dumbbell, History, Salad, UserPen } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel } from "@/components/dashboard/ui";
 import { nextGenerationAt } from "@/domain/program-limit";
 import { tr } from "@/i18n/tr";
 import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
-import { SwapExercise } from "./swap-exercise";
-import { ExerciseDialog } from "./exercise-dialog";
-import { Menus } from "./menus";
 
 const t = tr.program;
 const n = t.nutrition;
@@ -38,81 +38,32 @@ const availableAtFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: APP_TIME_ZONE,
 });
 
-function DisclaimerBand() {
-  return (
-    <p role="note" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-      {tr.common.disclaimerBand}
-    </p>
-  );
-}
-
-function MacroStat({ label, grams }: { label: string; grams: number }) {
-  return (
-    <div className="rounded-lg bg-neutral-100 p-2 text-center">
-      <div className="text-xs text-neutral-600">{label}</div>
-      <div className="font-semibold">{n.grams(grams)}</div>
-    </div>
-  );
-}
-
 export default async function ProgramPage() {
   const user = await requireOnboardedUser();
 
   const today = todayIn();
   const [profile, program, review] = await Promise.all([
     prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { sex: true } }),
-    prisma.program.findFirst({
-      where: { userId: user.id, status: "ACTIVE" },
-      orderBy: { createdAt: "desc" },
-      include: {
-        workoutDays: {
-          orderBy: { dayIndex: "asc" },
-          include: {
-            exercises: {
-              orderBy: { order: "asc" },
-              include: { exercise: { select: { nameEn: true, nameTr: true } } },
-            },
-          },
-        },
-        menuDays: {
-          orderBy: { menuIndex: "asc" },
-          include: {
-            items: {
-              orderBy: { order: "asc" },
-              include: {
-                food: {
-                  select: {
-                    nameTr: true,
-                    servingUnit: true,
-                    servingGrams: true,
-                    kcal: true,
-                    proteinG: true,
-                    carbG: true,
-                    fatG: true,
-                    source: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    }),
+    getActiveProgram(user.id),
     getCycleReview(user.id, today),
   ]);
   const floorKcal = MIN_KCAL[profile.sex];
 
   if (!program) {
     return (
-      <main className="mx-auto max-w-md space-y-4 p-6">
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <DisclaimerBand />
-        <p>{t.empty}</p>
-        <p className="text-sm text-neutral-600">{n.floor(floorKcal)}</p>
-        <Link href="/settings" className="block text-sm underline">
-          {t.editProfile}
-        </Link>
-        <GenerateProgramButton hasProgram={false} />
+      <main className="space-y-6">
+        <PageHeader title={t.title} />
+        <DisclaimerNote />
+        <Panel>
+          <div className="space-y-3">
+            <p>{t.empty}</p>
+            <p className="text-sm text-muted-foreground">{n.floor(floorKcal)}</p>
+            <Link href="/settings" className="block text-sm underline">
+              {t.editProfile}
+            </Link>
+            <GenerateProgramButton hasProgram={false} />
+          </div>
+        </Panel>
       </main>
     );
   }
@@ -121,26 +72,41 @@ export default async function ProgramPage() {
   const cycleEnded = review?.programId === program.id && review.ended;
   // Arşivdekiler dahil en son oluşturulan program; aktif program her zaman en yenisi
   const availableAt = nextGenerationAt(program.createdAt, new Date());
+  const exerciseCount = program.workoutDays.reduce((sum, d) => sum + d.exercises.length, 0);
+
+  const shortcuts = [
+    {
+      href: "/program/diet",
+      Icon: Salad,
+      title: tr.nav.diet,
+      meta: tr.dietPlan.menusCount(program.menuDays.length),
+    },
+    {
+      href: "/program/training",
+      Icon: Dumbbell,
+      title: tr.nav.training,
+      meta: tr.trainingPlan.summary(tr.enums.splitType[program.splitType], exerciseCount),
+    },
+  ];
 
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <p className="text-sm text-neutral-600">
-          {t.week(week, PROGRAM_WEEKS)} ·{" "}
-          {t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}
-        </p>
-        <div className="flex gap-4 text-sm">
-          <Link href="/settings" className="underline">
-            {t.editProfile}
-          </Link>
-          <Link href="/program/history" className="underline">
-            {t.historyLink}
-          </Link>
-        </div>
-      </header>
+    <main className="space-y-6">
+      <PageHeader
+        title={t.title}
+        subtitle={`${t.week(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
+        actions={
+          <>
+            <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
+              <UserPen /> {t.editProfile}
+            </Link>
+            <Link href="/program/history" className={buttonVariants({ variant: "outline" })}>
+              <History /> {t.historyLink}
+            </Link>
+          </>
+        }
+      />
 
-      <DisclaimerBand />
+      <DisclaimerNote />
 
       {cycleEnded && review && (
         <CycleReview
@@ -151,93 +117,59 @@ export default async function ProgramPage() {
         />
       )}
 
-      <section aria-labelledby="nutrition-title" className="space-y-3 rounded-xl border p-4">
-        <h2 id="nutrition-title" className="font-semibold">{n.title}</h2>
-        <p className="text-3xl font-bold">
-          {program.targetKcal} <span className="text-base font-normal">{n.kcal}</span>
-        </p>
-        <div className="grid grid-cols-3 gap-2">
-          <MacroStat label={n.protein} grams={program.proteinG} />
-          <MacroStat label={n.carb} grams={program.carbG} />
-          <MacroStat label={n.fat} grams={program.fatG} />
-        </div>
-        <div className="space-y-1 text-sm text-neutral-600">
-          <p>{n.weeklyChange(formatSignedKg(Number(program.expectedWeeklyChangeKg)))}</p>
-          <p>{n.tdee(program.bmr, program.tdee)}</p>
-          {program.kcalAdjustment !== 0 && (
-            <p>{n.adjustment(formatSignedKcal(program.kcalAdjustment))}</p>
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Panel title={n.title} id="nutrition-title" className="lg:col-span-2">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+            <KcalRing value={program.targetKcal} size={132} label={tr.dietPlan.kcalPerDay} />
+            <div className="min-w-0 flex-1 space-y-4">
+              <MacroBar proteinG={program.proteinG} carbG={program.carbG} fatG={program.fatG} />
+              <div className="space-y-1 text-sm text-muted-foreground">
+                <p>{n.weeklyChange(formatSignedKg(Number(program.expectedWeeklyChangeKg)))}</p>
+                <p>{n.tdee(program.bmr, program.tdee)}</p>
+                {program.kcalAdjustment !== 0 && <p>{n.adjustment(formatSignedKcal(program.kcalAdjustment))}</p>}
+                <p>
+                  {n.floor(floorKcal)}. {n.floorHint}
+                </p>
+              </div>
+            </div>
+          </div>
+          {program.clampedToFloor && (
+            <p role="alert" className="mt-4 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+              {n.clamped(floorKcal)}
+            </p>
           )}
-          <p>
-            {n.floor(floorKcal)}. {n.floorHint}
-          </p>
+        </Panel>
+
+        <div className="grid gap-5">
+          {shortcuts.map(({ href, Icon, title, meta }) => (
+            <Link
+              key={href}
+              href={href}
+              className="group flex items-center gap-4 rounded-2xl border bg-card p-5 transition-colors hover:border-primary/40"
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{title}</span>
+                <span className="block text-sm text-muted-foreground">{meta}</span>
+              </span>
+              <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
+            </Link>
+          ))}
         </div>
-        {program.clampedToFloor && (
-          <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-            {n.clamped(floorKcal)}
-          </p>
-        )}
-      </section>
+      </div>
 
-      <section aria-labelledby="why-title" className="space-y-2">
-        <h2 id="why-title" className="font-semibold">{t.why}</h2>
+      <Panel title={t.why} id="why-title">
         {program.splitAdjusted && (
-          <p className="text-sm text-neutral-600">
-            {t.splitAdjusted(tr.enums.splitType[program.splitType])}
-          </p>
+          <p className="mb-2 text-sm text-muted-foreground">{t.splitAdjusted(tr.enums.splitType[program.splitType])}</p>
         )}
-        <p className="whitespace-pre-line">{program.aiExplanation}</p>
-      </section>
-
-      {program.menuDays.length > 0 ? (
-        <Menus
-          explanation={program.dietExplanation}
-          days={program.menuDays.map((d) => ({
-            ...d,
-            items: d.items.map((i) => ({ ...i, servings: Number(i.servings) })),
-          }))}
-        />
-      ) : (
-        <section aria-labelledby="menus-title" className="space-y-2">
-          <h2 id="menus-title" className="font-semibold">{t.menus.title}</h2>
-          <p className="text-sm text-neutral-600">{t.menus.none}</p>
-        </section>
-      )}
-
-      <section aria-labelledby="training-title" className="space-y-3">
-        <h2 id="training-title" className="font-semibold">
-          {t.training} · {tr.enums.splitType[program.splitType]}
-        </h2>
-        {program.workoutDays.map((day) => (
-          <article key={day.id} className="rounded-xl border p-4">
-            <h3 className="mb-2 font-medium">
-              {t.day(day.dayIndex)} · {t.dayKeys[day.key] ?? day.key}
-            </h3>
-            <ol className="space-y-2">
-              {day.exercises.map((we) => (
-                <li key={we.id}>
-                  <div className="flex flex-col">
-                    <ExerciseDialog
-                      exerciseId={we.exerciseId}
-                      name={we.exercise.nameTr ?? we.exercise.nameEn}
-                    />
-                    <span className="text-sm text-neutral-600">
-                      {t.setsReps(we.sets, formatReps(we.repsMin, we.repsMax))} ·{" "}
-                      {t.rest(we.restSec)}
-                    </span>
-                  </div>
-                  <SwapExercise key={we.exerciseId} workoutExerciseId={we.id} />
-                </li>
-              ))}
-            </ol>
-          </article>
-        ))}
-      </section>
+        <p className="text-sm leading-relaxed whitespace-pre-line">{program.aiExplanation}</p>
+      </Panel>
 
       {!cycleEnded &&
         (availableAt ? (
-          <p className="text-sm text-neutral-600">
-            {t.regenerateAvailableAt(availableAtFormat.format(availableAt))}
-          </p>
+          <p className="text-sm text-muted-foreground">{t.regenerateAvailableAt(availableAtFormat.format(availableAt))}</p>
         ) : (
           <GenerateProgramButton hasProgram />
         ))}

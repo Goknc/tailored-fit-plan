@@ -67,12 +67,12 @@ export function AddExercise({
 
       <div aria-live="polite">
         {trimmed && results === null && !error && (
-          <p className="flex items-center gap-2 text-sm text-neutral-600">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden /> {t.searching}
           </p>
         )}
-        {shown?.length === 0 && <p className="text-sm text-neutral-600">{t.noResults}</p>}
-        {error && <p className="text-sm text-red-600">{t.error}</p>}
+        {shown?.length === 0 && <p className="text-sm text-muted-foreground">{t.noResults}</p>}
+        {error && <p className="text-sm text-destructive">{t.error}</p>}
       </div>
 
       {shown && shown.length > 0 && (

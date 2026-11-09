@@ -24,3 +24,17 @@ export function formatSignedKg(kg: number): string {
 export function formatSignedKcal(kcal: number): string {
   return kcal > 0 ? `+${kcal}` : `${kcal}`;
 }
+
+/** Set başına ortalama çalışma süresi (saniye); dinlenme hareketin kendi süresiyle eklenir */
+export const WORK_SEC_PER_SET = 40;
+
+/** Bir antrenman gününün yaklaşık süresi (dakika): her set için çalışma + dinlenme */
+export function estimateDayMinutes(exercises: readonly { sets: number; restSec: number }[]): number {
+  const seconds = exercises.reduce((sum, e) => sum + e.sets * (WORK_SEC_PER_SET + e.restSec), 0);
+  return Math.round(seconds / 60);
+}
+
+/** Haftanın kaçıncı günü (Pazartesi 0 … Pazar 6); tarih "YYYY-MM-DD" */
+export function weekdayIndex(date: string): number {
+  return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+}

@@ -1,16 +1,17 @@
 import { requireOnboardedUser } from "@/lib/session";
-import { AppNav } from "@/components/app-nav";
+import { AppSidebar } from "@/components/dashboard/app-sidebar";
 
+/** Giriş yapmış kullanıcının paneli: koyu tema, solda menü, geniş içerik alanı */
 export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireOnboardedUser();
+  const user = await requireOnboardedUser();
   return (
-    <>
-      <AppNav />
-      {children}
-    </>
+    <div className="dark min-h-svh bg-background text-foreground lg:pl-64">
+      <AppSidebar user={{ name: user.name, email: user.email }} />
+      <div className="mx-auto w-full max-w-[110rem] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</div>
+    </div>
   );
 }

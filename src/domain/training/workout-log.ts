@@ -100,3 +100,24 @@ export function appendExtras(
   }
   return merged;
 }
+
+/**
+ * Antrenmanın toplam tahmini yakımını hareketlere yapılan set sayısıyla orantılı dağıtır.
+ * Yuvarlama artıkları en büyük kesirlilere verilir; parçaların toplamı her zaman toplama eşittir.
+ */
+export function splitKcalBySets(totalKcal: number, sets: readonly number[]): number[] {
+  const totalSets = sets.reduce((sum, n) => sum + Math.max(0, n), 0);
+  if (totalSets === 0 || totalKcal <= 0) return sets.map(() => 0);
+  const exact = sets.map((n) => (Math.max(0, n) / totalSets) * totalKcal);
+  const parts = exact.map(Math.floor);
+  let rest = Math.round(totalKcal) - parts.reduce((sum, n) => sum + n, 0);
+  const byRemainder = exact
+    .map((value, i) => ({ i, remainder: value - Math.floor(value) }))
+    .sort((a, b) => b.remainder - a.remainder);
+  for (const { i } of byRemainder) {
+    if (rest <= 0) break;
+    parts[i] += 1;
+    rest -= 1;
+  }
+  return parts;
+}

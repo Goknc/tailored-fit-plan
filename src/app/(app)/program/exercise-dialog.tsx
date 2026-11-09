@@ -1,17 +1,32 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
+import { cn } from "@/lib/utils";
 import { youtubeEmbedUrl } from "@/domain/training/exercise-media";
 import type { ExerciseDetail } from "@/server/exercise-detail";
 import { tr } from "@/i18n/tr";
 
 const t = tr.program.exercise;
 
-/** Hareket adı; tıklayınca video, görseller ve anlatımla bir pencere açar. */
-export function ExerciseDialog({ exerciseId, name }: { exerciseId: string; name: string }) {
+/**
+ * Tıklayınca video, görseller ve anlatımla bir pencere açar.
+ * Varsayılan tetikleyici hareket adıdır; `trigger` ile başka içerik (ör. görsel) verilebilir.
+ */
+export function ExerciseDialog({
+  exerciseId,
+  name,
+  trigger,
+  triggerClassName,
+}: {
+  exerciseId: string;
+  name: string;
+  trigger?: ReactNode;
+  triggerClassName?: string;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [detail, setDetail] = useState<ExerciseDetail | null>(null);
   const [error, setError] = useState(false);
@@ -35,9 +50,10 @@ export function ExerciseDialog({ exerciseId, name }: { exerciseId: string; name:
       <button
         type="button"
         onClick={() => void show()}
-        className="text-left underline decoration-dotted underline-offset-4 hover:decoration-solid"
+        aria-label={trigger ? t.videoTitle(name) : undefined}
+        className={triggerClassName ?? "text-left underline decoration-dotted underline-offset-4 hover:decoration-solid"}
       >
-        {name}
+        {trigger ?? name}
       </button>
 
       <dialog
@@ -45,18 +61,18 @@ export function ExerciseDialog({ exerciseId, name }: { exerciseId: string; name:
         onClose={() => setOpen(false)}
         // Pencere dışına (arka plana) tıklayınca kapanır
         onClick={(e) => e.target === dialogRef.current && dialogRef.current.close()}
-        className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-background p-0 text-foreground backdrop:bg-black/60"
+        className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
         aria-labelledby={`exercise-${exerciseId}-title`}
       >
-        <div className="space-y-4 p-4">
+        <div className="max-h-[85svh] space-y-4 overflow-y-auto p-5">
           <div className="flex items-start justify-between gap-2">
-            <h2 id={`exercise-${exerciseId}-title`} className="text-lg font-semibold">
+            <h2 id={`exercise-${exerciseId}-title`} className="font-hero text-xl font-semibold">
               {name}
             </h2>
             <Button
               type="button"
-              variant="ghost"
-              size="icon-sm"
+              variant="outline"
+              size="icon"
               aria-label={t.close}
               onClick={() => dialogRef.current?.close()}
             >
@@ -65,12 +81,12 @@ export function ExerciseDialog({ exerciseId, name }: { exerciseId: string; name:
           </div>
 
           {!detail && !error && (
-            <p className="flex items-center gap-2 text-sm text-neutral-600">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden />
               {t.loading}
             </p>
           )}
-          {error && <p className="text-sm text-red-600">{t.loadError}</p>}
+          {error && <p className="text-sm text-destructive">{t.loadError}</p>}
 
           {detail && (
             <>
@@ -118,7 +134,7 @@ export function ExerciseDialog({ exerciseId, name }: { exerciseId: string; name:
                       <li key={i}>{step}</li>
                     ))}
                   </ol>
-                  <p className="text-xs text-neutral-600">{t.instructionsNote}</p>
+                  <p className="text-xs text-muted-foreground">{t.instructionsNote}</p>
                 </div>
               )}
             </>
@@ -126,5 +142,36 @@ export function ExerciseDialog({ exerciseId, name }: { exerciseId: string; name:
         </div>
       </dialog>
     </>
+  );
+}
+
+/** Hareketin üst görseli; üzerinde video rozeti, tıklayınca hareket penceresi açılır */
+export function ExerciseMediaTrigger({
+  exerciseId,
+  name,
+  image,
+  className,
+}: {
+  exerciseId: string;
+  name: string;
+  image: string | null;
+  className?: string;
+}) {
+  return (
+    <ExerciseDialog
+      exerciseId={exerciseId}
+      name={name}
+      triggerClassName={cn("group relative block w-full cursor-pointer text-left", className)}
+      trigger={
+        <>
+          <ExerciseThumb image={image} />
+          <span aria-hidden className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-1 text-xs font-medium text-white">
+            <Play className="size-3 fill-current" aria-hidden />
+            {t.watch}
+          </span>
+        </>
+      }
+    />
   );
 }

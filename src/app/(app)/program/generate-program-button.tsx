@@ -59,9 +59,9 @@ export function GenerateProgramButton({ hasProgram }: { hasProgram: boolean }) {
         {hasProgram ? t.regenerate : t.generate}
       </Button>
       <div aria-live="polite" className="text-sm">
-        {pending && <p className="text-neutral-600">{t.generating}</p>}
+        {pending && <p className="text-muted-foreground">{t.generating}</p>}
         {error && (
-          <p className="text-red-600">
+          <p className="text-destructive">
             {error.message}
             {error.fixInProfile && (
               <>

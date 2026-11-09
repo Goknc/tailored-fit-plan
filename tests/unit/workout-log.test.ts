@@ -5,6 +5,7 @@ import {
   appendExtras,
   durationSchema,
   estimateKcalBurned,
+  splitKcalBySets,
   matchCompletedSets,
   repsSchema,
   workoutLogInputSchema,
@@ -184,5 +185,25 @@ describe("exerciseSearchVariants", () => {
   it("karşılığı olmayan kelime olduğu gibi aranır, her kelime ayrı eşleşir", () => {
     expect(exerciseSearchVariants("Barbell Squat")).toEqual([["barbell"], ["squat"]]);
     expect(exerciseSearchVariants("   ")).toEqual([]);
+  });
+});
+
+describe("splitKcalBySets", () => {
+  it("yakımı set sayısıyla orantılı dağıtır", () => {
+    expect(splitKcalBySets(300, [4, 4, 2])).toEqual([120, 120, 60]);
+  });
+
+  it("yuvarlama artığını dağıtır; toplam korunur", () => {
+    const parts = splitKcalBySets(100, [1, 1, 1]);
+    expect(parts.reduce((a, b) => a + b, 0)).toBe(100);
+    expect(parts.toSorted()).toEqual([33, 33, 34]);
+  });
+
+  it("set yapılmayan harekete pay vermez", () => {
+    expect(splitKcalBySets(90, [3, 0])).toEqual([90, 0]);
+  });
+
+  it("hiç set yoksa hepsi 0", () => {
+    expect(splitKcalBySets(200, [0, 0])).toEqual([0, 0]);
   });
 });
