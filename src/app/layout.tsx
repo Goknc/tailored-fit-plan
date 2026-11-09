@@ -1,11 +1,34 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Anton, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Gövde ve başlıklar: geometrik sans (Türkçe karakterler için latin-ext)
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin", "latin-ext"],
+});
+
+// Banner başlığı: Montserrat'ın üst üste binen glif konturları içi boş
+// harflerde çizgi bırakıyor; Poppins'te bu sorun yok
+const poppins = Poppins({
+  variable: "--font-poppins",
+  weight: ["600"],
+  subsets: ["latin", "latin-ext"],
+});
+
+// Dar ve kalın: "Neler sunuyoruz" bölümünün büyük başlığı (tek ağırlık, kontur temiz)
+const anton = Anton({
+  variable: "--font-anton",
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+});
+
+// Logo: el yazısı
+const yellowtail = Yellowtail({
+  variable: "--font-yellowtail",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -23,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>

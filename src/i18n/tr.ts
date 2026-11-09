@@ -176,6 +176,105 @@ export const tr = {
   },
   landing: {
     tagline: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
+    aiBadge: "Yapay zekâ destekli",
+    heroTagline: "Hedefine göre hesaplanan kalori ve makrolar; yapay zekânın senin için hazırladığı antrenman programı ve örnek menüler.",
+    heroNote: "Öneriler yapay zekâ ile oluşturulur, tıbbi tavsiye değildir.",
+    // Köşeli parantez içindeki harfler dolu, diğerleri sadece kontur çizilir
+    heroLines: ["DE[N]GELİ", "BESL[E]N", "G[Ü]ÇLÜ KAL"],
+    heroLabel: "Dengeli beslen, güçlü kal",
+    photoCredit: "Fotoğraflar: Unsplash",
+    nav: { how: "Nasıl çalışır", nutrition: "Beslenme", training: "Antrenman", tracking: "Takip" },
+    stats: [
+      { value: "870+", label: "videolu hareket" },
+      { value: "190", label: "Türk yemeği ve besin" },
+      { value: "4", label: "program tipi" },
+      { value: "3", label: "çalışma ortamı" },
+    ],
+    services: {
+      eyebrow: "Yapay zekâ destekli",
+      // Ortadaki satır içi boş (kontur) çizilir
+      lines: ["TAMAMEN", "SANA", "ÖZEL"],
+      label: "Tamamen sana özel",
+      left: ["Kişisel kalori hedefi", "Örnek menüler", "Türk mutfağı"],
+      right: ["Antrenman programı", "Hareket videoları", "İlerleme takibi"],
+    },
+    how: {
+      eyebrow: "Nasıl çalışır",
+      title: "Dört adımda sana özel plan",
+      steps: [
+        { title: "Google ile gir", body: "Şifre yok, form yok. Tek tıkla hesabını aç." },
+        { title: "Kendini tanıt", body: "Boy, kilo, hedef, antrenman günlerin ve beslenme tercihlerin. Birkaç dakika sürer." },
+        { title: "Planın hazır", body: "Kalori ve makro hedefin hesaplanır; antrenman programın ve örnek menülerin oluşturulur." },
+        { title: "Takip et, ilerle", body: "Yediklerini ve antrenmanlarını kaydet, haftalık tartıyla hedefini birlikte ayarlayalım." },
+      ],
+    },
+    nutrition: {
+      eyebrow: "Beslenme",
+      title: "Hesaplanmış hedef, sevdiğin yemekler",
+      intro: "Diyet listesi ezberlemene gerek yok. Hedefini biz hesaplarız, tabağını sen doldurursun.",
+      points: [
+        { title: "Kalori ve makro hedefi", body: "Mifflin-St Jeor formülüyle günlük harcaman, hedefine göre kalori, protein, karbonhidrat ve yağ hedeflerin hesaplanır." },
+        { title: "Örnek menüler", body: "Hedefine ve tercihlerine uygun örnek günlük menüler, neden öyle seçildiğinin açıklamasıyla." },
+        { title: "Türk mutfağıyla kayıt", body: "Mercimek çorbasından menemene; tabak, kase, çay bardağı gibi alıştığın ölçülerle kolayca kaydet." },
+      ],
+      prefsTitle: "Tercihine göre",
+    },
+    training: {
+      eyebrow: "Antrenman",
+      title: "Salonda, evde ya da ekipmansız",
+      intro: "Haftada kaç gün çalışabileceğine ve deneyimine göre program tipin seçilir; her hareketin videosu yanında.",
+      envs: [
+        { title: "Spor salonu", body: "Barbell, makine ve kablo hareketleriyle tam program." },
+        { title: "Evde", body: "Dambıl ve direnç bandı gibi temel ekipmanla." },
+        { title: "Ekipmansız", body: "Sadece vücut ağırlığıyla, her yerde." },
+      ],
+      splitsTitle: "Program tipleri",
+      extras: [
+        "Her hareket için video ve açıklama",
+        "Sevmediğin hareketi tek tıkla benzeriyle değiştir",
+        "\"Bir daha önerme\" listesiyle programı sana göre şekillendir",
+      ],
+    },
+    days: {
+      eyebrow: "Örnek günler",
+      title: "Push, pull, legs ve dahası",
+      intro: "Haftada kaç gün çalıştığına göre programın Full Body, Upper / Lower, Push / Pull / Legs veya Bro Split olarak kurulur.",
+      items: [
+        { title: "PUSH DAY", muscles: "Göğüs · Omuz · Arka kol", exercises: ["Bench press", "Omuz press", "Dips"] },
+        { title: "PULL DAY", muscles: "Sırt · Ön kol", exercises: ["Barfiks", "Lat pulldown", "Barbell row"] },
+        { title: "LEG DAY", muscles: "Bacak · Kalça", exercises: ["Squat", "Romanian deadlift", "Lunge"] },
+      ],
+    },
+    tracking: {
+      eyebrow: "Takip",
+      title: "Her gün küçük bir adım",
+      items: [
+        { title: "Yemek günlüğü", body: "Öğün öğün kaydet; gün sonunda kalori ve makrolarını hedefinle karşılaştır." },
+        { title: "Antrenman kaydı", body: "Tamamladığın setleri işaretle; yürüyüş gibi ek aktiviteler dahil yaktığın kalori hesaplanır." },
+        { title: "İlerleme grafikleri", body: "Kilonu, günlük kalorini ve yaktığın kaloriyi haftalar boyunca grafikte izle." },
+        { title: "Haftalık tartı", body: "Her 4 haftalık döngünün sonunda gidişatına göre kalori ayarı önerilir." },
+      ],
+    },
+    trust: {
+      eyebrow: "Şeffaflık",
+      title: "Sayıları formül hesaplar, yapay zekâ değil",
+      points: [
+        "Kalori, makro ve porsiyonlar bilinen formüllerle hesaplanır; hedefin güvenli alt sınırın altına inmez.",
+        "Yapay zekâ yalnızca bu sınırlar içinde hareket ve yemek seçer; sınırı aşan plan kaydedilmez.",
+        "Adın, e-postan ve kilo geçmişin yapay zekâya gönderilmez. Verilerini istediğin an indirip hesabını silebilirsin.",
+      ],
+    },
+    projectNotice: {
+      title: "Bu bir kişisel projedir",
+      body: "ShapeOnYou, öğrenme ve portföy amacıyla geliştirilmiş bir projedir. Programlar, menüler ve öneriler yapay zekâ ile oluşturulur; bir diyetisyen, doktor veya antrenör tarafından hazırlanmamış ya da kontrol edilmemiştir ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa ya da emin değilsen önce bir uzmana danış.",
+    },
+    cta: {
+      title: "Planın birkaç dakika uzağında",
+      body: "Google hesabınla giriş yap; hedefini, programını ve menülerini hemen gör.",
+    },
+    footerTagline: "Sana özel beslenme ve antrenman planı, günlük takip ve ilerleme.",
+    footerExplore: "Keşfet",
+    footerLegal: "Yasal",
   },
   nav: {
     label: "Ana menü",
