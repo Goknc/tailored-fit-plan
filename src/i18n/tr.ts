@@ -13,7 +13,7 @@ export const tr = {
       kvkk:
         "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, hedef, yemek ve antrenman kayıtları) programımı oluşturmak amacıyla işlenmesine açık rıza veriyorum.",
       disclaimer:
-        "ShapeOnYou'nun tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını; önerilerin yapay zekâ destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
+        "GokoFit'in tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını; önerilerin yapay zekâ destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
       crossBorder:
         "Programımın oluşturulması için yaşım, cinsiyetim, hedefim, beslenme tercihlerim, antrenman bilgilerim ve hesaplanan kalori/makro değerlerimin yurt dışındaki yapay zekâ sağlayıcılarına (Groq Inc. ve Google LLC, ABD) aktarılmasına açık rıza veriyorum. Adım, e-postam ve kilo geçmişim aktarılmaz.",
       readMore: "Aydınlatma metni",
@@ -70,18 +70,18 @@ export const tr = {
     decline: "Onaylamak istemiyorsan aşağıdan verilerini indirebilir ve hesabını silebilirsin.",
   },
   meta: {
-    title: "ShapeOnYou",
+    title: "GokoFit",
     description: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
   },
   footer: {
-    copyright: (year: number) => `© ${year} ShapeOnYou`,
+    copyright: (year: number) => `© ${year} GokoFit`,
     about: "Hakkında",
     privacy: "Aydınlatma metni",
   },
   about: {
     title: "Hakkında",
     intro:
-      "ShapeOnYou, hedefine göre kalori ve makro hedefi hesaplayan, sana özel antrenman programı ve örnek menüler hazırlayan, yemek ve antrenman kayıtlarını takip etmeni sağlayan bir uygulamadır.",
+      "GokoFit, hedefine göre kalori ve makro hedefi hesaplayan, sana özel antrenman programı ve örnek menüler hazırlayan, yemek ve antrenman kayıtlarını takip etmeni sağlayan bir uygulamadır.",
     sections: [
       {
         title: "Nasıl çalışır?",
@@ -100,7 +100,7 @@ export const tr = {
       {
         title: "Sınırlar",
         body: [
-          "ShapeOnYou bir sağlık hizmeti değildir; tıbbi, diyetisyen veya antrenör tavsiyesinin yerini tutmaz. Gebelik, emzirme, kronik hastalık, yeme bozukluğu veya ilaç kullanımı gibi durumlarda programı uygulamadan önce bir uzmana danış.",
+          "GokoFit bir sağlık hizmeti değildir; tıbbi, diyetisyen veya antrenör tavsiyesinin yerini tutmaz. Gebelik, emzirme, kronik hastalık, yeme bozukluğu veya ilaç kullanımı gibi durumlarda programı uygulamadan önce bir uzmana danış.",
         ],
       },
       {
@@ -270,7 +270,7 @@ export const tr = {
     },
     projectNotice: {
       title: "Bu bir kişisel projedir",
-      body: "ShapeOnYou, öğrenme ve portföy amacıyla geliştirilmiş bir projedir. Programlar, menüler ve öneriler yapay zekâ ile oluşturulur; bir diyetisyen, doktor veya antrenör tarafından hazırlanmamış ya da kontrol edilmemiştir ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa ya da emin değilsen önce bir uzmana danış.",
+      body: "GokoFit, öğrenme ve portföy amacıyla geliştirilmiş bir projedir. Programlar, menüler ve öneriler yapay zekâ ile oluşturulur; bir diyetisyen, doktor veya antrenör tarafından hazırlanmamış ya da kontrol edilmemiştir ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa ya da emin değilsen önce bir uzmana danış.",
     },
     cta: {
       title: "Planın birkaç dakika uzağında",

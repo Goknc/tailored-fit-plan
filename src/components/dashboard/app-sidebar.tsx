@@ -114,7 +114,7 @@ function SidebarBody({
     <>
       <div className="flex h-16 shrink-0 items-center border-b border-sidebar-border px-6">
         <Link href="/today" className="font-script text-3xl text-white">
-          ShapeOnYou
+          GokoFit
         </Link>
       </div>
       <NavList pathname={pathname} onNavigate={onNavigate} />
@@ -156,7 +156,7 @@ export function AppSidebar({ user }: { user: { name: string; email: string } }) 
 
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/85 px-4 backdrop-blur lg:hidden">
         <Link href="/today" className="font-script text-2xl text-white">
-          ShapeOnYou
+          GokoFit
         </Link>
         <button
           type="button"

@@ -44,7 +44,7 @@ const profileFields = {
     .regex(DATE_RE, "Doğum tarihini gir")
     .refine(
       (v) => !DATE_RE.test(v) || ageOn(v) >= MIN_AGE,
-      "ShapeOnYou'yu kullanmak için en az 18 yaşında olmalısın",
+      "GokoFit'i kullanmak için en az 18 yaşında olmalısın",
     )
     .refine((v) => !DATE_RE.test(v) || ageOn(v) <= MAX_AGE, "Geçerli bir doğum tarihi gir"),
   heightCm: z

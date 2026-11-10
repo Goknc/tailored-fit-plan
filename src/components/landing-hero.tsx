@@ -91,7 +91,7 @@ export function LandingHero() {
 
       {/* Üst bar */}
       <header className="relative z-10 flex items-center justify-between px-4 py-4 sm:px-8 lg:px-16">
-        <span className="font-script text-3xl sm:text-4xl">ShapeOnYou</span>
+        <span className="font-script text-3xl sm:text-4xl">GokoFit</span>
         <nav aria-label={tr.nav.label} className="hidden items-center gap-8 text-xs font-semibold tracking-[0.2em] uppercase lg:flex">
           {navLinks.map((l) => (
             <a key={l.href} href={l.href} className="text-white/80 transition-colors hover:text-white">
