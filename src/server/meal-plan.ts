@@ -60,6 +60,7 @@ export async function planMenus(
       proteinG: profile.proteinG,
       carbG: profile.carbG,
       fatG: profile.fatG,
+      mealsPerDay: profile.mealsPerDay,
     },
     candidates,
     refs,
@@ -74,7 +75,7 @@ export async function planMenus(
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const plan = parseMealPlanResponse(await provider.completeJson(messages), candidates, refs);
+      const plan = parseMealPlanResponse(await provider.completeJson(messages), candidates, refs, profile.mealsPerDay);
       const menus = plan.menus.map((meals) => fitServings(meals, targets));
       menus.forEach((m, i) => {
         const totals = menuTotals(m);

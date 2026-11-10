@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "MenuItem" ADD COLUMN     "slot" INTEGER NOT NULL DEFAULT 0;
+
+-- AlterTable
+ALTER TABLE "Profile" ADD COLUMN     "mealsPerDay" INTEGER NOT NULL DEFAULT 4;

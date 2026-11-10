@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { MEALS_PER_DAY_OPTIONS } from "@/domain/nutrition/meal-plan";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -237,6 +238,21 @@ export function DietFields({ form }: { form: ProfileForm }) {
   const { errors } = form.formState;
   return (
     <div className="space-y-5">
+      <Field label={t.diet.mealsPerDay} error={errors.mealsPerDay?.message}>
+        <Controller
+          control={form.control}
+          name="mealsPerDay"
+          render={({ field }) => (
+            <SingleChoice
+              columns={3}
+              options={MEALS_PER_DAY_OPTIONS.map((n) => ({ value: String(n), label: t.diet.mealsOption(n) }))}
+              value={field.value ? String(field.value) : undefined}
+              onChange={(v) => field.onChange(Number(v))}
+            />
+          )}
+        />
+        <p className="text-xs text-muted-foreground">{t.diet.mealsHint}</p>
+      </Field>
       <Field label={t.diet.prefs} error={errors.dietPrefs?.message}>
         <Controller
           control={form.control}

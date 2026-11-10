@@ -7,6 +7,7 @@ import { buildWeekLayout } from "@/domain/training/week-layout";
 import { selectCandidates } from "@/domain/training/candidates";
 import { excludedExerciseIds } from "@/server/exercise-swap";
 import { planMenus } from "@/server/meal-plan";
+import { slotToMeal } from "@/domain/nutrition/meal-plan";
 import { createAiProvider } from "@/ai";
 import {
   AiResponseError,
@@ -122,6 +123,7 @@ export async function generateProgram(userId: string) {
     goal: profile.goal,
     dietPrefs: profile.dietPrefs,
     excludedFoods: profile.excludedFoods,
+    mealsPerDay: profile.mealsPerDay,
     targetKcal: nutrition.targetKcal,
     proteinG: nutrition.proteinG,
     carbG: nutrition.carbG,
@@ -159,6 +161,7 @@ export async function generateProgram(userId: string) {
           experience: profile.experience,
           splitRequested: profile.splitType,
           dietPrefs: profile.dietPrefs,
+          mealsPerDay: profile.mealsPerDay,
         },
         workoutDays: {
           create: validPlan.days.map((d) => ({
@@ -174,7 +177,7 @@ export async function generateProgram(userId: string) {
             menuIndex: i + 1,
             items: {
               create: items.map((item, order) => ({
-                meal: item.meal,
+                ...slotToMeal(item.slot),
                 foodId: item.food.id,
                 servings: item.servings,
                 order: order + 1,

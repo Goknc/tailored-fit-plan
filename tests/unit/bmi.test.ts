@@ -41,6 +41,7 @@ describe("onboardingSchema: VKİ ile hedef kontrolü", () => {
     splitType: "AUTO",
     dietPrefs: [],
     excludedFoods: "",
+    mealsPerDay: 4,
   } as const;
 
   it("zayıf VKİ ile kilo verme hedefini reddeder, hata goal alanında", () => {

@@ -43,6 +43,7 @@ export default async function SettingsPage() {
     splitType: profile.splitType,
     dietPrefs: profile.dietPrefs,
     excludedFoods: profile.excludedFoods.join(", "),
+    mealsPerDay: profile.mealsPerDay,
   };
 
   return (

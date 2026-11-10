@@ -1,18 +1,16 @@
 import { z } from "zod";
-import { MEALS } from "../domain/nutrition/meal-log";
 import {
-  MEAL_ITEM_LIMITS,
-  MAX_PLAN_SERVINGS,
-  MEAL_KCAL_SHARE,
+  dayPlan,
+  MEAL_SLOTS,
   MENU_COUNT,
   MENU_MIN_PROTEIN_SHARE,
-  type Meal,
+  type MealSlot,
   type PlanFood,
 } from "../domain/nutrition/meal-plan";
 import { AiResponseError } from "./workout-plan";
 import type { ChatMessage } from "./provider";
 
-export type MealPlanCandidate = PlanFood & { servingUnit: string };
+export type MealPlanCandidate = PlanFood;
 
 export type DietSummary = {
   sex: string;
@@ -23,11 +21,13 @@ export type DietSummary = {
   proteinG: number;
   carbG: number;
   fatG: number;
+  /** Günlük öğün sayısı (4–6) */
+  mealsPerDay: number;
 };
 
 export type ValidatedMealPlan<T extends PlanFood = PlanFood> = {
   explanation: string;
-  menus: Record<Meal, T[]>[];
+  menus: Partial<Record<MealSlot, T[]>>[];
 };
 
 /** Her aday besine kısa bir referans verir: f1, f2, ... */
@@ -40,10 +40,11 @@ export function buildMealPlanMessages(
   candidates: readonly MealPlanCandidate[],
   refs: Map<string, string>,
 ): ChatMessage[] {
-  const limits = MEALS.map(
-    (m) =>
-      `${m}: ${MEAL_ITEM_LIMITS[m].min}-${MEAL_ITEM_LIMITS[m].max} foods, about ${Math.round(MEAL_KCAL_SHARE[m] * profile.targetKcal)} kcal`,
-  ).join("; ");
+  const slots = dayPlan(profile.mealsPerDay);
+  const limits = slots
+    .map((s) => `${s.slot}: ${s.min}-${s.max} foods, about ${Math.round(s.share * profile.targetKcal)} kcal`)
+    .join("; ");
+  const mealsShape = slots.map((s) => `"${s.slot}": [ref]`).join(", ");
 
   const system = [
     "You are a dietitian planning sample daily menus from traditional Turkish foods.",
@@ -51,14 +52,16 @@ export function buildMealPlanMessages(
     "Rules:",
     "- Respond with a single JSON object and nothing else.",
     `- Create exactly ${MENU_COUNT} different daily menus (menuIndex 1..${MENU_COUNT}). Vary the foods between menus.`,
-    `- Each menu has the meals BREAKFAST, LUNCH, DINNER, SNACK. ${limits}.`,
+    `- Each menu has exactly these meals in this order of the day: ${slots.map((s) => s.slot).join(", ")}. ${limits}.`,
+    "- SNACK_n meals are small snacks between main meals (fruit, nuts, yogurt, ayran, cheese, dried fruit etc.), not main dishes.",
     "- Use refs (e.g. \"f12\"). Never invent refs. No food twice in the same menu.",
     "- Build realistic Turkish meals: breakfast foods for breakfast, a main dish with a side (e.g. soup, salad, bread, yogurt, rice) for lunch and dinner.",
     `- Every menu must reach at least ${Math.round(profile.proteinG * MENU_MIN_PROTEIN_SHARE)} g protein (target ${profile.proteinG} g): include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes).`,
-    `- Portions will be 0.5 to ${MAX_PLAN_SERVINGS} servings, ideally close to 1. Choose foods so that each meal's kcal is reachable with such portions: for high calorie targets pick more and calorie-dense foods, for low targets lighter ones.`,
+    "- Portions are realistic and capped: a bowl or plate (soup, main dish) at most 1.5, a big portion (kebab, pide) at most 1.5, small items (egg, olive, bread slice) a few pieces. Ideally close to 1.",
+    "- Each meal's kcal must be reachable with such portions: for high calorie targets add more foods (up to the limit) and calorie-dense ones (nuts, bread, cheese, olive oil dishes, pilaf); never rely on large portions. For low targets choose lighter foods.",
     "- Do not make exaggerated or absolute claims. Keep a modest, realistic tone.",
     '- "explanation": 2-4 short, plain sentences in Turkish explaining how these menus fit the user\'s goal and preferences. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.',
-    'JSON shape: {"explanation": string, "menus": [{"menuIndex": number, "meals": {"BREAKFAST": [ref], "LUNCH": [ref], "DINNER": [ref], "SNACK": [ref]}}]}',
+    `JSON shape: {"explanation": string, "menus": [{"menuIndex": number, "meals": {${mealsShape}}}]}`,
   ].join("\n");
 
   // ~200 besin: token sınırına takılmamak için kategori başlıkları altında kısa satırlar
@@ -85,7 +88,7 @@ const responseSchema = z.object({
   menus: z.array(
     z.object({
       menuIndex: z.number().int(),
-      meals: z.object({ BREAKFAST: refList, LUNCH: refList, DINNER: refList, SNACK: refList }),
+      meals: z.partialRecord(z.enum(MEAL_SLOTS), refList),
     }),
   ),
 });
@@ -98,6 +101,7 @@ export function parseMealPlanResponse<T extends PlanFood>(
   raw: string,
   candidates: readonly T[],
   refs: Map<string, string>,
+  mealsPerDay: number,
 ): ValidatedMealPlan<T> {
   let json: unknown;
   try {
@@ -117,9 +121,9 @@ export function parseMealPlanResponse<T extends PlanFood>(
     if (!aiMenu) throw new AiResponseError(`${menuIndex}. menü eksik`);
 
     const seen = new Set<string>();
-    const meals = {} as Record<Meal, T[]>;
-    for (const meal of MEALS) {
-      const foods = aiMenu.meals[meal].map((ref) => {
+    const meals: Partial<Record<MealSlot, T[]>> = {};
+    for (const { slot, min, max } of dayPlan(mealsPerDay)) {
+      const foods = (aiMenu.meals[slot] ?? []).map((ref) => {
         const food = foodByRef.get(ref);
         if (!food) throw new AiResponseError(`${menuIndex}. menüde geçersiz besin: ${ref}`);
         if (seen.has(food.id)) {
@@ -128,13 +132,12 @@ export function parseMealPlanResponse<T extends PlanFood>(
         seen.add(food.id);
         return food;
       });
-      const { min, max } = MEAL_ITEM_LIMITS[meal];
       if (foods.length < min || foods.length > max) {
         throw new AiResponseError(
-          `${menuIndex}. menü ${meal}: ${foods.length} besin var, ${min}-${max} olmalı`,
+          `${menuIndex}. menü ${slot}: ${foods.length} besin var, ${min}-${max} olmalı`,
         );
       }
-      meals[meal] = foods;
+      meals[slot] = foods;
     }
     return meals;
   });

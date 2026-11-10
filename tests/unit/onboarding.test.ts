@@ -59,6 +59,7 @@ describe("profileSchema", () => {
     splitType: "AUTO",
     dietPrefs: [],
     excludedFoods: "",
+    mealsPerDay: 4,
   } as const;
 
   it("onay kutuları olmadan geçerli profili kabul eder", () => {
@@ -97,6 +98,7 @@ describe("toProfileData", () => {
       splitType: "AUTO",
       dietPrefs: ["VEGAN"],
       excludedFoods: "Mantar, bamya",
+      mealsPerDay: 5,
     });
     expect(data.pace).toBe("SLOW");
     expect(data.excludedFoods).toEqual(["mantar", "bamya"]);

@@ -24,13 +24,16 @@ export function ageOn(birthDate: string, today: Date = new Date()): number {
   return age;
 }
 
+/** "Yemediğim besinler" sınırları: metin uzunluğu ve madde sayısı */
+export const EXCLUDED_FOODS_LIMITS = { maxChars: 300, maxItems: 30 } as const;
+
 /** "Mantar, bamya , Ciğer" → ["mantar", "bamya", "ciğer"] */
 export function parseExcludedFoods(text: string): string[] {
   const items = text
     .split(",")
     .map((s) => s.trim().toLocaleLowerCase("tr"))
     .filter(Boolean);
-  return [...new Set(items)].slice(0, 30);
+  return [...new Set(items)].slice(0, EXCLUDED_FOODS_LIMITS.maxItems);
 }
 
 /** Profil alanları: onboarding ve profil düzenleme ortak kullanır */
@@ -64,7 +67,8 @@ const profileFields = {
   splitType: z.enum(SPLIT_TYPES),
 
   dietPrefs: z.array(z.enum(DIET_PREFS)),
-  excludedFoods: z.string().max(300, "En fazla 300 karakter yazabilirsin"),
+  excludedFoods: z.string().max(EXCLUDED_FOODS_LIMITS.maxChars, "En fazla 300 karakter yazabilirsin"),
+  mealsPerDay: z.number({ message: "Günde kaç öğün yemek istediğini seç" }).int().min(4).max(6),
 };
 
 /**
@@ -115,6 +119,7 @@ export function toProfileData(d: ProfileValues) {
     splitType: d.splitType,
     dietPrefs: d.dietPrefs,
     excludedFoods: parseExcludedFoods(d.excludedFoods),
+    mealsPerDay: d.mealsPerDay,
   };
 }
 

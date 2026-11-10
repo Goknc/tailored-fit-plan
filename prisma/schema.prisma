@@ -164,6 +164,8 @@ model Profile {
   splitType      SplitType     @default(AUTO)
   dietPrefs      DietPref[]
   excludedFoods  String[]      @default([])
+  /// Günlük öğün sayısı (4–6): 3 ana öğün + 1–3 ara öğün; örnek menüler buna göre hazırlanır
+  mealsPerDay    Int           @default(4)
   /// Kabul edilen kalori ayarlarının toplamı (kcal/gün); sonraki programın harcama tahminine eklenir
   kcalAdjustment Int           @default(0)
   locale         String        @default("tr")
@@ -304,6 +306,8 @@ model MenuItem {
   id        String  @id @default(cuid())
   menuDayId String
   meal      Meal
+  /// Ara öğünlerin sırası (1–3); ana öğünlerde 0. Eski menülerde ara öğün de 0'dır
+  slot      Int     @default(0)
   foodId    String
   servings  Decimal @db.Decimal(3, 1)
   order     Int
