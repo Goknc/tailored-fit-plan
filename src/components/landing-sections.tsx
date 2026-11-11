@@ -288,6 +288,7 @@ function TrainingDays() {
       </div>
       <ul className="mt-12 grid md:grid-cols-3">
         {d.items.map((day, i) => {
+          // Masaüstünde yan yana panellerde ortadaki ters düzende; mobilde alt alta, hepsi aynı
           const numberAtBottom = i % 2 === 1;
           return (
             <li key={day.title} className="group relative h-[26rem] overflow-hidden md:h-[36rem] lg:h-[44rem]">
@@ -304,7 +305,7 @@ function TrainingDays() {
               {/* Büyük kontur numara */}
               <span
                 aria-hidden
-                className={`font-hero absolute left-4 text-[9rem] leading-none font-semibold text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.95)] lg:left-6 lg:text-[13rem] ${numberAtBottom ? "bottom-2" : "top-2"}`}
+                className={`font-hero absolute left-4 text-[9rem] leading-none font-semibold text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.95)] lg:left-6 lg:text-[13rem] top-2 ${numberAtBottom ? "md:top-auto md:bottom-2" : ""}`}
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -317,7 +318,7 @@ function TrainingDays() {
 
               {/* Örnek hareketler */}
               <ul
-                className={`absolute left-4 flex flex-wrap gap-2 lg:left-6 ${numberAtBottom ? "top-6" : "bottom-6"}`}
+                className={`absolute bottom-6 left-4 flex flex-wrap gap-2 lg:left-6 ${numberAtBottom ? "md:top-6 md:bottom-auto" : ""}`}
               >
                 {day.exercises.map((ex) => (
                   <li

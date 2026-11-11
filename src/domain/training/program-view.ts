@@ -38,3 +38,40 @@ export function estimateDayMinutes(exercises: readonly { sets: number; restSec: 
 export function weekdayIndex(date: string): number {
   return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 }
+
+/**
+ * Haftada N antrenman için önerilen günler (Pzt 0 … Paz 6); dinlenme günleri araya dağıtılır.
+ * Program günleri haftanın günlerine bağlı değildir; takvimde öneri olarak gösterilir.
+ */
+const SUGGESTED_WEEKDAYS: Record<number, readonly number[]> = {
+  1: [0],
+  2: [0, 3],
+  3: [0, 2, 4],
+  4: [0, 1, 3, 4],
+  5: [0, 1, 2, 4, 5],
+  6: [0, 1, 2, 3, 4, 5],
+  7: [0, 1, 2, 3, 4, 5, 6],
+};
+
+export function suggestedWeekdays(days: number): readonly number[] {
+  return SUGGESTED_WEEKDAYS[Math.min(7, Math.max(1, days))];
+}
+
+/**
+ * Bu haftanın kalan günlerine (bugün dahil) henüz yapılmamış antrenmanları sırayla yerleştirir.
+ * Önce önerilen günler kullanılır; yetmezse diğer boş günler eklenir. Antrenman kaydı olan
+ * günlere plan konmaz. Dönüş: haftanın günü → program günü kimliği.
+ */
+export function planRemainingWeek(
+  dayIds: readonly string[],
+  loggedDayIds: ReadonlySet<string>,
+  busyWeekdays: ReadonlySet<number>,
+  todayIndex: number,
+): Map<number, string> {
+  const remaining = dayIds.filter((id) => !loggedDayIds.has(id));
+  const free = (d: number) => d >= todayIndex && !busyWeekdays.has(d);
+  const suggested = suggestedWeekdays(dayIds.length).filter(free);
+  const others = [0, 1, 2, 3, 4, 5, 6].filter((d) => free(d) && !suggested.includes(d));
+  const weekdays = [...suggested, ...others].slice(0, remaining.length).toSorted((a, b) => a - b);
+  return new Map(weekdays.map((d, i) => [d, remaining[i]]));
+}

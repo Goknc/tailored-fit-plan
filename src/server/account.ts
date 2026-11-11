@@ -14,6 +14,10 @@ export async function exportUserData(userId: string) {
       profile: true,
       consents: { orderBy: { acceptedAt: "asc" } },
       weightEntries: { orderBy: { date: "asc" }, select: { date: true, weightKg: true } },
+      bodyMeasurements: {
+        orderBy: { date: "asc" },
+        select: { date: true, waistCm: true, hipCm: true, chestCm: true, armCm: true, thighCm: true, neckCm: true },
+      },
       mealEntries: {
         orderBy: { date: "asc" },
         select: {

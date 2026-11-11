@@ -43,6 +43,12 @@ describe("buildWeekLayout", () => {
   const keys = (split: Parameters<typeof buildWeekLayout>[0], days: number) =>
     buildWeekLayout(split, days).map((d) => d.key);
 
+  it("PPL 5 gün: dönüşümlü push, pull, legs, push, pull", () => {
+    expect(keys("PPL", 5)).toEqual(["push", "pull", "legs", "push", "pull"]);
+    expect(resolveSplit("PPL", 5, "INTERMEDIATE")).toEqual({ split: "PPL", adjusted: false });
+    expect(resolveSplit("PPL", 4, "BEGINNER")).toEqual({ split: "PPL", adjusted: false });
+  });
+
   it("PPL 6 gün: push, pull, legs iki tur", () => {
     expect(keys("PPL", 6)).toEqual(["push", "pull", "legs", "push", "pull", "legs"]);
   });

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Activity, Beef, Flame, Target } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { todayIn } from "@/domain/date";
@@ -7,34 +8,12 @@ import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import { getDayLog } from "@/server/meal-log";
 import { activityKcalOn } from "@/server/workout-log";
 import { DayNav } from "@/components/day-nav";
+import { KcalRing, MACRO_COLORS, MacroProgress, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { MealSection } from "./meal-section";
 
 const t = tr.log;
-
-function ProgressBar({ value, target }: { value: number; target: number }) {
-  const share = target > 0 ? Math.min(value / target, 1) : 0;
-  return (
-    <div className="h-2 rounded-full bg-muted" aria-hidden>
-      <div
-        className={`h-2 rounded-full ${value > target ? "bg-amber-500" : "bg-primary"}`}
-        style={{ width: `${share * 100}%` }}
-      />
-    </div>
-  );
-}
-
-function MacroRow({ label, eaten, target }: { label: string; eaten: number; target: number }) {
-  return (
-    <div className="space-y-1">
-      <div className="flex justify-between text-xs">
-        <span>{label}</span>
-        <span className="text-muted-foreground">{t.totals.macro(Math.round(eaten), target)}</span>
-      </div>
-      <ProgressBar value={eaten} target={target} />
-    </div>
-  );
-}
 
 export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const user = await requireOnboardedUser();
@@ -53,53 +32,85 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
     }),
   ]);
   const hasEstimated = log.meals.some((m) => m.entries.some((e) => e.food.estimated));
-  const budget = (program?.targetKcal ?? 0) + activityKcal;
-  const n = tr.program.nutrition;
+  const budget = program ? program.targetKcal + activityKcal : null;
+  const eaten = log.total.kcal;
+  const over = budget !== null && eaten > budget;
+  const itemCount = log.meals.reduce((sum, m) => sum + m.entries.length, 0);
+  const m = tr.macros;
 
   return (
-    <main className="max-w-4xl space-y-5">
-      <header className="space-y-2">
-        <h1 className="font-hero text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
+    <main className="space-y-6">
+      <PageHeader title={t.title} subtitle={t.subtitle} />
+      <div className="rounded-2xl border bg-card px-2 py-1">
         <DayNav basePath="/log" date={date} today={today} />
-      </header>
+      </div>
 
-      <section aria-labelledby="totals-title" className="space-y-3 rounded-2xl border bg-card p-5">
-        <h2 id="totals-title" className="font-semibold">{t.totals.title}</h2>
-        {program ? (
-          <>
-            <div className="space-y-1">
-              <p className="text-lg font-bold">{t.totals.ofTarget(log.total.kcal, budget)}</p>
-              <ProgressBar value={log.total.kcal} target={budget} />
-              <p className="text-sm text-muted-foreground">
-                {log.total.kcal <= budget
-                  ? t.totals.remaining(budget - log.total.kcal)
-                  : t.totals.over(log.total.kcal - budget)}
-              </p>
-              {activityKcal > 0 && (
-                <p className="text-xs text-muted-foreground">{t.totals.activityBonus(activityKcal)}</p>
-              )}
-            </div>
-            <MacroRow label={n.protein} eaten={log.total.proteinG} target={program.proteinG} />
-            <MacroRow label={n.carb} eaten={log.total.carbG} target={program.carbG} />
-            <MacroRow label={n.fat} eaten={log.total.fatG} target={program.fatG} />
-          </>
-        ) : (
-          <>
-            <p className="text-lg font-bold">
-              {log.total.kcal} {n.kcal}
-            </p>
-            <Link href="/program" className="text-sm underline">
-              {t.totals.noTarget}
-            </Link>
-          </>
-        )}
+      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          icon={Flame}
+          label={t.stats.eaten}
+          value={`${eaten} kcal`}
+          progress={budget ? eaten / budget : null}
+        />
+        <StatCard
+          icon={Target}
+          label={over ? t.stats.over : t.stats.remaining}
+          value={budget === null ? "—" : `${Math.abs(budget - eaten)} kcal`}
+          hint={budget === null ? undefined : t.stats.budget(budget)}
+        />
+        <StatCard
+          icon={Beef}
+          label={m.protein}
+          value={m.grams(Math.round(log.total.proteinG))}
+          hint={program ? t.stats.ofTarget(program.proteinG) : undefined}
+          progress={program ? log.total.proteinG / program.proteinG : null}
+        />
+        <StatCard
+          icon={Activity}
+          label={t.stats.activity}
+          value={`+${activityKcal} kcal`}
+          hint={t.stats.items(itemCount)}
+        />
       </section>
 
-      {log.meals.map((m) => (
-        <MealSection key={m.meal} meal={m.meal} date={date} entries={m.entries} kcal={m.total.kcal} />
-      ))}
+      <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <Panel title={t.totals.title} id="totals-title" className="lg:sticky lg:top-6">
+          {program && budget !== null ? (
+            <div className="space-y-5">
+              <div className="flex flex-col items-center gap-2">
+                <KcalRing value={eaten} target={budget} size={148} />
+                <p className={cn("text-sm font-medium", over ? "text-amber-400" : "text-muted-foreground")}>
+                  {over ? t.totals.over(eaten - budget) : t.totals.remaining(budget - eaten)}
+                </p>
+                {activityKcal > 0 && (
+                  <p className="text-center text-xs text-muted-foreground">{t.totals.activityBonus(activityKcal)}</p>
+                )}
+              </div>
+              <div className="space-y-3">
+                <MacroProgress label={m.protein} value={log.total.proteinG} target={program.proteinG} color={MACRO_COLORS.protein} />
+                <MacroProgress label={m.carb} value={log.total.carbG} target={program.carbG} color={MACRO_COLORS.carb} />
+                <MacroProgress label={m.fat} value={log.total.fatG} target={program.fatG} color={MACRO_COLORS.fat} />
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="font-hero text-2xl font-semibold">{eaten} kcal</p>
+              <Link href="/program" className="text-sm underline">
+                {t.totals.noTarget}
+              </Link>
+            </div>
+          )}
+        </Panel>
 
-      {hasEstimated && <p className="text-xs text-muted-foreground">{t.estimatedNote}</p>}
+        <div className="space-y-4">
+          <div className="grid gap-4 xl:grid-cols-2">
+            {log.meals.map((meal) => (
+              <MealSection key={meal.meal} meal={meal.meal} date={date} entries={meal.entries} kcal={meal.total.kcal} />
+            ))}
+          </div>
+          {hasEstimated && <p className="text-xs text-muted-foreground">{t.estimatedNote}</p>}
+        </div>
+      </div>
     </main>
   );
 }

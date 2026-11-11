@@ -4,32 +4,47 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { formatDayMonth } from "@/domain/date";
 
 const tick = { fill: "var(--muted-foreground)", fontSize: 12 };
-const PADDING_KG = 1;
+const PADDING = 1;
 
-type Point = { date: string; weightKg: number };
+type Point = { date: string; value: number };
 
 function TrendTooltip({
   active,
   payload,
+  unit,
 }: {
   active?: boolean;
   payload?: readonly { payload?: Point }[];
+  unit: string;
 }) {
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
   return (
     <div className="rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-lg">
       <p className="text-muted-foreground">{formatDayMonth(point.date)}</p>
-      <p className="font-semibold">{point.weightKg.toFixed(1)} kg</p>
+      <p className="font-semibold">
+        {point.value.toFixed(1)} {unit}
+      </p>
     </div>
   );
 }
 
-/** Tartılardan alan grafiği; yeşil çizgi, aşağı doğru solan dolgu */
-export function WeightTrendChart({ points, height = 240 }: { points: Point[]; height?: number }) {
-  const values = points.map((p) => p.weightKg);
-  const min = Math.floor(Math.min(...values) - PADDING_KG);
-  const max = Math.ceil(Math.max(...values) + PADDING_KG);
+/** Tartılardan alan grafiği */
+export function WeightTrendChart({
+  points,
+  height = 240,
+}: {
+  points: { date: string; weightKg: number }[];
+  height?: number;
+}) {
+  return <TrendChart points={points.map((p) => ({ date: p.date, value: p.weightKg }))} unit="kg" height={height} />;
+}
+
+/** Zaman içindeki tek değerin alan grafiği; yeşil çizgi, aşağı doğru solan dolgu */
+export function TrendChart({ points, unit, height = 240 }: { points: Point[]; unit: string; height?: number }) {
+  const values = points.map((p) => p.value);
+  const min = Math.floor(Math.min(...values) - PADDING);
+  const max = Math.ceil(Math.max(...values) + PADDING);
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -50,10 +65,10 @@ export function WeightTrendChart({ points, height = 240 }: { points: Point[]; he
             minTickGap={24}
           />
           <YAxis domain={[min, max]} tick={tick} tickLine={false} axisLine={false} width={36} allowDecimals={false} />
-          <Tooltip content={<TrendTooltip />} cursor={{ stroke: "var(--border)" }} />
+          <Tooltip content={<TrendTooltip unit={unit} />} cursor={{ stroke: "var(--border)" }} />
           <Area
             type="monotone"
-            dataKey="weightKg"
+            dataKey="value"
             stroke="var(--chart-1)"
             strokeWidth={2.5}
             fill="url(#weightFill)"

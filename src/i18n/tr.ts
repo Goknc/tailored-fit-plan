@@ -11,7 +11,7 @@ export const tr = {
       intro:
         "Sana özel program oluşturabilmemiz için boy, kilo, yaş gibi bilgilerini işlememiz gerekiyor. Devam etmeden önce üç onayına ihtiyacımız var.",
       kvkk:
-        "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, hedef, yemek ve antrenman kayıtları) programımı oluşturmak amacıyla işlenmesine açık rıza veriyorum.",
+        "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, isteğe bağlı vücut ölçüleri, hedef, yemek ve antrenman kayıtları) programımı oluşturmak ve ilerlememi göstermek amacıyla işlenmesine açık rıza veriyorum.",
       disclaimer:
         "GokoFit'in tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını; önerilerin yapay zekâ destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
       crossBorder:
@@ -37,6 +37,8 @@ export const tr = {
       daysOption: (d: string) => `${d} gün`,
       experience: "Deneyim seviyen",
       split: "Program tipi",
+      splitMismatch: (split: string, days: number, allowed: string) =>
+        `${split} haftada ${days} günle uyumlu değil (uygun gün sayıları: ${allowed}). Böyle kaydedersen program oluşturulurken gün sayına uygun tipe geçilir.`,
     },
     diet: {
       prefs: "Beslenme tercihlerin (birden fazla seçebilirsin)",
@@ -125,7 +127,7 @@ export const tr = {
         title: "İşlenen veriler",
         body: [
           "Kimlik ve iletişim: Google hesabından gelen adın ve e-posta adresin.",
-          "Sağlık verisi niteliğindeki veriler: cinsiyet, doğum tarihi, boy, kilo ve tartı geçmişi, hedef, aktivite seviyesi, beslenme tercihleri, yemediğin besinler, yemek ve antrenman kayıtların.",
+          "Sağlık verisi niteliğindeki veriler: cinsiyet, doğum tarihi, boy, kilo ve tartı geçmişi, isteğe bağlı vücut ölçüleri (bel, kalça vb.), hedef, aktivite seviyesi, beslenme tercihleri, yemediğin besinler, yemek ve antrenman kayıtların.",
           "Uygulama kayıtları: oluşturulan programlar, onay kayıtların (hangi metin sürümünü ne zaman onayladığın).",
         ],
       },
@@ -379,6 +381,23 @@ export const tr = {
     logWorkout: "Bu antrenmanı kaydet",
   },
   tracking: {
+    measurements: {
+      title: "Vücut ölçüleri",
+      labels: { waistCm: "Bel", hipCm: "Kalça", chestCm: "Göğüs", armCm: "Kol (pazu)", thighCm: "Bacak (uyluk)", neckCm: "Boyun" },
+      short: { waistCm: "Bel", hipCm: "Kalça", chestCm: "Göğüs", armCm: "Kol", thighCm: "Bacak", neckCm: "Boyun" },
+      empty: "Henüz ölçü kaydın yok. Kilo aynı kalsa bile bel ve kalça ölçüsündeki değişim yağ kaybını ya da kas kazanımını gösterebilir.",
+      formHint: "Bugünün ölçülerini gir; istediklerini boş bırakabilirsin. Mezurayı sıkmadan, her seferinde aynı yerden ölç.",
+      todayHint: "Bugün ölçü kaydettin; değiştirip tekrar kaydedersen üzerine yazılır.",
+      range: (min: number, max: number) => `${min}–${max} cm`,
+      save: "Ölçüleri kaydet",
+      saving: "Kaydediliyor...",
+      saved: "Kaydedildi.",
+      error: "Kaydedilemedi. Lütfen tekrar dene.",
+      chartPick: "Grafikte gösterilecek ölçü",
+      chartEmpty: "Grafik için bir ölçüyü en az iki farklı gün kaydetmelisin.",
+      history: "Son ölçümler",
+      note: "Ölçüler sadece sende görünür ve yapay zekâya gönderilmez. Ayda bir ya da iki haftada bir ölçmek yeterli.",
+    },
     title: "Kilo ve ilerleme",
     subtitle: "Tartıların, vücut kitle indeksin ve günlük kayıtlarından ilerlemen",
     currentWeight: "Güncel kilo",
@@ -411,6 +430,10 @@ export const tr = {
     burned: (n: number) => `${n} kcal yakım`,
     duration: (min: number) => `${min} dk`,
     empty: "Kayıt yok",
+    planned: "Planlanan",
+    plannedMeta: (exercises: number, minutes: number) => `${exercises} hareket · ~${minutes} dk`,
+    plannedNote:
+      "Kesikli çizgili kartlar öneridir: programındaki, bu hafta henüz yapmadığın antrenmanlar kalan günlere dinlenme günleri arada kalacak şekilde yerleştirildi.",
     stats: { workouts: "Antrenman", activities: "Aktivite", loggedDays: "Yemek kaydı olan gün", burn: "Toplam yakım" },
   },
   today: {
@@ -438,6 +461,17 @@ export const tr = {
   },
   log: {
     title: "Yemek günlüğü",
+    subtitle: "Gün içinde yediklerini ekle; kalori ve makrolarını hedefinle karşılaştır",
+    stats: {
+      eaten: "Alınan",
+      remaining: "Kalan",
+      over: "Hedef aşıldı",
+      budget: (kcal: number) => `Hedef ${kcal} kcal`,
+      ofTarget: (g: number) => `Hedef ${g} g`,
+      activity: "Aktivite bonusu",
+      items: (n: number) => `${n} besin kaydı`,
+    },
+    mealMeta: (items: number, kcal: number) => `${items} besin · ${kcal} kcal`,
     today: "Bugün",
     yesterday: "Dün",
     prevDay: "Önceki gün",
@@ -605,6 +639,14 @@ export const tr = {
       "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kayıtlı \"kilo vermek\" hedefin artık kullanılamıyor. Lütfen yeni bir hedef seç.",
     save: "Kaydet",
     saving: "Kaydediliyor...",
+    unsaved: "Kaydedilmemiş değişikliklerin var.",
+    sideTitle: "Hesap",
+    summary: {
+      bmi: "Vücut kitle indeksi",
+      weight: "Son tartı",
+      meals: "Günlük öğün",
+      days: "Haftalık antrenman",
+    },
     saved: "Bilgilerin kaydedildi.",
     goToProgram: "Programını yeniden oluşturmak için programına git",
     invalid: "Bazı alanlar eksik veya hatalı. Kırmızıyla işaretli alanları kontrol et.",
@@ -670,12 +712,22 @@ export const tr = {
       active: "Aktif",
       archived: "Arşiv",
       replacedEarly: "Erken değiştirildi",
-      target: (kcal: number) => `Hedef ${kcal} kcal`,
-      adjustment: (kcal: string) => `Kalori ayarı ${kcal} kcal`,
-      expected: (kg: string) => `Beklenen ${kg} kg/hafta`,
-      observed: (kg: string) => `Gerçekleşen ${kg} kg/hafta`,
-      weights: (start: string, end: string) => `${start} kg → ${end} kg`,
-      startWeight: (kg: string) => `Başlangıç ${kg} kg`,
+      subtitle: "Önceki programların, hedeflerin ve her döngüdeki kilo değişimin",
+      number: (n: number) => `${n}. program`,
+      stats: {
+        programs: "Program",
+        since: "İlk program",
+        currentTarget: "Güncel hedef",
+        weightChange: "Toplam değişim",
+      },
+      labels: {
+        target: "Kalori hedefi",
+        split: "Antrenman düzeni",
+        expected: "Beklenen",
+        observed: "Gerçekleşen",
+        weights: "Kilo",
+        adjustment: "Kalori ayarı",
+      },
     },
     dateRange: (start: string, end: string) => `${start} – ${end}`,
     nutrition: {

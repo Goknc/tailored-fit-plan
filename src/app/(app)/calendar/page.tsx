@@ -4,7 +4,7 @@ import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { addDays, fromDbDate, toDbDate, todayIn } from "@/domain/date";
 import { isLoggableDate } from "@/domain/nutrition/meal-log";
-import { weekdayIndex } from "@/domain/training/program-view";
+import { estimateDayMinutes, planRemainingWeek, weekdayIndex } from "@/domain/training/program-view";
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader, StatCard } from "@/components/dashboard/ui";
@@ -29,6 +29,7 @@ const KINDS = {
   workout: { border: "border-l-sky-400", text: "text-sky-400" },
   activity: { border: "border-l-amber-400", text: "text-amber-400" },
   weighIn: { border: "border-l-violet-400", text: "text-violet-400" },
+  planned: { border: "border-dashed border-l-sky-400/60 bg-transparent", text: "text-sky-300" },
 } as const;
 
 /** Gün kartındaki tek kayıt: solda renkli çizgi, üstte tür etiketi */
@@ -80,7 +81,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   const dates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const where = { userId: user.id, date: { gte: toDbDate(dates[0]), lte: toDbDate(dates[6]) } };
 
-  const [{ days, targetKcal }, workouts, activities] = await Promise.all([
+  const [{ days, targetKcal }, workouts, activities, program] = await Promise.all([
     getProgress(user.id, dates),
     prisma.workoutLog.findMany({
       where,
@@ -90,6 +91,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         date: true,
         durationMin: true,
         kcalBurned: true,
+        workoutDayId: true,
         workoutDay: { select: { key: true, dayIndex: true } },
         _count: { select: { exercises: true } },
       },
@@ -99,7 +101,28 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       orderBy: { createdAt: "asc" },
       select: { id: true, date: true, activity: true, durationMin: true, kcalBurned: true },
     }),
+    // Planlanan günler sadece bu hafta için gösterilir
+    offset === 0
+      ? prisma.program.findFirst({
+          where: { userId: user.id, status: "ACTIVE" },
+          orderBy: { createdAt: "desc" },
+          select: {
+            workoutDays: {
+              orderBy: { dayIndex: "asc" },
+              select: { id: true, key: true, exercises: { select: { sets: true, restSec: true } } },
+            },
+          },
+        })
+      : null,
   ]);
+
+  const plannedDays = program?.workoutDays ?? [];
+  const plan = planRemainingWeek(
+    plannedDays.map((d) => d.id),
+    new Set(workouts.map((w) => w.workoutDayId)),
+    new Set(workouts.map((w) => weekdayIndex(fromDbDate(w.date)))),
+    weekdayIndex(today),
+  );
 
   const byDate = (date: string) => ({
     day: days.find((d) => d.date === date)!,
@@ -151,6 +174,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             const { day, workouts: dayWorkouts, activities: dayActivities } = byDate(date);
             const isToday = date === today;
             const loggable = isLoggableDate(date, today);
+            const plannedId = plan.get(i);
+            const planned = plannedId ? plannedDays.find((d) => d.id === plannedId) : undefined;
             const isEmpty = day.kcal === null && day.weightKg === null && dayWorkouts.length === 0 && dayActivities.length === 0;
             return (
               <li key={date} className="flex flex-col gap-2">
@@ -199,7 +224,16 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                 {day.weightKg !== null && (
                   <EventCard kind="weighIn" label={t.weighIn} title={`${day.weightKg.toFixed(1)} kg`} />
                 )}
-                {isEmpty && (
+                {planned && (
+                  <EventCard
+                    href={isToday ? "/workout" : undefined}
+                    kind="planned"
+                    label={t.planned}
+                    title={tr.program.dayKeys[planned.key] ?? planned.key}
+                    meta={t.plannedMeta(planned.exercises.length, estimateDayMinutes(planned.exercises))}
+                  />
+                )}
+                {isEmpty && !planned && (
                   <p className="rounded-xl border border-dashed p-3 text-center text-xs text-muted-foreground">
                     {t.empty}
                   </p>
@@ -208,6 +242,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             );
           })}
         </ol>
+        {plan.size > 0 && <p className="mt-4 text-xs text-muted-foreground">{t.plannedNote}</p>}
       </section>
     </main>
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   estimateDayMinutes,
+  planRemainingWeek,
   formatReps,
   formatSignedKcal,
   formatSignedKg,
@@ -68,5 +69,45 @@ describe("weekdayIndex", () => {
   it("Pazartesi 0, Pazar 6 döner", () => {
     expect(weekdayIndex("2026-11-09")).toBe(0);
     expect(weekdayIndex("2026-11-15")).toBe(6);
+  });
+});
+
+describe("planRemainingWeek", () => {
+  const ids = ["push", "pull", "legs"];
+
+  it("hafta başında önerilen günlere sırayla yerleştirir", () => {
+    const plan = planRemainingWeek(ids, new Set(), new Set(), 0);
+    expect([...plan]).toEqual([
+      [0, "push"],
+      [2, "pull"],
+      [4, "legs"],
+    ]);
+  });
+
+  it("yapılan antrenmanı ve kayıtlı günü atlar", () => {
+    // Pazartesi push yapıldı, bugün çarşamba
+    const plan = planRemainingWeek(ids, new Set(["push"]), new Set([0]), 2);
+    expect([...plan]).toEqual([
+      [2, "pull"],
+      [4, "legs"],
+    ]);
+  });
+
+  it("önerilen günler yetmezse diğer boş günleri kullanır", () => {
+    // Bugün cuma, hiçbiri yapılmadı: cuma, cumartesi, pazar
+    const plan = planRemainingWeek(ids, new Set(), new Set(), 4);
+    expect([...plan]).toEqual([
+      [4, "push"],
+      [5, "pull"],
+      [6, "legs"],
+    ]);
+  });
+
+  it("hafta yetmezse sığanlar kadar planlar", () => {
+    expect(planRemainingWeek(ids, new Set(), new Set(), 6).size).toBe(1);
+  });
+
+  it("hepsi yapıldıysa plan boş", () => {
+    expect(planRemainingWeek(ids, new Set(ids), new Set(), 3).size).toBe(0);
   });
 });

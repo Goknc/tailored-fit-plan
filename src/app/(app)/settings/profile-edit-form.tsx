@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Apple, Dumbbell, Ruler, Target, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   BodyFields,
@@ -18,10 +19,15 @@ import { tr } from "@/i18n/tr";
 
 const t = tr.settings;
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-5">
-      <h2 className="font-semibold">{title}</h2>
+    <section className="space-y-5 rounded-2xl border bg-card p-5 lg:p-6">
+      <h2 className="flex items-center gap-3 font-hero font-semibold">
+        <span className="flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
+          <Icon className="size-4" aria-hidden />
+        </span>
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -59,19 +65,28 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
   });
 
   return (
-    <form onSubmit={submit} className="space-y-6" noValidate>
-      <Section title={t.sections.body}>
-        <BodyFields form={form} />
-      </Section>
-      <Section title={t.sections.goal}>
-        <GoalFields form={form} />
-      </Section>
-      <Section title={t.sections.training}>
-        <TrainingFields form={form} />
-      </Section>
-      <Section title={t.sections.diet}>
-        <DietFields form={form} />
-      </Section>
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      <div className="grid items-start gap-5 2xl:grid-cols-2">
+        <Section title={t.sections.body} icon={Ruler}>
+          <BodyFields form={form} />
+        </Section>
+        <Section title={t.sections.goal} icon={Target}>
+          <GoalFields form={form} />
+        </Section>
+        <Section title={t.sections.training} icon={Dumbbell}>
+          <TrainingFields form={form} />
+        </Section>
+        <Section title={t.sections.diet} icon={Apple}>
+          <DietFields form={form} />
+        </Section>
+      </div>
+
+      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur">
+        <p className="flex-1 text-sm text-muted-foreground">{isDirty ? t.unsaved : t.intro}</p>
+        <Button type="submit" disabled={isSubmitting || !isDirty}>
+          {isSubmitting ? t.saving : t.save}
+        </Button>
+      </div>
 
       <div aria-live="polite" className="space-y-2 text-sm">
         {status === "saved" && (
@@ -85,10 +100,6 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
         {status === "invalid" && <FieldError message={t.invalid} />}
         {status === "error" && <FieldError message={t.saveError} />}
       </div>
-
-      <Button type="submit" className="w-full" disabled={isSubmitting || !isDirty}>
-        {isSubmitting ? t.saving : t.save}
-      </Button>
     </form>
   );
 }

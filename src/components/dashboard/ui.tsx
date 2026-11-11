@@ -75,13 +75,14 @@ export function StatCard({
   progress?: number | null;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border bg-card p-5">
-      <div className="flex items-center gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
+    <div className="relative overflow-hidden rounded-2xl border bg-card p-4 sm:p-5">
+      {/* Telefonda kartlar iki sütun; ikon üstte durur ki uzun değerler ("4770 kcal") sığsın */}
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25 sm:size-12">
           <Icon className="size-5" aria-hidden />
         </span>
-        <div className="min-w-0">
-          <p className="font-hero text-2xl leading-tight font-semibold tabular-nums">{value}</p>
+        <div className="min-w-0 max-w-full">
+          <p className="font-hero text-xl leading-tight font-semibold break-words tabular-nums sm:text-2xl">{value}</p>
           <p className="truncate text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">{label}</p>
           {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
         </div>

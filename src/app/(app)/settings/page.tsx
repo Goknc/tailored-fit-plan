@@ -1,8 +1,8 @@
-import { SignOutButton } from "@/components/sign-out-button";
+import { PageHeader } from "@/components/dashboard/ui";
 import { AccountData } from "@/components/account-data";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { canChooseWeightLoss } from "@/domain/profile/bmi";
+import { calculateBmi, canChooseWeightLoss } from "@/domain/profile/bmi";
 import type { ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 import { ProfileEditForm } from "./profile-edit-form";
@@ -46,26 +46,55 @@ export default async function SettingsPage() {
     mealsPerDay: profile.mealsPerDay,
   };
 
+  const bmi = weightKg !== undefined ? calculateBmi(weightKg, profile.heightCm) : null;
+  const summary = [
+    { label: t.summary.bmi, value: bmi === null ? "—" : bmi.toFixed(1) },
+    { label: t.summary.weight, value: weightKg === undefined ? "—" : `${weightKg.toFixed(1)} kg` },
+    { label: t.summary.meals, value: tr.onboarding.diet.mealsOption(profile.mealsPerDay) },
+    { label: t.summary.days, value: tr.onboarding.training.daysOption(String(profile.daysPerWeek)) },
+  ];
+
   return (
-    <main className="max-w-4xl space-y-5">
-      <header className="space-y-1">
-        <h1 className="font-hero text-2xl font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.intro}</p>
-      </header>
+    <main className="space-y-6">
+      <PageHeader title={t.title} subtitle={t.intro} />
       {goalBlocked && (
-        <p role="alert" className="rounded-lg bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+        <p role="alert" className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-200">
           {t.goalBlocked}
         </p>
       )}
-      <ProfileEditForm defaultValues={defaultValues} />
-      <ExcludedExercises
-        items={excluded.map((e) => ({
-          exerciseId: e.exerciseId,
-          name: e.exercise.nameTr ?? e.exercise.nameEn,
-        }))}
-      />
-      <AccountData />
-      <SignOutButton />
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <ProfileEditForm defaultValues={defaultValues} />
+
+        <aside className="space-y-5 xl:sticky xl:top-6">
+          <section className="rounded-2xl border bg-card p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15 font-hero text-lg font-semibold text-primary">
+                {(user.name || user.email).charAt(0).toLocaleUpperCase("tr")}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{user.name}</p>
+                <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+              </div>
+            </div>
+            <dl className="mt-5 grid grid-cols-2 gap-3">
+              {summary.map((row) => (
+                <div key={row.label} className="rounded-xl border bg-background/40 p-3">
+                  <dt className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{row.label}</dt>
+                  <dd className="mt-1 font-hero font-semibold tabular-nums">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <ExcludedExercises
+            items={excluded.map((e) => ({
+              exerciseId: e.exerciseId,
+              name: e.exercise.nameTr ?? e.exercise.nameEn,
+            }))}
+          />
+          <AccountData />
+        </aside>
+      </div>
     </main>
   );
 }

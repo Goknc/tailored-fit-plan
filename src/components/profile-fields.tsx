@@ -19,6 +19,7 @@ import {
   TRAINING_ENVS,
 } from "@/domain/profile/enums";
 import { canChooseWeightLoss } from "@/domain/profile/bmi";
+import { SPLIT_DAYS, splitFitsDays } from "@/domain/training/split";
 import type { ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 
@@ -173,6 +174,9 @@ export function GoalFields({ form }: { form: ProfileForm }) {
 
 export function TrainingFields({ form }: { form: ProfileForm }) {
   const { errors } = form.formState;
+  const [days, split] = useWatch({ control: form.control, name: ["daysPerWeek", "splitType"] });
+  // Uyumsuz seçimde program oluşturulurken önerilen tipe geçilir; kullanıcı önceden bilsin
+  const splitMismatch = split && split !== "AUTO" && days ? !splitFitsDays(split, days) : false;
   return (
     <div className="space-y-5">
       <Field label={t.training.env} error={errors.trainingEnv?.message}>
@@ -229,6 +233,11 @@ export function TrainingFields({ form }: { form: ProfileForm }) {
             />
           )}
         />
+        {splitMismatch && split && split !== "AUTO" && (
+          <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+            {t.training.splitMismatch(e.splitType[split], days, SPLIT_DAYS[split].join(", "))}
+          </p>
+        )}
       </Field>
     </div>
   );

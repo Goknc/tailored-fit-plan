@@ -13,10 +13,15 @@ import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { ProgressCharts } from "./progress-charts";
+import { MeasurementChart, MeasurementForm } from "./measurements";
+import { DeleteLogButton } from "../workout/delete-log-button";
+import { MEASUREMENT_KEYS, measurementSummary } from "@/domain/measurements";
+import { getMeasurements } from "@/server/measurements";
 
 const t = tr.progress;
 const k = tr.tracking;
 const WEIGHT_LOG_LIMIT = 12;
+const MEASUREMENT_LOG_LIMIT = 6;
 
 /** VKİ ölçeği: gösterilen aralık ve sınırlar (Dünya Sağlık Örgütü) */
 const BMI_MIN = 15;
@@ -94,7 +99,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
   const today = todayIn();
   const range = parseRange((await searchParams).range);
 
-  const [{ days, targetKcal }, profile, entries, program] = await Promise.all([
+  const [{ days, targetKcal }, profile, entries, program, measurements] = await Promise.all([
     getProgress(user.id, datesInRange(today, range)),
     prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { heightCm: true, goal: true } }),
     prisma.weightEntry.findMany({
@@ -108,7 +113,10 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
       orderBy: { createdAt: "desc" },
       select: { startDate: true, expectedWeeklyChangeKg: true },
     }),
+    getMeasurements(user.id),
   ]);
+  const measured = measurementSummary(measurements);
+  const todayMeasurement = measurements.find((m) => m.date === today) ?? null;
 
   const summary = summarize(days);
   const s = t.stats;
@@ -247,6 +255,66 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
             </table>
           </div>
         )}
+      </Panel>
+
+      <Panel title={k.measurements.title} id="measurements">
+        <div className="grid gap-8 xl:grid-cols-2">
+          <div className="space-y-6">
+            {Object.keys(measured).length > 0 ? (
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {MEASUREMENT_KEYS.filter((key) => measured[key]).map((key) => {
+                  const { latest, change } = measured[key]!;
+                  return (
+                    <div key={key} className="rounded-xl border bg-background/40 p-3">
+                      <dt className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                        {k.measurements.labels[key]}
+                      </dt>
+                      <dd className="mt-1 flex items-baseline gap-2">
+                        <span className="font-hero text-lg font-semibold tabular-nums">{latest.toFixed(1)} cm</span>
+                        {change !== null && change !== 0 && (
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {change > 0 ? "+" : ""}
+                            {change.toFixed(1)}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            ) : (
+              <p className="text-sm text-muted-foreground">{k.measurements.empty}</p>
+            )}
+            {measurements.length > 0 && <MeasurementChart entries={measurements} />}
+          </div>
+          <div className="space-y-6">
+            <MeasurementForm key={todayMeasurement?.id ?? "new"} today={todayMeasurement} />
+            {measurements.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">{k.measurements.history}</p>
+                <ul className="divide-y rounded-xl border bg-background/40">
+                  {measurements
+                    .toReversed()
+                    .slice(0, MEASUREMENT_LOG_LIMIT)
+                    .map((m) => (
+                      <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium">{formatDayMonth(m.date)}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {MEASUREMENT_KEYS.filter((key) => m[key] != null)
+                              .map((key) => `${k.measurements.short[key]} ${m[key]!.toFixed(1)}`)
+                              .join(" · ")}
+                          </p>
+                        </div>
+                        <DeleteLogButton url={`/api/measurements/${m.id}`} />
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+        <p className="mt-6 text-xs text-muted-foreground">{k.measurements.note}</p>
       </Panel>
 
       <DaysTable days={days} />
