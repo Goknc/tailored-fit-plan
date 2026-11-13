@@ -6,7 +6,7 @@ import { todayIn } from "@/domain/date";
 import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import type { ActivityKey } from "@/domain/training/activity";
 import { estimateDayMinutes, formatReps } from "@/domain/training/program-view";
-import { DEFAULT_EXTRA_REPS, splitKcalBySets } from "@/domain/training/workout-log";
+import { DEFAULT_EXTRA_REPS, splitKcalBySets, suggestLoad, usesLoad } from "@/domain/training/workout-log";
 import { getWorkoutDay } from "@/server/workout-log";
 import { DayNav } from "@/components/day-nav";
 import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
@@ -50,9 +50,18 @@ function ActivityRows({ activities }: { activities: ActivityRow[] }) {
   );
 }
 
-function doneLabel(e: { plannedSets: number; completedSets: number; reps: number | null }) {
+function loggedRow(log: Log | undefined, exerciseId: string) {
+  const row = log?.exercises.find((e) => e.exerciseId === exerciseId);
+  if (!row) return null;
+  return { completedSets: row.completedSets, reps: row.reps, weightKg: row.weightKg === null ? null : Number(row.weightKg) };
+}
+
+const kgFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+
+function doneLabel(e: { plannedSets: number; completedSets: number; reps: number | null; weightKg: unknown }) {
   const sets = e.plannedSets === 0 ? t.setsDone(e.completedSets) : t.setsOf(e.completedSets, e.plannedSets);
-  const label = e.reps !== null && e.completedSets > 0 ? t.withReps(sets, e.reps) : sets;
+  const withReps = e.reps !== null && e.completedSets > 0 ? t.withReps(sets, e.reps) : sets;
+  const label = e.weightKg != null ? `${withReps} · ${kgFormat.format(Number(e.weightKg))} kg` : withReps;
   return e.plannedSets === 0 ? `${label} (${t.extraTag})` : label;
 }
 
@@ -111,7 +120,7 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
   const date = typeof requested === "string" ? requested : today;
   if (!isLoggableDate(date, today)) redirect("/workout");
 
-  const { logs, activities, days, weightKg } = await getWorkoutDay(user.id, date);
+  const { logs, activities, days, weightKg, lastLoads } = await getWorkoutDay(user.id, date);
   const totalKcal = sumKcal([...logs, ...activities]);
   const looseActivities = activities.filter((a) => a.workoutDayId === null);
 
@@ -149,6 +158,8 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
               image: e.exercise.images[0] ?? null,
               completedSets: e.completedSets,
               reps: e.reps ?? DEFAULT_EXTRA_REPS,
+              weightKg: e.weightKg === null ? null : Number(e.weightKg),
+              usesLoad: usesLoad(e.exercise.equipment),
             })) ?? []
         }
         weightKg={weightKg}
@@ -160,7 +171,14 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
           plannedSets: we.sets,
           plannedReps: formatReps(we.repsMin, we.repsMax),
           defaultReps: we.repsMin,
-          logged: log?.exercises.find((e) => e.exerciseId === we.exerciseId) ?? null,
+          logged: loggedRow(log, we.exerciseId),
+          usesLoad: usesLoad(we.exercise.equipment),
+          last: lastLoads.get(we.exerciseId) ?? null,
+          suggestion: suggestLoad(
+            lastLoads.get(we.exerciseId) ?? null,
+            { sets: we.sets, repsMin: we.repsMin, repsMax: we.repsMax },
+            we.exercise.equipment,
+          ),
         }))}
         summary={log || dayActivities.length > 0 ? <LoggedSummary log={log} activities={dayActivities} /> : undefined}
         headerExtra={log ? <DeleteLogButton url={`/api/workouts/${log.id}`} /> : undefined}

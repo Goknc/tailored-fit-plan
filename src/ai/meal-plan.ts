@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   dayPlan,
+  mealCombinationIssue,
   MEAL_SLOTS,
   MENU_COUNT,
   MENU_MIN_PROTEIN_SHARE,
@@ -47,7 +48,7 @@ export function buildMealPlanMessages(
   const mealsShape = slots.map((s) => `"${s.slot}": [ref]`).join(", ");
 
   const system = [
-    "You are a dietitian planning sample daily menus from traditional Turkish foods.",
+    "You are a dietitian planning sample daily menus from everyday foods (Turkish home cooking and common international dishes).",
     "Choose foods ONLY from the candidate list. Portion sizes are calculated later by code; you only choose foods.",
     "Rules:",
     "- Respond with a single JSON object and nothing else.",
@@ -55,7 +56,11 @@ export function buildMealPlanMessages(
     `- Each menu has exactly these meals in this order of the day: ${slots.map((s) => s.slot).join(", ")}. ${limits}.`,
     "- SNACK_n meals are small snacks between main meals (fruit, nuts, yogurt, ayran, cheese, dried fruit etc.), not main dishes.",
     "- Use refs (e.g. \"f12\"). Never invent refs. No food twice in the same menu.",
-    "- Build realistic Turkish meals: breakfast foods for breakfast, a main dish with a side (e.g. soup, salad, bread, yogurt, rice) for lunch and dinner.",
+    "- Every meal must be ONE coherent meal that people actually eat together, not a pile of unrelated dishes. Lunch/dinner = exactly one main dish (MEAT, FISH or LEGUME category) plus sides that go with it: e.g. grilled chicken + rice + salad; fish + grilled vegetables + salad; köfte + bulgur + cacık; kuru fasulye + pilav + yogurt; pasta dish + salad. At most one soup and at most one rice/pasta (GRAIN) dish per meal; do not combine bread with rice or pasta unless the calorie target needs it.",
+    "- Breakfast = breakfast foods only (eggs, cheese, olives, bread, oats, yogurt, fruit...). Do not combine several sweet spreads (honey, jam, tahini, molasses) in one breakfast.",
+    "- Snacks = one simple pairing that fits together (fruit + nuts, yogurt + fruit, milk/kefir + banana, bread + peanut butter). Never a random pair like dried fruit with ayran.",
+    "- Prefer simple foods that are quick to prepare at home on a normal day; use as few foods per meal as the calorie target allows (typically 3-4 in a main meal).",
+    "- Match the goal: for muscle gain or weight loss choose lean, protein-dense, minimally processed foods; avoid fried and sugary items.",
     `- Every menu must reach at least ${Math.round(profile.proteinG * MENU_MIN_PROTEIN_SHARE)} g protein (target ${profile.proteinG} g): include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes).`,
     "- Portions are realistic and capped: a bowl or plate (soup, main dish) at most 1.5, a big portion (kebab, pide) at most 1.5, small items (egg, olive, bread slice) a few pieces. Ideally close to 1.",
     "- Each meal's kcal must be reachable with such portions: for high calorie targets add more foods (up to the limit) and calorie-dense ones (nuts, bread, cheese, olive oil dishes, pilaf); never rely on large portions. For low targets choose lighter foods.",
@@ -137,6 +142,8 @@ export function parseMealPlanResponse<T extends PlanFood>(
           `${menuIndex}. menü ${slot}: ${foods.length} besin var, ${min}-${max} olmalı`,
         );
       }
+      const issue = mealCombinationIssue(slot, foods);
+      if (issue) throw new AiResponseError(`menu ${menuIndex} ${slot}: ${issue}`);
       meals[slot] = foods;
     }
     return meals;

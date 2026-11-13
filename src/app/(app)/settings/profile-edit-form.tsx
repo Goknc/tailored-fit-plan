@@ -66,19 +66,24 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
+      {/* Kartların boyu farklı; ızgara yerine iki bağımsız sütun, kısa kartın altında boşluk kalmaz */}
       <div className="grid items-start gap-5 2xl:grid-cols-2">
-        <Section title={t.sections.body} icon={Ruler}>
-          <BodyFields form={form} />
-        </Section>
-        <Section title={t.sections.goal} icon={Target}>
-          <GoalFields form={form} />
-        </Section>
-        <Section title={t.sections.training} icon={Dumbbell}>
-          <TrainingFields form={form} />
-        </Section>
-        <Section title={t.sections.diet} icon={Apple}>
-          <DietFields form={form} />
-        </Section>
+        <div className="space-y-5">
+          <Section title={t.sections.body} icon={Ruler}>
+            <BodyFields form={form} />
+          </Section>
+          <Section title={t.sections.training} icon={Dumbbell}>
+            <TrainingFields form={form} />
+          </Section>
+        </div>
+        <div className="space-y-5">
+          <Section title={t.sections.goal} icon={Target}>
+            <GoalFields form={form} />
+          </Section>
+          <Section title={t.sections.diet} icon={Apple}>
+            <DietFields form={form} />
+          </Section>
+        </div>
       </div>
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur">

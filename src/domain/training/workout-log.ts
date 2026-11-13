@@ -20,6 +20,20 @@ export function estimateKcalBurned(weightKg: number, durationMin: number): numbe
 export const durationSchema = z.number().int().min(MIN_DURATION_MIN).max(MAX_DURATION_MIN);
 export const repsSchema = z.number().int().min(MIN_REPS).max(MAX_REPS);
 
+// ---------- Ağırlık takibi ----------
+
+export const MIN_LOAD_KG = 0.5;
+export const MAX_LOAD_KG = 500;
+
+/** Kullanılan ağırlık (kg); 0.25'in katları, girilmezse boş */
+export const loadSchema = z
+  .number()
+  .min(MIN_LOAD_KG)
+  .max(MAX_LOAD_KG)
+  .refine((v) => Number.isInteger(v * 4), "0,25 kg adımlarla gir")
+  .nullable()
+  .default(null);
+
 export const workoutLogInputSchema = z
   .object({
     date: z.string().refine(isValidDate),
@@ -31,6 +45,7 @@ export const workoutLogInputSchema = z
           workoutExerciseId: z.string().min(1),
           completedSets: z.number().int().min(0).max(MAX_COMPLETED_SETS),
           reps: repsSchema,
+          weightKg: loadSchema,
         }),
       )
       .min(1)
@@ -42,6 +57,7 @@ export const workoutLogInputSchema = z
           exerciseId: z.string().min(1),
           completedSets: z.number().int().min(1).max(MAX_COMPLETED_SETS),
           reps: repsSchema,
+          weightKg: loadSchema,
         }),
       )
       .max(MAX_EXTRA_EXERCISES)
@@ -75,6 +91,7 @@ export function matchCompletedSets(
       plannedSets: p.sets,
       completedSets: done.completedSets,
       reps: done.reps,
+      weightKg: done.completedSets > 0 ? done.weightKg : null,
     };
   });
 }
@@ -96,6 +113,7 @@ export function appendExtras(
       plannedSets: 0,
       completedSets: extra.completedSets,
       reps: extra.reps,
+      weightKg: extra.weightKg,
     });
   }
   return merged;
@@ -120,4 +138,54 @@ export function splitKcalBySets(totalKcal: number, sets: readonly number[]): num
     rest -= 1;
   }
   return parts;
+}
+
+/** Ağırlık girilmeyen ekipmanlar: vücut ağırlığı, bant, top, foam roller */
+const UNLOADED_EQUIPMENT = new Set(["body only", "bands", "exercise ball", "foam roll"]);
+
+export function usesLoad(equipment: string | null): boolean {
+  return equipment !== null && !UNLOADED_EQUIPMENT.has(equipment);
+}
+
+/** Bir sonraki artış adımı (kg): halterde 2,5, dambılda 2, kettlebellde 4 */
+export function loadIncrement(equipment: string | null): number {
+  switch (equipment) {
+    case "dumbbell":
+      return 2;
+    case "kettlebells":
+      return 4;
+    default:
+      return 2.5;
+  }
+}
+
+export type LoadSuggestion =
+  | { kind: "start" }
+  | { kind: "increase"; from: number; to: number }
+  | { kind: "hold"; weightKg: number }
+  | { kind: "keep"; weightKg: number };
+
+/**
+ * Kademeli yüklenme önerisi. Ağırlığı sistem tahmin etmez; son antrenmana bakar:
+ * planlanan setlerin hepsinde tekrar aralığının üstüne ulaşıldıysa artış, alt sınıra
+ * yetişilemediyse aynı ağırlıkta kal, arada ise devam önerilir.
+ */
+export function suggestLoad(
+  last: { weightKg: number | null; reps: number | null; completedSets: number } | null,
+  plan: { sets: number; repsMin: number; repsMax: number },
+  equipment: string | null,
+): LoadSuggestion {
+  if (!last || last.weightKg === null || last.reps === null) return { kind: "start" };
+  const { weightKg, reps, completedSets } = last;
+  if (completedSets >= plan.sets && reps >= plan.repsMax) {
+    return { kind: "increase", from: weightKg, to: weightKg + loadIncrement(equipment) };
+  }
+  if (reps < plan.repsMin || completedSets < plan.sets) return { kind: "hold", weightKg };
+  return { kind: "keep", weightKg };
+}
+
+/** Tahmini tek tekrar maksimumu (Epley): ağırlık × (1 + tekrar / 30), 0,5 kg'a yuvarlı */
+export function estimateOneRepMax(weightKg: number, reps: number): number {
+  const value = reps <= 1 ? weightKg : weightKg * (1 + reps / 30);
+  return Math.round(value * 2) / 2;
 }

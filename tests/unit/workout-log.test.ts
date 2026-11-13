@@ -6,6 +6,10 @@ import {
   durationSchema,
   estimateKcalBurned,
   splitKcalBySets,
+  estimateOneRepMax,
+  loadSchema,
+  suggestLoad,
+  usesLoad,
   matchCompletedSets,
   repsSchema,
   workoutLogInputSchema,
@@ -66,29 +70,37 @@ describe("matchCompletedSets", () => {
   it("hareket ve plan kopyasını çıkarır, sıra programdan gelir", () => {
     expect(
       matchCompletedSets(planned, [
-        { workoutExerciseId: "we2", completedSets: 3, reps: 10 },
-        { workoutExerciseId: "we1", completedSets: 2, reps: 10 },
+        { workoutExerciseId: "we2", completedSets: 3, reps: 10, weightKg: 50 },
+        { workoutExerciseId: "we1", completedSets: 2, reps: 10, weightKg: 60 },
       ]),
     ).toEqual([
-      { exerciseId: "bench", order: 1, plannedSets: 4, completedSets: 2, reps: 10 },
-      { exerciseId: "row", order: 2, plannedSets: 3, completedSets: 3, reps: 10 },
+      { exerciseId: "bench", order: 1, plannedSets: 4, completedSets: 2, reps: 10, weightKg: 60 },
+      { exerciseId: "row", order: 2, plannedSets: 3, completedSets: 3, reps: 10, weightKg: 50 },
     ]);
   });
 
+  it("set yapılmayan harekete ağırlık kaydedilmez", () => {
+    const rows = matchCompletedSets(planned, [
+      { workoutExerciseId: "we1", completedSets: 0, reps: 10, weightKg: 60 },
+      { workoutExerciseId: "we2", completedSets: 3, reps: 10, weightKg: null },
+    ]);
+    expect(rows?.map((r) => r.weightKg)).toEqual([null, null]);
+  });
+
   it.each([
-    ["eksik hareket", [{ workoutExerciseId: "we1", completedSets: 2, reps: 10 }]],
+    ["eksik hareket", [{ workoutExerciseId: "we1", completedSets: 2, reps: 10, weightKg: null }]],
     [
       "başka güne ait hareket",
       [
-        { workoutExerciseId: "we1", completedSets: 2, reps: 10 },
-        { workoutExerciseId: "baska", completedSets: 3, reps: 10 },
+        { workoutExerciseId: "we1", completedSets: 2, reps: 10, weightKg: null },
+        { workoutExerciseId: "baska", completedSets: 3, reps: 10, weightKg: null },
       ],
     ],
     [
       "tekrarlanan hareket",
       [
-        { workoutExerciseId: "we1", completedSets: 2, reps: 10 },
-        { workoutExerciseId: "we1", completedSets: 3, reps: 10 },
+        { workoutExerciseId: "we1", completedSets: 2, reps: 10, weightKg: null },
+        { workoutExerciseId: "we1", completedSets: 3, reps: 10, weightKg: null },
       ],
     ],
   ])("%s reddedilir", (_label, input) => {
@@ -97,22 +109,22 @@ describe("matchCompletedSets", () => {
 });
 
 describe("appendExtras", () => {
-  const rows = [{ exerciseId: "bench", order: 1, plannedSets: 4, completedSets: 0, reps: 10 }];
+  const rows = [{ exerciseId: "bench", order: 1, plannedSets: 4, completedSets: 0, reps: 10, weightKg: null }];
 
   it("plan dışı hareketi plannedSets 0 ile sona ekler", () => {
-    expect(appendExtras(rows, [{ exerciseId: "dips", completedSets: 3, reps: 10 }])).toEqual([
+    expect(appendExtras(rows, [{ exerciseId: "dips", completedSets: 3, reps: 10, weightKg: null }])).toEqual([
       ...rows,
-      { exerciseId: "dips", order: 2, plannedSets: 0, completedSets: 3, reps: 10 },
+      { exerciseId: "dips", order: 2, plannedSets: 0, completedSets: 3, reps: 10, weightKg: null },
     ]);
   });
 
   it.each([
-    ["plandaki hareket", [{ exerciseId: "bench", completedSets: 3, reps: 10 }]],
+    ["plandaki hareket", [{ exerciseId: "bench", completedSets: 3, reps: 10, weightKg: null }]],
     [
       "iki kez eklenen hareket",
       [
-        { exerciseId: "dips", completedSets: 3, reps: 10 },
-        { exerciseId: "dips", completedSets: 2, reps: 10 },
+        { exerciseId: "dips", completedSets: 3, reps: 10, weightKg: null },
+        { exerciseId: "dips", completedSets: 2, reps: 10, weightKg: null },
       ],
     ],
   ])("%s reddedilir", (_label, extras) => {
@@ -205,5 +217,56 @@ describe("splitKcalBySets", () => {
 
   it("hiç set yoksa hepsi 0", () => {
     expect(splitKcalBySets(200, [0, 0])).toEqual([0, 0]);
+  });
+});
+
+describe("ağırlık takibi", () => {
+  const plan = { sets: 3, repsMin: 8, repsMax: 12 };
+
+  it.each([
+    [null, true],
+    [60, true],
+    [62.5, true],
+    [61.25, true],
+    [61.3, false], // 0,25 adım
+    [0, false],
+    [501, false],
+  ])("ağırlık %s → %s", (value, valid) => {
+    expect(loadSchema.safeParse(value).success).toBe(valid);
+  });
+
+  it("ilk seferde sabit ağırlık önermez", () => {
+    expect(suggestLoad(null, plan, "barbell")).toEqual({ kind: "start" });
+    expect(suggestLoad({ weightKg: null, reps: 10, completedSets: 3 }, plan, "barbell")).toEqual({ kind: "start" });
+  });
+
+  it("bütün setlerde aralığın üstüne çıkınca artış önerir; adım ekipmana göre", () => {
+    expect(suggestLoad({ weightKg: 60, reps: 12, completedSets: 3 }, plan, "barbell")).toEqual({
+      kind: "increase",
+      from: 60,
+      to: 62.5,
+    });
+    expect(suggestLoad({ weightKg: 14, reps: 12, completedSets: 3 }, plan, "dumbbell")).toMatchObject({ to: 16 });
+  });
+
+  it("alt sınıra yetişemediyse ya da setler eksikse aynı ağırlıkta kal", () => {
+    expect(suggestLoad({ weightKg: 60, reps: 6, completedSets: 3 }, plan, "barbell")).toEqual({ kind: "hold", weightKg: 60 });
+    expect(suggestLoad({ weightKg: 60, reps: 12, completedSets: 2 }, plan, "barbell")).toEqual({ kind: "hold", weightKg: 60 });
+  });
+
+  it("aralığın içindeyse devam", () => {
+    expect(suggestLoad({ weightKg: 60, reps: 10, completedSets: 3 }, plan, "barbell")).toEqual({ kind: "keep", weightKg: 60 });
+  });
+
+  it("tahmini 1 tekrar maksimumu (Epley)", () => {
+    expect(estimateOneRepMax(60, 10)).toBe(80);
+    expect(estimateOneRepMax(100, 1)).toBe(100);
+  });
+
+  it("vücut ağırlığı hareketlerinde ağırlık alanı yok", () => {
+    expect(usesLoad("body only")).toBe(false);
+    expect(usesLoad(null)).toBe(false);
+    expect(usesLoad("barbell")).toBe(true);
+    expect(usesLoad("cable")).toBe(true);
   });
 });

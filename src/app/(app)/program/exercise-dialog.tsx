@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Loader2, Play, X } from "lucide-react";
+import { Loader2, Maximize, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,17 @@ const t = tr.program.exercise;
  * Tıklayınca video, görseller ve anlatımla bir pencere açar.
  * Varsayılan tetikleyici hareket adıdır; `trigger` ile başka içerik (ör. görsel) verilebilir.
  */
-export function ExerciseDialog({
+export function ExerciseDialog(props: {
+  exerciseId: string;
+  name: string;
+  trigger?: ReactNode;
+  triggerClassName?: string;
+}) {
+  // Hareket değiştirilince (aynı kartta başka hareket) yüklenmiş eski video ve anlatım kalmasın
+  return <ExerciseDialogInner key={props.exerciseId} {...props} />;
+}
+
+function ExerciseDialogInner({
   exerciseId,
   name,
   trigger,
@@ -28,6 +38,7 @@ export function ExerciseDialog({
   triggerClassName?: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const videoRef = useRef<HTMLDivElement>(null);
   const [detail, setDetail] = useState<ExerciseDetail | null>(null);
   const [error, setError] = useState(false);
   const [open, setOpen] = useState(false);
@@ -92,14 +103,21 @@ export function ExerciseDialog({
             <>
               {/* Pencere kapanınca iframe kaldırılır, video arkada çalmaya devam etmez */}
               {detail.videoId && open && (
-                <div className="aspect-video overflow-hidden rounded-lg bg-black">
-                  <iframe
-                    src={youtubeEmbedUrl(detail.videoId)}
-                    title={t.videoTitle(name)}
-                    className="size-full"
-                    allow="encrypted-media; picture-in-picture; fullscreen"
-                    allowFullScreen
-                  />
+                <div className="space-y-2">
+                  <div ref={videoRef} className="aspect-video overflow-hidden rounded-lg bg-black">
+                    <iframe
+                      src={youtubeEmbedUrl(detail.videoId)}
+                      title={t.videoTitle(name)}
+                      className="size-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                    />
+                  </div>
+                  {/* Oynatıcının kendi tam ekran düğmesi pencere içinde çalışmayabiliyor */}
+                  <Button type="button" variant="outline" size="sm" onClick={() => void videoRef.current?.requestFullscreen()}>
+                    <Maximize aria-hidden /> {t.fullscreen}
+                  </Button>
                 </div>
               )}
               <a

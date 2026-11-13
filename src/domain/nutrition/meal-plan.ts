@@ -70,21 +70,40 @@ export function mealToSlot(meal: Meal, slot: number): MealSlot {
   return meal === "SNACK" ? (`SNACK_${Math.min(3, Math.max(1, slot))}` as MealSlot) : meal;
 }
 
-export const MIN_PLAN_SERVINGS = 0.5;
+type Portioned = { servingUnit: string; kcal: number; category?: string };
+
+/** Tane ile sayılan birimler: yarım adet (yarım sigara böreği, yarım yumurta) önerilmez */
+const COUNTABLE_UNITS = new Set(["PIECE", "SLICE", "CAN", "SCOOP"]);
+/** Ana yemekler yarım porsiyona düşürülmez */
+const MAIN_CATEGORIES = new Set(["MEAT", "FISH"]);
+
+/** Porsiyon adımı: tane ile sayılanlarda 1, diğerlerinde yarım */
+export function servingStepFor(food: Portioned): number {
+  return COUNTABLE_UNITS.has(food.servingUnit) ? 1 : SERVING_STEP;
+}
+
+/** En az porsiyon: tane ile sayılanlar ve ana yemekler 1, diğerleri yarım */
+export function minServingsFor(food: Portioned): number {
+  return COUNTABLE_UNITS.has(food.servingUnit) || MAIN_CATEGORIES.has(food.category ?? "") ? 1 : SERVING_STEP;
+}
 
 /**
  * Bir besinin menüde çıkabileceği en fazla porsiyon. Kase ve tabakla ölçülenler (çorba, ana
- * yemek) 1,5'i, büyük porsiyonlar (köfte, pide) 1,5'i geçmez; zeytin, yumurta, ekmek dilimi
- * gibi küçük kalemler birkaç adet olabilir. Yüksek kalori hedefi porsiyonu büyütmek yerine
- * daha çok besin ve öğünle karşılanır.
+ * yemek) ile büyük porsiyonlar 1,5'i, avuçla ölçülenler 1,5'i, kaşıkla ölçülenler (bal, tahin)
+ * 2'yi geçmez; zeytin, yumurta, ekmek dilimi gibi küçük kalemler birkaç adet olabilir.
+ * Yüksek kalori hedefi porsiyonu büyütmek yerine daha çok besin ve öğünle karşılanır.
  */
-export function maxServingsFor(food: { servingUnit: string; kcal: number }): number {
-  if (food.servingUnit === "CAN") return 1;
-  if (food.servingUnit === "BOWL" || food.servingUnit === "PLATE") return 1.5;
-  if (food.kcal < 40) return 5;
-  if (food.kcal < 120) return 3;
-  if (food.kcal < 300) return 2;
-  return 1.5;
+export function maxServingsFor(food: Portioned): number {
+  const raw = (() => {
+    if (food.servingUnit === "CAN") return 1;
+    if (food.servingUnit === "BOWL" || food.servingUnit === "PLATE" || food.servingUnit === "HANDFUL") return 1.5;
+    if (food.servingUnit === "TABLESPOON" || food.servingUnit === "TEASPOON") return 2;
+    if (food.kcal < 40) return 5;
+    if (food.kcal < 120) return 3;
+    if (food.kcal < 300) return 2;
+    return 1.5;
+  })();
+  return COUNTABLE_UNITS.has(food.servingUnit) ? Math.max(1, Math.floor(raw)) : raw;
 }
 
 /** Menünün kalorisi hedefe en fazla bu oranda uzak olabilir */
@@ -95,8 +114,37 @@ export const MENU_MIN_PROTEIN_SHARE = 0.8;
 /** Plan menülerine girmeyen kategoriler */
 const EXCLUDED_CATEGORIES = new Set(["DESSERT"]);
 
+/**
+ * Takviyeler menüye girmez: planlar takviye kullanılmadığı varsayılarak hazırlanır.
+ * Yemek günlüğünde aranıp kaydedilebilirler.
+ */
+const SUPPLEMENT_TERMS = ["protein tozu"];
+
+/**
+ * Örnek menülerde önerilmeyen besinler (yemek günlüğünde kaydedilebilirler): hamur işi ve
+ * kızartmalar, evde hazırlaması zahmetli ya da lokanta/sokak yemekleri, şekerli içecekler
+ * ve kalorisi olmayan içecekler.
+ */
+const PLAN_EXCLUDED_CATEGORIES = new Set(["PASTRY"]);
+const PLAN_EXCLUDED_KEYS = new Set([
+  // hamur işi, kızartma, işlenmiş et
+  "peynirli-pogaca", "acma", "su-boregi", "sigara-boregi", "peynirli-gozleme", "patatesli-gozleme", "pisi",
+  "misir-gevregi", "sucuk", "sucuklu-yumurta", "kaymak", "patates-kizartmasi", "hamsi-tava", "mucver",
+  // zahmetli ya da lokanta/sokak yemekleri
+  "kuzu-tandir", "iskender-kebap", "beyti-kebap", "ali-nazik", "patlican-kebabi", "hunkar-begendi", "et-kavurma",
+  "manti", "karniyarik", "musakka", "adana-kebap", "urfa-kebap", "et-doner", "tavuk-doner", "et-durum", "tavuk-durum",
+  "kokorec-yarim-ekmek", "tantuni-durum", "islak-hamburger", "kadinbudu-kofte", "balik-ekmek", "midye-dolma",
+  "etli-yaprak-sarma", "etli-biber-dolma", "zeytinyagli-yaprak-sarma", "zeytinyagli-biber-dolma", "zeytinyagli-enginar",
+  "imam-bayildi", "cig-kofte-etsiz", "cig-kofte-durum", "iskembe-corbasi", "dugun-corbasi",
+  // içecekler ve yan lezzetler
+  "kola", "limonata", "boza", "salep", "kup-seker", "cay-sekersiz", "turk-kahvesi-sekersiz", "salgam-suyu",
+  "portakal-suyu", "tursu", "acili-ezme", "haydari",
+]);
+
 export type PlanFood = {
   id: string;
+  /** Besinin kalıcı anahtarı (seed); plan dışı besinler bununla belirlenir */
+  key: string;
   nameTr: string;
   searchName: string;
   category: string;
@@ -121,6 +169,9 @@ export function mealPlanCandidates<T extends PlanFood>(
   return foods.filter(
     (f) =>
       !EXCLUDED_CATEGORIES.has(f.category) &&
+      !PLAN_EXCLUDED_CATEGORIES.has(f.category) &&
+      !PLAN_EXCLUDED_KEYS.has(f.key) &&
+      !SUPPLEMENT_TERMS.some((term) => f.searchName.includes(term)) &&
       dietConflicts(f, prefs).length === 0 &&
       !excluded.some((term) => f.searchName.includes(term)),
   );
@@ -146,6 +197,30 @@ export function menuTotals(items: readonly MenuItem[]): MenuTargets {
  * porsiyona indirip ekmeği dört dilime çıkarmak yerine porsiyonları gerçekçi tutar.
  */
 const SERVING_REALISM_WEIGHT = 0.0015;
+
+/** Bir öğünde en fazla bir tane olabilecek yemek türleri */
+const SINGLE_PER_MEAL: readonly { categories: readonly string[]; label: string }[] = [
+  { categories: ["MEAT", "FISH", "LEGUME"], label: "main dish (MEAT/FISH/LEGUME)" },
+  { categories: ["SOUP"], label: "soup" },
+  { categories: ["GRAIN"], label: "rice/pasta dish (GRAIN)" },
+];
+/** Ara öğüne girmeyen kategoriler: yemek değil, atıştırmalık olmalı */
+const NOT_FOR_SNACK = new Set(["MEAT", "FISH", "LEGUME", "SOUP", "GRAIN", "VEGETABLE", "SALAD", "PASTRY"]);
+
+/**
+ * Öğündeki besinler birlikte yenebilir mi? Balık + dolma + nohutlu pilav gibi birbirinden
+ * bağımsız yemek yığınlarını engeller: bir öğünde tek ana yemek, tek çorba, tek pilav/makarna;
+ * ara öğünde yemek olmaz. Sorun yoksa null, varsa AI'a geri bildirilecek açıklama döner.
+ */
+export function mealCombinationIssue(slot: MealSlot, foods: readonly Pick<PlanFood, "category">[]): string | null {
+  if (slot.startsWith("SNACK_")) {
+    return foods.some((f) => NOT_FOR_SNACK.has(f.category)) ? "snack contains a dish; use fruit, nuts, dairy or a light breakfast item" : null;
+  }
+  for (const { categories, label } of SINGLE_PER_MEAL) {
+    if (foods.filter((f) => categories.includes(f.category)).length > 1) return `more than one ${label}`;
+  }
+  return null;
+}
 
 /** Hedeften uzaklık; kalori en ağır, proteindeki eksik fazlasından ağır basar */
 function cost(items: readonly MenuItem[], targets: MenuTargets): number {
@@ -180,9 +255,10 @@ export function fitServings<T extends PlanFood>(
   for (let step = 0; step < MAX_FIT_STEPS; step++) {
     let best: { index: number; servings: number; cost: number } | null = null;
     items.forEach((item, index) => {
-      for (const delta of [SERVING_STEP, -SERVING_STEP]) {
+      const stepSize = servingStepFor(item.food);
+      for (const delta of [stepSize, -stepSize]) {
         const servings = item.servings + delta;
-        if (servings < MIN_PLAN_SERVINGS || servings > maxServingsFor(item.food)) continue;
+        if (servings < minServingsFor(item.food) || servings > maxServingsFor(item.food)) continue;
         const trial = items.map((it, i) => (i === index ? { ...it, servings } : it));
         const c = cost(trial, targets);
         if (c < (best?.cost ?? current) - 1e-12) best = { index, servings, cost: c };
@@ -228,10 +304,11 @@ export function foodAlternatives<T extends Pick<PlanFood, "id" | "category" | "k
  * Değiştirilen besinin yerine gelenin porsiyonu: kalori yaklaşık korunur, yarım porsiyona
  * yuvarlanır ve plan sınırları içinde kalır.
  */
-export function replacementServings(previousKcal: number, newFood: { servingUnit: string; kcal: number }): number {
+export function replacementServings(previousKcal: number, newFood: Portioned): number {
   if (newFood.kcal <= 0) return 1;
-  const raw = Math.round(previousKcal / newFood.kcal / SERVING_STEP) * SERVING_STEP;
-  return Math.min(maxServingsFor(newFood), Math.max(MIN_PLAN_SERVINGS, raw));
+  const stepSize = servingStepFor(newFood);
+  const raw = Math.round(previousKcal / newFood.kcal / stepSize) * stepSize;
+  return Math.min(maxServingsFor(newFood), Math.max(minServingsFor(newFood), raw));
 }
 
 /**

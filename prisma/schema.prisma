@@ -386,6 +386,8 @@ model WorkoutLogExercise {
   completedSets Int
   /// Set başına yapılan tekrar; bu alan eklenmeden önceki kayıtlarda boş
   reps          Int?
+  /// Kullanılan ağırlık (kg, her sette aynı varsayılır); vücut ağırlığı hareketlerinde boş
+  weightKg      Decimal? @db.Decimal(5, 2)
 
   workoutLog WorkoutLog @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
   exercise   Exercise   @relation(fields: [exerciseId], references: [id])

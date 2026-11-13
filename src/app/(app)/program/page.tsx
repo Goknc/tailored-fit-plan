@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
 import { APP_TIME_ZONE, todayIn } from "@/domain/date";
 import {
+  estimateDayMinutes,
   formatSignedKcal,
   formatSignedKg,
   PROGRAM_WEEKS,
@@ -11,9 +12,14 @@ import {
 } from "@/domain/training/program-view";
 import { getCycleReview } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
-import { ArrowRight, Dumbbell, History, Salad, UserPen } from "lucide-react";
+import { ArrowRight, CalendarRange, Dumbbell, Flame, History, TrendingUp, UserPen } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel } from "@/components/dashboard/ui";
+import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
+import { dayGradient } from "@/components/dashboard/day-style";
+import { nutritionFor } from "@/domain/nutrition/foods";
+import { sumMacros } from "@/domain/nutrition/meal-log";
+import { cn } from "@/lib/utils";
 import { nextGenerationAt } from "@/domain/program-limit";
 import { tr } from "@/i18n/tr";
 import { CycleReview } from "./cycle-review";
@@ -21,6 +27,7 @@ import { GenerateProgramButton } from "./generate-program-button";
 
 const t = tr.program;
 const n = t.nutrition;
+const o = t.overview;
 
 // Tarihler DB'de saat dilimsiz (@db.Date) tutulduğu için UTC ile gösterilir
 const dateFormat = new Intl.DateTimeFormat("tr-TR", {
@@ -43,7 +50,7 @@ export default async function ProgramPage() {
 
   const today = todayIn();
   const [profile, program, review] = await Promise.all([
-    prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { sex: true } }),
+    prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { sex: true, goal: true } }),
     getActiveProgram(user.id),
     getCycleReview(user.id, today),
   ]);
@@ -72,22 +79,35 @@ export default async function ProgramPage() {
   const cycleEnded = review?.programId === program.id && review.ended;
   // Arşivdekiler dahil en son oluşturulan program; aktif program her zaman en yenisi
   const availableAt = nextGenerationAt(program.createdAt, new Date());
-  const exerciseCount = program.workoutDays.reduce((sum, d) => sum + d.exercises.length, 0);
+  const totalDays = PROGRAM_WEEKS * 7;
+  const dayNumber = Math.round((Date.parse(`${today}T00:00:00Z`) - program.startDate.getTime()) / 86_400_000) + 1;
+  const daysLeft = Math.max(0, totalDays - dayNumber);
+  const cycleProgress = Math.min(1, Math.max(0, dayNumber / totalDays));
 
-  const shortcuts = [
-    {
-      href: "/program/diet",
-      Icon: Salad,
-      title: tr.nav.diet,
-      meta: tr.dietPlan.menusCount(program.menuDays.length),
-    },
-    {
-      href: "/program/training",
-      Icon: Dumbbell,
-      title: tr.nav.training,
-      meta: tr.trainingPlan.summary(tr.enums.splitType[program.splitType], exerciseCount),
-    },
-  ];
+  // Menü önizlemesi: toplamlar ve ana öğünlerin ilk iki besini
+  const menus = program.menuDays.map((day) => {
+    const rows = day.items.map((item) => ({
+      meal: item.meal,
+      name: item.food.nameTr,
+      macros: nutritionFor(item.food, { servings: Number(item.servings) }),
+    }));
+    return {
+      id: day.id,
+      index: day.menuIndex,
+      total: sumMacros(rows.map((r) => r.macros)),
+      mains: (["BREAKFAST", "LUNCH", "DINNER"] as const)
+        .map((meal) => ({
+          meal,
+          names: rows
+            .filter((r) => r.meal === meal)
+            .toSorted((x, y) => y.macros.kcal - x.macros.kcal)
+            .slice(0, 2)
+            .map((r) => r.name)
+            .join(", "),
+        }))
+        .filter((m) => m.names),
+    };
+  });
 
   return (
     <main className="space-y-6">
@@ -117,6 +137,23 @@ export default async function ProgramPage() {
         />
       )}
 
+      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard icon={Flame} label={o.target} value={`${program.targetKcal} kcal`} hint={n.tdeeShort(program.tdee)} />
+        <StatCard
+          icon={TrendingUp}
+          label={o.weeklyChange}
+          value={`${formatSignedKg(Number(program.expectedWeeklyChangeKg))} kg`}
+          hint={tr.enums.goal[profile.goal]}
+        />
+        <StatCard
+          icon={Dumbbell}
+          label={o.training}
+          value={o.daysPerWeek(program.workoutDays.length)}
+          hint={tr.enums.splitType[program.splitType]}
+        />
+        <StatCard icon={CalendarRange} label={o.cycle} value={t.week(week, PROGRAM_WEEKS)} hint={o.daysLeft(daysLeft)} progress={cycleProgress} />
+      </section>
+
       <div className="grid gap-5 lg:grid-cols-3">
         <Panel title={n.title} id="nutrition-title" className="lg:col-span-2">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
@@ -140,25 +177,112 @@ export default async function ProgramPage() {
           )}
         </Panel>
 
-        <div className="grid gap-5">
-          {shortcuts.map(({ href, Icon, title, meta }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group flex items-center gap-4 rounded-2xl border bg-card p-5 transition-colors hover:border-primary/40"
-            >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{title}</span>
-                <span className="block text-sm text-muted-foreground">{meta}</span>
-              </span>
-              <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
-            </Link>
-          ))}
-        </div>
+        <Panel title={o.cycleTitle} id="cycle-title">
+          <ol className="grid grid-cols-4 gap-2">
+            {Array.from({ length: PROGRAM_WEEKS }, (_, i) => {
+              const state = i + 1 < week ? "done" : i + 1 === week ? "current" : "next";
+              return (
+                <li
+                  key={i}
+                  aria-current={state === "current" ? "step" : undefined}
+                  className={cn(
+                    "rounded-xl border p-3 text-center",
+                    state === "done" && "border-primary/30 bg-primary/15 text-primary",
+                    state === "current" && "border-primary bg-primary text-primary-foreground",
+                    state === "next" && "bg-background/40 text-muted-foreground",
+                  )}
+                >
+                  <p className="text-[10px] font-semibold tracking-wider uppercase">{o.weekShort}</p>
+                  <p className="font-hero text-xl font-semibold">{i + 1}</p>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-4 text-sm text-muted-foreground">
+            {t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{o.cycleHint}</p>
+        </Panel>
       </div>
+
+      <Panel
+        title={o.trainingTitle}
+        id="training-days"
+        action={
+          <Link href="/program/training" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            {o.seeAll} <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        }
+      >
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+          {program.workoutDays.map((day) => (
+            <li key={day.id}>
+              <Link
+                href="/program/training"
+                className="group block overflow-hidden rounded-xl border bg-background/40 transition-colors hover:border-primary/40"
+              >
+                <div className="relative">
+                  <ExerciseThumb image={day.exercises[0]?.exercise.images[0] ?? null} />
+                  <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t opacity-70", dayGradient(day.key))} />
+                  <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
+                    {t.day(day.dayIndex)}
+                  </span>
+                  <span className="absolute bottom-2 left-3 font-condensed text-2xl tracking-wide text-white uppercase">
+                    {t.dayKeys[day.key] ?? day.key}
+                  </span>
+                </div>
+                <div className="space-y-1 p-3">
+                  <p className="text-xs text-muted-foreground">
+                    {tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))}
+                  </p>
+                  <p className="truncate text-sm">
+                    {day.exercises
+                      .slice(0, 3)
+                      .map((e) => e.exercise.nameTr ?? e.exercise.nameEn)
+                      .join(" · ")}
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      {menus.length > 0 && (
+        <Panel
+          title={tr.dietPlan.menusTitle}
+          id="menus-preview"
+          action={
+            <Link href="/program/diet" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              {o.seeAll} <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          }
+        >
+          <ul className="grid gap-4 lg:grid-cols-3">
+            {menus.map((menu) => (
+              <li key={menu.id}>
+                <Link
+                  href="/program/diet"
+                  className="flex h-full gap-4 rounded-xl border bg-background/40 p-4 transition-colors hover:border-primary/40"
+                >
+                  <KcalRing value={menu.total.kcal} size={84} />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="font-hero font-semibold">{t.menus.menu(menu.index)}</p>
+                    <MacroBar proteinG={menu.total.proteinG} carbG={menu.total.carbG} fatG={menu.total.fatG} showLabels={false} />
+                    <ul className="space-y-0.5 text-sm text-muted-foreground">
+                      {menu.mains.map((m) => (
+                        <li key={m.meal} className="truncate">
+                          <span className="text-foreground">{tr.log.meals[m.meal]}</span> · {m.names}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <Panel title={t.why} id="why-title">
         {program.splitAdjusted && (

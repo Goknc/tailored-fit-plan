@@ -12,6 +12,7 @@ export class InvalidFoodAlternativeError extends Error {}
 
 const foodSelect = {
   id: true,
+  key: true,
   nameTr: true,
   searchName: true,
   category: true,

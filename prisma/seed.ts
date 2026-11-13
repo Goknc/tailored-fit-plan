@@ -76,7 +76,7 @@ async function applyVideoOverrides() {
 
 /**
  * Besin listesi (porsiyon başına değerler). key ile eşleşir; dosyada değişen
- * değerler güncellenir. Dosyadan silinen besin DB'de kalır (kayıtlar ona bağlı olabilir).
+ * değerler güncellenir. Dosyadan silinen besin, kayıtlar ona bağlıysa DB'de kalır.
  */
 async function seedFoods() {
   const file = join(process.cwd(), "prisma", "seed-data", "foods.json");
@@ -97,6 +97,15 @@ async function seedFoods() {
     };
     await prisma.food.upsert({ where: { key: f.key }, create: { key: f.key, ...data }, update: data });
   }
+
+  // Dosyadan çıkarılan besin örnek menülerden de çıkar (menü bir öneridir); kullanıcının
+  // yemek günlüğünde kaydı yoksa besin silinir, varsa kayıt bozulmasın diye kalır
+  const keys = foods.map((f) => f.key);
+  await prisma.menuItem.deleteMany({ where: { food: { key: { notIn: keys } } } });
+  const removed = await prisma.food.deleteMany({
+    where: { key: { notIn: keys }, mealEntries: { none: {} } },
+  });
+  if (removed.count > 0) console.log(`✓ ${removed.count} kullanılmayan besin silindi`);
 
   console.log(`✓ ${foods.length} besin yüklendi`);
 }

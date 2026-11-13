@@ -41,6 +41,7 @@ export async function exportUserData(userId: string) {
               plannedSets: true,
               completedSets: true,
               reps: true,
+              weightKg: true,
               exercise: { select: { nameEn: true, nameTr: true } },
             },
           },

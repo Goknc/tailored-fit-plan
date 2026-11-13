@@ -79,9 +79,39 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
           </p>
         </div>
         {!editing && (
-          <Button type="button" variant="ghost" size="sm" onClick={openEditor}>
-            {t.edit}
-          </Button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {/* Porsiyonla girilen kayıtta miktar tek dokunuşla değişir; kalori yeniden hesaplanır */}
+            {entry.grams === null && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={t.decreaseOf(entry.food.name)}
+                  disabled={busy || entry.servings <= SERVING_STEP}
+                  onClick={() => void send("PATCH", { servings: nearestStep(entry.servings - SERVING_STEP) })}
+                >
+                  <Minus />
+                </Button>
+                <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
+                  {numberFormat.format(entry.servings)}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={t.increaseOf(entry.food.name)}
+                  disabled={busy || entry.servings >= MAX_SERVINGS}
+                  onClick={() => void send("PATCH", { servings: nearestStep(entry.servings + SERVING_STEP) })}
+                >
+                  <Plus />
+                </Button>
+              </>
+            )}
+            <Button type="button" variant="ghost" size="sm" onClick={openEditor}>
+              {t.edit}
+            </Button>
+          </div>
         )}
       </div>
 

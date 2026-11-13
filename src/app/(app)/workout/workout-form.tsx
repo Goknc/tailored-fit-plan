@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Flame, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUp, ChevronDown, Flame, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,9 +17,14 @@ import {
   MAX_REPS,
   MIN_DURATION_MIN,
   MIN_REPS,
+  loadSchema,
+  MAX_LOAD_KG,
   repsSchema,
   splitKcalBySets,
+  usesLoad,
+  type LoadSuggestion,
 } from "@/domain/training/workout-log";
+import { formatDayMonth } from "@/domain/date";
 import { dayGradient } from "@/components/dashboard/day-style";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
@@ -41,13 +46,87 @@ export type FormExercise = {
   plannedReps: string;
   defaultReps: number;
   /** Daha önce kaydedildiyse o değerler */
-  logged: { completedSets: number; reps: number | null } | null;
+  logged: { completedSets: number; reps: number | null; weightKg: number | null } | null;
+  /** Ağırlıkla yapılan hareket mi (vücut ağırlığı hareketlerinde kg alanı yok) */
+  usesLoad: boolean;
+  /** Bu tarihten önceki son yapılışı */
+  last: { date: string; weightKg: number | null; reps: number | null } | null;
+  suggestion: LoadSuggestion;
 };
 
-export type FormExtra = { exerciseId: string; name: string; image: string | null; completedSets: number; reps: number };
+export type FormExtra = {
+  exerciseId: string;
+  name: string;
+  image: string | null;
+  completedSets: number;
+  reps: number;
+  weightKg: number | null;
+  usesLoad: boolean;
+};
 
 /** Formdaki plan dışı hareket; alternatifle değiştirildiyse yerine geçtiği hareketin adı */
-type EditableExtra = Omit<FormExtra, "reps"> & { swappedFrom?: string };
+type EditableExtra = Omit<FormExtra, "reps" | "weightKg"> & { swappedFrom?: string };
+
+const kgFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+
+/** "62,5" gibi virgüllü girişi sayıya çevirir; boşsa null */
+function parseLoad(value: string | undefined): number | null {
+  const trimmed = (value ?? "").trim();
+  return trimmed === "" ? null : Number(trimmed.replace(",", "."));
+}
+
+function LoadInput({ name, value, onChange }: { name: string; value: string; onChange: (next: string) => void }) {
+  const invalid = !loadSchema.safeParse(parseLoad(value)).success;
+  return (
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Input
+        aria-label={t.loadFor(name)}
+        aria-invalid={invalid || undefined}
+        type="text"
+        inputMode="decimal"
+        placeholder="—"
+        max={MAX_LOAD_KG}
+        className="h-9 w-20 text-center text-foreground"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      kg
+    </label>
+  );
+}
+
+/** Son yapılış ve kademeli yüklenme önerisi; artış önerisi tek dokunuşla uygulanır */
+function LoadHint({
+  last,
+  suggestion,
+  onApply,
+}: {
+  last: FormExercise["last"];
+  suggestion: LoadSuggestion;
+  onApply: (kg: number) => void;
+}) {
+  const lastText =
+    last && last.weightKg !== null && last.reps !== null
+      ? t.lastLoad(kgFormat.format(last.weightKg), last.reps, formatDayMonth(last.date))
+      : null;
+  return (
+    <div className="space-y-1.5 text-xs">
+      {lastText && <p className="text-muted-foreground">{lastText}</p>}
+      {suggestion.kind === "start" && <p className="text-muted-foreground">{t.loadStart}</p>}
+      {suggestion.kind === "increase" && (
+        <button
+          type="button"
+          onClick={() => onApply(suggestion.to)}
+          className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-medium text-primary transition-colors hover:bg-primary/20"
+        >
+          <ArrowUp className="size-3.5" aria-hidden />
+          {t.loadIncrease(kgFormat.format(suggestion.to))}
+        </button>
+      )}
+      {suggestion.kind === "hold" && <p className="text-amber-300">{t.loadHold}</p>}
+    </div>
+  );
+}
 
 function SetStepper({
   name,
@@ -223,10 +302,14 @@ export function WorkoutDayCard({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // Kayıtlı günün özeti kapalı gelir; başlığa tıklayınca açılır
+  const [expanded, setExpanded] = useState(false);
   const [duration, setDuration] = useState("");
   const [sets, setSets] = useState<Record<string, number>>({});
   // Plandaki hareketler program kimliğiyle, plan dışılar katalog kimliğiyle tutulur
   const [reps, setReps] = useState<Record<string, string>>({});
+  // Ağırlık girişleri (kg, metin); anahtarlar tekrarla aynı
+  const [loads, setLoads] = useState<Record<string, string>>({});
   const [extras, setExtras] = useState<EditableExtra[]>([]);
   // Bu antrenmanda yapılmayan plan hareketleri (0 set olarak kaydedilir)
   const [removed, setRemoved] = useState<string[]>([]);
@@ -246,7 +329,21 @@ export function WorkoutDayCard({
       ...Object.fromEntries(exercises.map((e) => [e.id, String(e.logged?.reps ?? e.defaultReps)])),
       ...Object.fromEntries(loggedExtras.map((e) => [e.exerciseId, String(e.reps)])),
     });
-    setExtras(loggedExtras);
+    // Kayıt varsa onun ağırlığı, yoksa son yapılıştaki ağırlık; artışı kullanıcı seçer
+    const loadText = (kg: number | null | undefined) => (kg == null ? "" : kgFormat.format(kg));
+    setLoads({
+      ...Object.fromEntries(exercises.map((e) => [e.id, loadText(e.logged ? e.logged.weightKg : e.last?.weightKg)])),
+      ...Object.fromEntries(loggedExtras.map((e) => [e.exerciseId, loadText(e.weightKg)])),
+    });
+    setExtras(
+      loggedExtras.map((e) => ({
+        exerciseId: e.exerciseId,
+        name: e.name,
+        image: e.image,
+        completedSets: e.completedSets,
+        usesLoad: e.usesLoad,
+      })),
+    );
     setRemoved(exercises.filter((e) => e.logged?.completedSets === 0).map((e) => e.id));
     setSwapFor(null);
     setSearching(false);
@@ -254,8 +351,18 @@ export function WorkoutDayCard({
     setOpen(true);
   }
 
+  function toggle() {
+    if (open) setOpen(false);
+    else if (summary) setExpanded((v) => !v);
+    else openForm();
+  }
+
   function changeReps(id: string, value: string) {
     setReps((current) => ({ ...current, [id]: value }));
+  }
+
+  function changeLoad(id: string, value: string) {
+    setLoads((current) => ({ ...current, [id]: value }));
   }
 
   function setExtraSets(exerciseId: string, completedSets: number) {
@@ -276,11 +383,13 @@ export function WorkoutDayCard({
           workoutExerciseId: e.id,
           completedSets: removed.includes(e.id) ? 0 : sets[e.id],
           reps: Number(reps[e.id]),
+          weightKg: e.usesLoad ? parseLoad(loads[e.id]) : null,
         })),
-        extras: extras.map(({ exerciseId, completedSets }) => ({
+        extras: extras.map(({ exerciseId, completedSets, usesLoad: loaded }) => ({
           exerciseId,
           completedSets,
           reps: Number(reps[exerciseId]),
+          weightKg: loaded ? parseLoad(loads[exerciseId]) : null,
         })),
       }),
     }).catch(() => null);
@@ -302,6 +411,10 @@ export function WorkoutDayCard({
   const repsValid = [...activeExercises.map((e) => e.id), ...extras.map((e) => e.exerciseId)].every(
     (id) => repsSchema.safeParse(Number(reps[id])).success,
   );
+  const loadsValid = [
+    ...activeExercises.filter((e) => e.usesLoad).map((e) => e.id),
+    ...extras.filter((e) => e.usesLoad).map((e) => e.exerciseId),
+  ].every((id) => loadSchema.safeParse(parseLoad(loads[id])).success);
   const totalKcal = open && weightKg !== null && durationValid ? estimateKcalBurned(weightKg, durationMin) : null;
   const kcalParts =
     totalKcal === null ? null : splitKcalBySets(totalKcal, [...activeExercises.map((e) => sets[e.id] ?? 0), ...extras.map((e) => e.completedSets)]);
@@ -312,10 +425,17 @@ export function WorkoutDayCard({
   }
 
   // Alternatif bu kayıtta plan dışı hareket olarak eklenir; asıl hareket yapılmadı sayılır
-  function swapExercise(e: FormExercise, alt: { id: string; name: string; image: string | null }) {
+  function swapExercise(e: FormExercise, alt: { id: string; name: string; image: string | null; equipment: string | null }) {
     setExtras((current) => [
       ...current,
-      { exerciseId: alt.id, name: alt.name, image: alt.image, completedSets: Math.max(1, sets[e.id] || e.plannedSets), swappedFrom: e.name },
+      {
+        exerciseId: alt.id,
+        name: alt.name,
+        image: alt.image,
+        completedSets: Math.max(1, sets[e.id] || e.plannedSets),
+        usesLoad: usesLoad(alt.equipment),
+        swappedFrom: e.name,
+      },
     ]);
     changeReps(alt.id, reps[e.id] || String(e.defaultReps));
     removeExercise(e.id);
@@ -324,7 +444,14 @@ export function WorkoutDayCard({
 
   return (
     <section aria-labelledby={`day-${workoutDayId}`} className={cn("overflow-hidden rounded-2xl border bg-card", open && "ring-1 ring-primary/30")}>
-      <header className="flex flex-wrap items-center gap-4 p-5">
+      {/* Başlığın tamamı tıklanır: kayıtsız günde formu, kayıtlı günde özeti açıp kapatır */}
+      <header
+        className="flex cursor-pointer flex-wrap items-center gap-4 p-5 transition-colors hover:bg-white/[0.02]"
+        onClick={(e) => {
+          if (busy || (e.target as HTMLElement).closest("button")) return;
+          toggle();
+        }}
+      >
         <span
           aria-hidden
           className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br font-hero text-lg font-semibold text-white", gradient)}
@@ -337,27 +464,30 @@ export function WorkoutDayCard({
           </h2>
           <p className="text-sm text-muted-foreground">{meta}</p>
         </div>
-        {open ? (
-          <Button type="button" variant="outline" size="icon" aria-label={t.closeForm} disabled={busy} onClick={() => setOpen(false)}>
-            <X />
-          </Button>
-        ) : (
-          <div className="flex items-center gap-2">
-            {headerExtra}
-            {logged ? (
-              <Button type="button" variant="outline" onClick={openForm}>
-                <Pencil /> {t.editDay}
-              </Button>
-            ) : (
-              <Button type="button" onClick={openForm}>
-                <Plus /> {t.logDay}
-              </Button>
-            )}
-          </div>
-        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-expanded={open || expanded}
+          aria-label={open || expanded ? t.collapse(title) : logged ? t.expand(title) : t.logDay}
+          disabled={busy}
+          onClick={toggle}
+        >
+          <ChevronDown className={cn("transition-transform", (open || expanded) && "rotate-180")} />
+        </Button>
       </header>
 
-      {!open && summary && <div className="border-t px-5 py-4">{summary}</div>}
+      {!open && expanded && summary && (
+        <div className="space-y-4 border-t px-5 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {headerExtra}
+            <Button type="button" variant="outline" onClick={openForm}>
+              <Pencil /> {t.editDay}
+            </Button>
+          </div>
+          {summary}
+        </div>
+      )}
 
       {open && (
         <div className="space-y-5 border-t p-5">
@@ -414,6 +544,14 @@ export function WorkoutDayCard({
                   {t.setsOf(sets[e.id], e.plannedSets)}
                 </SetStepper>
                 <RepsInput name={e.name} value={reps[e.id]} onChange={(value) => changeReps(e.id, value)} />
+                {e.usesLoad && (
+                  <>
+                    <LoadInput name={e.name} value={loads[e.id] ?? ""} onChange={(value) => changeLoad(e.id, value)} />
+                    <div className="basis-full">
+                      <LoadHint last={e.last} suggestion={e.suggestion} onApply={(kg) => changeLoad(e.id, kgFormat.format(kg))} />
+                    </div>
+                  </>
+                )}
               </ExerciseRow>
             ))}
             {extras.map((e, i) => (
@@ -430,6 +568,9 @@ export function WorkoutDayCard({
                   {t.setsDone(e.completedSets)}
                 </SetStepper>
                 <RepsInput name={e.name} value={reps[e.exerciseId]} onChange={(value) => changeReps(e.exerciseId, value)} />
+                {e.usesLoad && (
+                  <LoadInput name={e.name} value={loads[e.exerciseId] ?? ""} onChange={(value) => changeLoad(e.exerciseId, value)} />
+                )}
               </ExerciseRow>
             ))}
           </ul>
@@ -459,7 +600,13 @@ export function WorkoutDayCard({
               onPick={(exercise) => {
                 setExtras((current) => [
                   ...current,
-                  { exerciseId: exercise.id, name: exercise.name, image: exercise.image, completedSets: DEFAULT_EXTRA_SETS },
+                  {
+                    exerciseId: exercise.id,
+                    name: exercise.name,
+                    image: exercise.image,
+                    completedSets: DEFAULT_EXTRA_SETS,
+                    usesLoad: usesLoad(exercise.equipment),
+                  },
                 ]);
                 changeReps(exercise.id, String(DEFAULT_EXTRA_REPS));
                 setSearching(false);
@@ -474,9 +621,10 @@ export function WorkoutDayCard({
           )}
 
           {!anySets && <p className="text-sm text-muted-foreground">{t.noSets}</p>}
+          {!loadsValid && <p className="text-sm text-destructive">{t.loadInvalid}</p>}
 
           <div className="flex flex-wrap gap-2 border-t pt-5">
-            <Button type="button" disabled={busy || !durationValid || !anySets || !repsValid} onClick={() => void save(durationMin)}>
+            <Button type="button" disabled={busy || !durationValid || !anySets || !repsValid || !loadsValid} onClick={() => void save(durationMin)}>
               {t.save}
             </Button>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>

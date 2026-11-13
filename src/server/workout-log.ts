@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { toDbDate } from "@/domain/date";
+import { fromDbDate, toDbDate } from "@/domain/date";
 import { ACTIVITIES, estimateActivityKcal, type ActivityInput } from "@/domain/training/activity";
 import { exerciseSearchVariants } from "@/domain/training/exercise-search";
 import {
@@ -41,7 +41,7 @@ export async function getWorkoutDay(userId: string, date: string) {
         workoutDay: { select: { key: true, dayIndex: true } },
         exercises: {
           orderBy: { order: "asc" },
-          include: { exercise: { select: { nameEn: true, nameTr: true, images: true } } },
+          include: { exercise: { select: { nameEn: true, nameTr: true, images: true, equipment: true } } },
         },
       },
     }),
@@ -59,7 +59,7 @@ export async function getWorkoutDay(userId: string, date: string) {
           include: {
             exercises: {
               orderBy: { order: "asc" },
-              include: { exercise: { select: { nameEn: true, nameTr: true, images: true } } },
+              include: { exercise: { select: { nameEn: true, nameTr: true, images: true, equipment: true } } },
             },
           },
         },
@@ -67,7 +67,61 @@ export async function getWorkoutDay(userId: string, date: string) {
     }),
     weightOn(userId, dbDate),
   ]);
-  return { logs, activities, days: program?.workoutDays ?? null, weightKg };
+  const exerciseIds = [
+    ...(program?.workoutDays.flatMap((d) => d.exercises.map((e) => e.exerciseId)) ?? []),
+    ...logs.flatMap((l) => l.exercises.map((e) => e.exerciseId)),
+  ];
+  const lastLoads = await lastLoadsBefore(userId, dbDate, exerciseIds);
+  return { logs, activities, days: program?.workoutDays ?? null, weightKg, lastLoads };
+}
+
+export type LastLoad = { date: string; weightKg: number | null; reps: number | null; completedSets: number };
+
+/** Her hareketin bu tarihten önceki son yapılışı (set yapılmış en son kayıt) */
+async function lastLoadsBefore(userId: string, date: Date, exerciseIds: string[]): Promise<Map<string, LastLoad>> {
+  if (exerciseIds.length === 0) return new Map();
+  const rows = await prisma.workoutLogExercise.findMany({
+    where: {
+      exerciseId: { in: [...new Set(exerciseIds)] },
+      completedSets: { gt: 0 },
+      workoutLog: { userId, date: { lt: date } },
+    },
+    orderBy: { workoutLog: { date: "desc" } },
+    select: { exerciseId: true, weightKg: true, reps: true, completedSets: true, workoutLog: { select: { date: true } } },
+  });
+  const result = new Map<string, LastLoad>();
+  for (const row of rows) {
+    if (result.has(row.exerciseId)) continue;
+    result.set(row.exerciseId, {
+      date: fromDbDate(row.workoutLog.date),
+      weightKg: row.weightKg === null ? null : Number(row.weightKg),
+      reps: row.reps,
+      completedSets: row.completedSets,
+    });
+  }
+  return result;
+}
+
+/** Ağırlıkla yapılan hareketlerin geçmişi (güç ilerlemesi grafiği için), tarihe göre artan */
+export async function getLoadHistory(userId: string) {
+  const rows = await prisma.workoutLogExercise.findMany({
+    where: { weightKg: { not: null }, completedSets: { gt: 0 }, workoutLog: { userId } },
+    orderBy: { workoutLog: { date: "asc" } },
+    select: {
+      exerciseId: true,
+      weightKg: true,
+      reps: true,
+      workoutLog: { select: { date: true } },
+      exercise: { select: { nameEn: true, nameTr: true } },
+    },
+  });
+  return rows.map((r) => ({
+    exerciseId: r.exerciseId,
+    name: r.exercise.nameTr ?? r.exercise.nameEn,
+    date: fromDbDate(r.workoutLog.date),
+    weightKg: Number(r.weightKg),
+    reps: r.reps,
+  }));
 }
 
 /** Aynı gün aynı antrenman tekrar kaydedilirse mevcut kayıt güncellenir */
@@ -133,10 +187,10 @@ export async function searchExercises(query: string) {
     },
     orderBy: { nameEn: "asc" },
     take: EXERCISE_SEARCH_POOL,
-    select: { id: true, nameEn: true, nameTr: true, images: true },
+    select: { id: true, nameEn: true, nameTr: true, images: true, equipment: true },
   });
   return exercises
-    .map((e) => ({ id: e.id, name: e.nameTr ?? e.nameEn, image: e.images[0] ?? null }))
+    .map((e) => ({ id: e.id, name: e.nameTr ?? e.nameEn, image: e.images[0] ?? null, equipment: e.equipment }))
     .sort((a, b) => a.name.length - b.name.length)
     .slice(0, EXERCISE_SEARCH_LIMIT);
 }

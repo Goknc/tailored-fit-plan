@@ -17,6 +17,8 @@ import { MeasurementChart, MeasurementForm } from "./measurements";
 import { DeleteLogButton } from "../workout/delete-log-button";
 import { MEASUREMENT_KEYS, measurementSummary } from "@/domain/measurements";
 import { getMeasurements } from "@/server/measurements";
+import { getLoadHistory } from "@/server/workout-log";
+import { StrengthProgress } from "./strength-progress";
 
 const t = tr.progress;
 const k = tr.tracking;
@@ -99,7 +101,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
   const today = todayIn();
   const range = parseRange((await searchParams).range);
 
-  const [{ days, targetKcal }, profile, entries, program, measurements] = await Promise.all([
+  const [{ days, targetKcal }, profile, entries, program, measurements, loadHistory] = await Promise.all([
     getProgress(user.id, datesInRange(today, range)),
     prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { heightCm: true, goal: true } }),
     prisma.weightEntry.findMany({
@@ -114,6 +116,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
       select: { startDate: true, expectedWeeklyChangeKg: true },
     }),
     getMeasurements(user.id),
+    getLoadHistory(user.id),
   ]);
   const measured = measurementSummary(measurements);
   const todayMeasurement = measurements.find((m) => m.date === today) ?? null;
@@ -255,6 +258,10 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
             </table>
           </div>
         )}
+      </Panel>
+
+      <Panel title={k.strength.title} id="strength">
+        <StrengthProgress rows={loadHistory} />
       </Panel>
 
       <Panel title={k.measurements.title} id="measurements">

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { AiProvider } from "@/ai/provider";
+import type { AiProvider, ChatMessage } from "@/ai/provider";
 import { AiResponseError } from "@/ai/workout-plan";
 import {
   assignFoodRefs,
@@ -35,6 +35,7 @@ export async function planMenus(
   const foods = await prisma.food.findMany({
     select: {
       id: true,
+      key: true,
       nameTr: true,
       searchName: true,
       category: true,
@@ -75,14 +76,25 @@ export async function planMenus(
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const plan = parseMealPlanResponse(await provider.completeJson(messages), candidates, refs, profile.mealsPerDay);
+      // Önceki deneme reddedildiyse nedeni AI'a bildirilir; aynı hatayı tekrarlamasın
+      const attemptMessages: ChatMessage[] =
+        lastError instanceof AiResponseError
+          ? [
+              ...messages,
+              {
+                role: "user",
+                content: `Your previous answer was rejected: ${lastError.message}. Return a corrected, complete JSON that follows every rule.`,
+              },
+            ]
+          : messages;
+      const plan = parseMealPlanResponse(await provider.completeJson(attemptMessages), candidates, refs, profile.mealsPerDay);
       const menus = plan.menus.map((meals) => fitServings(meals, targets));
       menus.forEach((m, i) => {
         const totals = menuTotals(m);
         if (!menuWithinLimits(totals, targets)) {
           throw new AiResponseError(
-            `${i + 1}. menü sınıra oturmadı: ${Math.round(totals.kcal)}/${targets.kcal} kcal, ` +
-              `${Math.round(totals.proteinG)}/${targets.proteinG} g protein`,
+            `menu ${i + 1} cannot reach the targets with realistic portions: got ${Math.round(totals.kcal)} of ${targets.kcal} kcal and ` +
+              `${Math.round(totals.proteinG)} of ${targets.proteinG} g protein; choose ${totals.kcal < targets.kcal ? "more or more calorie-dense" : "fewer or lighter"} foods`,
           );
         }
       });

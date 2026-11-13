@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Beef, Cookie, Droplet, Flame, Moon, Sun, Sunrise, Wheat, type LucideIcon } from "lucide-react";
+import { Beef, Cookie, Droplet, Flame, Info, Moon, Sun, Sunrise, Wheat, type LucideIcon } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { getActiveProgram } from "@/server/active-program";
 import { nutritionFor } from "@/domain/nutrition/foods";
@@ -136,6 +136,11 @@ export default async function DietPlanPage() {
         <StatCard icon={Wheat} label={tr.macros.carb} value={tr.macros.grams(program.carbG)} />
         <StatCard icon={Droplet} label={tr.macros.fat} value={tr.macros.grams(program.fatG)} />
       </section>
+
+      <p role="note" className="flex items-start gap-2.5 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+        <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+        {t.supplementNote}
+      </p>
 
       {program.dietExplanation && (
         <Panel title={tr.program.why} id="diet-why">

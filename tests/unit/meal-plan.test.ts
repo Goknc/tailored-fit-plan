@@ -11,6 +11,9 @@ import {
   fitServings,
   foodAlternatives,
   maxServingsFor,
+  mealCombinationIssue,
+  minServingsFor,
+  servingStepFor,
   mealToSlot,
   replacementServings,
   slotToMeal,
@@ -26,6 +29,7 @@ const seed = foodSeedSchema
 
 const foods: PlanFood[] = seed.map((f) => ({
   id: f.key,
+  key: f.key,
   nameTr: f.name,
   searchName: foldForSearch(f.name),
   category: f.category,
@@ -39,6 +43,7 @@ const foods: PlanFood[] = seed.map((f) => ({
 
 function food(over: Partial<PlanFood> & { id: string }): PlanFood {
   return {
+    key: over.id,
     nameTr: over.id,
     searchName: over.id,
     category: "MEAT",
@@ -53,6 +58,20 @@ function food(over: Partial<PlanFood> & { id: string }): PlanFood {
 }
 
 describe("mealPlanCandidates", () => {
+  it("protein tozu gibi takviyeler menüye girmez", () => {
+    const list = [food({ id: "whey", searchName: "whey protein tozu" }), food({ id: "tavuk" })];
+    expect(mealPlanCandidates(list, [], []).map((f) => f.id)).toEqual(["tavuk"]);
+  });
+
+  it("hamur işi, zahmetli ve lokanta yemekleri menüye girmez", () => {
+    const names = mealPlanCandidates(foods, [], []).map((f) => f.key);
+    for (const key of ["sigara-boregi", "peynirli-pogaca", "kuzu-tandir", "lahmacun", "kola"]) {
+      expect(names).not.toContain(key);
+    }
+    expect(names).toContain("izgara-tavuk-gogsu");
+    expect(names).toContain("tavuklu-pilav");
+  });
+
   it("tatlılar menüye girmez", () => {
     const result = mealPlanCandidates(foods, [], []);
     expect(result.length).toBeGreaterThan(100);
@@ -149,7 +168,7 @@ describe("fitServings", () => {
 });
 
 describe("parseMealPlanResponse", () => {
-  const candidates = Array.from({ length: 12 }, (_, i) => food({ id: `x${i}` }));
+  const candidates = Array.from({ length: 12 }, (_, i) => food({ id: `x${i}`, category: "DAIRY" }));
   const refs = assignFoodRefs(candidates);
   const menu = (menuIndex: number, overrides: Record<string, string[]> = {}) => ({
     menuIndex,
@@ -233,9 +252,12 @@ describe("maxServingsFor", () => {
     ["PLATE", 281, 1.5], // nohut yemeği
     ["PIECE", 11, 5], // zeytin
     ["PIECE", 75, 3], // yumurta
-    ["HANDFUL", 211, 2], // ceviz
+    ["HANDFUL", 211, 1.5], // ceviz
+    ["TABLESPOON", 66, 2], // bal
+    ["PIECE", 384, 1], // bazlama: tam adet
     ["PORTION", 330, 1.5], // köfte
     ["CAN", 130, 1],
+    ["SLICE", 300, 1], // börek dilimi: tam adet
   ])("%s, %s kcal → en fazla %s", (servingUnit, kcal, expected) => {
     expect(maxServingsFor({ servingUnit, kcal })).toBe(expected);
   });
@@ -271,5 +293,43 @@ describe("addExcludedFood", () => {
     expect(addExcludedFood(["a".repeat(295)], "Nohut yemeği", limits)).toEqual(["a".repeat(295)]);
     const full = Array.from({ length: 30 }, (_, i) => `b${i}`);
     expect(addExcludedFood(full, "Nohut yemeği", limits)).toEqual(full);
+  });
+});
+
+describe("gerçekçi porsiyon ve öğün uyumu", () => {
+  it("tane ile sayılanlar tam adet, ana yemek en az 1 porsiyon", () => {
+    expect(servingStepFor({ servingUnit: "PIECE", kcal: 92 })).toBe(1);
+    expect(minServingsFor({ servingUnit: "PIECE", kcal: 92 })).toBe(1);
+    expect(servingStepFor({ servingUnit: "BOWL", kcal: 160 })).toBe(0.5);
+    expect(minServingsFor({ servingUnit: "PORTION", kcal: 404, category: "FISH" })).toBe(1);
+    expect(minServingsFor({ servingUnit: "PORTION", kcal: 237, category: "GRAIN" })).toBe(0.5);
+    expect(replacementServings(40, { servingUnit: "PIECE", kcal: 92 })).toBe(1);
+  });
+
+  it("fitServings yarım yumurta ya da yarım ana yemek üretmez", () => {
+    const byName = (n: string) => foods.find((f) => f.nameTr === n)!;
+    const meals = {
+      BREAKFAST: ["Haşlanmış yumurta", "Beyaz peynir", "Tam buğday ekmeği", "Siyah zeytin"].map(byName),
+      LUNCH: ["Izgara tavuk göğsü", "Pirinç pilavı", "Çoban salata"].map(byName),
+      SNACK_1: ["Muz", "Badem"].map(byName),
+      DINNER: ["Izgara somon", "Izgara sebze", "Mevsim salata"].map(byName),
+    };
+    const targets = { kcal: 1500, proteinG: 110, carbG: 150, fatG: 50 };
+    for (const { food: f, servings } of fitServings(meals, targets)) {
+      expect(servings).toBeGreaterThanOrEqual(minServingsFor(f));
+      expect(servings / servingStepFor(f)).toBe(Math.round(servings / servingStepFor(f)));
+    }
+  });
+
+  const c = (category: string) => ({ category });
+  it.each([
+    ["LUNCH", ["FISH", "VEGETABLE", "GRAIN"], true],
+    ["LUNCH", ["FISH", "MEAT", "SALAD"], false], // iki ana yemek
+    ["DINNER", ["MEAT", "GRAIN", "GRAIN"], false], // pilav + makarna
+    ["DINNER", ["SOUP", "SOUP", "MEAT"], false],
+    ["SNACK_1", ["FRUIT", "SNACK"], true],
+    ["SNACK_2", ["MEAT"], false], // ara öğünde yemek
+  ] as const)("%s %j → uygun: %s", (slot, categories, ok) => {
+    expect(mealCombinationIssue(slot, categories.map(c)) === null).toBe(ok);
   });
 });
