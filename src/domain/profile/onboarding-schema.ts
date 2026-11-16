@@ -3,6 +3,7 @@ import { canChooseWeightLoss } from "./bmi";
 import {
   ACTIVITY_LEVELS,
   DIET_PREFS,
+  LIMITATIONS,
   EXPERIENCES,
   GOALS,
   PACES,
@@ -65,6 +66,7 @@ const profileFields = {
   daysPerWeek: z.number({ message: "Haftada kaç gün çalışacağını seç" }).int().min(2).max(6),
   experience: z.enum(EXPERIENCES, { message: "Seviyeni seç" }),
   splitType: z.enum(SPLIT_TYPES),
+  limitations: z.array(z.enum(LIMITATIONS)),
 
   dietPrefs: z.array(z.enum(DIET_PREFS)),
   excludedFoods: z.string().max(EXCLUDED_FOODS_LIMITS.maxChars, "En fazla 300 karakter yazabilirsin"),
@@ -117,6 +119,7 @@ export function toProfileData(d: ProfileValues) {
     daysPerWeek: d.daysPerWeek,
     experience: d.experience,
     splitType: d.splitType,
+    limitations: d.limitations,
     dietPrefs: d.dietPrefs,
     excludedFoods: parseExcludedFoods(d.excludedFoods),
     mealsPerDay: d.mealsPerDay,

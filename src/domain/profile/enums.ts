@@ -3,6 +3,8 @@ export const ACTIVITY_LEVELS = ["SEDENTARY", "LIGHT", "MODERATE", "HIGH", "VERY_
 export const GOALS = ["LOSE", "MAINTAIN", "GAIN"] as const;
 export const PACES = ["SLOW", "MEDIUM", "FAST"] as const;
 export const TRAINING_ENVS = ["GYM", "HOME", "BODYWEIGHT"] as const;
+/** Kullanıcının belirttiği hareket kısıtları; uygun olmayan hareketler programa girmez */
+export const LIMITATIONS = ["GENTLE", "BACK", "KNEE", "SHOULDER"] as const;
 export const EXPERIENCES = ["BEGINNER", "INTERMEDIATE", "ADVANCED"] as const;
 export const SPLIT_TYPES = ["AUTO", "FULL_BODY", "UPPER_LOWER", "PPL", "BRO_SPLIT"] as const;
 export const DIET_PREFS = [

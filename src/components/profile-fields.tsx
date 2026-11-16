@@ -13,6 +13,7 @@ import {
   DIET_PREFS,
   EXPERIENCES,
   GOALS,
+  LIMITATIONS,
   PACES,
   SEXES,
   SPLIT_TYPES,
@@ -238,6 +239,21 @@ export function TrainingFields({ form }: { form: ProfileForm }) {
             {t.training.splitMismatch(e.splitType[split], days, SPLIT_DAYS[split].join(", "))}
           </p>
         )}
+      </Field>
+      <Field label={t.training.limitations} error={errors.limitations?.message}>
+        <Controller
+          control={form.control}
+          name="limitations"
+          render={({ field }) => (
+            <MultiChoice
+              columns={2}
+              options={toOptions(LIMITATIONS, e.limitation)}
+              value={field.value ?? []}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <p className="text-xs text-muted-foreground">{t.training.limitationsHint}</p>
       </Field>
     </div>
   );

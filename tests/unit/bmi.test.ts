@@ -42,6 +42,7 @@ describe("onboardingSchema: VKİ ile hedef kontrolü", () => {
     dietPrefs: [],
     excludedFoods: "",
     mealsPerDay: 4,
+    limitations: [],
   } as const;
 
   it("zayıf VKİ ile kilo verme hedefini reddeder, hata goal alanında", () => {

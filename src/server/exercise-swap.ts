@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { findAlternatives } from "@/domain/training/alternatives";
+import type { Limitation } from "@/domain/training/suitability";
 
 const catalogSelect = {
   id: true,
@@ -44,7 +45,7 @@ async function loadAlternatives(userId: string, workoutExerciseId: string) {
   const [profile, catalog, excludedIds] = await Promise.all([
     prisma.profile.findUniqueOrThrow({
       where: { userId },
-      select: { trainingEnv: true, experience: true },
+      select: { trainingEnv: true, experience: true, limitations: true },
     }),
     prisma.exercise.findMany({ where: { category: "strength" }, select: catalogSelect }),
     excludedExerciseIds(userId),
@@ -54,6 +55,7 @@ async function loadAlternatives(userId: string, workoutExerciseId: string) {
     env: profile.trainingEnv,
     experience: profile.experience,
     excludedIds,
+    limitations: profile.limitations as Limitation[],
     dayExerciseIds: new Set(workoutExercise.workoutDay.exercises.map((e) => e.exerciseId)),
   });
   return { workoutExercise, alternatives };

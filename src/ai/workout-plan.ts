@@ -18,6 +18,8 @@ export type ProfileSummary = {
   experience: string;
   trainingEnv: string;
   daysPerWeek: number;
+  /** Hareket kısıtları; boşsa kısıt yok */
+  limitations?: readonly string[];
   split: string;
   targetKcal: number;
   proteinG: number;
@@ -74,6 +76,7 @@ export function buildWorkoutMessages(
     "- Cover the day's focus muscles in a balanced way.",
     "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
     "- Beginners get fewer sets and simpler movements.",
+    "- If user.limitations is not empty the candidates are already filtered for it; additionally keep the plan gentle: choose the simplest, most stable movements, 2-3 sets, 10-15 reps, at least 75 s rest, and never suggest pushing through pain. GENTLE = older or long inactive person; BACK/KNEE/SHOULDER = sensitivity in that area.",
     "- Do not make exaggerated or absolute claims (e.g. 'maximizes fat burning', 'guaranteed results'). Keep a modest, realistic tone.",
     '- "explanation": 3-5 short, plain sentences in Turkish explaining why this split, training volume and the given calorie target fit the user. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.',
     "- In the explanation do not state specific set, rep or rest numbers; the user sees them in the plan, and a mismatch is confusing.",

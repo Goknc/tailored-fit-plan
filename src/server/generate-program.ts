@@ -5,6 +5,8 @@ import { calculateNutritionPlan } from "@/domain/nutrition/calculate";
 import { resolveSplit } from "@/domain/training/split";
 import { buildWeekLayout } from "@/domain/training/week-layout";
 import { selectCandidates } from "@/domain/training/candidates";
+import type { Limitation } from "@/domain/training/suitability";
+import { LIMITATIONS } from "@/domain/profile/enums";
 import { excludedExerciseIds } from "@/server/exercise-swap";
 import { planMenus } from "@/server/meal-plan";
 import { slotToMeal } from "@/domain/nutrition/meal-plan";
@@ -69,11 +71,12 @@ export async function generateProgram(userId: string) {
       primaryMuscles: true,
     },
   });
+  const limitations = profile.limitations.filter((l): l is Limitation => (LIMITATIONS as readonly string[]).includes(l));
   const days: PlanDayInput[] = buildWeekLayout(split, profile.daysPerWeek).map((t, i) => ({
     dayIndex: i + 1,
     key: t.key,
     focus: t.focus,
-    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds),
+    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations),
   }));
 
   // 3. Hareket seçimi ve açıklama (AI), doğrulamayla birlikte
@@ -87,6 +90,7 @@ export async function generateProgram(userId: string) {
       experience: profile.experience,
       trainingEnv: profile.trainingEnv,
       daysPerWeek: profile.daysPerWeek,
+      limitations,
       split,
       targetKcal: nutrition.targetKcal,
       proteinG: nutrition.proteinG,

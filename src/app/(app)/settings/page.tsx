@@ -41,6 +41,7 @@ export default async function SettingsPage() {
     daysPerWeek: profile.daysPerWeek,
     experience: profile.experience,
     splitType: profile.splitType,
+    limitations: profile.limitations as ProfileValues["limitations"],
     dietPrefs: profile.dietPrefs,
     excludedFoods: profile.excludedFoods.join(", "),
     mealsPerDay: profile.mealsPerDay,

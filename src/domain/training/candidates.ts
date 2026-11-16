@@ -1,5 +1,6 @@
 import type { EXPERIENCES, TRAINING_ENVS } from "../profile/enums";
 import { isEquipmentAvailable } from "./equipment";
+import { isSuitable, type Limitation } from "./suitability";
 import type { DayTemplate } from "./week-layout";
 
 type Experience = (typeof EXPERIENCES)[number];
@@ -40,10 +41,11 @@ export function selectCandidates(
   env: TrainingEnv,
   experience: Experience,
   excludedIds: ReadonlySet<string> = new Set(),
+  limitations: readonly Limitation[] = [],
 ): CatalogExercise[] {
   const levels = LEVELS_BY_EXPERIENCE[experience];
   const available = catalog.filter(
-    (e) => !excludedIds.has(e.id) && isEquipmentAvailable(e.equipment, env),
+    (e) => !excludedIds.has(e.id) && isEquipmentAvailable(e.equipment, env) && isSuitable(e, env, limitations),
   );
 
   const picked = new Map<string, CatalogExercise>();

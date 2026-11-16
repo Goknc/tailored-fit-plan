@@ -37,6 +37,9 @@ export const tr = {
       daysOption: (d: string) => `${d} gün`,
       experience: "Deneyim seviyen",
       split: "Program tipi",
+      limitations: "Dikkat etmemiz gereken bir durum var mı? (isteğe bağlı)",
+      limitationsHint:
+        "Seçtiklerine göre zorlayabilecek hareketler programına ve alternatiflere girmez. Bu bir tıbbi değerlendirme değildir; ağrın, tanın ya da engelin varsa başlamadan önce doktoruna ya da fizyoterapistine danış.",
       splitMismatch: (split: string, days: number, allowed: string) =>
         `${split} haftada ${days} günle uyumlu değil (uygun gün sayıları: ${allowed}). Böyle kaydedersen program oluşturulurken gün sayına uygun tipe geçilir.`,
     },
@@ -925,6 +928,12 @@ export const tr = {
       HIGH_FODMAP: "yüksek FODMAP",
       HONEY: "bal",
     },
+    limitation: {
+      GENTLE: "Hafif tempo (ileri yaş ya da uzun süredir hareketsizim)",
+      BACK: "Bel / sırt hassasiyeti",
+      KNEE: "Diz hassasiyeti",
+      SHOULDER: "Omuz hassasiyeti",
+    } as Record<string, string>,
     dietPref: {
       VEGETARIAN: "Vejetaryen",
       VEGAN: "Vegan",

@@ -2,6 +2,7 @@ import type { EXPERIENCES, TRAINING_ENVS } from "../profile/enums";
 import type { CatalogExercise } from "./candidates";
 import { LEVELS_BY_EXPERIENCE } from "./candidates";
 import { isEquipmentAvailable } from "./equipment";
+import { isSuitable, type Limitation } from "./suitability";
 
 type Experience = (typeof EXPERIENCES)[number];
 type TrainingEnv = (typeof TRAINING_ENVS)[number];
@@ -18,6 +19,8 @@ type AlternativeOptions = {
   excludedIds?: ReadonlySet<string>;
   /** O gün programda zaten olan hareketler (değiştirilen dahil) */
   dayExerciseIds?: ReadonlySet<string>;
+  /** Kullanıcının hareket kısıtları */
+  limitations?: readonly Limitation[];
 };
 
 /**
@@ -28,7 +31,7 @@ type AlternativeOptions = {
 export function findAlternatives<T extends CatalogExercise>(
   catalog: T[],
   current: CatalogExercise,
-  { env, experience, excludedIds = new Set(), dayExerciseIds = new Set() }: AlternativeOptions,
+  { env, experience, excludedIds = new Set(), dayExerciseIds = new Set(), limitations = [] }: AlternativeOptions,
 ): T[] {
   const mainMuscle = current.primaryMuscles[0];
   if (!mainMuscle) return [];
@@ -39,7 +42,8 @@ export function findAlternatives<T extends CatalogExercise>(
       !excludedIds.has(e.id) &&
       !dayExerciseIds.has(e.id) &&
       e.primaryMuscles[0] === mainMuscle &&
-      isEquipmentAvailable(e.equipment, env),
+      isEquipmentAvailable(e.equipment, env) &&
+      isSuitable(e, env, limitations),
   );
 
   const levels = LEVELS_BY_EXPERIENCE[experience];

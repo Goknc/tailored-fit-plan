@@ -27,7 +27,7 @@ const STEP_FIELDS: FieldPath<OnboardingValues>[][] = [
   ["kvkk", "disclaimer", "crossBorder"],
   ["sex", "birthDate", "heightCm", "weightKg"],
   ["goal", "pace", "activityLevel"],
-  ["trainingEnv", "daysPerWeek", "experience", "splitType"],
+  ["trainingEnv", "daysPerWeek", "experience", "splitType", "limitations"],
   ["mealsPerDay", "dietPrefs", "excludedFoods"],
   [],
 ];
@@ -48,6 +48,7 @@ export function OnboardingForm() {
       pace: "SLOW",
       splitType: "AUTO",
       dietPrefs: [],
+      limitations: [],
       excludedFoods: "",
       mealsPerDay: 4,
     },

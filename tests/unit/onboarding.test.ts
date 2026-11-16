@@ -60,6 +60,7 @@ describe("profileSchema", () => {
     dietPrefs: [],
     excludedFoods: "",
     mealsPerDay: 4,
+    limitations: [],
   } as const;
 
   it("onay kutuları olmadan geçerli profili kabul eder", () => {
@@ -99,6 +100,7 @@ describe("toProfileData", () => {
       dietPrefs: ["VEGAN"],
       excludedFoods: "Mantar, bamya",
       mealsPerDay: 5,
+      limitations: [],
     });
     expect(data.pace).toBe("SLOW");
     expect(data.excludedFoods).toEqual(["mantar", "bamya"]);
