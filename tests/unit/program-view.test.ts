@@ -55,9 +55,14 @@ describe("formatSignedKcal", () => {
 });
 
 describe("estimateDayMinutes", () => {
-  it("her set için çalışma ve dinlenme süresini toplar", () => {
-    // 3 × (40 + 80) = 360 sn, 4 × (40 + 50) = 360 sn → 12 dk
-    expect(estimateDayMinutes([{ sets: 3, restSec: 80 }, { sets: 4, restSec: 50 }])).toBe(12);
+  it("ısınma, hareket hazırlığı, çalışma ve setler arası dinlenmeyi toplar", () => {
+    // 8 dk ısınma + (150 + 3×45 + 2×80) + (150 + 4×45 + 3×50) = 8 dk + 925 sn ≈ 23 dk
+    expect(estimateDayMinutes([{ sets: 3, restSec: 80 }, { sets: 4, restSec: 50 }])).toBe(23);
+  });
+
+  it("5 hareket × 3 set, 90 sn dinlenme yaklaşık 47 dakika", () => {
+    const day = Array.from({ length: 5 }, () => ({ sets: 3, restSec: 90 }));
+    expect(estimateDayMinutes(day)).toBe(47);
   });
 
   it("hareket yoksa 0 döner", () => {

@@ -108,7 +108,7 @@ export function AddFoodPanel({
                 onClick={() => void add(food.id)}
                 className="flex w-full items-center gap-3 rounded-md border bg-background p-2 text-left text-sm hover:border-primary disabled:opacity-50"
               >
-                <FoodThumb foodKey={food.key} size={36} />
+                <FoodThumb foodKey={food.key} size={48} />
                 <span className="min-w-0 flex-1">
                   <span className="block">
                     {food.nameTr}

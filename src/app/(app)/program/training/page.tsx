@@ -48,7 +48,7 @@ export default async function TrainingPlanPage() {
           const name = p.dayKeys[day.key] ?? day.key;
           return (
             <article key={day.id} className="overflow-hidden rounded-2xl border bg-card">
-              <div className={cn("relative flex h-28 items-center justify-center bg-gradient-to-br", gradient)}>
+              <div className={cn("relative flex h-28 items-center justify-center bg-gradient-to-br ring-1 ring-white/5 ring-inset", gradient)}>
                 <span aria-hidden className="font-condensed text-4xl tracking-wide text-white/90 uppercase">{name}</span>
                 <span className="absolute top-3 left-3 rounded-md bg-black/30 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur">
                   {p.day(day.dayIndex)}
@@ -59,17 +59,18 @@ export default async function TrainingPlanPage() {
                   <h2 className="font-hero text-lg font-semibold">{name}</h2>
                   <p className="text-sm text-muted-foreground">{t.meta(day.exercises.length, day.sets, day.minutes)}</p>
                 </div>
-                <ul className="flex flex-wrap gap-1.5">
-                  {day.exercises.slice(0, 4).map((we) => (
-                    <li key={we.id} className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-                      {we.exercise.nameTr ?? we.exercise.nameEn}
+                <ul className="space-y-1.5 text-sm">
+                  {day.exercises.map((we) => (
+                    <li key={we.id} className="flex items-baseline justify-between gap-3">
+                      <span className="flex gap-2">
+                        <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
+                        {we.exercise.nameTr ?? we.exercise.nameEn}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {we.sets} × {formatReps(we.repsMin, we.repsMax)}
+                      </span>
                     </li>
                   ))}
-                  {day.exercises.length > 4 && (
-                    <li className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-                      +{day.exercises.length - 4}
-                    </li>
-                  )}
                 </ul>
                 <div className="grid grid-cols-2 gap-2 border-t pt-4">
                   <DetailDialog

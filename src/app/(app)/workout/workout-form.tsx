@@ -2,7 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, ArrowUp, ChevronDown, Flame, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowUp,
+  ChevronDown,
+  Flame,
+  Minus,
+  Pencil,
+  Plus,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,7 +56,11 @@ export type FormExercise = {
   plannedReps: string;
   defaultReps: number;
   /** Daha önce kaydedildiyse o değerler */
-  logged: { completedSets: number; reps: number | null; weightKg: number | null } | null;
+  logged: {
+    completedSets: number;
+    reps: number | null;
+    weightKg: number | null;
+  } | null;
   /** Ağırlıkla yapılan hareket mi (vücut ağırlığı hareketlerinde kg alanı yok) */
   usesLoad: boolean;
   /** Bu tarihten önceki son yapılışı */
@@ -65,7 +79,9 @@ export type FormExtra = {
 };
 
 /** Formdaki plan dışı hareket; alternatifle değiştirildiyse yerine geçtiği hareketin adı */
-type EditableExtra = Omit<FormExtra, "reps" | "weightKg"> & { swappedFrom?: string };
+type EditableExtra = Omit<FormExtra, "reps" | "weightKg"> & {
+  swappedFrom?: string;
+};
 
 const kgFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 
@@ -75,22 +91,33 @@ function parseLoad(value: string | undefined): number | null {
   return trimmed === "" ? null : Number(trimmed.replace(",", "."));
 }
 
-function LoadInput({ name, value, onChange }: { name: string; value: string; onChange: (next: string) => void }) {
+function LoadInput({
+  name,
+  value,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  onChange: (next: string) => void;
+}) {
   const invalid = !loadSchema.safeParse(parseLoad(value)).success;
   return (
-    <label className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Input
-        aria-label={t.loadFor(name)}
-        aria-invalid={invalid || undefined}
-        type="text"
-        inputMode="decimal"
-        placeholder="—"
-        max={MAX_LOAD_KG}
-        className="h-9 w-20 text-center text-foreground"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      kg
+    <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+      <span>{t.fieldLoad}</span>
+      <span className="flex items-center gap-2 text-sm">
+        <Input
+          aria-label={t.loadFor(name)}
+          aria-invalid={invalid || undefined}
+          type="text"
+          inputMode="decimal"
+          placeholder="—"
+          max={MAX_LOAD_KG}
+          className="h-9 w-20 text-center text-foreground"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        kg
+      </span>
     </label>
   );
 }
@@ -107,12 +134,18 @@ function LoadHint({
 }) {
   const lastText =
     last && last.weightKg !== null && last.reps !== null
-      ? t.lastLoad(kgFormat.format(last.weightKg), last.reps, formatDayMonth(last.date))
+      ? t.lastLoad(
+          kgFormat.format(last.weightKg),
+          last.reps,
+          formatDayMonth(last.date),
+        )
       : null;
   return (
     <div className="space-y-1.5 text-xs">
       {lastText && <p className="text-muted-foreground">{lastText}</p>}
-      {suggestion.kind === "start" && <p className="text-muted-foreground">{t.loadStart}</p>}
+      {suggestion.kind === "start" && (
+        <p className="text-muted-foreground">{t.loadStart}</p>
+      )}
       {suggestion.kind === "increase" && (
         <button
           type="button"
@@ -123,7 +156,9 @@ function LoadHint({
           {t.loadIncrease(kgFormat.format(suggestion.to))}
         </button>
       )}
-      {suggestion.kind === "hold" && <p className="text-amber-300">{t.loadHold}</p>}
+      {suggestion.kind === "hold" && (
+        <p className="text-amber-300">{t.loadHold}</p>
+      )}
     </div>
   );
 }
@@ -142,49 +177,94 @@ function SetStepper({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={t.decreaseSets(name)}
-        disabled={value <= min}
-        onClick={() => onChange(value - 1)}
-      >
-        <Minus />
-      </Button>
-      <span className="min-w-16 text-center text-sm font-semibold tabular-nums" aria-live="polite">
-        {children}
-      </span>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={t.increaseSets(name)}
-        disabled={value >= MAX_COMPLETED_SETS}
-        onClick={() => onChange(value + 1)}
-      >
-        <Plus />
-      </Button>
+    <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+      <span>{t.fieldSets}</span>
+      <div className="flex items-center gap-1.5 text-foreground">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={t.decreaseSets(name)}
+          disabled={value <= min}
+          onClick={() => onChange(value - 1)}
+        >
+          <Minus />
+        </Button>
+        <span
+          className="min-w-16 text-center text-sm font-semibold tabular-nums"
+          aria-live="polite"
+        >
+          {children}
+        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={t.increaseSets(name)}
+          disabled={value >= MAX_COMPLETED_SETS}
+          onClick={() => onChange(value + 1)}
+        >
+          <Plus />
+        </Button>
+      </div>
     </div>
   );
 }
 
-function RepsInput({ name, value, onChange }: { name: string; value: string; onChange: (next: string) => void }) {
+function RepsInput({
+  name,
+  value,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  onChange: (next: string) => void;
+}) {
   return (
-    <label className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Input
-        aria-label={t.repsFor(name)}
-        type="number"
-        inputMode="numeric"
-        min={MIN_REPS}
-        max={MAX_REPS}
-        className="h-9 w-16 text-center text-foreground"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {t.repsUnit}
+    <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+      <span>{t.fieldReps}</span>
+      <span className="flex items-center gap-2 text-sm">
+        <Input
+          aria-label={t.repsFor(name)}
+          type="number"
+          inputMode="numeric"
+          min={MIN_REPS}
+          max={MAX_REPS}
+          className="h-9 w-16 text-center text-foreground"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {t.repsUnit}
+      </span>
     </label>
+  );
+}
+
+/** Formun numaralı adımı: başlık ve açıklama, altında içerik */
+function Step({
+  n,
+  title,
+  hint,
+  children,
+}: {
+  n: number;
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center gap-3">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
+          {n}
+        </span>
+        <div>
+          <h3 className="font-semibold">{title}</h3>
+          {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -216,21 +296,28 @@ function ExerciseRow({
   return (
     <li className="flex flex-col overflow-hidden rounded-xl border bg-background/40">
       <div className="relative">
-        <ExerciseMediaTrigger exerciseId={exerciseId} name={name} image={image} />
+        <ExerciseMediaTrigger
+          exerciseId={exerciseId}
+          name={name}
+          image={image}
+        />
         {tag && (
-          <span className="absolute top-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-xs font-medium text-white">{tag}</span>
+          <span className="absolute top-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-xs font-medium text-white">
+            {tag}
+          </span>
         )}
         <div className="absolute top-2 right-2 flex gap-1.5">
           {onSwap && (
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              size="icon-sm"
               aria-label={t.swapExercise(name)}
+              title={t.swapOpen}
               onClick={onSwap}
               className="bg-black/70 text-white hover:bg-black/85"
             >
-              <ArrowLeftRight aria-hidden /> {t.swapOpen}
+              <ArrowLeftRight aria-hidden />
             </Button>
           )}
           {onRemove && (
@@ -260,7 +347,9 @@ function ExerciseRow({
             )}
           </p>
         </div>
-        <div className="mt-auto flex flex-wrap items-center gap-3 border-t pt-3">{children}</div>
+        <div className="mt-auto flex flex-wrap items-end gap-x-4 gap-y-3 rounded-lg bg-muted/40 p-3">
+          {children}
+        </div>
         {panel}
       </div>
     </li>
@@ -314,6 +403,7 @@ export function WorkoutDayCard({
   // Bu antrenmanda yapılmayan plan hareketleri (0 set olarak kaydedilir)
   const [removed, setRemoved] = useState<string[]>([]);
   const [swapFor, setSwapFor] = useState<string | null>(null);
+  const [showActivity, setShowActivity] = useState(false);
   const [searching, setSearching] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -324,16 +414,32 @@ export function WorkoutDayCard({
   // Form her açılışta kaydın güncel halinden başlar
   function openForm() {
     setDuration(String(loggedDuration ?? DEFAULT_DURATION_MIN));
-    setSets(Object.fromEntries(exercises.map((e) => [e.id, e.logged?.completedSets ?? e.plannedSets])));
+    setSets(
+      Object.fromEntries(
+        exercises.map((e) => [e.id, e.logged?.completedSets ?? e.plannedSets]),
+      ),
+    );
     setReps({
-      ...Object.fromEntries(exercises.map((e) => [e.id, String(e.logged?.reps ?? e.defaultReps)])),
-      ...Object.fromEntries(loggedExtras.map((e) => [e.exerciseId, String(e.reps)])),
+      ...Object.fromEntries(
+        exercises.map((e) => [e.id, String(e.logged?.reps ?? e.defaultReps)]),
+      ),
+      ...Object.fromEntries(
+        loggedExtras.map((e) => [e.exerciseId, String(e.reps)]),
+      ),
     });
     // Kayıt varsa onun ağırlığı, yoksa son yapılıştaki ağırlık; artışı kullanıcı seçer
-    const loadText = (kg: number | null | undefined) => (kg == null ? "" : kgFormat.format(kg));
+    const loadText = (kg: number | null | undefined) =>
+      kg == null ? "" : kgFormat.format(kg);
     setLoads({
-      ...Object.fromEntries(exercises.map((e) => [e.id, loadText(e.logged ? e.logged.weightKg : e.last?.weightKg)])),
-      ...Object.fromEntries(loggedExtras.map((e) => [e.exerciseId, loadText(e.weightKg)])),
+      ...Object.fromEntries(
+        exercises.map((e) => [
+          e.id,
+          loadText(e.logged ? e.logged.weightKg : e.last?.weightKg),
+        ]),
+      ),
+      ...Object.fromEntries(
+        loggedExtras.map((e) => [e.exerciseId, loadText(e.weightKg)]),
+      ),
     });
     setExtras(
       loggedExtras.map((e) => ({
@@ -344,8 +450,11 @@ export function WorkoutDayCard({
         usesLoad: e.usesLoad,
       })),
     );
-    setRemoved(exercises.filter((e) => e.logged?.completedSets === 0).map((e) => e.id));
+    setRemoved(
+      exercises.filter((e) => e.logged?.completedSets === 0).map((e) => e.id),
+    );
     setSwapFor(null);
+    setShowActivity(false);
     setSearching(false);
     setError(false);
     setOpen(true);
@@ -366,7 +475,11 @@ export function WorkoutDayCard({
   }
 
   function setExtraSets(exerciseId: string, completedSets: number) {
-    setExtras((current) => current.map((e) => (e.exerciseId === exerciseId ? { ...e, completedSets } : e)));
+    setExtras((current) =>
+      current.map((e) =>
+        e.exerciseId === exerciseId ? { ...e, completedSets } : e,
+      ),
+    );
   }
 
   async function save(durationMin: number) {
@@ -385,12 +498,14 @@ export function WorkoutDayCard({
           reps: Number(reps[e.id]),
           weightKg: e.usesLoad ? parseLoad(loads[e.id]) : null,
         })),
-        extras: extras.map(({ exerciseId, completedSets, usesLoad: loaded }) => ({
-          exerciseId,
-          completedSets,
-          reps: Number(reps[exerciseId]),
-          weightKg: loaded ? parseLoad(loads[exerciseId]) : null,
-        })),
+        extras: extras.map(
+          ({ exerciseId, completedSets, usesLoad: loaded }) => ({
+            exerciseId,
+            completedSets,
+            reps: Number(reps[exerciseId]),
+            weightKg: loaded ? parseLoad(loads[exerciseId]) : null,
+          }),
+        ),
       }),
     }).catch(() => null);
     setBusy(false);
@@ -406,18 +521,34 @@ export function WorkoutDayCard({
   const durationValid = durationSchema.safeParse(durationMin).success;
   const activeExercises = exercises.filter((e) => !removed.includes(e.id));
   const removedExercises = exercises.filter((e) => removed.includes(e.id));
-  const takenIds = [...exercises.map((e) => e.exerciseId), ...extras.map((e) => e.exerciseId)];
-  const anySets = extras.length > 0 || activeExercises.some((e) => (sets[e.id] ?? 0) > 0);
-  const repsValid = [...activeExercises.map((e) => e.id), ...extras.map((e) => e.exerciseId)].every(
-    (id) => repsSchema.safeParse(Number(reps[id])).success,
-  );
+  const takenIds = [
+    ...exercises.map((e) => e.exerciseId),
+    ...extras.map((e) => e.exerciseId),
+  ];
+  const anySets =
+    extras.length > 0 || activeExercises.some((e) => (sets[e.id] ?? 0) > 0);
+  const repsValid = [
+    ...activeExercises.map((e) => e.id),
+    ...extras.map((e) => e.exerciseId),
+  ].every((id) => repsSchema.safeParse(Number(reps[id])).success);
+  const totalSetCount =
+    activeExercises.reduce((sum, e) => sum + (sets[e.id] ?? 0), 0) +
+    extras.reduce((sum, e) => sum + e.completedSets, 0);
   const loadsValid = [
     ...activeExercises.filter((e) => e.usesLoad).map((e) => e.id),
     ...extras.filter((e) => e.usesLoad).map((e) => e.exerciseId),
   ].every((id) => loadSchema.safeParse(parseLoad(loads[id])).success);
-  const totalKcal = open && weightKg !== null && durationValid ? estimateKcalBurned(weightKg, durationMin) : null;
+  const totalKcal =
+    open && weightKg !== null && durationValid
+      ? estimateKcalBurned(weightKg, durationMin)
+      : null;
   const kcalParts =
-    totalKcal === null ? null : splitKcalBySets(totalKcal, [...activeExercises.map((e) => sets[e.id] ?? 0), ...extras.map((e) => e.completedSets)]);
+    totalKcal === null
+      ? null
+      : splitKcalBySets(totalKcal, [
+          ...activeExercises.map((e) => sets[e.id] ?? 0),
+          ...extras.map((e) => e.completedSets),
+        ]);
 
   function removeExercise(id: string) {
     setRemoved((current) => [...current, id]);
@@ -425,7 +556,15 @@ export function WorkoutDayCard({
   }
 
   // Alternatif bu kayıtta plan dışı hareket olarak eklenir; asıl hareket yapılmadı sayılır
-  function swapExercise(e: FormExercise, alt: { id: string; name: string; image: string | null; equipment: string | null }) {
+  function swapExercise(
+    e: FormExercise,
+    alt: {
+      id: string;
+      name: string;
+      image: string | null;
+      equipment: string | null;
+    },
+  ) {
     setExtras((current) => [
       ...current,
       {
@@ -443,7 +582,13 @@ export function WorkoutDayCard({
   }
 
   return (
-    <section aria-labelledby={`day-${workoutDayId}`} className={cn("overflow-hidden rounded-2xl border bg-card", open && "ring-1 ring-primary/30")}>
+    <section
+      aria-labelledby={`day-${workoutDayId}`}
+      className={cn(
+        "overflow-hidden rounded-2xl border bg-card",
+        open && "ring-1 ring-primary/30",
+      )}
+    >
       {/* Başlığın tamamı tıklanır: kayıtsız günde formu, kayıtlı günde özeti açıp kapatır */}
       <header
         className="flex cursor-pointer flex-wrap items-center gap-4 p-5 transition-colors hover:bg-white/[0.02]"
@@ -454,12 +599,18 @@ export function WorkoutDayCard({
       >
         <span
           aria-hidden
-          className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br font-hero text-lg font-semibold text-white", gradient)}
+          className={cn(
+            "flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br font-hero text-lg font-semibold text-white",
+            gradient,
+          )}
         >
           {dayIndex}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id={`day-${workoutDayId}`} className="font-hero text-lg font-semibold">
+          <h2
+            id={`day-${workoutDayId}`}
+            className="font-hero text-lg font-semibold"
+          >
             {title}
           </h2>
           <p className="text-sm text-muted-foreground">{meta}</p>
@@ -469,11 +620,22 @@ export function WorkoutDayCard({
           variant="outline"
           size="icon"
           aria-expanded={open || expanded}
-          aria-label={open || expanded ? t.collapse(title) : logged ? t.expand(title) : t.logDay}
+          aria-label={
+            open || expanded
+              ? t.collapse(title)
+              : logged
+                ? t.expand(title)
+                : t.logDay
+          }
           disabled={busy}
           onClick={toggle}
         >
-          <ChevronDown className={cn("transition-transform", (open || expanded) && "rotate-180")} />
+          <ChevronDown
+            className={cn(
+              "transition-transform",
+              (open || expanded) && "rotate-180",
+            )}
+          />
         </Button>
       </header>
 
@@ -490,152 +652,243 @@ export function WorkoutDayCard({
       )}
 
       {open && (
-        <div className="space-y-5 border-t p-5">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-muted/40 px-4 py-3">
-            <div className="flex items-center gap-3">
-              <Label htmlFor={durationId}>{t.durationLabel}</Label>
-              <Input
-                id={durationId}
-                type="number"
-                inputMode="numeric"
-                min={MIN_DURATION_MIN}
-                max={MAX_DURATION_MIN}
-                className="h-9 w-24"
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-              />
+        <div className="space-y-6 border-t p-5">
+          <Step n={1} title={t.steps.duration}>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="flex items-center gap-3">
+                <Label htmlFor={durationId}>{t.durationLabel}</Label>
+                <Input
+                  id={durationId}
+                  type="number"
+                  inputMode="numeric"
+                  min={MIN_DURATION_MIN}
+                  max={MAX_DURATION_MIN}
+                  className="h-9 w-24"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                />
+              </div>
+              {totalKcal !== null && (
+                <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Flame className="size-4 text-primary" aria-hidden />
+                  {t.burnPreview(totalKcal)}
+                </p>
+              )}
             </div>
-            {totalKcal !== null && (
-              <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Flame className="size-4 text-primary" aria-hidden />
-                {t.burnPreview(totalKcal)}
-              </p>
-            )}
-          </div>
+          </Step>
 
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {activeExercises.map((e, i) => (
-              <ExerciseRow
-                key={e.id}
-                exerciseId={e.exerciseId}
-                name={e.name}
-                image={e.image}
-                hint={t.plannedReps(e.plannedReps)}
-                kcal={kcalParts?.[i] ?? null}
-                onRemove={() => removeExercise(e.id)}
-                onSwap={extras.length < MAX_EXTRA_EXERCISES ? () => setSwapFor(swapFor === e.id ? null : e.id) : undefined}
-                panel={
-                  swapFor === e.id && (
-                    <SwapPicker
-                      workoutExerciseId={e.id}
-                      takenIds={takenIds}
-                      onPick={(alt) => swapExercise(e, alt)}
-                      onClose={() => setSwapFor(null)}
-                    />
-                  )
-                }
-              >
-                <SetStepper
-                  name={e.name}
-                  value={sets[e.id]}
-                  min={0}
-                  onChange={(next) => setSets((current) => ({ ...current, [e.id]: next }))}
-                >
-                  {t.setsOf(sets[e.id], e.plannedSets)}
-                </SetStepper>
-                <RepsInput name={e.name} value={reps[e.id]} onChange={(value) => changeReps(e.id, value)} />
-                {e.usesLoad && (
-                  <>
-                    <LoadInput name={e.name} value={loads[e.id] ?? ""} onChange={(value) => changeLoad(e.id, value)} />
-                    <div className="basis-full">
-                      <LoadHint last={e.last} suggestion={e.suggestion} onApply={(kg) => changeLoad(e.id, kgFormat.format(kg))} />
-                    </div>
-                  </>
-                )}
-              </ExerciseRow>
-            ))}
-            {extras.map((e, i) => (
-              <ExerciseRow
-                key={e.exerciseId}
-                exerciseId={e.exerciseId}
-                name={e.name}
-                image={e.image}
-                tag={e.swappedFrom ? t.swappedFrom(e.swappedFrom) : t.extraTag}
-                kcal={kcalParts?.[activeExercises.length + i] ?? null}
-                onRemove={() => setExtras((current) => current.filter((x) => x.exerciseId !== e.exerciseId))}
-              >
-                <SetStepper name={e.name} value={e.completedSets} min={1} onChange={(next) => setExtraSets(e.exerciseId, next)}>
-                  {t.setsDone(e.completedSets)}
-                </SetStepper>
-                <RepsInput name={e.name} value={reps[e.exerciseId]} onChange={(value) => changeReps(e.exerciseId, value)} />
-                {e.usesLoad && (
-                  <LoadInput name={e.name} value={loads[e.exerciseId] ?? ""} onChange={(value) => changeLoad(e.exerciseId, value)} />
-                )}
-              </ExerciseRow>
-            ))}
-          </ul>
-
-          {removedExercises.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">{t.removedTitle}</span>
-              {removedExercises.map((e) => (
-                <Button
+          <Step n={2} title={t.steps.exercises} hint={t.steps.exercisesHint}>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {activeExercises.map((e, i) => (
+                <ExerciseRow
                   key={e.id}
+                  exerciseId={e.exerciseId}
+                  name={e.name}
+                  image={e.image}
+                  hint={t.plannedReps(e.plannedReps)}
+                  kcal={kcalParts?.[i] ?? null}
+                  onRemove={() => removeExercise(e.id)}
+                  onSwap={
+                    extras.length < MAX_EXTRA_EXERCISES
+                      ? () => setSwapFor(swapFor === e.id ? null : e.id)
+                      : undefined
+                  }
+                  panel={
+                    swapFor === e.id && (
+                      <SwapPicker
+                        workoutExerciseId={e.id}
+                        takenIds={takenIds}
+                        onPick={(alt) => swapExercise(e, alt)}
+                        onClose={() => setSwapFor(null)}
+                      />
+                    )
+                  }
+                >
+                  <SetStepper
+                    name={e.name}
+                    value={sets[e.id]}
+                    min={0}
+                    onChange={(next) =>
+                      setSets((current) => ({ ...current, [e.id]: next }))
+                    }
+                  >
+                    {t.setsOf(sets[e.id], e.plannedSets)}
+                  </SetStepper>
+                  <RepsInput
+                    name={e.name}
+                    value={reps[e.id]}
+                    onChange={(value) => changeReps(e.id, value)}
+                  />
+                  {e.usesLoad && (
+                    <>
+                      <LoadInput
+                        name={e.name}
+                        value={loads[e.id] ?? ""}
+                        onChange={(value) => changeLoad(e.id, value)}
+                      />
+                      <div className="basis-full">
+                        <LoadHint
+                          last={e.last}
+                          suggestion={e.suggestion}
+                          onApply={(kg) =>
+                            changeLoad(e.id, kgFormat.format(kg))
+                          }
+                        />
+                      </div>
+                    </>
+                  )}
+                </ExerciseRow>
+              ))}
+              {extras.map((e, i) => (
+                <ExerciseRow
+                  key={e.exerciseId}
+                  exerciseId={e.exerciseId}
+                  name={e.name}
+                  image={e.image}
+                  tag={
+                    e.swappedFrom ? t.swappedFrom(e.swappedFrom) : t.extraTag
+                  }
+                  kcal={kcalParts?.[activeExercises.length + i] ?? null}
+                  onRemove={() =>
+                    setExtras((current) =>
+                      current.filter((x) => x.exerciseId !== e.exerciseId),
+                    )
+                  }
+                >
+                  <SetStepper
+                    name={e.name}
+                    value={e.completedSets}
+                    min={1}
+                    onChange={(next) => setExtraSets(e.exerciseId, next)}
+                  >
+                    {t.setsDone(e.completedSets)}
+                  </SetStepper>
+                  <RepsInput
+                    name={e.name}
+                    value={reps[e.exerciseId]}
+                    onChange={(value) => changeReps(e.exerciseId, value)}
+                  />
+                  {e.usesLoad && (
+                    <LoadInput
+                      name={e.name}
+                      value={loads[e.exerciseId] ?? ""}
+                      onChange={(value) => changeLoad(e.exerciseId, value)}
+                    />
+                  )}
+                </ExerciseRow>
+              ))}
+            </ul>
+
+            {removedExercises.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">{t.removedTitle}</span>
+                {removedExercises.map((e) => (
+                  <Button
+                    key={e.id}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={t.restoreExercise(e.name)}
+                    onClick={() =>
+                      setRemoved((current) =>
+                        current.filter((id) => id !== e.id),
+                      )
+                    }
+                  >
+                    <RotateCcw aria-hidden /> {e.name}
+                  </Button>
+                ))}
+              </div>
+            )}
+
+            {searching ? (
+              <AddExercise
+                inputId={`exercise-search-${workoutDayId}`}
+                takenIds={takenIds}
+                onPick={(exercise) => {
+                  setExtras((current) => [
+                    ...current,
+                    {
+                      exerciseId: exercise.id,
+                      name: exercise.name,
+                      image: exercise.image,
+                      completedSets: DEFAULT_EXTRA_SETS,
+                      usesLoad: usesLoad(exercise.equipment),
+                    },
+                  ]);
+                  changeReps(exercise.id, String(DEFAULT_EXTRA_REPS));
+                  setSearching(false);
+                }}
+              />
+            ) : (
+              extras.length < MAX_EXTRA_EXERCISES && (
+                <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  aria-label={t.restoreExercise(e.name)}
-                  onClick={() => setRemoved((current) => current.filter((id) => id !== e.id))}
+                  onClick={() => setSearching(true)}
                 >
-                  <RotateCcw aria-hidden /> {e.name}
+                  <Plus aria-hidden /> {t.addExercise}
                 </Button>
-              ))}
-            </div>
-          )}
+              )
+            )}
+          </Step>
 
-          {searching ? (
-            <AddExercise
-              inputId={`exercise-search-${workoutDayId}`}
-              takenIds={takenIds}
-              onPick={(exercise) => {
-                setExtras((current) => [
-                  ...current,
-                  {
-                    exerciseId: exercise.id,
-                    name: exercise.name,
-                    image: exercise.image,
-                    completedSets: DEFAULT_EXTRA_SETS,
-                    usesLoad: usesLoad(exercise.equipment),
-                  },
-                ]);
-                changeReps(exercise.id, String(DEFAULT_EXTRA_REPS));
-                setSearching(false);
-              }}
-            />
-          ) : (
-            extras.length < MAX_EXTRA_EXERCISES && (
-              <Button type="button" variant="outline" onClick={() => setSearching(true)}>
-                <Plus aria-hidden /> {t.addExercise}
+          <Step n={3} title={t.steps.extra}>
+            {showActivity ? (
+              <div className="space-y-3 rounded-xl border bg-background/40 p-4">
+                <ActivityForm
+                  date={date}
+                  workoutDayId={workoutDayId}
+                  weightKg={weightKg}
+                />
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowActivity(true)}
+              >
+                <Plus aria-hidden /> {t.activitiesTitle}
               </Button>
-            )
-          )}
+            )}
+          </Step>
 
-          {!anySets && <p className="text-sm text-muted-foreground">{t.noSets}</p>}
-          {!loadsValid && <p className="text-sm text-destructive">{t.loadInvalid}</p>}
-
-          <div className="flex flex-wrap gap-2 border-t pt-5">
-            <Button type="button" disabled={busy || !durationValid || !anySets || !repsValid || !loadsValid} onClick={() => void save(durationMin)}>
-              {t.save}
-            </Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
+          {/* Kaydet çubuğu formun altında sabit kalır; uzun listede yukarı kaydırmaya gerek yok */}
+          <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur">
+            <div className="min-w-0 flex-1 text-sm">
+              {!anySets ? (
+                <p className="text-muted-foreground">{t.noSets}</p>
+              ) : !loadsValid ? (
+                <p className="text-destructive">{t.loadInvalid}</p>
+              ) : error ? (
+                <p className="text-destructive">{t.error}</p>
+              ) : (
+                <p className="text-muted-foreground">
+                  {t.saveSummary(
+                    activeExercises.length + extras.length,
+                    totalSetCount,
+                  )}
+                  {totalKcal !== null && ` · ${t.burnPreview(totalKcal)}`}
+                </p>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setOpen(false)}
+            >
               {t.cancel}
             </Button>
-          </div>
-          {error && <p className="text-sm text-destructive">{t.error}</p>}
-
-          <div className="space-y-3 rounded-xl border bg-background/40 p-4">
-            <p className="text-sm font-semibold">{t.activitiesTitle}</p>
-            <ActivityForm date={date} workoutDayId={workoutDayId} weightKg={weightKg} />
+            <Button
+              type="button"
+              disabled={
+                busy || !durationValid || !anySets || !repsValid || !loadsValid
+              }
+              onClick={() => void save(durationMin)}
+            >
+              {t.save}
+            </Button>
           </div>
         </div>
       )}

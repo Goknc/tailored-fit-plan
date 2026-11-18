@@ -26,12 +26,23 @@ export function formatSignedKcal(kcal: number): string {
 }
 
 /** Set başına ortalama çalışma süresi (saniye); dinlenme hareketin kendi süresiyle eklenir */
-export const WORK_SEC_PER_SET = 40;
+export const WORK_SEC_PER_SET = 45;
+/** Hareket başına hazırlık: ağırlık/aleti ayarlama, ısınma seti, yer değiştirme (saniye) */
+export const SETUP_SEC_PER_EXERCISE = 150;
+/** Antrenman başı ısınma (dakika) */
+export const WARMUP_MIN = 8;
 
-/** Bir antrenman gününün yaklaşık süresi (dakika): her set için çalışma + dinlenme */
+/**
+ * Bir antrenman gününün yaklaşık süresi (dakika): ısınma + her hareketin hazırlığı +
+ * her set için çalışma ve dinlenme. Son setten sonraki dinlenme sayılmaz.
+ */
 export function estimateDayMinutes(exercises: readonly { sets: number; restSec: number }[]): number {
-  const seconds = exercises.reduce((sum, e) => sum + e.sets * (WORK_SEC_PER_SET + e.restSec), 0);
-  return Math.round(seconds / 60);
+  if (exercises.length === 0) return 0;
+  const seconds = exercises.reduce(
+    (sum, e) => sum + SETUP_SEC_PER_EXERCISE + e.sets * WORK_SEC_PER_SET + Math.max(0, e.sets - 1) * e.restSec,
+    0,
+  );
+  return Math.round(WARMUP_MIN + seconds / 60);
 }
 
 /** Haftanın kaçıncı günü (Pazartesi 0 … Pazar 6); tarih "YYYY-MM-DD" */

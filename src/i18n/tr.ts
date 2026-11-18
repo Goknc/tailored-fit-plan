@@ -564,6 +564,16 @@ export const tr = {
     expand: (title: string) => `${title} kaydını göster`,
     collapse: (title: string) => `${title} bölümünü kapat`,
     loadFor: (name: string) => `${name} ağırlığı (kg)`,
+    steps: {
+      duration: "Süre",
+      exercises: "Hareketler",
+      exercisesHint: "Yaptığın set, tekrar ve ağırlığı gir. Yapmadığın hareketi × ile çıkar, ⇄ ile benzeriyle değiştir.",
+      extra: "Ek aktivite (isteğe bağlı)",
+    },
+    fieldSets: "Set",
+    fieldReps: "Tekrar",
+    fieldLoad: "Ağırlık",
+    saveSummary: (exercises: number, sets: number) => `${exercises} hareket · ${sets} set`,
     lastLoad: (kg: string, reps: number, date: string) => `Son: ${kg} kg × ${reps} tekrar (${date})`,
     loadStart: "İlk kez: rahatça 2–3 tekrar daha yapabileceğin bir ağırlıkla başla.",
     loadIncrease: (kg: string) => `Artırmaya hazırsın: ${kg} kg`,
@@ -714,7 +724,7 @@ export const tr = {
       consent_required: "Onay metinlerimiz güncellendi. Devam etmek için sayfayı yenileyip yeni metni onayla.",
       unknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
     },
-    week: (week: number, total: number) => `${week}. hafta / ${total}`,
+    week: (week: number, total: number) => `${week}. hafta / ${total} hafta`,
     historyLink: "Program geçmişi",
     cycleEnd: {
       title: "Döngü sonu değerlendirmesi",
@@ -772,6 +782,12 @@ export const tr = {
       grams: (g: number) => `${g} g`,
       weeklyChange: (kg: string) => `Beklenen haftalık değişim: ${kg} kg`,
       tdeeShort: (tdee: number) => `Günlük harcama ${tdee} kcal`,
+      targetFormula: (tdee: number, diff: string, reason: string) =>
+        `Hedef nasıl hesaplandı: günlük harcaman ${tdee} kcal ${diff} kcal (${reason}).`,
+      reasonLose: "kilo vermek için günlük açık",
+      reasonGain: "kas kazanmak için günlük fazla",
+      reasonMaintain: "kilonu korumak için",
+      macroNote: "Protein ve karbonhidratın gramı 4, yağın gramı 9 kcal; üçünün toplamı günlük hedefe eşittir.",
       floor: (kcal: number) => `Güvenlik alt sınırı: ${kcal} kcal`,
       floorHint: "Hedef kalorin hiçbir zaman bu değerin altına inmez.",
       clamped: (kcal: number) =>

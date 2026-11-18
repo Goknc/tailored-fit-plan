@@ -163,6 +163,14 @@ export default async function ProgramPage() {
               <div className="space-y-1 text-sm text-muted-foreground">
                 <p>{n.weeklyChange(formatSignedKg(Number(program.expectedWeeklyChangeKg)))}</p>
                 <p>{n.tdee(program.bmr, program.tdee)}</p>
+                <p className="text-foreground">
+                  {n.targetFormula(
+                    program.tdee,
+                    `${program.targetKcal >= program.tdee ? "+" : "−"} ${Math.abs(program.targetKcal - program.tdee)}`,
+                    profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : n.reasonMaintain,
+                  )}
+                </p>
+                <p>{n.macroNote}</p>
                 {program.kcalAdjustment !== 0 && <p>{n.adjustment(formatSignedKcal(program.kcalAdjustment))}</p>}
                 <p>
                   {n.floor(floorKcal)}. {n.floorHint}
@@ -223,7 +231,7 @@ export default async function ProgramPage() {
               >
                 <div className="relative">
                   <ExerciseThumb image={day.exercises[0]?.exercise.images[0] ?? null} />
-                  <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t opacity-70", dayGradient(day.key))} />
+                  <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t", dayGradient(day.key))} />
                   <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
                     {t.day(day.dayIndex)}
                   </span>
@@ -235,12 +243,14 @@ export default async function ProgramPage() {
                   <p className="text-xs text-muted-foreground">
                     {tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))}
                   </p>
-                  <p className="truncate text-sm">
-                    {day.exercises
-                      .slice(0, 3)
-                      .map((e) => e.exercise.nameTr ?? e.exercise.nameEn)
-                      .join(" · ")}
-                  </p>
+                  <ul className="space-y-1 text-sm">
+                    {day.exercises.map((e) => (
+                      <li key={e.id} className="flex gap-2">
+                        <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
+                        {e.exercise.nameTr ?? e.exercise.nameEn}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </Link>
             </li>

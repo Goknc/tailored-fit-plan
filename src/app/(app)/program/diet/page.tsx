@@ -79,10 +79,10 @@ function MealColumn({ group }: { group: MealGroup }) {
   return (
     <div className="space-y-3 rounded-xl border bg-background/40 p-4">
       <MealHeader group={group} />
-      <ul className="space-y-2 text-sm">
+      <ul className="space-y-3 text-sm">
         {group.items.map((item) => (
           <li key={item.id} className="flex items-center gap-3">
-            <FoodThumb foodKey={item.food.key} size={36} />
+            <FoodThumb foodKey={item.food.key} size={60} />
             <span className="min-w-0 flex-1">
               <span className="block">{item.food.nameTr}</span>
               <span className="text-xs text-muted-foreground">{amount(item)}</span>
@@ -104,7 +104,7 @@ function EditableMeal({ group }: { group: MealGroup }) {
         {group.items.map((item) => (
           <li key={item.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
             <div className="flex items-center gap-3 text-sm">
-              <FoodThumb foodKey={item.food.key} size={44} />
+              <FoodThumb foodKey={item.food.key} size={72} />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{item.food.nameTr}</span>
                 <span className="text-xs text-muted-foreground">
