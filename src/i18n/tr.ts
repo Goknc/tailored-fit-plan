@@ -84,6 +84,9 @@ export const tr = {
     privacy: "Aydınlatma metni",
   },
   about: {
+    photoCredits: "Besin fotoğrafları",
+    photoCreditsIntro:
+      "Besin fotoğrafları Wikimedia Commons'tan, belirtilen özgür lisanslarla kullanılmıştır (küçültülmüş haldedir). Her satırda dosya, yazar ve lisans yer alır.",
     title: "Hakkında",
     intro:
       "GokoFit, hedefine göre kalori ve makro hedefi hesaplayan, sana özel antrenman programı ve örnek menüler hazırlayan, yemek ve antrenman kayıtlarını takip etmeni sağlayan bir uygulamadır.",

@@ -23,6 +23,7 @@ export async function getActiveProgram(userId: string) {
             include: {
               food: {
                 select: {
+                  key: true,
                   nameTr: true,
                   servingUnit: true,
                   servingGrams: true,

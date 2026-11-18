@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { MEALS } from "@/domain/nutrition/meal-log";
 import type { FoodSearchResult } from "@/server/meal-log";
+import { FoodThumb } from "@/components/food-thumb";
 import { tr } from "@/i18n/tr";
 
 const t = tr.log;
@@ -105,9 +106,10 @@ export function AddFoodPanel({
                 type="button"
                 disabled={addingId !== null}
                 onClick={() => void add(food.id)}
-                className="flex w-full items-center justify-between gap-2 rounded-md border bg-background p-2 text-left text-sm hover:border-primary disabled:opacity-50"
+                className="flex w-full items-center gap-3 rounded-md border bg-background p-2 text-left text-sm hover:border-primary disabled:opacity-50"
               >
-                <span>
+                <FoodThumb foodKey={food.key} size={36} />
+                <span className="min-w-0 flex-1">
                   <span className="block">
                     {food.nameTr}
                     {food.source === "ESTIMATE" && (

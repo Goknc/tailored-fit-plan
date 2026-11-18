@@ -14,6 +14,7 @@ const SEARCH_LIMIT = 20;
 
 const foodSelect = {
   id: true,
+  key: true,
   nameTr: true,
   searchName: true,
   servingUnit: true,
@@ -40,6 +41,7 @@ export async function searchFoods(query: string) {
     .slice(0, SEARCH_LIMIT)
     .map((f) => ({
       id: f.id,
+      key: f.key,
       nameTr: f.nameTr,
       servingUnit: f.servingUnit,
       kcal: f.kcal,
@@ -63,6 +65,7 @@ export async function getDayLog(userId: string, date: string) {
     servings: e.servings,
     grams: e.grams,
     food: {
+      key: e.food.key,
       name: e.food.nameTr,
       servingUnit: e.food.servingUnit,
       servingGrams: e.food.servingGrams,

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { SERVING_STEP } from "@/domain/nutrition/foods";
 import { MAX_GRAMS, MAX_SERVINGS, type Amount } from "@/domain/nutrition/meal-log";
 import type { LoggedEntry } from "@/server/meal-log";
+import { FoodThumb } from "@/components/food-thumb";
 import { tr } from "@/i18n/tr";
 
 const t = tr.log;
@@ -66,8 +67,9 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
 
   return (
     <li className="py-2">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="flex items-center justify-between gap-3">
+        <FoodThumb foodKey={entry.food.key} />
+        <div className="min-w-0 flex-1">
           <p className="text-sm">
             {entry.food.name}
             {entry.food.estimated && (
