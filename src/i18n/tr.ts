@@ -312,6 +312,18 @@ export const tr = {
   },
   dashboard: {
     title: (name: string) => `Merhaba, ${name.split(" ")[0]}`,
+    memphis: {
+      title: (name: string) => `Selam ${name.split(" ")[0]}!`,
+      kicker: (week: number, total: number) => `${week}. hafta / ${total} hafta`,
+      kickerNone: "Henüz program yok",
+      empty: "Bugün henüz bir şey kaydetmedin. İlk öğünle başlayalım mı?",
+      left: (kcal: number) => `Bugün ${kcal} kcal hakkın kaldı. Gayet dengeli gidiyorsun.`,
+      over: (kcal: number) => `Hedefi ${kcal} kcal aştın. Yarın yeniden dengeleriz.`,
+      noProgram: "Programını oluştur, hedeflerin burada görünsün.",
+      left_: "kcal kaldı",
+      over_: "kcal fazla",
+      none_: "kcal",
+    },
     subtitleWeek: (week: number, total: number) => `Programının ${week}. haftası · ${total} haftalık döngü`,
     subtitleNoProgram: "Henüz aktif bir programın yok.",
     addFood: "Yemek ekle",
@@ -798,6 +810,9 @@ export const tr = {
     },
     why: "Neden bu program?",
     overview: {
+      memphisKicker: (week: number, total: number) => `${week}. hafta / ${total} hafta`,
+      memphisSubtitle: (days: number, menus: number) => `Haftada ${days} antrenman, ${menus} örnek menü. Hedefin hazır, yol belli.`,
+      memphisBadge: "kcal / gün",
       target: "Günlük hedef",
       weeklyChange: "Haftalık değişim",
       training: "Antrenman",
