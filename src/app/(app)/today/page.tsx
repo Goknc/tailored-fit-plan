@@ -10,9 +10,9 @@ import { getActiveProgram } from "@/server/active-program";
 import { getDayLog } from "@/server/meal-log";
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
-import { KcalRing, MACRO_COLORS, MacroProgress, Panel, StatCard } from "@/components/dashboard/ui";
-import { MemphisHero, MemphisPage, NumberBadge, SHAPE_CLASSES } from "@/components/memphis/memphis";
+import { KcalRing, MACRO_COLORS, MacroProgress, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
 import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
+import { dayGradient } from "@/components/dashboard/day-style";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
@@ -41,32 +41,17 @@ export default async function DashboardPage() {
   const trainingDays = program?.workoutDays.length ?? 0;
 
   return (
-    <MemphisPage>
-      <MemphisHero
-        kicker={week ? d.memphis.kicker(week, PROGRAM_WEEKS) : d.memphis.kickerNone}
-        title={d.memphis.title(user.name)}
-        subtitle={
-          !target
-            ? d.memphis.noProgram
-            : eaten === 0
-              ? d.memphis.empty
-              : eaten > target
-                ? d.memphis.over(eaten - target)
-                : d.memphis.left(target - eaten)
-        }
-        aside={
-          <NumberBadge
-            value={target ? Math.abs(target - eaten) : eaten}
-            label={!target ? d.memphis.none_ : eaten > target ? d.memphis.over_ : d.memphis.left_}
-          />
-        }
+    <main className="space-y-6">
+      <PageHeader
+        title={d.title(user.name)}
+        subtitle={week ? d.subtitleWeek(week, PROGRAM_WEEKS) : d.subtitleNoProgram}
         actions={
           <>
-            <Link href="/log" className={buttonVariants({ size: "lg" })}>
-              <Plus /> {d.addFood}
-            </Link>
-            <Link href="/workout" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "bg-white!")}>
+            <Link href="/workout" className={buttonVariants({ variant: "outline" })}>
               <Dumbbell /> {d.logWorkout}
+            </Link>
+            <Link href="/log" className={buttonVariants()}>
+              <Plus /> {d.addFood}
             </Link>
           </>
         }
@@ -176,19 +161,14 @@ export default async function DashboardPage() {
           {program && program.workoutDays.length > 0 ? (
             <ul className="space-y-2">
               {program.workoutDays.map((day) => {
+                const gradient = dayGradient(day.key);
                 return (
                   <li key={day.id}>
                     <Link
                       href="/program/training"
                       className="flex items-center gap-3 rounded-xl border bg-background/40 p-3 transition-colors hover:border-primary/40"
                     >
-                      <span
-                        className={cn(
-                          "flex size-10 shrink-0 items-center justify-center border-2 border-m-ink font-memphis text-base font-extrabold text-m-ink",
-                          SHAPE_CLASSES[(day.dayIndex - 1) % SHAPE_CLASSES.length],
-                        )}
-                        aria-hidden
-                      >
+                      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br font-hero text-base font-semibold text-white", gradient)} aria-hidden>
                         {day.dayIndex}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -210,6 +190,6 @@ export default async function DashboardPage() {
           )}
         </Panel>
       </div>
-    </MemphisPage>
+    </main>
   );
 }

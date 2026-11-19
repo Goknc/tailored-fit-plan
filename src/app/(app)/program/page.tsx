@@ -15,7 +15,6 @@ import { getActiveProgram } from "@/server/active-program";
 import { ArrowRight, CalendarRange, Dumbbell, Flame, History, TrendingUp, UserPen } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
-import { MemphisHero, MemphisPage, NumberBadge, SHAPE_CLASSES } from "@/components/memphis/memphis";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { dayGradient } from "@/components/dashboard/day-style";
 import { nutritionFor } from "@/domain/nutrition/foods";
@@ -111,18 +110,16 @@ export default async function ProgramPage() {
   });
 
   return (
-    <MemphisPage>
-      <MemphisHero
-        kicker={`${o.memphisKicker(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
+    <main className="space-y-6">
+      <PageHeader
         title={t.title}
-        subtitle={o.memphisSubtitle(program.workoutDays.length, program.menuDays.length)}
-        aside={<NumberBadge value={program.targetKcal} label={o.memphisBadge} />}
+        subtitle={`${t.week(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
         actions={
           <>
-            <Link href="/settings" className={cn(buttonVariants({ variant: "outline" }), "bg-white!")}>
+            <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
               <UserPen /> {t.editProfile}
             </Link>
-            <Link href="/program/history" className={cn(buttonVariants({ variant: "outline" }), "bg-white!")}>
+            <Link href="/program/history" className={buttonVariants({ variant: "outline" })}>
               <History /> {t.historyLink}
             </Link>
           </>
@@ -197,14 +194,14 @@ export default async function ProgramPage() {
                   key={i}
                   aria-current={state === "current" ? "step" : undefined}
                   className={cn(
-                    "flex aspect-square flex-col items-center justify-center border-2 border-m-ink text-center",
-                    SHAPE_CLASSES[i % SHAPE_CLASSES.length],
-                    state === "current" && "scale-110 shadow-[4px_4px_0_#161616]",
-                    state === "next" && "bg-white! opacity-60",
+                    "rounded-xl border p-3 text-center",
+                    state === "done" && "border-primary/30 bg-primary/15 text-primary",
+                    state === "current" && "border-primary bg-primary text-primary-foreground",
+                    state === "next" && "bg-background/40 text-muted-foreground",
                   )}
                 >
-                  <p className="text-[10px] font-bold tracking-wider uppercase">{o.weekShort}</p>
-                  <p className="font-memphis text-2xl leading-none font-extrabold">{i + 1}</p>
+                  <p className="text-[10px] font-semibold tracking-wider uppercase">{o.weekShort}</p>
+                  <p className="font-hero text-xl font-semibold">{i + 1}</p>
                 </li>
               );
             })}
@@ -235,14 +232,10 @@ export default async function ProgramPage() {
                 <div className="relative">
                   <ExerciseThumb image={day.exercises[0]?.exercise.images[0] ?? null} />
                   <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t", dayGradient(day.key))} />
-                  <span
-                    aria-hidden
-                    className={cn("absolute -top-3 -right-3 size-12 border-2 border-m-ink", SHAPE_CLASSES[(day.dayIndex - 1) % SHAPE_CLASSES.length])}
-                  />
-                  <span className="absolute top-2 left-2 rounded-full border-2 border-m-ink bg-white px-2.5 py-0.5 text-xs font-bold text-m-ink">
+                  <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
                     {t.day(day.dayIndex)}
                   </span>
-                  <span className="absolute bottom-2 left-3 rounded-lg border-2 border-m-ink bg-m-lemon px-2 py-0.5 font-memphis text-lg font-extrabold text-m-ink">
+                  <span className="absolute bottom-2 left-3 font-condensed text-2xl tracking-wide text-white uppercase">
                     {t.dayKeys[day.key] ?? day.key}
                   </span>
                 </div>
@@ -314,6 +307,6 @@ export default async function ProgramPage() {
         ) : (
           <GenerateProgramButton hasProgram />
         ))}
-    </MemphisPage>
+    </main>
   );
 }
