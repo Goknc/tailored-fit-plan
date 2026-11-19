@@ -15,7 +15,6 @@ import { getActiveProgram } from "@/server/active-program";
 import { ArrowRight, CalendarRange, Dumbbell, Flame, History, TrendingUp, UserPen } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
-import { EgyptPage, GLYPH, SunDisk, TempleHeader, egyptianNumeral } from "@/components/egypt/egypt";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { dayGradient } from "@/components/dashboard/day-style";
 import { nutritionFor } from "@/domain/nutrition/foods";
@@ -111,12 +110,10 @@ export default async function ProgramPage() {
   });
 
   return (
-    <EgyptPage>
-      <TempleHeader
-        kicker={`${o.egyptKicker(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
+    <main className="space-y-6">
+      <PageHeader
         title={t.title}
-        subtitle={o.egyptSubtitle(program.workoutDays.length, program.menuDays.length)}
-        aside={<SunDisk className="mx-auto md:mx-0" value={program.targetKcal} label={o.egyptSun} />}
+        subtitle={`${t.week(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
         actions={
           <>
             <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
@@ -197,16 +194,14 @@ export default async function ProgramPage() {
                   key={i}
                   aria-current={state === "current" ? "step" : undefined}
                   className={cn(
-                    "rounded-t-[40%] rounded-b-sm border p-3 text-center",
-                    state === "done" && "border-gold-deep/50 bg-gold/25 text-ink",
-                    state === "current" && "border-gold-deep bg-[linear-gradient(180deg,#fbe7a1,#d4a73a)] text-ink shadow-[0_0_18px_rgb(212_167_58/0.6)]",
-                    state === "next" && "bg-background/10 text-muted-foreground",
+                    "rounded-xl border p-3 text-center",
+                    state === "done" && "border-primary/30 bg-primary/15 text-primary",
+                    state === "current" && "border-primary bg-primary text-primary-foreground",
+                    state === "next" && "bg-background/40 text-muted-foreground",
                   )}
                 >
-                  <p aria-hidden className="font-glyph text-2xl leading-none">{egyptianNumeral(i + 1)}</p>
-                  <p className="mt-1 font-egypt text-[10px] font-bold tracking-wider uppercase">
-                    {o.weekShort} {i + 1}
-                  </p>
+                  <p className="text-[10px] font-semibold tracking-wider uppercase">{o.weekShort}</p>
+                  <p className="font-hero text-xl font-semibold">{i + 1}</p>
                 </li>
               );
             })}
@@ -236,16 +231,11 @@ export default async function ProgramPage() {
               >
                 <div className="relative">
                   <ExerciseThumb image={day.exercises[0]?.exercise.images[0] ?? null} />
-                  {/* Fotoğraf eski papirüs rengine çekilir; üstte lacivert gölge, köşede hiyeroglif */}
-                  <span aria-hidden className="absolute inset-0 bg-[#c89b4a] mix-blend-color" />
                   <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t", dayGradient(day.key))} />
-                  <span className="absolute top-2 left-2 rounded-sm border border-gold/70 bg-lapis/85 px-2 py-0.5 font-egypt text-xs font-bold text-gold">
+                  <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
                     {t.day(day.dayIndex)}
                   </span>
-                  <span aria-hidden className="absolute top-1 right-2 font-glyph text-3xl text-gold/80">
-                    {[GLYPH.ankh, GLYPH.eye, GLYPH.scarab, GLYPH.djed, GLYPH.sun, GLYPH.feather][day.dayIndex % 6]}
-                  </span>
-                  <span className="gold-text absolute bottom-2 left-3 font-egypt text-2xl font-black tracking-wide uppercase">
+                  <span className="absolute bottom-2 left-3 font-condensed text-2xl tracking-wide text-white uppercase">
                     {t.dayKeys[day.key] ?? day.key}
                   </span>
                 </div>
@@ -317,6 +307,6 @@ export default async function ProgramPage() {
         ) : (
           <GenerateProgramButton hasProgram />
         ))}
-    </EgyptPage>
+    </main>
   );
 }

@@ -10,9 +10,9 @@ import { getActiveProgram } from "@/server/active-program";
 import { getDayLog } from "@/server/meal-log";
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
-import { KcalRing, MACRO_COLORS, MacroProgress, Panel, StatCard } from "@/components/dashboard/ui";
-import { EgyptPage, SunDisk, TempleHeader, egyptianNumeral } from "@/components/egypt/egypt";
+import { KcalRing, MACRO_COLORS, MacroProgress, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
 import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
+import { dayGradient } from "@/components/dashboard/day-style";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
@@ -41,33 +41,17 @@ export default async function DashboardPage() {
   const trainingDays = program?.workoutDays.length ?? 0;
 
   return (
-    <EgyptPage>
-      <TempleHeader
-        kicker={week ? d.egypt.kicker(week, PROGRAM_WEEKS) : d.egypt.kickerNone}
-        title={d.egypt.name(user.name)}
-        subtitle={
-          !target
-            ? d.egypt.noProgram
-            : eaten === 0
-              ? d.egypt.empty
-              : eaten > target
-                ? d.egypt.over(eaten - target)
-                : d.egypt.left(target - eaten)
-        }
-        aside={
-          <SunDisk
-            className="mx-auto md:mx-0"
-            value={target ? Math.abs(target - eaten) : eaten}
-            label={!target ? d.egypt.sunNone : eaten > target ? d.egypt.sunOver : d.egypt.sunLeft}
-          />
-        }
+    <main className="space-y-6">
+      <PageHeader
+        title={d.title(user.name)}
+        subtitle={week ? d.subtitleWeek(week, PROGRAM_WEEKS) : d.subtitleNoProgram}
         actions={
           <>
-            <Link href="/log" className={buttonVariants({ size: "lg" })}>
-              <Plus /> {d.addFood}
-            </Link>
-            <Link href="/workout" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Link href="/workout" className={buttonVariants({ variant: "outline" })}>
               <Dumbbell /> {d.logWorkout}
+            </Link>
+            <Link href="/log" className={buttonVariants()}>
+              <Plus /> {d.addFood}
             </Link>
           </>
         }
@@ -177,18 +161,15 @@ export default async function DashboardPage() {
           {program && program.workoutDays.length > 0 ? (
             <ul className="space-y-2">
               {program.workoutDays.map((day) => {
+                const gradient = dayGradient(day.key);
                 return (
                   <li key={day.id}>
                     <Link
                       href="/program/training"
                       className="flex items-center gap-3 rounded-xl border bg-background/40 p-3 transition-colors hover:border-primary/40"
                     >
-                      <span
-                        className="flex size-10 shrink-0 items-center justify-center rounded-md border border-gold-deep/60 bg-lapis font-glyph text-2xl text-gold"
-                        aria-hidden
-                        title={String(day.dayIndex)}
-                      >
-                        {egyptianNumeral(day.dayIndex)}
+                      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br font-hero text-base font-semibold text-white", gradient)} aria-hidden>
+                        {day.dayIndex}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold">
@@ -209,6 +190,6 @@ export default async function DashboardPage() {
           )}
         </Panel>
       </div>
-    </EgyptPage>
+    </main>
   );
 }

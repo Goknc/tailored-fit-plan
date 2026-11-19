@@ -138,11 +138,10 @@ export function KcalRing({
   );
 }
 
-/** Makro renkleri temadan gelir (--macro-p/c/f): koyu temada yeşil/mavi/sarı */
 export const MACRO_COLORS = {
-  protein: "bg-[var(--macro-p)]",
-  carb: "bg-[var(--macro-c)]",
-  fat: "bg-[var(--macro-f)]",
+  protein: "bg-emerald-400",
+  carb: "bg-sky-400",
+  fat: "bg-amber-400",
 } as const;
 
 /** Protein / karbonhidrat / yağ oranlarını tek çubukta gösterir (kaloriye göre) */
@@ -170,13 +169,13 @@ export function MacroBar({
       {showLabels && (
         <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
           <span>
-            <span className="font-semibold text-[var(--macro-p)]">{m.p}</span> {m.grams(Math.round(proteinG))}
+            <span className="font-semibold text-emerald-400">{m.p}</span> {m.grams(Math.round(proteinG))}
           </span>
           <span>
-            <span className="font-semibold text-[var(--macro-c)]">{m.c}</span> {m.grams(Math.round(carbG))}
+            <span className="font-semibold text-sky-400">{m.c}</span> {m.grams(Math.round(carbG))}
           </span>
           <span>
-            <span className="font-semibold text-[var(--macro-f)]">{m.f}</span> {m.grams(Math.round(fatG))}
+            <span className="font-semibold text-amber-400">{m.f}</span> {m.grams(Math.round(fatG))}
           </span>
         </div>
       )}

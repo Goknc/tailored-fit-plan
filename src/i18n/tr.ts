@@ -312,18 +312,6 @@ export const tr = {
   },
   dashboard: {
     title: (name: string) => `Merhaba, ${name.split(" ")[0]}`,
-    egypt: {
-      name: (name: string) => name.split(" ")[0],
-      kicker: (week: number, total: number) => `${week}. hafta / ${total} hafta`,
-      kickerNone: "Henüz program yok",
-      empty: "Güneş doğdu, gün senin. İlk öğününü ekleyerek başla.",
-      left: (kcal: number) => `Bugün ${kcal} kcal hakkın kaldı. Dengeyi koruyorsun.`,
-      over: (kcal: number) => `Hedefi ${kcal} kcal aştın. Yarın yeni bir güneş doğacak.`,
-      noProgram: "Programını oluştur; hedeflerin bu papirüse yazılsın.",
-      sunLeft: "kcal kaldı",
-      sunOver: "kcal fazla",
-      sunNone: "kcal",
-    },
     subtitleWeek: (week: number, total: number) => `Programının ${week}. haftası · ${total} haftalık döngü`,
     subtitleNoProgram: "Henüz aktif bir programın yok.",
     addFood: "Yemek ekle",
@@ -810,10 +798,6 @@ export const tr = {
     },
     why: "Neden bu program?",
     overview: {
-      egyptKicker: (week: number, total: number) => `${week}. hafta / ${total} hafta`,
-      egyptSubtitle: (days: number, menus: number) =>
-        `Haftada ${days} antrenman ve ${menus} örnek menü. Hedefin hesaplandı, yolun çizildi.`,
-      egyptSun: "kcal / gün",
       target: "Günlük hedef",
       weeklyChange: "Haftalık değişim",
       training: "Antrenman",
