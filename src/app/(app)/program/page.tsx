@@ -15,6 +15,7 @@ import { getActiveProgram } from "@/server/active-program";
 import { ArrowRight, CalendarRange, Dumbbell, Flame, History, TrendingUp, UserPen } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { Burst, ComicHero, Tag } from "@/components/pop/pop";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { dayGradient } from "@/components/dashboard/day-style";
 import { nutritionFor } from "@/domain/nutrition/foods";
@@ -111,15 +112,23 @@ export default async function ProgramPage() {
 
   return (
     <main className="space-y-6">
-      <PageHeader
+      <ComicHero
+        color="cyan"
+        kicker={`${o.popKicker(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
         title={t.title}
-        subtitle={`${t.week(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
+        bubble={o.popBubble(program.workoutDays.length, program.menuDays.length)}
+        burst={
+          <Burst size={200} color="yellow" className="mx-auto -rotate-6 md:mx-0">
+            <span className="font-pop text-5xl">{program.targetKcal}</span>
+            <span className="mt-1 font-pop text-lg tracking-wider">{o.popBurst}</span>
+          </Burst>
+        }
         actions={
           <>
-            <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/settings" className={cn(buttonVariants({ variant: "outline" }), "bg-white")}>
               <UserPen /> {t.editProfile}
             </Link>
-            <Link href="/program/history" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/program/history" className={cn(buttonVariants({ variant: "outline" }), "bg-white")}>
               <History /> {t.historyLink}
             </Link>
           </>
@@ -194,14 +203,14 @@ export default async function ProgramPage() {
                   key={i}
                   aria-current={state === "current" ? "step" : undefined}
                   className={cn(
-                    "rounded-xl border p-3 text-center",
-                    state === "done" && "border-primary/30 bg-primary/15 text-primary",
-                    state === "current" && "border-primary bg-primary text-primary-foreground",
-                    state === "next" && "bg-background/40 text-muted-foreground",
+                    "rounded-xl border p-3 text-center transition-transform",
+                    state === "done" && "bg-pop-yellow text-ink",
+                    state === "current" && "-rotate-3 scale-110 bg-pop-red text-white shadow-[3px_3px_0_#111]",
+                    state === "next" && "bg-white text-muted-foreground",
                   )}
                 >
                   <p className="text-[10px] font-semibold tracking-wider uppercase">{o.weekShort}</p>
-                  <p className="font-hero text-xl font-semibold">{i + 1}</p>
+                  <p className="font-pop text-3xl leading-none">{i + 1}</p>
                 </li>
               );
             })}
@@ -232,10 +241,11 @@ export default async function ProgramPage() {
                 <div className="relative">
                   <ExerciseThumb image={day.exercises[0]?.exercise.images[0] ?? null} />
                   <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t", dayGradient(day.key))} />
-                  <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
+                  <span aria-hidden className="pop-dots absolute inset-0 opacity-40" />
+                  <Tag className={cn("absolute top-2 left-2", day.dayIndex % 2 === 0 ? "bg-pop-cyan" : "bg-pop-yellow")}>
                     {t.day(day.dayIndex)}
-                  </span>
-                  <span className="absolute bottom-2 left-3 font-condensed text-2xl tracking-wide text-white uppercase">
+                  </Tag>
+                  <span className="absolute bottom-2 left-3 -rotate-2 font-pop text-3xl tracking-wide text-white [text-shadow:2px_2px_0_#ef233c,4px_4px_0_#111]">
                     {t.dayKeys[day.key] ?? day.key}
                   </span>
                 </div>
