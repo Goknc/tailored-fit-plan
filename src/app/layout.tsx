@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
+import { Anton, Cinzel, Geist_Mono, Montserrat, Noto_Sans_Egyptian_Hieroglyphs, Poppins, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
@@ -25,6 +25,18 @@ const anton = Anton({
   subsets: ["latin", "latin-ext"],
 });
 
+// Mısır konsepti: antik yazıt başlıkları ve gerçek hiyeroglif karakterleri (süsleme)
+const cinzel = Cinzel({
+  variable: "--font-cinzel",
+  weight: ["500", "700", "900"],
+  subsets: ["latin", "latin-ext"],
+});
+const hieroglyphs = Noto_Sans_Egyptian_Hieroglyphs({
+  variable: "--font-hieroglyphs",
+  weight: "400",
+  subsets: ["egyptian-hieroglyphs"],
+});
+
 // Logo: el yazısı
 const yellowtail = Yellowtail({
   variable: "--font-yellowtail",
@@ -46,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${cinzel.variable} ${hieroglyphs.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>
