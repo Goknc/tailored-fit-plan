@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
+import { Anton, Archivo_Black, Geist_Mono, Montserrat, Poppins, Space_Mono, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
@@ -25,6 +25,18 @@ const anton = Anton({
   subsets: ["latin", "latin-ext"],
 });
 
+// Brutalist konsept: eşit genişlikli gövde ve kaba, kalın başlık
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  weight: ["400", "700"],
+  subsets: ["latin", "latin-ext"],
+});
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+});
+
 // Logo: el yazısı
 const yellowtail = Yellowtail({
   variable: "--font-yellowtail",
@@ -46,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${spaceMono.variable} ${archivoBlack.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>
