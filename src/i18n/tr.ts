@@ -312,17 +312,6 @@ export const tr = {
   },
   dashboard: {
     title: (name: string) => `Merhaba, ${name.split(" ")[0]}`,
-    pop: {
-      title: (name: string) => `Selam, ${name.split(" ")[0]}!`,
-      kicker: (week: number, total: number) => `${week}. hafta / ${total} hafta`,
-      kickerNone: "Programsız gün",
-      bubbleEmpty: "Bugün henüz bir şey kaydetmedin. İlk öğününü ekleyerek başla!",
-      bubbleLeft: (kcal: number) => `Bugün ${kcal} kcal hakkın kaldı. Gayet iyi gidiyorsun!`,
-      bubbleOver: (kcal: number) => `Hedefi ${kcal} kcal aştın. Sorun değil, yarın yeni bir gün!`,
-      bubbleNoProgram: "Programını oluştur, hedeflerin burada parlasın!",
-      burstLeft: "kcal kaldı",
-      burstOver: "kcal fazla",
-    },
     subtitleWeek: (week: number, total: number) => `Programının ${week}. haftası · ${total} haftalık döngü`,
     subtitleNoProgram: "Henüz aktif bir programın yok.",
     addFood: "Yemek ekle",
@@ -809,9 +798,6 @@ export const tr = {
     },
     why: "Neden bu program?",
     overview: {
-      popKicker: (week: number, total: number) => `${week}. hafta / ${total} hafta`,
-      popBubble: (days: number, menus: number) => `Haftada ${days} antrenman, ${menus} örnek menü. Hadi başlayalım!`,
-      popBurst: "kcal / gün",
       target: "Günlük hedef",
       weeklyChange: "Haftalık değişim",
       training: "Antrenman",

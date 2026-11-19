@@ -46,7 +46,7 @@ export function Panel({
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && (
-            <h2 id={id} className="pop-caption flex items-center gap-2.5 font-semibold">
+            <h2 id={id} className="flex items-center gap-2.5 font-semibold">
               <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
               {title}
             </h2>
@@ -75,7 +75,7 @@ export function StatCard({
   progress?: number | null;
 }) {
   return (
-    <div className="pop-stat relative overflow-hidden rounded-2xl border bg-card p-4 sm:p-5">
+    <div className="relative overflow-hidden rounded-2xl border bg-card p-4 sm:p-5">
       {/* Telefonda kartlar iki sütun; ikon üstte durur ki uzun değerler ("4770 kcal") sığsın */}
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25 sm:size-12">
@@ -131,18 +131,17 @@ export function KcalRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="pop-num font-hero text-lg leading-none font-semibold tabular-nums">{Math.round(value)}</span>
+        <span className="font-hero text-lg leading-none font-semibold tabular-nums">{Math.round(value)}</span>
         <span className="mt-0.5 text-[10px] font-medium tracking-wider text-muted-foreground uppercase">{label}</span>
       </div>
     </div>
   );
 }
 
-/** Makro renkleri temadan gelir (--macro-p/c/f): koyu temada yeşil/mavi/sarı, pop'ta kırmızı/cyan/sarı */
 export const MACRO_COLORS = {
-  protein: "bg-[var(--macro-p)]",
-  carb: "bg-[var(--macro-c)]",
-  fat: "bg-[var(--macro-f)]",
+  protein: "bg-emerald-400",
+  carb: "bg-sky-400",
+  fat: "bg-amber-400",
 } as const;
 
 /** Protein / karbonhidrat / yağ oranlarını tek çubukta gösterir (kaloriye göre) */
@@ -170,13 +169,13 @@ export function MacroBar({
       {showLabels && (
         <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
           <span>
-            <span className="font-semibold text-[var(--macro-p)]">{m.p}</span> {m.grams(Math.round(proteinG))}
+            <span className="font-semibold text-emerald-400">{m.p}</span> {m.grams(Math.round(proteinG))}
           </span>
           <span>
-            <span className="font-semibold text-[var(--macro-c)]">{m.c}</span> {m.grams(Math.round(carbG))}
+            <span className="font-semibold text-sky-400">{m.c}</span> {m.grams(Math.round(carbG))}
           </span>
           <span>
-            <span className="font-semibold text-[var(--macro-f)]">{m.f}</span> {m.grams(Math.round(fatG))}
+            <span className="font-semibold text-amber-400">{m.f}</span> {m.grams(Math.round(fatG))}
           </span>
         </div>
       )}
@@ -206,7 +205,7 @@ export function MacroProgress({
           <span className="text-muted-foreground"> / {target} g</span>
         </span>
       </div>
-      <div className="pop-bar mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
         <div className={cn("h-full rounded-full", color)} style={{ width: `${ratio * 100}%` }} />
       </div>
     </div>

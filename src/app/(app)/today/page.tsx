@@ -10,9 +10,9 @@ import { getActiveProgram } from "@/server/active-program";
 import { getDayLog } from "@/server/meal-log";
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
-import { KcalRing, MACRO_COLORS, MacroProgress, Panel, StatCard } from "@/components/dashboard/ui";
-import { Burst, ComicHero, Tag } from "@/components/pop/pop";
+import { KcalRing, MACRO_COLORS, MacroProgress, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
 import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
+import { dayGradient } from "@/components/dashboard/day-style";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
@@ -42,33 +42,16 @@ export default async function DashboardPage() {
 
   return (
     <main className="space-y-6">
-      <ComicHero
-        kicker={week ? d.pop.kicker(week, PROGRAM_WEEKS) : d.pop.kickerNone}
-        title={d.pop.title(user.name)}
-        bubble={
-          !target
-            ? d.pop.bubbleNoProgram
-            : eaten === 0
-              ? d.pop.bubbleEmpty
-              : eaten > target
-                ? d.pop.bubbleOver(eaten - target)
-                : d.pop.bubbleLeft(target - eaten)
-        }
-        burst={
-          target !== null && (
-            <Burst size={190} color={eaten > target ? "red" : "pink"} className="mx-auto rotate-6 md:mx-0">
-              <span className="font-pop text-5xl">{Math.abs(target - eaten)}</span>
-              <span className="mt-1 font-pop text-lg tracking-wider">{eaten > target ? d.pop.burstOver : d.pop.burstLeft}</span>
-            </Burst>
-          )
-        }
+      <PageHeader
+        title={d.title(user.name)}
+        subtitle={week ? d.subtitleWeek(week, PROGRAM_WEEKS) : d.subtitleNoProgram}
         actions={
           <>
-            <Link href="/log" className={buttonVariants({ size: "lg" })}>
-              <Plus /> {d.addFood}
-            </Link>
-            <Link href="/workout" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "bg-white")}>
+            <Link href="/workout" className={buttonVariants({ variant: "outline" })}>
               <Dumbbell /> {d.logWorkout}
+            </Link>
+            <Link href="/log" className={buttonVariants()}>
+              <Plus /> {d.addFood}
             </Link>
           </>
         }
@@ -178,18 +161,19 @@ export default async function DashboardPage() {
           {program && program.workoutDays.length > 0 ? (
             <ul className="space-y-2">
               {program.workoutDays.map((day) => {
+                const gradient = dayGradient(day.key);
                 return (
                   <li key={day.id}>
                     <Link
                       href="/program/training"
-                      className="flex items-center gap-3 rounded-xl border bg-background/40 p-3 transition-transform hover:-translate-y-0.5"
+                      className="flex items-center gap-3 rounded-xl border bg-background/40 p-3 transition-colors hover:border-primary/40"
                     >
-                      <Tag className={cn(day.dayIndex % 2 === 0 ? "bg-pop-cyan" : "bg-pop-yellow", "w-12 text-center")}>
+                      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br font-hero text-base font-semibold text-white", gradient)} aria-hidden>
                         {day.dayIndex}
-                      </Tag>
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-pop text-lg tracking-wide">
-                          {tr.program.dayKeys[day.key] ?? day.key}
+                        <span className="block text-sm font-semibold">
+                          {tr.program.day(day.dayIndex)} · {tr.program.dayKeys[day.key] ?? day.key}
                         </span>
                         <span className="block text-xs text-muted-foreground">
                           {d.exercisesCount(day.exercises.length)} ·{" "}
