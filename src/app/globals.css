@@ -11,6 +11,8 @@
   --font-script: var(--font-yellowtail);
   --font-hero: var(--font-poppins);
   --font-condensed: var(--font-anton);
+  --font-swiss: var(--font-inter-tight);
+  --color-swiss-red: #e2231a;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-mono: var(--font-geist-mono);
@@ -142,4 +144,43 @@
 @utility text-outline {
   color: transparent;
   -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.9);
+}
+
+
+/* ================= Swiss konsepti (.swiss) =================
+   Beyaz, siyah, tek vurgu kırmızı; köşe yok, gölge yok, Inter Tight; sola yaslı tipografi.
+   Sadece .swiss sayfasında etkilidir (şimdilik Panel ve Programım). */
+.swiss {
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #e2231a;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #111111;
+  --muted: #f2f2f2;
+  --muted-foreground: #6b6b6b;
+  --accent: #e2231a;
+  --accent-foreground: #ffffff;
+  --border: #111111;
+  --input: #111111;
+  --ring: #e2231a;
+  --radius: 0rem;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+.swiss * {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.swiss :is(h1, h2, h3) {
+  font-family: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.swiss [data-slot="button"] {
+  font-weight: 600;
 }
