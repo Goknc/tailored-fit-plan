@@ -11,6 +11,12 @@
   --font-script: var(--font-yellowtail);
   --font-hero: var(--font-poppins);
   --font-condensed: var(--font-anton);
+  --font-dream: var(--font-cormorant);
+  --font-hand: var(--font-pinyon);
+  --color-dusk: #2b3a67;
+  --color-apple: #6fa84a;
+  --color-gilt: #b8913a;
+  --color-cream: #f7f1e3;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-mono: var(--font-geist-mono);
@@ -142,4 +148,82 @@
 @utility text-outline {
   color: transparent;
   -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.9);
+}
+
+
+/* ================= Sürrealist konsept (.surreal) =================
+   Rüya göğü (açık mavi → şeftali), süzülen bulutlar, krem tuval, altın çerçeve, zarif serif.
+   Sadece .surreal sayfasında etkilidir (şimdilik Panel ve Programım). */
+.surreal {
+  --background: #cfe0ef;
+  --foreground: #23263a;
+  --card: #f7f1e3;
+  --card-foreground: #23263a;
+  --popover: #f7f1e3;
+  --popover-foreground: #23263a;
+  --primary: #2b3a67;
+  --primary-foreground: #f7f1e3;
+  --secondary: #6fa84a;
+  --secondary-foreground: #fff;
+  --muted: #e9e0cc;
+  --muted-foreground: #5d5a63;
+  --accent: #6fa84a;
+  --accent-foreground: #fff;
+  --border: #b8913a;
+  --input: #b8913a;
+  --ring: #2b3a67;
+  --radius: 0.5rem;
+  color: #23263a;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.08rem;
+  background: linear-gradient(180deg, #a9c8e6 0%, #d5e4f1 30%, #f3e3d3 60%, #f6d8c2 80%, #cfe0ef 100%);
+}
+.surreal :is(h1, h2, h3) {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.surreal .font-hand { font-family: var(--font-pinyon), cursive; font-style: normal; }
+.surreal [data-slot="button"] { font-family: var(--font-cormorant), serif; font-size: 1.05rem; font-weight: 700; }
+
+/* Bulut: üst üste binen yumuşak beyaz kümeler */
+.surreal .cloud {
+  position: absolute;
+  height: 60px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0.85;
+  filter: blur(0.4px);
+}
+.surreal .cloud::before,
+.surreal .cloud::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  border-radius: 999px;
+}
+.surreal .cloud::before { width: 55%; height: 140%; left: 12%; bottom: 30%; }
+.surreal .cloud::after { width: 40%; height: 120%; right: 14%; bottom: 25%; }
+
+/* Satranç zemin (perspektifli) */
+.surreal .checker-floor {
+  background-image: conic-gradient(#23263a 25%, #f7f1e3 0 50%, #23263a 0 75%, #f7f1e3 0);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(58deg);
+  transform-origin: bottom;
+}
+
+@keyframes surreal-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-14px) rotate(2deg); }
+}
+@keyframes surreal-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.35; }
+  50% { transform: scaleX(0.8); opacity: 0.22; }
+}
+.surreal .float { animation: surreal-float 6s ease-in-out infinite; }
+.surreal .float-shadow { animation: surreal-shadow 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .surreal .float, .surreal .float-shadow { animation: none; }
 }
