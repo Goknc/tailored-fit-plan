@@ -11,6 +11,8 @@
   --font-script: var(--font-yellowtail);
   --font-hero: var(--font-poppins);
   --font-condensed: var(--font-anton);
+  --font-holo: var(--font-unbounded);
+  --font-soft: var(--font-outfit);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-mono: var(--font-geist-mono);
@@ -142,4 +144,96 @@
 @utility text-outline {
   color: transparent;
   -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.9);
+}
+
+
+/* ================= Holografik konsept (.holo) =================
+   İnci beyazı zemin, kayan yanardöner ışık lekeleri, folyo kartlar (imleci izleyen parlaklık),
+   krom başlıklar. Sadece .holo sayfasında etkilidir (şimdilik Panel ve Programım). */
+.holo {
+  --background: #f3f1f8;
+  --foreground: #1f1d2b;
+  --card: rgb(255 255 255 / 0.55);
+  --card-foreground: #1f1d2b;
+  --popover: #ffffff;
+  --popover-foreground: #1f1d2b;
+  --primary: #6b5cff;
+  --primary-foreground: #ffffff;
+  --secondary: #e9e4ff;
+  --secondary-foreground: #1f1d2b;
+  --muted: #ebe8f3;
+  --muted-foreground: #6c6880;
+  --accent: #33d1c4;
+  --accent-foreground: #1f1d2b;
+  --border: rgb(255 255 255 / 0.8);
+  --input: #cfcae0;
+  --ring: #6b5cff;
+  --radius: 1.25rem;
+  color: #1f1d2b;
+  font-family: var(--font-outfit), sans-serif;
+  background-color: #f3f1f8;
+  position: relative;
+  isolation: isolate;
+}
+.holo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(40% 35% at 15% 20%, rgb(255 170 220 / 0.55), transparent 70%),
+    radial-gradient(35% 40% at 85% 15%, rgb(150 230 255 / 0.6), transparent 70%),
+    radial-gradient(45% 40% at 70% 75%, rgb(190 255 220 / 0.5), transparent 70%),
+    radial-gradient(40% 35% at 25% 85%, rgb(210 190 255 / 0.6), transparent 70%);
+  filter: blur(20px);
+  animation: holo-drift 22s ease-in-out infinite alternate;
+}
+@keyframes holo-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-3%, 2%) scale(1.05); }
+  100% { transform: translate(2%, -2%) scale(1); }
+}
+.holo :is(h1, h2, h3) { font-family: var(--font-unbounded), sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+.holo [data-slot="button"] { font-family: var(--font-unbounded), sans-serif; font-weight: 600; font-size: 0.8rem; }
+
+/* Krom / yanardöner yazı */
+.holo .chrome {
+  background: linear-gradient(100deg, #7d7aa8 0%, #ff9ad5 18%, #9be7ff 36%, #ffffff 48%, #b7ffd8 62%, #c9a9ff 80%, #7d7aa8 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holo-sheen 8s linear infinite;
+}
+@keyframes holo-sheen { to { background-position: 200% 0; } }
+
+/* Folyo: konik gökkuşağı + imleci izleyen parlama (--mx, --my bileşenden gelir) */
+.holo .foil {
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.85), transparent 45%),
+    conic-gradient(from var(--angle, 120deg) at 50% 50%, #ffc6e8, #c6f1ff, #d9ffe6, #e6d6ff, #ffe9c6, #ffc6e8);
+}
+.holo .glass {
+  background: rgb(255 255 255 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 40px -24px rgb(80 60 140 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+.holo :where(.rounded-2xl.border, .rounded-xl.border) {
+  background: rgb(255 255 255 / 0.55);
+  border-color: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(14px);
+}
+
+/* Hologram projeksiyonu: tarama çizgileri ve hafif titreme */
+.holo .scanlines {
+  background-image: repeating-linear-gradient(180deg, rgb(80 220 255 / 0.18) 0 1px, transparent 1px 4px);
+}
+@keyframes holo-flicker { 0%, 100% { opacity: 1; } 92% { opacity: 1; } 93% { opacity: 0.6; } 95% { opacity: 1; } 97% { opacity: 0.8; } }
+@keyframes holo-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes holo-spin { to { transform: rotate(360deg); } }
+.holo .flicker { animation: holo-flicker 5s steps(1) infinite, holo-hover 4s ease-in-out infinite; }
+.holo .spin-cd { animation: holo-spin 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .holo::before, .holo .chrome, .holo .flicker, .holo .spin-cd { animation: none; }
 }
