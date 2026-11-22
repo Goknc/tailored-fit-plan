@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Cormorant_Garamond, Geist_Mono, Montserrat, Pinyon_Script, Poppins, Yellowtail } from "next/font/google";
+import { Anton, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
@@ -25,19 +25,6 @@ const anton = Anton({
   subsets: ["latin", "latin-ext"],
 });
 
-// Sürrealist konsept: zarif serif ve Magritte'in tablo altı yazılarına benzer el yazısı
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  subsets: ["latin", "latin-ext"],
-});
-const pinyon = Pinyon_Script({
-  variable: "--font-pinyon",
-  weight: "400",
-  subsets: ["latin", "latin-ext"],
-});
-
 // Logo: el yazısı
 const yellowtail = Yellowtail({
   variable: "--font-yellowtail",
@@ -59,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${cormorant.variable} ${pinyon.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>
