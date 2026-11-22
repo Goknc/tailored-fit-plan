@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Beef, Dumbbell, Flame, Plus, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { formatDayMonth, fromDbDate, todayIn } from "@/domain/date";
 import { PROGRAM_WEEKS, estimateDayMinutes, programWeek } from "@/domain/training/program-view";
@@ -8,17 +9,18 @@ import { getLastWeight } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
 import { getDayLog } from "@/server/meal-log";
 import { getProgress } from "@/server/progress";
-import { BrushLink, Byobu, Hanko, Print, ScrollSection, Tanzaku, Tokaido, UkiyoPage, WaveBand, WaveScene } from "@/components/ukiyo/ukiyo";
+import { buttonVariants } from "@/components/ui/button";
+import { KcalRing, MACRO_COLORS, MacroProgress, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
+import { dayGradient } from "@/components/dashboard/day-style";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
 
 const t = tr.today;
 const d = tr.dashboard;
-const u = d.ukiyo;
 const TREND_DAYS = 30;
 
-/** Panel (ukiyo-e): baskı çerçevesinde dalga sahnesi, paravan istatistikler, bambu makrolar, Tōkaidō günleri */
 export default async function DashboardPage() {
   const user = await requireOnboardedUser();
   const today = todayIn();
@@ -34,118 +36,160 @@ export default async function DashboardPage() {
   const week = program ? programWeek(program.startDate, new Date(`${today}T00:00:00Z`)) : null;
   const eaten = Math.round(dayLog.total.kcal);
   const target = program?.targetKcal ?? null;
-  const over = target !== null && eaten > target;
+  const weights = progress.days.flatMap((day) => (day.weightKg === null ? [] : [{ date: day.date, weightKg: day.weightKg }]));
   const workouts7 = progress.days.slice(-7).reduce((sum, day) => sum + day.workouts, 0);
   const trainingDays = program?.workoutDays.length ?? 0;
-  const firstName = user.name.split(" ")[0];
-
-  const macros = program
-    ? [
-        { label: tr.macros.protein, value: dayLog.total.proteinG, target: program.proteinG, color: "bg-vermillion" },
-        { label: tr.macros.carb, value: dayLog.total.carbG, target: program.carbG, color: "bg-prussian" },
-        { label: tr.macros.fat, value: dayLog.total.fatG, target: program.fatG, color: "bg-[#c99a3b]" },
-      ]
-    : [];
 
   return (
-    <UkiyoPage>
-      <Print
-        scene={<WaveScene />}
-        tanzaku={<Tanzaku title={firstName} sub={week ? u.week(week, PROGRAM_WEEKS) : u.noProgram} />}
-        seal={
-          <Hanko
-            value={target ? Math.abs(target - eaten) : eaten}
-            label={!target ? u.sealNone : over ? u.sealOver : u.sealLeft}
-          />
-        }
-        caption={!target ? u.noTarget : eaten === 0 ? u.empty : over ? u.over(eaten - target) : u.left(target - eaten)}
+    <main className="space-y-6">
+      <PageHeader
+        title={d.title(user.name)}
+        subtitle={week ? d.subtitleWeek(week, PROGRAM_WEEKS) : d.subtitleNoProgram}
         actions={
           <>
-            <BrushLink href="/log" red>
-              {u.addFood}
-            </BrushLink>
-            <BrushLink href="/workout">{u.logWorkout}</BrushLink>
-            <BrushLink href="/program">{u.program}</BrushLink>
+            <Link href="/workout" className={buttonVariants({ variant: "outline" })}>
+              <Dumbbell /> {d.logWorkout}
+            </Link>
+            <Link href="/log" className={buttonVariants()}>
+              <Plus /> {d.addFood}
+            </Link>
           </>
         }
       />
 
       {cycleEnded && (
-        <p role="status" className="border-l-4 border-vermillion bg-[#f5ecd8] px-4 py-3">
+        <p role="status" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
           {t.cycle.ended}{" "}
-          <Link href="/program" className="font-bold text-vermillion underline">
+          <Link href="/program" className="font-medium underline">
             {t.cycle.endedLink}
           </Link>
         </p>
       )}
 
-      <Byobu
-        panels={[
-          { label: u.panels.eaten, value: eaten, hint: target ? u.of(target, "kcal") : "kcal" },
-          {
-            label: u.panels.protein,
-            value: `${Math.round(dayLog.total.proteinG)} g`,
-            hint: program ? u.of(program.proteinG, "g") : undefined,
-          },
-          { label: u.panels.weight, value: last ? `${last.weightKg.toFixed(1)}` : "—", hint: last ? `kg · ${formatDayMonth(last.date)}` : u.noWeight },
-          { label: u.panels.workouts, value: trainingDays ? `${workouts7}/${trainingDays}` : workouts7, hint: u.last7 },
-        ]}
-      />
+      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          icon={Flame}
+          label={d.stats.kcal}
+          value={d.stats.kcalValue(eaten, target)}
+          progress={target ? eaten / target : null}
+        />
+        <StatCard
+          icon={Beef}
+          label={d.stats.protein}
+          value={d.stats.proteinValue(Math.round(dayLog.total.proteinG), program?.proteinG ?? null)}
+          progress={program ? dayLog.total.proteinG / program.proteinG : null}
+        />
+        <StatCard
+          icon={Scale}
+          label={d.stats.weight}
+          value={last ? `${last.weightKg.toFixed(1)} kg` : d.stats.weightNone}
+          hint={last ? d.stats.weightHint(formatDayMonth(last.date)) : undefined}
+        />
+        <StatCard
+          icon={Dumbbell}
+          label={d.stats.workouts}
+          value={trainingDays ? `${workouts7} / ${trainingDays}` : d.stats.workoutsValue(workouts7)}
+          progress={trainingDays ? workouts7 / trainingDays : null}
+        />
+      </section>
 
-      <ScrollSection title={u.balance}>
-        <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-          {/* Bambu makrolar: alttan dolan dikey çubuklar */}
-          {macros.length > 0 ? (
-            <div className="flex items-end justify-around gap-6 border-b-2 border-sumi pb-0">
-              {macros.map((m) => {
-                const ratio = Math.min(m.value / m.target, 1);
-                return (
-                  <div key={m.label} className="flex flex-col items-center gap-3">
-                    <span className="text-sm font-bold tabular-nums">
-                      {Math.round(m.value)}
-                      <span className="text-muted-foreground">/{m.target} g</span>
-                    </span>
-                    <div className="relative h-56 w-14 overflow-hidden border-2 border-sumi bg-[#f5ecd8]">
-                      {/* Bambu boğumları */}
-                      {[0.25, 0.5, 0.75].map((y) => (
-                        <span key={y} aria-hidden className="absolute inset-x-0 z-10 h-0.5 bg-sumi/40" style={{ bottom: `${y * 100}%` }} />
-                      ))}
-                      <div className={cn("absolute inset-x-0 bottom-0", m.color, m.value > m.target && "bg-[repeating-linear-gradient(45deg,#c4391d_0_6px,#1c1a17_6px_9px)]")} style={{ height: `${ratio * 100}%` }} />
-                    </div>
-                    <span className="font-brush text-lg">{m.label}</span>
-                  </div>
-                );
-              })}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Panel
+          title={d.nutrition}
+          id="nutrition-title"
+          className="lg:col-span-2"
+          action={
+            <Link href="/log" className="text-sm text-primary hover:underline">
+              {tr.nav.foodLog}
+            </Link>
+          }
+        >
+          {program ? (
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              <div className="flex flex-col items-center gap-2">
+                <KcalRing value={eaten} target={target} size={148} />
+                <p className={cn("text-sm font-medium", target && eaten > target ? "text-amber-400" : "text-muted-foreground")}>
+                  {d.remaining((target ?? 0) - eaten)}
+                </p>
+              </div>
+              <div className="min-w-0 flex-1 space-y-4">
+                <MacroProgress label={tr.macros.protein} value={dayLog.total.proteinG} target={program.proteinG} color={MACRO_COLORS.protein} />
+                <MacroProgress label={tr.macros.carb} value={dayLog.total.carbG} target={program.carbG} color={MACRO_COLORS.carb} />
+                <MacroProgress label={tr.macros.fat} value={dayLog.total.fatG} target={program.fatG} color={MACRO_COLORS.fat} />
+              </div>
             </div>
           ) : (
-            <p>{d.noTarget}</p>
+            <p className="text-sm text-muted-foreground">{d.noTarget}</p>
           )}
-          <WeighInCard
-            due={needsWeighIn(last?.date ?? null, today)}
-            last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
-          />
-        </div>
-      </ScrollSection>
+        </Panel>
 
-      <ScrollSection title={u.road}>
-        {program && program.workoutDays.length > 0 ? (
-          <Tokaido
-            stations={program.workoutDays.map((day) => ({
-              key: day.id,
-              title: tr.program.dayKeys[day.key] ?? day.key,
-              meta: `${d.exercisesCount(day.exercises.length)} · ${tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}`,
-              href: "/program/training",
-            }))}
-          />
-        ) : (
-          <p>{d.trainingDaysEmpty}</p>
-        )}
-        <p className="mt-6 text-sm text-muted-foreground">
-          {u.roadHint} <Link href="/progress" className="font-bold text-indigo underline">{u.allProgress}</Link>
-        </p>
-      </ScrollSection>
+        <WeighInCard
+          due={needsWeighIn(last?.date ?? null, today)}
+          last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
+        />
+      </div>
 
-      <WaveBand />
-    </UkiyoPage>
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Panel
+          title={d.weightTrend}
+          id="trend-title"
+          className="lg:col-span-2"
+          action={
+            <Link href="/progress" className="text-sm text-primary hover:underline">
+              {d.seeAll}
+            </Link>
+          }
+        >
+          {weights.length > 0 ? (
+            <WeightTrendChart points={weights} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{d.weightTrendEmpty}</p>
+          )}
+        </Panel>
+
+        <Panel
+          title={d.trainingDays}
+          id="days-title"
+          action={
+            program && (
+              <Link href="/program/training" className="text-sm text-primary hover:underline">
+                {d.seeAll}
+              </Link>
+            )
+          }
+        >
+          {program && program.workoutDays.length > 0 ? (
+            <ul className="space-y-2">
+              {program.workoutDays.map((day) => {
+                const gradient = dayGradient(day.key);
+                return (
+                  <li key={day.id}>
+                    <Link
+                      href="/program/training"
+                      className="flex items-center gap-3 rounded-xl border bg-background/40 p-3 transition-colors hover:border-primary/40"
+                    >
+                      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br font-hero text-base font-semibold text-white", gradient)} aria-hidden>
+                        {day.dayIndex}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">
+                          {tr.program.day(day.dayIndex)} · {tr.program.dayKeys[day.key] ?? day.key}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {d.exercisesCount(day.exercises.length)} ·{" "}
+                          {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">{d.trainingDaysEmpty}</p>
+          )}
+        </Panel>
+      </div>
+    </main>
   );
 }

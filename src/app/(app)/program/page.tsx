@@ -3,23 +3,38 @@ import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
 import { APP_TIME_ZONE, todayIn } from "@/domain/date";
-import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, programWeek } from "@/domain/training/program-view";
+import {
+  estimateDayMinutes,
+  formatSignedKcal,
+  formatSignedKg,
+  PROGRAM_WEEKS,
+  programWeek,
+} from "@/domain/training/program-view";
 import { getCycleReview } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
+import { ArrowRight, CalendarRange, Dumbbell, Flame, History, TrendingUp, UserPen } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
+import { dayGradient } from "@/components/dashboard/day-style";
 import { nutritionFor } from "@/domain/nutrition/foods";
-import { MEALS, sumMacros } from "@/domain/nutrition/meal-log";
+import { sumMacros } from "@/domain/nutrition/meal-log";
+import { cn } from "@/lib/utils";
 import { nextGenerationAt } from "@/domain/program-limit";
-import { Bento, BrushLink, Hanko, Print, RedFujiScene, ScrollSection, Seasons, Tanzaku, Tokaido, UkiyoPage, WaveBand } from "@/components/ukiyo/ukiyo";
 import { tr } from "@/i18n/tr";
 import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
 
 const t = tr.program;
 const n = t.nutrition;
-const u = t.ukiyo;
+const o = t.overview;
 
 // Tarihler DB'de saat dilimsiz (@db.Date) tutulduğu için UTC ile gösterilir
-const dateFormat = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" });
+const dateFormat = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
 
 // Sunucunun değil, uygulamanın saat dilimi (Türkiye)
 const availableAtFormat = new Intl.DateTimeFormat("tr-TR", {
@@ -30,7 +45,6 @@ const availableAtFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: APP_TIME_ZONE,
 });
 
-/** Programım (ukiyo-e): kızıl Fuji baskısı, rulo bölümleri, dört mevsim döngü, Tōkaidō günleri, bento menüler */
 export default async function ProgramPage() {
   const user = await requireOnboardedUser();
 
@@ -44,22 +58,33 @@ export default async function ProgramPage() {
 
   if (!program) {
     return (
-      <UkiyoPage>
-        <h1 className="text-4xl">{t.title}</h1>
-        <p className="max-w-xl">{t.empty}</p>
-        <p className="text-sm text-muted-foreground">{n.floor(floorKcal)}</p>
-        <BrushLink href="/settings">{t.editProfile}</BrushLink>
-        <GenerateProgramButton hasProgram={false} />
-      </UkiyoPage>
+      <main className="space-y-6">
+        <PageHeader title={t.title} />
+        <DisclaimerNote />
+        <Panel>
+          <div className="space-y-3">
+            <p>{t.empty}</p>
+            <p className="text-sm text-muted-foreground">{n.floor(floorKcal)}</p>
+            <Link href="/settings" className="block text-sm underline">
+              {t.editProfile}
+            </Link>
+            <GenerateProgramButton hasProgram={false} />
+          </div>
+        </Panel>
+      </main>
     );
   }
 
   const week = programWeek(program.startDate, new Date(`${today}T00:00:00Z`));
   const cycleEnded = review?.programId === program.id && review.ended;
+  // Arşivdekiler dahil en son oluşturulan program; aktif program her zaman en yenisi
   const availableAt = nextGenerationAt(program.createdAt, new Date());
-  const diff = program.targetKcal - program.tdee;
-  const goalReason = profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : n.reasonMaintain;
+  const totalDays = PROGRAM_WEEKS * 7;
+  const dayNumber = Math.round((Date.parse(`${today}T00:00:00Z`) - program.startDate.getTime()) / 86_400_000) + 1;
+  const daysLeft = Math.max(0, totalDays - dayNumber);
+  const cycleProgress = Math.min(1, Math.max(0, dayNumber / totalDays));
 
+  // Menü önizlemesi: toplamlar ve ana öğünlerin ilk iki besini
   const menus = program.menuDays.map((day) => {
     const rows = day.items.map((item) => ({
       meal: item.meal,
@@ -69,39 +94,39 @@ export default async function ProgramPage() {
     return {
       id: day.id,
       index: day.menuIndex,
-      total: Math.round(sumMacros(rows.map((r) => r.macros)).kcal),
-      compartments: MEALS.map((meal) => {
-        const items = rows.filter((r) => r.meal === meal);
-        return {
-          label: tr.log.meals[meal],
-          kcal: `${Math.round(sumMacros(items.map((i) => i.macros)).kcal)} kcal`,
-          items: items.map((i) => i.name).join(", "),
-          empty: items.length === 0,
-        };
-      }).filter((c) => !c.empty),
+      total: sumMacros(rows.map((r) => r.macros)),
+      mains: (["BREAKFAST", "LUNCH", "DINNER"] as const)
+        .map((meal) => ({
+          meal,
+          names: rows
+            .filter((r) => r.meal === meal)
+            .toSorted((x, y) => y.macros.kcal - x.macros.kcal)
+            .slice(0, 2)
+            .map((r) => r.name)
+            .join(", "),
+        }))
+        .filter((m) => m.names),
     };
   });
 
   return (
-    <UkiyoPage>
-      <Print
-        scene={<RedFujiScene />}
-        tanzaku={<Tanzaku title={t.title} sub={u.dates(dateFormat.format(program.startDate), dateFormat.format(program.endDate))} />}
-        seal={<Hanko value={program.targetKcal} label={u.seal} />}
-        caption={u.caption(program.workoutDays.length, program.menuDays.length, tr.enums.splitType[program.splitType])}
+    <main className="space-y-6">
+      <PageHeader
+        title={t.title}
+        subtitle={`${t.week(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
         actions={
           <>
-            <BrushLink href="/program/diet" red>
-              {tr.nav.diet}
-            </BrushLink>
-            <BrushLink href="/program/training">{tr.nav.training}</BrushLink>
-            <BrushLink href="/settings">{t.editProfile}</BrushLink>
-            <BrushLink href="/program/history">{t.historyLink}</BrushLink>
+            <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
+              <UserPen /> {t.editProfile}
+            </Link>
+            <Link href="/program/history" className={buttonVariants({ variant: "outline" })}>
+              <History /> {t.historyLink}
+            </Link>
           </>
         }
       />
 
-      <p className="border-l-4 border-vermillion bg-[#f5ecd8] px-4 py-3 text-sm">{tr.common.disclaimerBand}</p>
+      <DisclaimerNote />
 
       {cycleEnded && review && (
         <CycleReview
@@ -112,83 +137,169 @@ export default async function ProgramPage() {
         />
       )}
 
-      <ScrollSection title={u.target}>
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto]">
-          <div className="space-y-2 text-lg">
-            <p>
-              {u.formula.tdee} <strong>{program.tdee} kcal</strong>
-            </p>
-            <p>
-              {goalReason}: <strong className="text-vermillion">{diff >= 0 ? "+" : "−"} {Math.abs(diff)} kcal</strong>
-            </p>
-            {program.kcalAdjustment !== 0 && (
-              <p>
-                {u.formula.adjustment} <strong>{formatSignedKcal(program.kcalAdjustment)} kcal</strong>
-              </p>
-            )}
-            <p className="border-t border-sumi/40 pt-2 text-2xl font-extrabold">
-              {u.formula.result} {program.targetKcal} kcal
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {u.formula.extra(program.bmr, formatSignedKg(Number(program.expectedWeeklyChangeKg)), floorKcal)}
-            </p>
-            {program.clampedToFloor && <p className="border-l-4 border-vermillion pl-3 text-sm">{n.clamped(floorKcal)}</p>}
-          </div>
-          <div className="flex gap-4">
-            <Hanko value={`${program.proteinG}g`} label={tr.macros.protein} size={104} className="rotate-3" />
-            <Hanko value={`${program.carbG}g`} label={tr.macros.carb} size={104} className="-rotate-2 bg-prussian outline-prussian" />
-            <Hanko value={`${program.fatG}g`} label={tr.macros.fat} size={104} className="rotate-1 bg-[#a87a2a] outline-[#a87a2a]" />
-          </div>
-        </div>
-      </ScrollSection>
-
-      <ScrollSection title={u.seasons}>
-        <Seasons current={week} labels={{ week: u.week, names: u.seasonNames }} />
-        <p className="mt-4 text-sm text-muted-foreground">{u.seasonsHint}</p>
-      </ScrollSection>
-
-      <ScrollSection title={u.road}>
-        <Tokaido
-          stations={program.workoutDays.map((day) => ({
-            key: day.id,
-            title: t.dayKeys[day.key] ?? day.key,
-            meta: tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises)),
-            href: "/program/training",
-            body: (
-              <ul className="space-y-1 border-l-2 border-wood/40 pl-3 text-sm">
-                {day.exercises.map((e) => (
-                  <li key={e.id} className="flex justify-between gap-3">
-                    <span>{e.exercise.nameTr ?? e.exercise.nameEn}</span>
-                    <span className="shrink-0 text-muted-foreground tabular-nums">
-                      {e.sets}×{formatReps(e.repsMin, e.repsMax)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ),
-          }))}
+      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard icon={Flame} label={o.target} value={`${program.targetKcal} kcal`} hint={n.tdeeShort(program.tdee)} />
+        <StatCard
+          icon={TrendingUp}
+          label={o.weeklyChange}
+          value={`${formatSignedKg(Number(program.expectedWeeklyChangeKg))} kg`}
+          hint={tr.enums.goal[profile.goal]}
         />
-      </ScrollSection>
+        <StatCard
+          icon={Dumbbell}
+          label={o.training}
+          value={o.daysPerWeek(program.workoutDays.length)}
+          hint={tr.enums.splitType[program.splitType]}
+        />
+        <StatCard icon={CalendarRange} label={o.cycle} value={t.week(week, PROGRAM_WEEKS)} hint={o.daysLeft(daysLeft)} progress={cycleProgress} />
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Panel title={n.title} id="nutrition-title" className="lg:col-span-2">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+            <KcalRing value={program.targetKcal} size={132} label={tr.dietPlan.kcalPerDay} />
+            <div className="min-w-0 flex-1 space-y-4">
+              <MacroBar proteinG={program.proteinG} carbG={program.carbG} fatG={program.fatG} />
+              <div className="space-y-1 text-sm text-muted-foreground">
+                <p>{n.weeklyChange(formatSignedKg(Number(program.expectedWeeklyChangeKg)))}</p>
+                <p>{n.tdee(program.bmr, program.tdee)}</p>
+                <p className="text-foreground">
+                  {n.targetFormula(
+                    program.tdee,
+                    `${program.targetKcal >= program.tdee ? "+" : "−"} ${Math.abs(program.targetKcal - program.tdee)}`,
+                    profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : n.reasonMaintain,
+                  )}
+                </p>
+                <p>{n.macroNote}</p>
+                {program.kcalAdjustment !== 0 && <p>{n.adjustment(formatSignedKcal(program.kcalAdjustment))}</p>}
+                <p>
+                  {n.floor(floorKcal)}. {n.floorHint}
+                </p>
+              </div>
+            </div>
+          </div>
+          {program.clampedToFloor && (
+            <p role="alert" className="mt-4 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+              {n.clamped(floorKcal)}
+            </p>
+          )}
+        </Panel>
+
+        <Panel title={o.cycleTitle} id="cycle-title">
+          <ol className="grid grid-cols-4 gap-2">
+            {Array.from({ length: PROGRAM_WEEKS }, (_, i) => {
+              const state = i + 1 < week ? "done" : i + 1 === week ? "current" : "next";
+              return (
+                <li
+                  key={i}
+                  aria-current={state === "current" ? "step" : undefined}
+                  className={cn(
+                    "rounded-xl border p-3 text-center",
+                    state === "done" && "border-primary/30 bg-primary/15 text-primary",
+                    state === "current" && "border-primary bg-primary text-primary-foreground",
+                    state === "next" && "bg-background/40 text-muted-foreground",
+                  )}
+                >
+                  <p className="text-[10px] font-semibold tracking-wider uppercase">{o.weekShort}</p>
+                  <p className="font-hero text-xl font-semibold">{i + 1}</p>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-4 text-sm text-muted-foreground">
+            {t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{o.cycleHint}</p>
+        </Panel>
+      </div>
+
+      <Panel
+        title={o.trainingTitle}
+        id="training-days"
+        action={
+          <Link href="/program/training" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            {o.seeAll} <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        }
+      >
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+          {program.workoutDays.map((day) => (
+            <li key={day.id}>
+              <Link
+                href="/program/training"
+                className="group block overflow-hidden rounded-xl border bg-background/40 transition-colors hover:border-primary/40"
+              >
+                <div className="relative">
+                  <ExerciseThumb image={day.exercises[0]?.exercise.images[0] ?? null} />
+                  <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t", dayGradient(day.key))} />
+                  <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
+                    {t.day(day.dayIndex)}
+                  </span>
+                  <span className="absolute bottom-2 left-3 font-condensed text-2xl tracking-wide text-white uppercase">
+                    {t.dayKeys[day.key] ?? day.key}
+                  </span>
+                </div>
+                <div className="space-y-1 p-3">
+                  <p className="text-xs text-muted-foreground">
+                    {tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))}
+                  </p>
+                  <ul className="space-y-1 text-sm">
+                    {day.exercises.map((e) => (
+                      <li key={e.id} className="flex gap-2">
+                        <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
+                        {e.exercise.nameTr ?? e.exercise.nameEn}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Panel>
 
       {menus.length > 0 && (
-        <ScrollSection title={u.bento}>
-          <div className="grid gap-6 lg:grid-cols-3">
-            {menus.map((m) => (
-              <Bento key={m.id} title={t.menus.menu(m.index)} total={`${m.total} kcal`} compartments={m.compartments} />
-            ))}
-          </div>
-          <p className="mt-4 text-sm">
-            <Link href="/program/diet" className="font-bold text-indigo underline">
-              {u.bentoLink}
+        <Panel
+          title={tr.dietPlan.menusTitle}
+          id="menus-preview"
+          action={
+            <Link href="/program/diet" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              {o.seeAll} <ArrowRight className="size-4" aria-hidden />
             </Link>
-          </p>
-        </ScrollSection>
+          }
+        >
+          <ul className="grid gap-4 lg:grid-cols-3">
+            {menus.map((menu) => (
+              <li key={menu.id}>
+                <Link
+                  href="/program/diet"
+                  className="flex h-full gap-4 rounded-xl border bg-background/40 p-4 transition-colors hover:border-primary/40"
+                >
+                  <KcalRing value={menu.total.kcal} size={84} />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="font-hero font-semibold">{t.menus.menu(menu.index)}</p>
+                    <MacroBar proteinG={menu.total.proteinG} carbG={menu.total.carbG} fatG={menu.total.fatG} showLabels={false} />
+                    <ul className="space-y-0.5 text-sm text-muted-foreground">
+                      {menu.mains.map((m) => (
+                        <li key={m.meal} className="truncate">
+                          <span className="text-foreground">{tr.log.meals[m.meal]}</span> · {m.names}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       )}
 
-      <ScrollSection title={t.why}>
-        {program.splitAdjusted && <p className="mb-2 text-sm font-bold">{t.splitAdjusted(tr.enums.splitType[program.splitType])}</p>}
-        <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line">{program.aiExplanation}</p>
-      </ScrollSection>
+      <Panel title={t.why} id="why-title">
+        {program.splitAdjusted && (
+          <p className="mb-2 text-sm text-muted-foreground">{t.splitAdjusted(tr.enums.splitType[program.splitType])}</p>
+        )}
+        <p className="text-sm leading-relaxed whitespace-pre-line">{program.aiExplanation}</p>
+      </Panel>
 
       {!cycleEnded &&
         (availableAt ? (
@@ -196,8 +307,6 @@ export default async function ProgramPage() {
         ) : (
           <GenerateProgramButton hasProgram />
         ))}
-
-      <WaveBand />
-    </UkiyoPage>
+    </main>
   );
 }

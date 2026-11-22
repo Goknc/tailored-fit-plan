@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Geist_Mono, Montserrat, Poppins, Shippori_Mincho, Yellowtail, Yuji_Syuku } from "next/font/google";
+import { Anton, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
@@ -25,18 +25,6 @@ const anton = Anton({
   subsets: ["latin", "latin-ext"],
 });
 
-// Ukiyo-e konsepti: Japon mincho serif ve fırça yazısı (Türkçe karakterler için latin-ext)
-const shippori = Shippori_Mincho({
-  variable: "--font-shippori",
-  weight: ["500", "700", "800"],
-  subsets: ["latin", "latin-ext"],
-});
-const yuji = Yuji_Syuku({
-  variable: "--font-yuji",
-  weight: "400",
-  subsets: ["latin", "latin-ext"],
-});
-
 // Logo: el yazısı
 const yellowtail = Yellowtail({
   variable: "--font-yellowtail",
@@ -58,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${shippori.variable} ${yuji.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>
