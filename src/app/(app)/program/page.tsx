@@ -3,38 +3,23 @@ import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
 import { APP_TIME_ZONE, todayIn } from "@/domain/date";
-import {
-  estimateDayMinutes,
-  formatSignedKcal,
-  formatSignedKg,
-  PROGRAM_WEEKS,
-  programWeek,
-} from "@/domain/training/program-view";
+import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, PROGRAM_WEEKS, programWeek } from "@/domain/training/program-view";
 import { getCycleReview } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
-import { ArrowRight, CalendarRange, Dumbbell, Flame, History, TrendingUp, UserPen } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { DisclaimerNote, KcalRing, MacroBar, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
-import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
-import { dayGradient } from "@/components/dashboard/day-style";
 import { nutritionFor } from "@/domain/nutrition/foods";
-import { sumMacros } from "@/domain/nutrition/meal-log";
-import { cn } from "@/lib/utils";
+import { MEALS, sumMacros } from "@/domain/nutrition/meal-log";
 import { nextGenerationAt } from "@/domain/program-limit";
+import { BrickWall, Cassette, GoldChain, HipHopPage, Sticker, StickerLink, Tag, Tracklist, Vinyl } from "@/components/hiphop/hiphop";
 import { tr } from "@/i18n/tr";
 import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
 
 const t = tr.program;
 const n = t.nutrition;
-const o = t.overview;
+const h = t.hiphop;
 
 // Tarihler DB'de saat dilimsiz (@db.Date) tutulduğu için UTC ile gösterilir
-const dateFormat = new Intl.DateTimeFormat("tr-TR", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
+const dateFormat = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
 
 // Sunucunun değil, uygulamanın saat dilimi (Türkiye)
 const availableAtFormat = new Intl.DateTimeFormat("tr-TR", {
@@ -45,6 +30,10 @@ const availableAtFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: APP_TIME_ZONE,
 });
 
+const SIDES = ["A", "B", "C", "D", "E", "F"];
+const TAPE_COLORS = ["#ff2e88", "#00b3a4", "#f5c518"];
+
+/** Programım (90'lar hip-hop): mixtape kapağı, albüm notlarında hesap, 4 haftalık plak, albüm yüzleri, kasetler */
 export default async function ProgramPage() {
   const user = await requireOnboardedUser();
 
@@ -58,33 +47,24 @@ export default async function ProgramPage() {
 
   if (!program) {
     return (
-      <main className="space-y-6">
-        <PageHeader title={t.title} />
-        <DisclaimerNote />
-        <Panel>
-          <div className="space-y-3">
-            <p>{t.empty}</p>
-            <p className="text-sm text-muted-foreground">{n.floor(floorKcal)}</p>
-            <Link href="/settings" className="block text-sm underline">
-              {t.editProfile}
-            </Link>
-            <GenerateProgramButton hasProgram={false} />
-          </div>
-        </Panel>
-      </main>
+      <HipHopPage>
+        <Tag>{t.title}</Tag>
+        <div className="max-w-xl space-y-4 pt-6">
+          <p className="text-lg">{t.empty}</p>
+          <p className="text-sm text-muted-foreground">{n.floor(floorKcal)}</p>
+          <StickerLink href="/settings">{t.editProfile}</StickerLink>
+          <GenerateProgramButton hasProgram={false} />
+        </div>
+      </HipHopPage>
     );
   }
 
   const week = programWeek(program.startDate, new Date(`${today}T00:00:00Z`));
   const cycleEnded = review?.programId === program.id && review.ended;
-  // Arşivdekiler dahil en son oluşturulan program; aktif program her zaman en yenisi
   const availableAt = nextGenerationAt(program.createdAt, new Date());
-  const totalDays = PROGRAM_WEEKS * 7;
-  const dayNumber = Math.round((Date.parse(`${today}T00:00:00Z`) - program.startDate.getTime()) / 86_400_000) + 1;
-  const daysLeft = Math.max(0, totalDays - dayNumber);
-  const cycleProgress = Math.min(1, Math.max(0, dayNumber / totalDays));
+  const diff = program.targetKcal - program.tdee;
+  const goalReason = profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : n.reasonMaintain;
 
-  // Menü önizlemesi: toplamlar ve ana öğünlerin ilk iki besini
   const menus = program.menuDays.map((day) => {
     const rows = day.items.map((item) => ({
       meal: item.meal,
@@ -94,219 +74,158 @@ export default async function ProgramPage() {
     return {
       id: day.id,
       index: day.menuIndex,
-      total: sumMacros(rows.map((r) => r.macros)),
-      mains: (["BREAKFAST", "LUNCH", "DINNER"] as const)
-        .map((meal) => ({
-          meal,
-          names: rows
-            .filter((r) => r.meal === meal)
-            .toSorted((x, y) => y.macros.kcal - x.macros.kcal)
-            .slice(0, 2)
-            .map((r) => r.name)
-            .join(", "),
-        }))
-        .filter((m) => m.names),
+      total: Math.round(sumMacros(rows.map((r) => r.macros)).kcal),
+      meals: MEALS.map((meal) => {
+        const items = rows.filter((r) => r.meal === meal);
+        return { meal, names: items.map((i) => i.name), kcal: Math.round(sumMacros(items.map((i) => i.macros)).kcal) };
+      }).filter((m) => m.names.length > 0),
     };
   });
 
   return (
-    <main className="space-y-6">
-      <PageHeader
-        title={t.title}
-        subtitle={`${t.week(week, PROGRAM_WEEKS)} · ${t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}`}
-        actions={
-          <>
-            <Link href="/settings" className={buttonVariants({ variant: "outline" })}>
-              <UserPen /> {t.editProfile}
-            </Link>
-            <Link href="/program/history" className={buttonVariants({ variant: "outline" })}>
-              <History /> {t.historyLink}
-            </Link>
-          </>
-        }
-      />
-
-      <DisclaimerNote />
-
-      {cycleEnded && review && (
-        <CycleReview
-          expectedWeeklyChangeKg={review.expectedWeeklyChangeKg}
-          observedWeeklyChangeKg={review.observedWeeklyChangeKg}
-          suggestion={review.suggestion}
-          reviewed={review.reviewed}
-        />
-      )}
-
-      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard icon={Flame} label={o.target} value={`${program.targetKcal} kcal`} hint={n.tdeeShort(program.tdee)} />
-        <StatCard
-          icon={TrendingUp}
-          label={o.weeklyChange}
-          value={`${formatSignedKg(Number(program.expectedWeeklyChangeKg))} kg`}
-          hint={tr.enums.goal[profile.goal]}
-        />
-        <StatCard
-          icon={Dumbbell}
-          label={o.training}
-          value={o.daysPerWeek(program.workoutDays.length)}
-          hint={tr.enums.splitType[program.splitType]}
-        />
-        <StatCard icon={CalendarRange} label={o.cycle} value={t.week(week, PROGRAM_WEEKS)} hint={o.daysLeft(daysLeft)} progress={cycleProgress} />
-      </section>
-
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title={n.title} id="nutrition-title" className="lg:col-span-2">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <KcalRing value={program.targetKcal} size={132} label={tr.dietPlan.kcalPerDay} />
-            <div className="min-w-0 flex-1 space-y-4">
-              <MacroBar proteinG={program.proteinG} carbG={program.carbG} fatG={program.fatG} />
-              <div className="space-y-1 text-sm text-muted-foreground">
-                <p>{n.weeklyChange(formatSignedKg(Number(program.expectedWeeklyChangeKg)))}</p>
-                <p>{n.tdee(program.bmr, program.tdee)}</p>
-                <p className="text-foreground">
-                  {n.targetFormula(
-                    program.tdee,
-                    `${program.targetKcal >= program.tdee ? "+" : "−"} ${Math.abs(program.targetKcal - program.tdee)}`,
-                    profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : n.reasonMaintain,
-                  )}
-                </p>
-                <p>{n.macroNote}</p>
-                {program.kcalAdjustment !== 0 && <p>{n.adjustment(formatSignedKcal(program.kcalAdjustment))}</p>}
-                <p>
-                  {n.floor(floorKcal)}. {n.floorHint}
-                </p>
-              </div>
+    <HipHopPage>
+      {/* Mixtape kapağı + albüm notları */}
+      <BrickWall>
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+          <div className="space-y-8">
+            <p className="inline-block rotate-1 bg-hh-asphalt px-3 py-1 font-sign text-sm text-hh-teal">
+              {h.dates(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}
+            </p>
+            <Tag>{t.title}</Tag>
+            <p className="font-sign text-2xl text-hh-cream [text-shadow:3px_3px_0_#17151b]">{h.vol(tr.enums.splitType[program.splitType])}</p>
+            <div className="flex flex-wrap gap-4">
+              <StickerLink href="/program/diet">{tr.nav.diet}</StickerLink>
+              <StickerLink href="/program/training" color="teal" tilt={2}>
+                {tr.nav.training}
+              </StickerLink>
+              <StickerLink href="/settings" color="pink" tilt={-1}>
+                {t.editProfile}
+              </StickerLink>
+              <StickerLink href="/program/history" tilt={1}>
+                {t.historyLink}
+              </StickerLink>
             </div>
           </div>
-          {program.clampedToFloor && (
-            <p role="alert" className="mt-4 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
-              {n.clamped(floorKcal)}
-            </p>
-          )}
-        </Panel>
+          <Sticker top={h.stickerTop} value={program.targetKcal} bottom={h.stickerBottom} className="mx-auto rotate-6 lg:mx-0" />
+        </div>
+      </BrickWall>
 
-        <Panel title={o.cycleTitle} id="cycle-title">
-          <ol className="grid grid-cols-4 gap-2">
-            {Array.from({ length: PROGRAM_WEEKS }, (_, i) => {
-              const state = i + 1 < week ? "done" : i + 1 === week ? "current" : "next";
-              return (
-                <li
-                  key={i}
-                  aria-current={state === "current" ? "step" : undefined}
-                  className={cn(
-                    "rounded-xl border p-3 text-center",
-                    state === "done" && "border-primary/30 bg-primary/15 text-primary",
-                    state === "current" && "border-primary bg-primary text-primary-foreground",
-                    state === "next" && "bg-background/40 text-muted-foreground",
-                  )}
-                >
-                  <p className="text-[10px] font-semibold tracking-wider uppercase">{o.weekShort}</p>
-                  <p className="font-hero text-xl font-semibold">{i + 1}</p>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {t.dateRange(dateFormat.format(program.startDate), dateFormat.format(program.endDate))}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">{o.cycleHint}</p>
-        </Panel>
-      </div>
+      <p className="border-l-4 border-hh-pink pl-4 text-sm text-muted-foreground">{tr.common.disclaimerBand}</p>
 
-      <Panel
-        title={o.trainingTitle}
-        id="training-days"
-        action={
-          <Link href="/program/training" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-            {o.seeAll} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        }
-      >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-          {program.workoutDays.map((day) => (
-            <li key={day.id}>
-              <Link
-                href="/program/training"
-                className="group block overflow-hidden rounded-xl border bg-background/40 transition-colors hover:border-primary/40"
-              >
-                <div className="relative">
-                  <ExerciseThumb image={day.exercises[0]?.exercise.images[0] ?? null} />
-                  <span aria-hidden className={cn("absolute inset-0 bg-gradient-to-t", dayGradient(day.key))} />
-                  <span className="absolute top-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
-                    {t.day(day.dayIndex)}
-                  </span>
-                  <span className="absolute bottom-2 left-3 font-condensed text-2xl tracking-wide text-white uppercase">
-                    {t.dayKeys[day.key] ?? day.key}
-                  </span>
-                </div>
-                <div className="space-y-1 p-3">
-                  <p className="text-xs text-muted-foreground">
-                    {tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))}
-                  </p>
-                  <ul className="space-y-1 text-sm">
-                    {day.exercises.map((e) => (
-                      <li key={e.id} className="flex gap-2">
-                        <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
-                        {e.exercise.nameTr ?? e.exercise.nameEn}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-
-      {menus.length > 0 && (
-        <Panel
-          title={tr.dietPlan.menusTitle}
-          id="menus-preview"
-          action={
-            <Link href="/program/diet" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-              {o.seeAll} <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          }
-        >
-          <ul className="grid gap-4 lg:grid-cols-3">
-            {menus.map((menu) => (
-              <li key={menu.id}>
-                <Link
-                  href="/program/diet"
-                  className="flex h-full gap-4 rounded-xl border bg-background/40 p-4 transition-colors hover:border-primary/40"
-                >
-                  <KcalRing value={menu.total.kcal} size={84} />
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <p className="font-hero font-semibold">{t.menus.menu(menu.index)}</p>
-                    <MacroBar proteinG={menu.total.proteinG} carbG={menu.total.carbG} fatG={menu.total.fatG} showLabels={false} />
-                    <ul className="space-y-0.5 text-sm text-muted-foreground">
-                      {menu.mains.map((m) => (
-                        <li key={m.meal} className="truncate">
-                          <span className="text-foreground">{tr.log.meals[m.meal]}</span> · {m.names}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+      {cycleEnded && review && (
+        <div className="rounded-xl bg-hh-cream p-4 text-hh-asphalt">
+          <CycleReview
+            expectedWeeklyChangeKg={review.expectedWeeklyChangeKg}
+            observedWeeklyChangeKg={review.observedWeeklyChangeKg}
+            suggestion={review.suggestion}
+            reviewed={review.reviewed}
+          />
+        </div>
       )}
 
-      <Panel title={t.why} id="why-title">
-        {program.splitAdjusted && (
-          <p className="mb-2 text-sm text-muted-foreground">{t.splitAdjusted(tr.enums.splitType[program.splitType])}</p>
-        )}
-        <p className="text-sm leading-relaxed whitespace-pre-line">{program.aiExplanation}</p>
-      </Panel>
+      {/* Plak: 4 hafta = 4 parça; albüm notları: hesap */}
+      <section className="grid items-center gap-10 lg:grid-cols-[auto_1fr]">
+        <div className="relative mx-auto">
+          <Vinyl label={h.vinylLabel} sub={h.week(week, PROGRAM_WEEKS)} color="#00b3a4" size={300} />
+          {/* Pikap kolu */}
+          <span aria-hidden className="absolute -top-4 -right-6 h-44 w-3 origin-top rotate-[24deg] rounded-full bg-[linear-gradient(90deg,#9a9a9a,#e0e0e0,#9a9a9a)] shadow-lg" />
+        </div>
+        <div className="grid gap-8 md:grid-cols-2">
+          <Tracklist
+            side={h.cycleSide}
+            tracks={Array.from({ length: PROGRAM_WEEKS }, (_, i) => ({
+              title: h.weekNames[i],
+              meta: h.weekMeta(i + 1),
+              duration: i + 1 < week ? h.done : i + 1 === week ? h.now : h.next,
+              current: i + 1 === week,
+            }))}
+          />
+          <div className="rounded-lg bg-hh-cream p-5 text-hh-asphalt shadow-[6px_6px_0_#ff2e88]">
+            <p className="font-sign text-sm text-hh-purple">{h.liner}</p>
+            <div className="mt-3 space-y-1.5 font-tape text-xl">
+              <p>{h.formula.tdee(program.tdee)}</p>
+              <p>
+                {goalReason}: {diff >= 0 ? "+" : "−"} {Math.abs(diff)} kcal
+              </p>
+              {program.kcalAdjustment !== 0 && <p>{h.formula.adjustment(formatSignedKcal(program.kcalAdjustment))}</p>}
+              <p className="border-t-2 border-dashed border-hh-asphalt/30 pt-2 font-sign text-2xl">{h.formula.result(program.targetKcal)}</p>
+            </div>
+            <p className="mt-3 text-sm">
+              {h.formula.macros(program.proteinG, program.carbG, program.fatG)} · {h.formula.change(formatSignedKg(Number(program.expectedWeeklyChangeKg)))}
+            </p>
+            {program.clampedToFloor && <p className="mt-2 text-sm font-bold">{n.clamped(floorKcal)}</p>}
+          </div>
+        </div>
+      </section>
 
-      {!cycleEnded &&
-        (availableAt ? (
-          <p className="text-sm text-muted-foreground">{t.regenerateAvailableAt(availableAtFormat.format(availableAt))}</p>
-        ) : (
-          <GenerateProgramButton hasProgram />
-        ))}
-    </main>
+      <GoldChain />
+
+      {/* Albüm yüzleri: her antrenman günü bir yüz, hareketler parça */}
+      <section>
+        <h2 className="mb-6 text-3xl text-hh-gold">{h.sides}</h2>
+        <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-3">
+          {program.workoutDays.map((day, i) => (
+            <div key={day.id} className="rounded-xl border-2 border-white/10 bg-black/30 p-5">
+              <Tracklist
+                side={`${h.side} ${SIDES[i] ?? i + 1} · ${t.dayKeys[day.key] ?? day.key}`}
+                tracks={day.exercises.map((e) => ({
+                  title: e.exercise.nameTr ?? e.exercise.nameEn,
+                  duration: `${e.sets}×${formatReps(e.repsMin, e.repsMax)}`,
+                }))}
+              />
+              <p className="mt-3 font-sign text-xs text-hh-teal">{tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {menus.length > 0 && (
+        <>
+          <GoldChain />
+          <section>
+            <h2 className="mb-6 text-3xl text-hh-gold">{h.tapes}</h2>
+            <div className="grid gap-8 lg:grid-cols-3">
+              {menus.map((m, i) => (
+                <Cassette
+                  key={m.id}
+                  side={i % 2 ? "B" : "A"}
+                  title={t.menus.menu(m.index)}
+                  value={`${m.total} kcal`}
+                  note={
+                    <span className="block space-y-0.5 text-sm">
+                      {m.meals.map((meal) => (
+                        <span key={meal.meal} className="block">
+                          <strong>{tr.log.meals[meal.meal]}</strong> ({meal.kcal}): {meal.names.join(", ")}
+                        </span>
+                      ))}
+                    </span>
+                  }
+                  color={TAPE_COLORS[i % TAPE_COLORS.length]}
+                />
+              ))}
+            </div>
+            <p className="mt-6">
+              <Link href="/program/diet" className="font-sign text-hh-gold underline">
+                {h.editMenus}
+              </Link>
+            </p>
+          </section>
+        </>
+      )}
+
+      <section className="max-w-3xl">
+        <h2 className="text-3xl text-hh-gold">{t.why}</h2>
+        {program.splitAdjusted && <p className="mt-3 font-semibold">{t.splitAdjusted(tr.enums.splitType[program.splitType])}</p>}
+        <p className="mt-4 font-tape text-2xl leading-relaxed whitespace-pre-line">{program.aiExplanation}</p>
+        <div className="mt-8">
+          {!cycleEnded &&
+            (availableAt ? (
+              <p className="text-sm text-muted-foreground">{t.regenerateAvailableAt(availableAtFormat.format(availableAt))}</p>
+            ) : (
+              <GenerateProgramButton hasProgram />
+            ))}
+        </div>
+      </section>
+    </HipHopPage>
   );
 }
