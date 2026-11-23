@@ -31,11 +31,11 @@ export function DayNav({ basePath, date, today }: { basePath: string; date: stri
   return (
     <nav className="flex items-center justify-between">
       {isLoggableDate(prev, today) ? (
-        <Link href={`${basePath}?date=${prev}`} aria-label={t.prevDay} className="p-2">
+        <Link href={`${basePath}?date=${prev}`} aria-label={t.prevDay} className="border-2 border-riso-ink bg-riso-sheet p-1.5 hover:bg-riso-yellow">
           <ChevronLeft className="size-5" />
         </Link>
       ) : (
-        <span className="p-2" />
+        <span className="size-9" />
       )}
       <DatePick
         basePath={basePath}
@@ -48,12 +48,12 @@ export function DayNav({ basePath, date, today }: { basePath: string; date: stri
         <Link
           href={next === today ? basePath : `${basePath}?date=${next}`}
           aria-label={t.nextDay}
-          className="p-2"
+          className="border-2 border-riso-ink bg-riso-sheet p-1.5 hover:bg-riso-yellow"
         >
           <ChevronRight className="size-5" />
         </Link>
       ) : (
-        <span className="p-2" />
+        <span className="size-9" />
       )}
     </nav>
   );

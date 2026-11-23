@@ -8,19 +8,21 @@ import { getLastWeight } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
 import { getDayLog } from "@/server/meal-log";
 import { getProgress } from "@/server/progress";
-import { CollagePage, CutHeading, Cutout, Dymo, Note, Paper, PaperStrip, Ransom, Scribble, Staple, Tape, exercisePhoto, rand, type Scrap } from "@/components/collage/collage";
+import { Duotone, InkBlock, MacroOverprint, Misprint, PrintArea, RisoPage, TypeLink, exercisePhoto } from "@/components/riso/riso";
+import { Panel } from "@/components/dashboard/ui";
+import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
 
 const t = tr.today;
 const d = tr.dashboard;
-const c = d.collage;
+const r = d.riso;
 const TREND_DAYS = 30;
-const DAY_TONES: Scrap[] = ["pink", "mustard", "mint", "cobalt", "red"];
+const PHOTO_INKS = ["pink", "blue", "yellow"] as const;
 
-const shortDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const shortDate = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 
-/** Panel (kolaj): fidye notu başlık, kesik fotoğraf üstünde kalan kalori, kâğıt parçaları, kâğıt şerit makrolar, polaroid günler */
+/** Panel (risograph): fanzin kapağı, mürekkep blokları, üst üste binen makro daireleri, duoton gün sayfaları */
 export default async function DashboardPage() {
   const user = await requireOnboardedUser();
   const today = todayIn();
@@ -38,166 +40,145 @@ export default async function DashboardPage() {
   const target = program?.targetKcal ?? null;
   const over = target !== null && eaten > target;
   const workouts7 = progress.days.slice(-7).reduce((sum, day) => sum + day.workouts, 0);
+  const weights = progress.days.flatMap((day) => (day.weightKg === null ? [] : [{ date: day.date, weightKg: day.weightKg }]));
   const trainingDays = program?.workoutDays.length ?? 0;
   const firstName = user.name.split(" ")[0];
   const coverPhoto = exercisePhoto(program?.workoutDays[0]?.exercises[0]?.exercise.images[0]);
 
-  const stats: { tone: Scrap; label: string; value: string | number; note?: string; rotate: number }[] = [
-    { tone: "cream", label: c.stats.eaten, value: eaten, note: target ? c.of(target, "kcal") : "kcal", rotate: -2 },
-    { tone: "pink", label: c.stats.protein, value: `${Math.round(dayLog.total.proteinG)}g`, note: program ? c.of(program.proteinG, "g") : undefined, rotate: 1.5 },
-    { tone: "mint", label: c.stats.weight, value: last ? last.weightKg.toFixed(1) : "—", note: last ? `kg · ${formatDayMonth(last.date)}` : c.noWeight, rotate: -1 },
-    { tone: "mustard", label: c.stats.workouts, value: trainingDays ? `${workouts7}/${trainingDays}` : workouts7, note: c.last7, rotate: 2.5 },
-  ];
-
   return (
-    <CollagePage>
-      {/* Kapak: fidye notu başlık + kesik fotoğraf üstünde kalan kalori */}
-      <section className="grid items-center gap-16 lg:grid-cols-[1fr_1.05fr]">
-        <div className="space-y-8">
-          <Paper tone="news" torn="all" seed={2} rotate={-1} className="inline-block">
-            <p className="px-4 py-1.5 text-xs uppercase">
-              {c.issue(week, PROGRAM_WEEKS)} · {shortDate.format(new Date(`${today}T00:00:00Z`))} · {firstName}
+    <RisoPage>
+      {/* Kapak */}
+      <PrintArea>
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+          <div className="space-y-6">
+            <p className="font-type text-xs uppercase">
+              {r.issue(week ?? 0, PROGRAM_WEEKS)} · {shortDate.format(new Date(`${today}T00:00:00Z`))} · {firstName}
             </p>
-          </Paper>
-          <Ransom text={c.title} seed={4} className="text-[clamp(4rem,10vw,8.5rem)]" />
-          <div className="relative max-w-lg">
-            <Tape className="-top-3 left-8" rotate={-6} />
-            <Paper tone="cream" torn="both" seed={9} rotate={0.8}>
-              <p className="px-6 pt-6 pb-5 text-lg leading-relaxed">
-                {!target ? c.noTarget : eaten === 0 ? c.empty : over ? c.over(eaten - target) : c.left(target - eaten)}
-              </p>
-            </Paper>
+            <Misprint as="h1" className="text-[clamp(3.5rem,9vw,8rem)] leading-[0.85]">
+              {r.title}
+            </Misprint>
+            <p className="max-w-md text-xl">
+              {!target ? r.noTarget : eaten === 0 ? r.empty : over ? r.over(eaten - target) : r.left(target - eaten)}
+            </p>
+            <div className="flex flex-wrap gap-5">
+              <TypeLink href="/log" ink="pink">
+                {r.addFood}
+              </TypeLink>
+              <TypeLink href="/workout" ink="yellow">
+                {r.logWorkout}
+              </TypeLink>
+              <TypeLink href="/program" ink="blue">
+                {r.program}
+              </TypeLink>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <Dymo href="/log" tone="red" rotate={-2}>
-              + {c.addFood}
-            </Dymo>
-            <Dymo href="/workout" tone="ink" rotate={1.5}>
-              {c.logWorkout}
-            </Dymo>
-            <Dymo href="/program" tone="cobalt" rotate={-1}>
-              {c.program}
-            </Dymo>
-          </div>
-        </div>
-
-        <div className="relative mx-auto w-full max-w-xl pb-16">
-          <Paper tone="mustard" torn="all" seed={21} rotate={6} className="absolute -top-6 -right-2 h-40 w-40 sm:h-52 sm:w-52" />
-          <Cutout src={coverPhoto} seed={13} rotate={-3} className="aspect-[4/3] w-[92%]" />
-          <Tape className="-top-2 left-1/3" rotate={3} />
-          <div className="absolute right-0 -bottom-2 sm:right-2">
-            <Paper tone="pink" torn="all" seed={17} rotate={-4}>
-              <div className="px-7 pt-5 pb-4 text-center">
-                <p className="font-cut text-[clamp(4.5rem,11vw,8rem)] leading-none tracking-tighter">{target ? Math.abs(target - eaten) : eaten}</p>
-                <p className="mt-1 text-sm uppercase">{!target ? c.kcal : over ? c.kcalOver : c.kcalLeft}</p>
-              </div>
-            </Paper>
-            <Scribble kind="circle" className="-top-5 -left-6 h-[calc(100%+2.5rem)] w-[calc(100%+3rem)]" />
-            {target && (
-              <div className="absolute -bottom-4 -left-44 hidden w-44 sm:block">
-                <Note rotate={-8}>{over ? c.noteOver : c.noteLeft}</Note>
-                <Scribble kind="arrow" className="top-6 left-28 h-12 w-20" />
-                <p className="font-hand mt-1 text-lg text-scrap-ink/70" style={{ transform: "rotate(-6deg)" }}>
-                  {c.noteEaten(eaten, target)}
-                </p>
-              </div>
-            )}
+          <div className="relative">
+            <Duotone src={coverPhoto} ink="pink" className="aspect-[4/3] w-full" />
+            <div className="absolute -bottom-10 left-4 bg-riso-paper px-4 pt-2 pb-3 sm:left-8">
+              <Misprint as="p" base="blue" over="yellow" offset={[6, 4]} className="text-[clamp(5rem,13vw,10rem)] leading-none font-extrabold tracking-tighter">
+                {target ? Math.abs(target - eaten) : eaten}
+              </Misprint>
+              <p className="font-type text-sm uppercase">{!target ? r.kcal : over ? r.kcalOver : r.kcalLeft}</p>
+            </div>
           </div>
         </div>
-      </section>
+      </PrintArea>
 
       {cycleEnded && (
-        <div className="relative max-w-2xl">
-          <Tape className="-top-3 -left-3" rotate={-25} />
-          <Paper tone="mustard" torn="all" seed={31} rotate={-0.5}>
-            <p role="status" className="px-6 py-4 text-sm">
-              {t.cycle.ended}{" "}
-              <Link href="/program" className="font-cut underline">
-                {t.cycle.endedLink}
-              </Link>
-            </p>
-          </Paper>
-        </div>
+        <p role="status" className="font-type border-2 border-riso-ink bg-riso-yellow px-5 py-3 text-sm">
+          {t.cycle.ended}{" "}
+          <Link href="/program" className="font-semibold underline">
+            {t.cycle.endedLink}
+          </Link>
+        </p>
       )}
 
-      {/* Kâğıt parçaları */}
-      <section className="grid grid-cols-2 gap-x-6 gap-y-10 xl:grid-cols-4">
-        {stats.map((s, i) => (
-          <div key={s.label} className="relative">
-            {i % 2 === 0 ? <Tape className="-top-3 left-1/2 -translate-x-1/2" rotate={i * 3 - 4} /> : <Staple className="top-3 left-6 -rotate-12" />}
-            <Paper tone={s.tone} torn={i % 2 === 0 ? "bottom" : "all"} seed={40 + i} rotate={s.rotate} className="h-full">
-              <div className="px-5 pt-7 pb-6">
-                <p className="text-xs uppercase">{s.label}</p>
-                <p className="font-mag mt-3 text-5xl leading-none tabular-nums sm:text-6xl">{s.value}</p>
-                {s.note && <p className="font-hand mt-2 text-xl">{s.note}</p>}
-              </div>
-            </Paper>
-          </div>
-        ))}
+      {/* Mürekkep blokları */}
+      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <InkBlock ink="pink" shape="yellow" label={r.stats.eaten} value={eaten} note={target ? r.of(target, "kcal") : "kcal"} />
+        <InkBlock
+          ink="yellow"
+          shape="blue"
+          label={r.stats.protein}
+          value={`${Math.round(dayLog.total.proteinG)}g`}
+          note={program ? r.of(program.proteinG, "g") : undefined}
+        />
+        <InkBlock ink="blue" shape="pink" label={r.stats.weight} value={last ? last.weightKg.toFixed(1) : "—"} note={last ? `kg · ${formatDayMonth(last.date)}` : r.noWeight} />
+        <InkBlock ink="yellow" shape="pink" label={r.stats.workouts} value={trainingDays ? `${workouts7}/${trainingDays}` : workouts7} note={r.last7} />
       </section>
 
-      {/* Makrolar: kâğıt şeritler + tartı kartı */}
-      <section className="grid items-start gap-12 lg:grid-cols-[1fr_24rem]">
+      {/* Makrolar + tartı */}
+      <section className="grid items-start gap-12 lg:grid-cols-[1fr_22rem]">
         <div>
-          <CutHeading tone="cobalt" note={c.macrosNote} seed={51}>
-            {c.macros}
-          </CutHeading>
-          <Paper surface="lined" torn="top" seed={55} rotate={-0.4}>
-            <div className="space-y-12 py-14 pr-6 pl-16 sm:pr-10">
-              {program ? (
-                <>
-                  <PaperStrip label={tr.macros.protein} value={dayLog.total.proteinG} target={program.proteinG} tone="pink" seed={61} targetLabel={c.target} />
-                  <PaperStrip label={tr.macros.carb} value={dayLog.total.carbG} target={program.carbG} tone="mustard" seed={62} targetLabel={c.target} />
-                  <PaperStrip label={tr.macros.fat} value={dayLog.total.fatG} target={program.fatG} tone="mint" seed={63} targetLabel={c.target} />
-                </>
-              ) : (
-                <p>{d.noTarget}</p>
-              )}
-            </div>
-          </Paper>
-        </div>
-        <div className="relative lg:mt-24">
-          <Tape className="-top-3 -left-4" rotate={-30} />
-          <Tape className="-top-3 -right-4" rotate={30} />
-          <div className="scrap rotate-[1.5deg] [&>section]:rounded-none [&>section]:border-0 [&>section]:border-t-4 [&>section]:border-t-scrap-red [&>section]:p-6">
-            <WeighInCard
-              due={needsWeighIn(last?.date ?? null, today)}
-              last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
+          <Misprint as="h2" base="pink" over="blue" offset={[3, 2]} className="mb-6 text-4xl">
+            {r.macros}
+          </Misprint>
+          {program ? (
+            <MacroOverprint
+              items={[
+                { label: tr.macros.protein, value: dayLog.total.proteinG, target: program.proteinG, ink: "pink" },
+                { label: tr.macros.carb, value: dayLog.total.carbG, target: program.carbG, ink: "blue" },
+                { label: tr.macros.fat, value: dayLog.total.fatG, target: program.fatG, ink: "yellow" },
+              ]}
             />
+          ) : (
+            <p>{d.noTarget}</p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-type text-xs">{r.macrosHint}</p>
+            <TypeLink href="/log" ink="pink">
+              {tr.nav.foodLog}
+            </TypeLink>
           </div>
+        </div>
+        <div className="space-y-8">
+          <WeighInCard
+            due={needsWeighIn(last?.date ?? null, today)}
+            last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
+          />
+          <Panel
+            title={d.weightTrend}
+            id="trend-title"
+            ink="blue"
+            action={
+              <TypeLink href="/progress" ink="blue">
+                {d.seeAll}
+              </TypeLink>
+            }
+          >
+            {weights.length > 0 ? <WeightTrendChart points={weights} height={180} /> : <p className="text-sm text-muted-foreground">{d.weightTrendEmpty}</p>}
+          </Panel>
         </div>
       </section>
 
-      {/* Antrenman günleri: polaroidler */}
+      {/* Antrenman günleri: duoton fotoğraflı fanzin sayfaları */}
       <section>
-        <CutHeading tone="red" note={c.daysNote} seed={71} rotate={1}>
-          {c.days}
-        </CutHeading>
+        <Misprint as="h2" base="blue" over="pink" offset={[3, 2]} className="mb-6 text-4xl">
+          {r.days}
+        </Misprint>
         {program && program.workoutDays.length > 0 ? (
-          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
-            {program.workoutDays.map((day, i) => {
-              const tone = DAY_TONES[i % DAY_TONES.length];
-              return (
-                <Link key={day.id} href="/program/training" className="lift relative block" style={{ transform: `rotate(${((rand(80, i) - 0.5) * 7).toFixed(1)}deg)` }}>
-                  <Tape className="-top-3 left-1/2 -translate-x-1/2" rotate={(rand(81, i) - 0.5) * 14} />
-                  <div className="scrap bg-white p-3 pb-5">
-                    <Cutout src={exercisePhoto(day.exercises[0]?.exercise.images[0])} seed={90 + i} fallback={tone} className="aspect-square w-full" />
-                    <p className="font-hand mt-3 text-3xl leading-none">{tr.program.dayKeys[day.key] ?? day.key}</p>
-                    <p className="mt-1 text-xs uppercase">
-                      {d.exercisesCount(day.exercises.length)} · {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}
-                    </p>
-                  </div>
-                  <Paper tone={tone} torn="all" seed={100 + i} rotate={-8} className="absolute -top-4 -left-4">
-                    <span className="font-cut block px-3 pt-1.5 pb-1 text-3xl leading-none">{String(day.dayIndex).padStart(2, "0")}</span>
-                  </Paper>
-                </Link>
-              );
-            })}
+          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+            {program.workoutDays.map((day, i) => (
+              <Link key={day.id} href="/program/training" className="group block">
+                <div className="relative">
+                  <Duotone src={exercisePhoto(day.exercises[0]?.exercise.images[0])} ink={PHOTO_INKS[i % 3]} className="aspect-[3/4] w-full transition-transform group-hover:-rotate-1" />
+                  <span className="absolute top-3 left-3 bg-riso-paper px-2 pt-1">
+                    <Misprint base="blue" over="pink" className="text-5xl leading-none font-extrabold">
+                      {String(day.dayIndex).padStart(2, "0")}
+                    </Misprint>
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl leading-tight font-extrabold">{tr.program.dayKeys[day.key] ?? day.key}</p>
+                <p className="font-type text-xs uppercase">
+                  {d.exercisesCount(day.exercises.length)} · {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}
+                </p>
+              </Link>
+            ))}
           </div>
         ) : (
           <p>{d.trainingDaysEmpty}</p>
         )}
       </section>
-    </CollagePage>
+    </RisoPage>
   );
 }

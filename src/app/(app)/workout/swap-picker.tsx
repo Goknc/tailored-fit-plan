@@ -51,7 +51,7 @@ export function SwapPicker({
   const visible = alternatives?.filter((a) => !takenIds.includes(a.id)) ?? null;
 
   return (
-    <div className="space-y-3 rounded-lg border bg-muted/40 p-3">
+    <div className="space-y-3 border-2 border-dashed border-riso-ink/40 bg-riso-paper p-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-sm font-semibold">{t.swapTitle}</p>
@@ -76,7 +76,7 @@ export function SwapPicker({
               <button
                 type="button"
                 onClick={() => onPick(alt)}
-                className="flex w-full items-center gap-3 rounded-lg border bg-background p-2 text-left text-sm transition-colors hover:border-primary"
+                className="flex w-full items-center gap-3 border-2 border-riso-ink/25 bg-riso-sheet p-2 text-left text-sm transition-colors hover:border-riso-ink hover:bg-riso-yellow/40"
               >
                 <ExerciseThumb image={alt.image} width={60} />
                 <span className="min-w-0">

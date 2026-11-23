@@ -29,14 +29,17 @@ export function ExcludedExercises({ items }: { items: ExcludedItem[] }) {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border bg-card p-5">
-      <h2 className="font-semibold">{t.title}</h2>
-      <p className="text-sm text-muted-foreground">{items.length ? t.intro : t.empty}</p>
+    <section className="space-y-3 border bg-card p-5">
+      <h2 className="relative inline-block text-lg font-extrabold tracking-tight">
+        <span aria-hidden className="absolute inset-x-[-0.2em] bottom-[0.1em] h-[0.5em] mix-blend-multiply bg-riso-pink" />
+        <span className="relative">{t.title}</span>
+      </h2>
+      <p className="font-type text-xs text-muted-foreground">{items.length ? t.intro : t.empty}</p>
       {items.length > 0 && (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-dashed divide-riso-ink/30">
           {items.map((item) => (
-            <li key={item.exerciseId} className="flex items-center justify-between gap-2">
-              <span className="text-sm">{item.name}</span>
+            <li key={item.exerciseId} className="flex items-center justify-between gap-2 py-2">
+              <span className="text-sm font-semibold">{item.name}</span>
               <Button
                 type="button"
                 variant="outline"

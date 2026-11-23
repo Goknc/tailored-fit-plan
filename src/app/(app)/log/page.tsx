@@ -41,25 +41,28 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   return (
     <main className="space-y-6">
       <PageHeader title={t.title} subtitle={t.subtitle} />
-      <div className="rounded-2xl border bg-card px-2 py-1">
+      <div className="border-2 border-riso-ink bg-riso-sheet p-2 shadow-[4px_4px_0_rgb(255_232_0/0.9)]">
         <DayNav basePath="/log" date={date} today={today} />
       </div>
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           icon={Flame}
+          ink="blue"
           label={t.stats.eaten}
           value={`${eaten} kcal`}
           progress={budget ? eaten / budget : null}
         />
         <StatCard
           icon={Target}
+          ink="yellow"
           label={over ? t.stats.over : t.stats.remaining}
           value={budget === null ? "—" : `${Math.abs(budget - eaten)} kcal`}
           hint={budget === null ? undefined : t.stats.budget(budget)}
         />
         <StatCard
           icon={Beef}
+          ink="pink"
           label={m.protein}
           value={m.grams(Math.round(log.total.proteinG))}
           hint={program ? t.stats.ofTarget(program.proteinG) : undefined}
@@ -67,6 +70,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         />
         <StatCard
           icon={Activity}
+          ink="blue"
           label={t.stats.activity}
           value={`+${activityKcal} kcal`}
           hint={t.stats.items(itemCount)}
@@ -74,16 +78,16 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <Panel title={t.totals.title} id="totals-title" className="lg:sticky lg:top-6">
+        <Panel title={t.totals.title} id="totals-title" ink="pink" className="lg:sticky lg:top-6">
           {program && budget !== null ? (
             <div className="space-y-5">
               <div className="flex flex-col items-center gap-2">
                 <KcalRing value={eaten} target={budget} size={148} />
-                <p className={cn("text-sm font-medium", over ? "text-amber-400" : "text-muted-foreground")}>
+                <p className={cn("font-type text-sm", over ? "hl font-semibold" : "text-muted-foreground")}>
                   {over ? t.totals.over(eaten - budget) : t.totals.remaining(budget - eaten)}
                 </p>
                 {activityKcal > 0 && (
-                  <p className="text-center text-xs text-muted-foreground">{t.totals.activityBonus(activityKcal)}</p>
+                  <p className="font-type text-center text-xs text-muted-foreground">{t.totals.activityBonus(activityKcal)}</p>
                 )}
               </div>
               <div className="space-y-3">
@@ -94,7 +98,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="font-hero text-2xl font-semibold">{eaten} kcal</p>
+              <p className="text-3xl font-extrabold tracking-tight">{eaten} kcal</p>
               <Link href="/program" className="text-sm underline">
                 {t.totals.noTarget}
               </Link>
@@ -108,7 +112,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
               <MealSection key={meal.meal} meal={meal.meal} date={date} entries={meal.entries} kcal={meal.total.kcal} />
             ))}
           </div>
-          {hasEstimated && <p className="text-xs text-muted-foreground">{t.estimatedNote}</p>}
+          {hasEstimated && <p className="font-type text-xs text-muted-foreground">{t.estimatedNote}</p>}
         </div>
       </div>
     </main>

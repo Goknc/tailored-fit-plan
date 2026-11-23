@@ -9,7 +9,7 @@ import { estimateDayMinutes, formatReps } from "@/domain/training/program-view";
 import { DEFAULT_EXTRA_REPS, splitKcalBySets, suggestLoad, usesLoad } from "@/domain/training/workout-log";
 import { getWorkoutDay } from "@/server/workout-log";
 import { DayNav } from "@/components/day-nav";
-import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { PageHeader, Panel, SectionHeading, StatCard } from "@/components/dashboard/ui";
 import { tr } from "@/i18n/tr";
 import { ActivityForm } from "./activity-form";
 import { DeleteLogButton } from "./delete-log-button";
@@ -35,13 +35,13 @@ function sumKcal(rows: { kcalBurned: number }[]): number {
 function ActivityRows({ activities }: { activities: ActivityRow[] }) {
   if (activities.length === 0) return null;
   return (
-    <ul className="divide-y rounded-xl border bg-background/40">
+    <ul className="divide-y divide-dashed divide-riso-ink/30 border-y-2 border-riso-ink">
       {activities.map((a) => (
         <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2">
-          <p className="flex items-center gap-2 text-sm">
-            <Activity className="size-4 text-amber-400" aria-hidden />
-            <span className="font-medium">{t.activities[a.activity as ActivityKey] ?? a.activity}</span>
-            <span className="text-muted-foreground">· {t.activitySummary(a.durationMin, a.kcalBurned)}</span>
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <Activity className="size-4 text-riso-pink" aria-hidden />
+            <span className="font-semibold">{t.activities[a.activity as ActivityKey] ?? a.activity}</span>
+            <span className="font-type text-xs text-muted-foreground">· {t.activitySummary(a.durationMin, a.kcalBurned)}</span>
           </p>
           <DeleteLogButton url={`/api/activities/${a.id}`} />
         </li>
@@ -72,23 +72,23 @@ function LoggedSummary({ log, activities }: { log: Log | undefined; activities: 
     <div className="space-y-3">
       {log && (
         <>
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="size-4" aria-hidden />
+          <p className="font-type flex items-center gap-2 text-sm text-muted-foreground">
+            <Clock className="size-4 text-riso-blue" aria-hidden />
             {t.summary(log.durationMin, log.kcalBurned)}
           </p>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {log.exercises.map((e, i) => e.completedSets > 0 && (
-              <li key={e.id} className="overflow-hidden rounded-xl border bg-background/40">
+              <li key={e.id} className="overflow-hidden border-2 border-riso-ink bg-riso-sheet">
                 <ExerciseMediaTrigger
                   exerciseId={e.exerciseId}
                   name={e.exercise.nameTr ?? e.exercise.nameEn}
                   image={e.exercise.images[0] ?? null}
                 />
                 <div className="space-y-0.5 p-3">
-                  <p className="text-sm font-semibold">{e.exercise.nameTr ?? e.exercise.nameEn}</p>
-                  <p className="text-xs text-muted-foreground">{doneLabel(e)}</p>
+                  <p className="text-sm font-extrabold">{e.exercise.nameTr ?? e.exercise.nameEn}</p>
+                  <p className="font-type text-xs text-muted-foreground">{doneLabel(e)}</p>
                   {parts[i] > 0 && (
-                    <p className="text-xs font-medium text-primary tabular-nums">{t.exerciseKcal(parts[i])}</p>
+                    <p className="font-type text-xs font-semibold text-riso-blue tabular-nums">{t.exerciseKcal(parts[i])}</p>
                   )}
                 </div>
               </li>
@@ -97,18 +97,6 @@ function LoggedSummary({ log, activities }: { log: Log | undefined; activities: 
         </>
       )}
       <ActivityRows activities={activities} />
-    </div>
-  );
-}
-
-function SectionTitle({ children, hint }: { children: React.ReactNode; hint?: string }) {
-  return (
-    <div>
-      <h2 className="flex items-center gap-2.5 font-semibold">
-        <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
-        {children}
-      </h2>
-      {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -139,7 +127,6 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
         key={day.id}
         date={date}
         workoutDayId={day.id}
-        dayKey={day.key}
         dayIndex={day.dayIndex}
         title={dayTitle(day)}
         meta={
@@ -189,14 +176,14 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
   return (
     <main className="space-y-6">
       <PageHeader title={t.title} />
-      <div className="rounded-2xl border bg-card px-2 py-1">
+      <div className="border-2 border-riso-ink bg-riso-sheet p-2 shadow-[4px_4px_0_rgb(255_72_176/0.45)]">
         <DayNav basePath="/workout" date={date} today={today} />
       </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard icon={Flame} label={t.summaryBurn} value={`${totalKcal} kcal`} />
-        <StatCard icon={Dumbbell} label={t.summaryWorkouts} value={logs.length} />
-        <StatCard icon={Activity} label={t.summaryActivities} value={activities.length} />
+        <StatCard icon={Flame} ink="pink" label={t.summaryBurn} value={`${totalKcal} kcal`} />
+        <StatCard icon={Dumbbell} ink="blue" label={t.summaryWorkouts} value={logs.length} />
+        <StatCard icon={Activity} ink="yellow" label={t.summaryActivities} value={activities.length} />
       </section>
 
       {days === null ? (
@@ -208,15 +195,17 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
       ) : (
         <>
           {loggedCards.length > 0 && (
-            <section className="space-y-3">
-              <SectionTitle>
-                {t.logged} · {t.totalBurned(sumKcal([...logs, ...activities.filter((a) => a.workoutDayId)]))}
-              </SectionTitle>
+            <section className="space-y-4">
+              <SectionHeading ink="blue" hint={t.totalBurned(sumKcal([...logs, ...activities.filter((a) => a.workoutDayId)]))}>
+                {t.logged}
+              </SectionHeading>
               {loggedCards.map(renderCard)}
             </section>
           )}
-          <section className="space-y-3">
-            <SectionTitle hint={plannedCards.length > 0 ? t.plannedHint : undefined}>{t.plannedTitle}</SectionTitle>
+          <section className="space-y-4">
+            <SectionHeading ink="pink" hint={plannedCards.length > 0 ? t.plannedHint : undefined}>
+              {t.plannedTitle}
+            </SectionHeading>
             {plannedCards.length > 0 ? (
               plannedCards.map(renderCard)
             ) : (
@@ -228,7 +217,7 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
         </>
       )}
 
-      <Panel title={t.onlyActivityTitle} id="activity-title">
+      <Panel title={t.onlyActivityTitle} id="activity-title" ink="pink">
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">{t.onlyActivityHint}</p>
@@ -236,14 +225,14 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
           </div>
           {looseActivities.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm font-medium">{t.otherActivities}</p>
+              <p className="text-sm font-extrabold">{t.otherActivities}</p>
               <ActivityRows activities={looseActivities} />
             </div>
           )}
         </div>
       </Panel>
 
-      <p className="text-xs text-muted-foreground">{t.estimateNote}</p>
+      <p className="font-type text-xs text-muted-foreground">{t.estimateNote}</p>
     </main>
   );
 }

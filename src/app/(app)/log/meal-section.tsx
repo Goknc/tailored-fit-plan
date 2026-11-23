@@ -5,6 +5,7 @@ import { Cookie, Moon, Plus, Sun, Sunrise, X, type LucideIcon } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import type { MEALS } from "@/domain/nutrition/meal-log";
 import type { LoggedEntry } from "@/server/meal-log";
+import { INK, ON_INK, type Ink } from "@/components/riso/riso";
 import { tr } from "@/i18n/tr";
 import { AddFoodPanel } from "./add-food-panel";
 import { EntryRow } from "./entry-row";
@@ -16,6 +17,14 @@ const MEAL_ICONS: Record<(typeof MEALS)[number], LucideIcon> = {
   LUNCH: Sun,
   DINNER: Moon,
   SNACK: Cookie,
+};
+
+/** Öğünlerin mürekkebi: sabah sarı, öğle pembe, akşam mavi, ara öğün sarı */
+const MEAL_INKS: Record<(typeof MEALS)[number], Ink> = {
+  BREAKFAST: "yellow",
+  LUNCH: "pink",
+  DINNER: "blue",
+  SNACK: "yellow",
 };
 
 export function MealSection({
@@ -32,18 +41,19 @@ export function MealSection({
   const [adding, setAdding] = useState(false);
   const titleId = `meal-${meal}`;
   const Icon = MEAL_ICONS[meal];
+  const ink = MEAL_INKS[meal];
 
   return (
-    <section aria-labelledby={titleId} className="space-y-3 rounded-2xl border bg-card p-5">
+    <section aria-labelledby={titleId} className="space-y-3 border bg-card p-5">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-riso-ink" style={{ background: INK[ink], color: ON_INK[ink] }}>
           <Icon className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="font-hero font-semibold">
+          <h2 id={titleId} className="text-xl font-extrabold tracking-tight">
             {t.meals[meal]}
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="font-type text-xs text-muted-foreground">
             {entries.length > 0 ? t.mealMeta(entries.length, kcal) : t.empty}
           </p>
         </div>
@@ -68,7 +78,7 @@ export function MealSection({
       {adding && <AddFoodPanel meal={meal} date={date} onAdded={() => setAdding(false)} />}
 
       {entries.length > 0 && (
-        <ul className="divide-y rounded-xl border bg-background/40 px-3">
+        <ul className="divide-y divide-dashed divide-riso-ink/30 border-t-2 border-riso-ink">
           {entries.map((entry) => (
             <EntryRow key={entry.id} entry={entry} />
           ))}

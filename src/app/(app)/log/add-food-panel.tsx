@@ -73,7 +73,7 @@ export function AddFoodPanel({
   const shown = trimmed ? results : null;
 
   return (
-    <div className="space-y-2 rounded-lg bg-muted/50 p-3">
+    <div className="space-y-2 border-2 border-dashed border-riso-ink/40 bg-riso-paper p-3">
       <Label htmlFor={inputId}>{t.searchLabel}</Label>
       <Input
         id={inputId}
@@ -106,19 +106,19 @@ export function AddFoodPanel({
                 type="button"
                 disabled={addingId !== null}
                 onClick={() => void add(food.id)}
-                className="flex w-full items-center gap-3 rounded-md border bg-background p-2 text-left text-sm hover:border-primary disabled:opacity-50"
+                className="flex w-full items-center gap-3 border-2 border-riso-ink/25 bg-riso-sheet p-2 text-left text-sm transition-colors hover:border-riso-ink hover:bg-riso-yellow/40 disabled:opacity-50"
               >
                 <FoodThumb foodKey={food.key} size={48} />
                 <span className="min-w-0 flex-1">
                   <span className="block">
                     {food.nameTr}
                     {food.source === "ESTIMATE" && (
-                      <span className="ml-2 rounded bg-muted px-1 text-xs text-muted-foreground">
+                      <span className="font-type ml-2 border border-riso-ink/40 px-1 text-[11px] text-muted-foreground uppercase">
                         {t.estimated}
                       </span>
                     )}
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="font-type text-xs text-muted-foreground">
                     {t.perServing(tr.enums.servingUnit[food.servingUnit], food.kcal)}
                   </span>
                 </span>

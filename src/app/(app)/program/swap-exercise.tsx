@@ -75,7 +75,7 @@ export function SwapExercise({ workoutExerciseId }: { workoutExerciseId: string 
       </Button>
 
       {open && (
-        <div className="mt-3 space-y-3 rounded-lg border bg-muted/40 p-3">
+        <div className="mt-3 space-y-3 border-2 border-dashed border-riso-ink/40 bg-riso-paper p-3">
           {!alternatives && !error && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -93,7 +93,7 @@ export function SwapExercise({ workoutExerciseId }: { workoutExerciseId: string 
                       type="button"
                       disabled={savingId !== null}
                       onClick={() => void choose(alt.id)}
-                      className="flex w-full items-center gap-3 rounded-lg border bg-background p-2 text-left text-sm transition-colors hover:border-primary disabled:opacity-50"
+                      className="flex w-full items-center gap-3 border-2 border-riso-ink/25 bg-riso-sheet p-2 text-left text-sm transition-colors hover:border-riso-ink hover:bg-riso-yellow/40 disabled:opacity-50"
                     >
                       <ExerciseThumb image={alt.image} width={60} />
                       <span className="min-w-0 flex-1">

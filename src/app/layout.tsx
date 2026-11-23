@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Archivo_Black, Caveat, DM_Serif_Display, Geist_Mono, Montserrat, Poppins, Special_Elite, Yellowtail } from "next/font/google";
+import { Anton, Bricolage_Grotesque, Geist_Mono, IBM_Plex_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
@@ -25,11 +25,17 @@ const anton = Anton({
   subsets: ["latin", "latin-ext"],
 });
 
-// Kolaj konsepti: kesik dergi harfleri, el yazısı notlar, daktilo metni
-const archivoBlack = Archivo_Black({ variable: "--font-archivo-black", weight: "400", subsets: ["latin", "latin-ext"] });
-const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", weight: "400", subsets: ["latin", "latin-ext"] });
-const caveat = Caveat({ variable: "--font-caveat", weight: ["500", "700"], subsets: ["latin", "latin-ext"] });
-const specialElite = Special_Elite({ variable: "--font-special-elite", weight: "400", subsets: ["latin", "latin-ext"] });
+// Risograph konsepti: karakterli grotesk ve daktilo etkili mono
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  weight: ["400", "600", "800"],
+  subsets: ["latin", "latin-ext"],
+});
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  weight: ["400", "600"],
+  subsets: ["latin", "latin-ext"],
+});
 
 // Logo: el yazısı
 const yellowtail = Yellowtail({
@@ -52,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${archivoBlack.variable} ${dmSerif.variable} ${caveat.variable} ${specialElite.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${bricolage.variable} ${plexMono.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>

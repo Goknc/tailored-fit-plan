@@ -21,9 +21,9 @@ const t = tr.settings;
 
 function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <section className="space-y-5 rounded-2xl border bg-card p-5 lg:p-6">
-      <h2 className="flex items-center gap-3 font-hero font-semibold">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
+    <section className="space-y-5 border bg-card p-5 lg:p-6">
+      <h2 className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
+        <span className="flex size-9 items-center justify-center rounded-full border-2 border-riso-ink bg-riso-yellow text-riso-ink">
           <Icon className="size-4" aria-hidden />
         </span>
         {title}
@@ -86,8 +86,8 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
         </div>
       </div>
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur">
-        <p className="flex-1 text-sm text-muted-foreground">{isDirty ? t.unsaved : t.intro}</p>
+      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 border-2 border-riso-ink bg-riso-sheet p-4 shadow-[5px_5px_0_rgb(0_120_191/0.4)]">
+        <p className="font-type flex-1 text-sm">{isDirty ? <span className="hl">{t.unsaved}</span> : <span className="text-muted-foreground">{t.intro}</span>}</p>
         <Button type="submit" disabled={isSubmitting || !isDirty}>
           {isSubmitting ? t.saving : t.save}
         </Button>
@@ -95,7 +95,7 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
 
       <div aria-live="polite" className="space-y-2 text-sm">
         {status === "saved" && (
-          <p className="rounded-lg bg-emerald-500/10 p-3 text-emerald-900 dark:text-emerald-200">
+          <p className="border-2 border-riso-ink bg-riso-blue p-3 text-white">
             {t.saved}{" "}
             <Link href="/program" className="underline">
               {t.goToProgram}

@@ -6,8 +6,7 @@ import { estimateDayMinutes, formatReps } from "@/domain/training/program-view";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
 import { DetailDialog } from "@/components/dashboard/detail-dialog";
-import { dayGradient } from "@/components/dashboard/day-style";
-import { cn } from "@/lib/utils";
+import { INK, INK_ORDER, InkTag, ON_INK } from "@/components/riso/riso";
 import { tr } from "@/i18n/tr";
 import { ExerciseDialog, ExerciseMediaTrigger } from "../exercise-dialog";
 import { SwapExercise } from "../swap-exercise";
@@ -36,43 +35,43 @@ export default async function TrainingPlanPage() {
       <PageHeader title={t.title} subtitle={t.subtitle(split, days.length)} />
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard icon={CalendarDays} label={t.days} value={days.length} />
-        <StatCard icon={Dumbbell} label={t.exercises} value={totalExercises} />
-        <StatCard icon={Layers} label={t.sets} value={weeklySets} />
-        <StatCard icon={Clock} label={t.duration} value={t.durationValue(avgMinutes)} />
+        <StatCard icon={CalendarDays} ink="blue" label={t.days} value={days.length} />
+        <StatCard icon={Dumbbell} ink="pink" label={t.exercises} value={totalExercises} />
+        <StatCard icon={Layers} ink="yellow" label={t.sets} value={weeklySets} />
+        <StatCard icon={Clock} ink="blue" label={t.duration} value={t.durationValue(avgMinutes)} />
       </section>
 
       <section className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
-        {days.map((day) => {
-          const gradient = dayGradient(day.key);
+        {days.map((day, di) => {
+          const ink = INK_ORDER[di % INK_ORDER.length];
+          const over = INK_ORDER[(di + 1) % INK_ORDER.length];
           const name = p.dayKeys[day.key] ?? day.key;
           return (
-            <article key={day.id} className="overflow-hidden rounded-2xl border bg-card">
-              <div className={cn("relative flex h-28 items-center justify-center bg-gradient-to-br ring-1 ring-white/5 ring-inset", gradient)}>
-                <span aria-hidden className="font-condensed text-4xl tracking-wide text-white/90 uppercase">{name}</span>
-                <span className="absolute top-3 left-3 rounded-md bg-black/30 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur">
+            <article key={day.id} className="flex flex-col overflow-hidden border bg-card">
+              {/* Gün başlığı: düz mürekkep blok, köşede overprint daire */}
+              <div className="relative flex h-32 items-end overflow-hidden border-b-2 border-riso-ink p-4" style={{ background: INK[ink], color: ON_INK[ink] }}>
+                <span aria-hidden className="absolute -top-10 -right-8 size-36 rounded-full opacity-80 mix-blend-multiply" style={{ background: INK[over] }} />
+                <InkTag ink="ink" className="absolute top-3 left-3">
                   {p.day(day.dayIndex)}
-                </span>
+                </InkTag>
+                <h2 className="relative text-3xl leading-none font-extrabold tracking-tight">{name}</h2>
               </div>
-              <div className="space-y-4 p-5">
-                <div>
-                  <h2 className="font-hero text-lg font-semibold">{name}</h2>
-                  <p className="text-sm text-muted-foreground">{t.meta(day.exercises.length, day.sets, day.minutes)}</p>
-                </div>
-                <ul className="space-y-1.5 text-sm">
-                  {day.exercises.map((we) => (
-                    <li key={we.id} className="flex items-baseline justify-between gap-3">
+              <div className="flex flex-1 flex-col gap-4 p-5">
+                <p className="font-type text-xs text-muted-foreground uppercase">{t.meta(day.exercises.length, day.sets, day.minutes)}</p>
+                <ol className="divide-y divide-dashed divide-riso-ink/30 text-sm">
+                  {day.exercises.map((we, j) => (
+                    <li key={we.id} className="flex items-baseline justify-between gap-3 py-1.5">
                       <span className="flex gap-2">
-                        <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
-                        {we.exercise.nameTr ?? we.exercise.nameEn}
+                        <span aria-hidden className="font-type w-5 shrink-0 text-xs text-muted-foreground">{String(j + 1).padStart(2, "0")}</span>
+                        <span className="font-semibold">{we.exercise.nameTr ?? we.exercise.nameEn}</span>
                       </span>
-                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      <span className="font-type shrink-0 text-xs tabular-nums">
                         {we.sets} × {formatReps(we.repsMin, we.repsMax)}
                       </span>
                     </li>
                   ))}
-                </ul>
-                <div className="grid grid-cols-2 gap-2 border-t pt-4">
+                </ol>
+                <div className="mt-auto grid grid-cols-2 gap-2 border-t-2 border-riso-ink pt-4">
                   <DetailDialog
                     id={`day-${day.id}`}
                     title={`${p.day(day.dayIndex)} · ${name}`}
@@ -89,10 +88,10 @@ export default async function TrainingPlanPage() {
                       {day.exercises.map((we, i) => {
                         const exerciseName = we.exercise.nameTr ?? we.exercise.nameEn;
                         return (
-                          <li key={we.id} className="flex flex-col overflow-hidden rounded-xl border bg-background/40">
+                          <li key={we.id} className="flex flex-col overflow-hidden border-2 border-riso-ink bg-riso-sheet">
                             <div className="relative">
                               <ExerciseMediaTrigger exerciseId={we.exerciseId} name={exerciseName} image={we.exercise.images[0] ?? null} />
-                              <span className="absolute top-2 left-2 flex size-7 items-center justify-center rounded-lg bg-black/75 text-xs font-semibold text-white">
+                              <span className="absolute top-2 left-2 flex size-8 items-center justify-center rounded-full border-2 border-riso-ink text-sm font-extrabold" style={{ background: INK[ink], color: ON_INK[ink] }}>
                                 {i + 1}
                               </span>
                             </div>
@@ -101,13 +100,13 @@ export default async function TrainingPlanPage() {
                                 <ExerciseDialog
                                   exerciseId={we.exerciseId}
                                   name={exerciseName}
-                                  triggerClassName="text-left font-semibold hover:text-primary sm:text-base"
+                                  triggerClassName="text-left font-extrabold underline decoration-riso-pink decoration-2 underline-offset-4 hover:decoration-4 sm:text-base"
                                 />
-                                <p className="mt-1 text-sm text-muted-foreground">
+                                <p className="font-type mt-1 text-xs text-muted-foreground">
                                   {p.setsReps(we.sets, formatReps(we.repsMin, we.repsMax))} · {p.rest(we.restSec)}
                                 </p>
                               </div>
-                              <div className="mt-auto border-t pt-3">
+                              <div className="mt-auto border-t-2 border-dashed border-riso-ink/30 pt-3">
                                 <SwapExercise key={we.exerciseId} workoutExerciseId={we.id} />
                               </div>
                             </div>
@@ -126,8 +125,8 @@ export default async function TrainingPlanPage() {
         })}
       </section>
 
-      <Panel title={p.why} id="why-title">
-        <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{program.aiExplanation}</p>
+      <Panel title={p.why} id="why-title" ink="pink">
+        <p className="max-w-3xl text-base leading-relaxed whitespace-pre-line">{program.aiExplanation}</p>
       </Panel>
     </main>
   );

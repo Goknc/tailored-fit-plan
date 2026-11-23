@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/dashboard/ui";
+import { Notice, PageHeader } from "@/components/dashboard/ui";
 import { AccountData } from "@/components/account-data";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
@@ -59,30 +59,28 @@ export default async function SettingsPage() {
     <main className="space-y-6">
       <PageHeader title={t.title} subtitle={t.intro} />
       {goalBlocked && (
-        <p role="alert" className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-          {t.goalBlocked}
-        </p>
+        <Notice role="alert">{t.goalBlocked}</Notice>
       )}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <ProfileEditForm defaultValues={defaultValues} />
 
         <aside className="space-y-5 xl:sticky xl:top-6">
-          <section className="rounded-2xl border bg-card p-5">
+          <section className="border bg-card p-5">
             <div className="flex items-center gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15 font-hero text-lg font-semibold text-primary">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-riso-ink bg-riso-pink text-xl font-extrabold text-riso-ink">
                 {(user.name || user.email).charAt(0).toLocaleUpperCase("tr")}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-semibold">{user.name}</p>
-                <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+                <p className="truncate text-lg font-extrabold tracking-tight">{user.name}</p>
+                <p className="font-type truncate text-xs text-muted-foreground">{user.email}</p>
               </div>
             </div>
             <dl className="mt-5 grid grid-cols-2 gap-3">
               {summary.map((row) => (
-                <div key={row.label} className="rounded-xl border bg-background/40 p-3">
-                  <dt className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{row.label}</dt>
-                  <dd className="mt-1 font-hero font-semibold tabular-nums">{row.value}</dd>
+                <div key={row.label} className="border-2 border-riso-ink bg-riso-sheet p-3">
+                  <dt className="font-type text-[11px] font-semibold text-muted-foreground uppercase">{row.label}</dt>
+                  <dd className="mt-1 text-xl font-extrabold tracking-tight tabular-nums">{row.value}</dd>
                 </div>
               ))}
             </dl>

@@ -91,7 +91,7 @@ export function MenuItemActions({ menuItemId, name }: { menuItemId: string; name
       </div>
 
       {mode === "swap" && (
-        <div className="space-y-2 rounded-lg border bg-muted/40 p-2.5">
+        <div className="space-y-2 border-2 border-dashed border-riso-ink/40 bg-riso-paper p-2.5">
           {!alternatives && !error && (
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -117,7 +117,7 @@ export function MenuItemActions({ menuItemId, name }: { menuItemId: string; name
                           }).catch(() => null),
                         )
                       }
-                      className="flex w-full items-center justify-between gap-2 rounded-md border bg-background px-2.5 py-1.5 text-left text-sm transition-colors hover:border-primary disabled:opacity-50"
+                      className="flex w-full items-center justify-between gap-2 border-2 border-riso-ink/25 bg-riso-sheet px-2.5 py-1.5 text-left text-sm transition-colors hover:border-riso-ink hover:bg-riso-yellow/40 disabled:opacity-50"
                     >
                       <span className="min-w-0">
                         <span className="block">{alt.name}</span>
@@ -141,7 +141,7 @@ export function MenuItemActions({ menuItemId, name }: { menuItemId: string; name
       )}
 
       {mode === "remove" && (
-        <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5">
+        <div className="space-y-2 border-2 border-dashed border-destructive/60 bg-riso-pink/15 p-2.5">
           <p className="text-xs">{t.removeConfirm(name)}</p>
           {excludeBox}
           <div className="flex gap-1.5">

@@ -9,6 +9,7 @@ import { PROGRAM_WEEKS, formatSignedKg, programWeek } from "@/domain/training/pr
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
+import { INK } from "@/components/riso/riso";
 import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
@@ -29,10 +30,10 @@ const MEASUREMENT_LOG_LIMIT = 6;
 const BMI_MIN = 15;
 const BMI_MAX = 40;
 const BMI_BANDS = [
-  { key: "under", from: BMI_MIN, to: 18.5, color: "bg-sky-400" },
-  { key: "normal", from: 18.5, to: 25, color: "bg-emerald-400" },
-  { key: "over", from: 25, to: 30, color: "bg-amber-400" },
-  { key: "obese", from: 30, to: BMI_MAX, color: "bg-red-400" },
+  { key: "under", from: BMI_MIN, to: 18.5, color: INK.blue },
+  { key: "normal", from: 18.5, to: 25, color: INK.yellow },
+  { key: "over", from: 25, to: 30, color: INK.pink },
+  { key: "obese", from: 30, to: BMI_MAX, color: "#d9342b" },
 ] as const;
 
 function BmiStatus({ bmi }: { bmi: number }) {
@@ -40,25 +41,27 @@ function BmiStatus({ bmi }: { bmi: number }) {
   const pos = ((Math.min(Math.max(bmi, BMI_MIN), BMI_MAX) - BMI_MIN) / (BMI_MAX - BMI_MIN)) * 100;
   return (
     <div className="space-y-3">
-      <p className="text-center text-sm font-semibold text-primary">{k.bmiLevels[band.key]}</p>
-      <div className="relative pt-3">
-        <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
-          {BMI_BANDS.map((b) => (
-            <div key={b.key} className={cn(b.color, "opacity-80")} style={{ width: `${((b.to - b.from) / (BMI_MAX - BMI_MIN)) * 100}%` }} />
-          ))}
-        </div>
+      <p className="text-center text-2xl font-extrabold tracking-tight">
+        <span className="hl">{k.bmiLevels[band.key]}</span>
+      </p>
+      <div className="relative pt-4">
         <span
           aria-hidden
-          className="absolute top-0 size-3.5 -translate-x-1/2 rounded-full border-2 border-card bg-foreground shadow"
-          style={{ left: `${pos}%`, top: "calc(0.75rem - 3px)" }}
+          className="absolute top-0 size-0 -translate-x-1/2 border-x-[7px] border-t-[10px] border-x-transparent border-t-riso-ink"
+          style={{ left: `${pos}%` }}
         />
+        <div className="flex h-4 border-2 border-riso-ink" aria-hidden>
+          {BMI_BANDS.map((b) => (
+            <div key={b.key} className="border-r border-riso-ink/40 mix-blend-multiply last:border-r-0" style={{ width: `${((b.to - b.from) / (BMI_MAX - BMI_MIN)) * 100}%`, background: b.color }} />
+          ))}
+        </div>
       </div>
-      <div className="flex justify-between text-[11px] text-muted-foreground">
+      <div className="font-type flex justify-between text-[11px] text-muted-foreground">
         {BMI_BANDS.map((b) => (
           <span key={b.key}>{k.bmiLevels[b.key]}</span>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">{k.bmiNote}</p>
+      <p className="font-type text-xs text-muted-foreground">{k.bmiNote}</p>
     </div>
   );
 }
@@ -68,10 +71,10 @@ function DaysTable({ days }: { days: DayPoint[] }) {
   if (rows.length === 0) return null;
 
   return (
-    <details className="rounded-2xl border bg-card p-5">
-      <summary className="cursor-pointer text-sm font-medium">{t.table.title}</summary>
+    <details className="border bg-card p-5">
+      <summary className="cursor-pointer text-lg font-extrabold tracking-tight">{t.table.title}</summary>
       <table className="mt-3 w-full text-right text-sm tabular-nums">
-        <thead className="text-xs text-muted-foreground">
+        <thead className="font-type text-xs text-muted-foreground uppercase">
           <tr>
             <th scope="col" className="py-2 text-left font-medium">{t.table.date}</th>
             <th scope="col" className="py-2 font-medium">{t.table.kcal}</th>
@@ -80,7 +83,7 @@ function DaysTable({ days }: { days: DayPoint[] }) {
             <th scope="col" className="py-2 font-medium">{t.table.workouts}</th>
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-dashed divide-riso-ink/25">
           {rows.toReversed().map((d) => (
             <tr key={d.date}>
               <th scope="row" className="py-2 text-left font-normal">{formatDayMonth(d.date)}</th>
@@ -153,22 +156,24 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           icon={Scale}
+          ink="blue"
           label={k.currentWeight}
           value={current ? `${current.weightKg.toFixed(1)} kg` : s.none}
           hint={summary.weightChange === null ? undefined : `${s.weightChangeValue(summary.weightChange)} · ${t.range(range)}`}
         />
-        <StatCard icon={HeartPulse} label={k.bmi} value={bmi ? bmi.toFixed(1) : s.none} />
+        <StatCard icon={HeartPulse} ink="yellow" label={k.bmi} value={bmi ? bmi.toFixed(1) : s.none} />
         <StatCard
           icon={Flame}
+          ink="pink"
           label={s.avgKcal}
           value={summary.avgKcal === null ? s.none : s.avgKcalValue(summary.avgKcal)}
           hint={summary.avgKcal === null ? undefined : s.avgKcalHint(summary.loggedDays)}
         />
-        <StatCard icon={Activity} label={s.workouts} value={s.workoutsValue(summary.workouts)} hint={s.burnValue(summary.totalBurn)} />
+        <StatCard icon={Activity} ink="blue" label={s.workouts} value={s.workoutsValue(summary.workouts)} hint={s.burnValue(summary.totalBurn)} />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title={tr.progress.charts.weight} id="weight-trend" className="lg:col-span-2">
+        <Panel title={tr.progress.charts.weight} id="weight-trend" ink="blue" className="lg:col-span-2">
           {rangeWeights.length > 0 ? (
             <WeightTrendChart points={rangeWeights} height={280} />
           ) : (
@@ -176,19 +181,19 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
           )}
         </Panel>
         <div className="grid gap-5">
-          <Panel title={k.bmiStatus} id="bmi-status">
+          <Panel title={k.bmiStatus} id="bmi-status" ink="yellow">
             {bmi ? <BmiStatus bmi={bmi} /> : <p className="text-sm text-muted-foreground">{s.none}</p>}
           </Panel>
-          <Panel title={k.cycle} id="cycle-progress">
+          <Panel title={k.cycle} id="cycle-progress" ink="pink">
             {program && week ? (
               <div className="space-y-3">
-                <p className="text-sm font-semibold">{k.cycleWeek(week, PROGRAM_WEEKS)}</p>
+                <p className="text-lg font-extrabold tracking-tight">{k.cycleWeek(week, PROGRAM_WEEKS)}</p>
                 <div className="flex gap-1.5" aria-hidden>
                   {Array.from({ length: PROGRAM_WEEKS }, (_, i) => (
-                    <div key={i} className={cn("h-2 flex-1 rounded-full", i < week ? "bg-primary" : "bg-muted")} />
+                    <div key={i} className={cn("h-5 flex-1 border-2 border-riso-ink", i + 1 === week ? "bg-riso-pink" : i < week ? "bg-riso-blue" : "bg-riso-sheet")} />
                   ))}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-type text-xs text-muted-foreground">
                   {k.expected(`${formatSignedKg(Number(program.expectedWeeklyChangeKg))} kg`)}
                 </p>
               </div>
@@ -203,21 +208,21 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
         <ProgressCharts days={days} targetKcal={targetKcal} />
       </div>
 
-      <Panel title={k.weightLog} id="weight-log">
+      <Panel title={k.weightLog} id="weight-log" ink="blue">
         {log.length === 0 ? (
           <p className="text-sm text-muted-foreground">{k.weightLogEmpty}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm tabular-nums">
-              <thead className="text-xs tracking-wider text-muted-foreground uppercase">
-                <tr className="border-b">
+              <thead className="font-type text-xs text-muted-foreground uppercase">
+                <tr className="border-b-2 border-riso-ink">
                   <th scope="col" className="py-3 text-left font-medium">{k.col.date}</th>
                   <th scope="col" className="py-3 text-right font-medium">{k.col.weight}</th>
                   <th scope="col" className="py-3 text-right font-medium">{k.col.change}</th>
                   <th scope="col" className="py-3 text-right font-medium">{k.col.bmi}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-dashed divide-riso-ink/25">
                 {log.slice(0, WEIGHT_LOG_LIMIT).map((row, i) => {
                   const prev = log[i + 1];
                   const change = prev ? Math.round((row.weightKg - prev.weightKg) * 10) / 10 : null;
@@ -232,16 +237,16 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                       <td className="py-3 text-right font-semibold">{row.weightKg.toFixed(1)} kg</td>
                       <td className="py-3 text-right">
                         {change === null ? (
-                          <span className="text-muted-foreground">{k.first}</span>
+                          <span className="font-type text-xs text-muted-foreground">{k.first}</span>
                         ) : (
                           <span
                             className={cn(
-                              "rounded-md px-1.5 py-0.5 text-xs font-medium",
+                              "font-type border px-1.5 py-0.5 text-xs font-semibold",
                               toward === null
-                                ? "bg-muted text-muted-foreground"
+                                ? "border-riso-ink/30 text-muted-foreground"
                                 : toward
-                                  ? "bg-emerald-500/15 text-emerald-400"
-                                  : "bg-amber-500/15 text-amber-400",
+                                  ? "border-riso-blue bg-riso-blue text-white"
+                                  : "border-riso-ink bg-riso-pink text-riso-ink",
                             )}
                           >
                             {formatSignedKg(change)} kg
@@ -260,11 +265,11 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
         )}
       </Panel>
 
-      <Panel title={k.strength.title} id="strength">
+      <Panel title={k.strength.title} id="strength" ink="pink">
         <StrengthProgress rows={loadHistory} />
       </Panel>
 
-      <Panel title={k.measurements.title} id="measurements">
+      <Panel title={k.measurements.title} id="measurements" ink="yellow">
         <div className="grid gap-8 xl:grid-cols-2">
           <div className="space-y-6">
             {Object.keys(measured).length > 0 ? (
@@ -272,14 +277,14 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                 {MEASUREMENT_KEYS.filter((key) => measured[key]).map((key) => {
                   const { latest, change } = measured[key]!;
                   return (
-                    <div key={key} className="rounded-xl border bg-background/40 p-3">
-                      <dt className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    <div key={key} className="border-2 border-riso-ink bg-riso-sheet p-3">
+                      <dt className="font-type text-[11px] font-semibold text-muted-foreground uppercase">
                         {k.measurements.labels[key]}
                       </dt>
                       <dd className="mt-1 flex items-baseline gap-2">
-                        <span className="font-hero text-lg font-semibold tabular-nums">{latest.toFixed(1)} cm</span>
+                        <span className="text-2xl font-extrabold tracking-tight tabular-nums">{latest.toFixed(1)} cm</span>
                         {change !== null && change !== 0 && (
-                          <span className="text-xs text-muted-foreground tabular-nums">
+                          <span className="font-type text-xs text-muted-foreground tabular-nums">
                             {change > 0 ? "+" : ""}
                             {change.toFixed(1)}
                           </span>
@@ -298,16 +303,16 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
             <MeasurementForm key={todayMeasurement?.id ?? "new"} today={todayMeasurement} />
             {measurements.length > 0 && (
               <div className="space-y-2">
-                <p className="text-sm font-medium">{k.measurements.history}</p>
-                <ul className="divide-y rounded-xl border bg-background/40">
+                <p className="text-sm font-extrabold">{k.measurements.history}</p>
+                <ul className="divide-y divide-dashed divide-riso-ink/30 border-y-2 border-riso-ink">
                   {measurements
                     .toReversed()
                     .slice(0, MEASUREMENT_LOG_LIMIT)
                     .map((m) => (
                       <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2">
                         <div className="min-w-0">
-                          <p className="text-sm font-medium">{formatDayMonth(m.date)}</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-sm font-semibold">{formatDayMonth(m.date)}</p>
+                          <p className="font-type text-xs text-muted-foreground">
                             {MEASUREMENT_KEYS.filter((key) => m[key] != null)
                               .map((key) => `${k.measurements.short[key]} ${m[key]!.toFixed(1)}`)
                               .join(" · ")}
@@ -321,11 +326,11 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
             )}
           </div>
         </div>
-        <p className="mt-6 text-xs text-muted-foreground">{k.measurements.note}</p>
+        <p className="font-type mt-6 text-xs text-muted-foreground">{k.measurements.note}</p>
       </Panel>
 
       <DaysTable days={days} />
-      <p className="text-xs text-muted-foreground">{tr.workout.estimateNote}</p>
+      <p className="font-type text-xs text-muted-foreground">{tr.workout.estimateNote}</p>
     </main>
   );
 }

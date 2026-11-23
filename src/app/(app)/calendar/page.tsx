@@ -7,7 +7,8 @@ import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import { estimateDayMinutes, planRemainingWeek, weekdayIndex } from "@/domain/training/program-view";
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
-import { PageHeader, StatCard } from "@/components/dashboard/ui";
+import { Panel, PageHeader, StatCard } from "@/components/dashboard/ui";
+import { INK } from "@/components/riso/riso";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 
@@ -23,16 +24,16 @@ function parseOffset(value: unknown): number {
   return Math.min(0, Math.max(-MAX_WEEKS_BACK, n));
 }
 
-/** Kayıt türlerinin renkleri: sol çizgi ve etiket */
+/** Kayıt türlerinin mürekkebi: soldaki kalın bant ve etiket zemini */
 const KINDS = {
-  nutrition: { border: "border-l-emerald-400", text: "text-emerald-400" },
-  workout: { border: "border-l-sky-400", text: "text-sky-400" },
-  activity: { border: "border-l-amber-400", text: "text-amber-400" },
-  weighIn: { border: "border-l-violet-400", text: "text-violet-400" },
-  planned: { border: "border-dashed border-l-sky-400/60 bg-transparent", text: "text-sky-300" },
+  nutrition: { band: INK.yellow, tag: INK.yellow, tagText: "#1d1d2c", dashed: false },
+  workout: { band: INK.blue, tag: INK.blue, tagText: "#ffffff", dashed: false },
+  activity: { band: INK.pink, tag: INK.pink, tagText: "#1d1d2c", dashed: false },
+  weighIn: { band: "#1d1d2c", tag: "#1d1d2c", tagText: "#fffaf0", dashed: false },
+  planned: { band: INK.blue, tag: "transparent", tagText: INK.blue, dashed: true },
 } as const;
 
-/** Gün kartındaki tek kayıt: solda renkli çizgi, üstte tür etiketi */
+/** Gün kartındaki tek kayıt: solda mürekkep bant, üstte tür etiketi */
 function EventCard({
   href,
   kind,
@@ -48,28 +49,37 @@ function EventCard({
   meta?: string;
   progress?: number;
 }) {
+  const k = KINDS[kind];
   const body = (
     <>
-      <p className={cn("text-[11px] font-semibold tracking-wider uppercase", KINDS[kind].text)}>{label}</p>
-      <p className="mt-0.5 text-sm font-semibold">{title}</p>
-      {meta && <p className="text-xs text-muted-foreground">{meta}</p>}
+      <span
+        className={cn("font-type inline-block px-1 text-[10px] font-semibold uppercase", k.dashed && "border border-dashed")}
+        style={{ background: k.tag, color: k.tagText, borderColor: k.dashed ? k.band : undefined }}
+      >
+        {label}
+      </span>
+      <p className="mt-1 text-sm leading-snug font-extrabold">{title}</p>
+      {meta && <p className="font-type text-[11px] text-muted-foreground">{meta}</p>}
       {progress !== undefined && (
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div
-            className={cn("h-full rounded-full", progress > 1 ? "bg-amber-400" : "bg-primary")}
-            style={{ width: `${Math.min(progress, 1) * 100}%` }}
-          />
+        <div className="mt-2 h-2 border border-riso-ink bg-riso-sheet" aria-hidden>
+          <div className="h-full mix-blend-multiply" style={{ width: `${Math.min(progress, 1) * 100}%`, background: progress > 1 ? INK.pink : INK.blue }} />
         </div>
       )}
     </>
   );
-  const className = cn("block rounded-xl border border-l-[3px] bg-background/40 p-3", KINDS[kind].border);
+  const className = cn(
+    "block border-2 border-l-[7px] p-2.5",
+    k.dashed ? "border-dashed bg-transparent" : "border-riso-ink bg-riso-sheet",
+  );
+  const style = { borderLeftColor: k.band, borderColor: k.dashed ? k.band : undefined, borderLeftStyle: "solid" as const };
   return href ? (
-    <Link href={href} className={cn(className, "transition-colors hover:bg-white/[0.03]")}>
+    <Link href={href} className={cn(className, "transition-transform hover:-translate-y-0.5")} style={style}>
       {body}
     </Link>
   ) : (
-    <div className={className}>{body}</div>
+    <div className={className} style={style}>
+      {body}
+    </div>
   );
 }
 
@@ -158,17 +168,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       />
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard icon={Dumbbell} label={t.stats.workouts} value={workouts.length} />
-        <StatCard icon={Activity} label={t.stats.activities} value={activities.length} />
-        <StatCard icon={Utensils} label={t.stats.loggedDays} value={`${loggedDays} / 7`} progress={loggedDays / 7} />
-        <StatCard icon={Flame} label={t.stats.burn} value={t.kcal(totalBurn)} />
+        <StatCard icon={Dumbbell} ink="blue" label={t.stats.workouts} value={workouts.length} />
+        <StatCard icon={Activity} ink="pink" label={t.stats.activities} value={activities.length} />
+        <StatCard icon={Utensils} ink="yellow" label={t.stats.loggedDays} value={`${loggedDays} / 7`} progress={loggedDays / 7} />
+        <StatCard icon={Flame} ink="pink" label={t.stats.burn} value={t.kcal(totalBurn)} />
       </section>
 
-      <section className="rounded-2xl border bg-card p-5">
-        <h2 className="mb-4 flex items-center gap-2.5 font-semibold">
-          <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
-          {t.week(fmt(dates[0]), fmt(dates[6]))}
-        </h2>
+      <Panel title={t.week(fmt(dates[0]), fmt(dates[6]))} id="week-title" ink="pink">
         <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
           {dates.map((date, i) => {
             const { day, workouts: dayWorkouts, activities: dayActivities } = byDate(date);
@@ -179,15 +185,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             const isEmpty = day.kcal === null && day.weightKg === null && dayWorkouts.length === 0 && dayActivities.length === 0;
             return (
               <li key={date} className="flex flex-col gap-2">
-                <div
-                  className={cn(
-                    "rounded-xl border p-3 text-center",
-                    isToday ? "border-primary/40 bg-primary/10" : "bg-background/40",
-                  )}
-                >
-                  <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{t.weekdays[i]}</p>
-                  <p className={cn("font-hero text-xl font-semibold", isToday && "text-primary")}>
-                    {new Date(`${date}T00:00:00Z`).getUTCDate()}
+                <div className="flex items-center justify-between border-b-2 border-riso-ink pb-1.5 xl:flex-col xl:items-start xl:gap-1">
+                  <p className="font-type text-xs font-semibold uppercase">{t.weekdays[i]}</p>
+                  <p className="relative text-3xl leading-none font-extrabold tabular-nums" aria-current={isToday ? "date" : undefined}>
+                    {isToday && <span aria-hidden className="absolute -inset-x-2 -inset-y-1.5 rounded-full bg-riso-pink mix-blend-multiply" />}
+                    <span className="relative">{new Date(`${date}T00:00:00Z`).getUTCDate()}</span>
                   </p>
                 </div>
 
@@ -234,7 +236,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                   />
                 )}
                 {isEmpty && !planned && (
-                  <p className="rounded-xl border border-dashed p-3 text-center text-xs text-muted-foreground">
+                  <p className="font-type border-2 border-dashed border-riso-ink/25 p-3 text-center text-xs text-muted-foreground">
                     {t.empty}
                   </p>
                 )}
@@ -242,8 +244,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             );
           })}
         </ol>
-        {plan.size > 0 && <p className="mt-4 text-xs text-muted-foreground">{t.plannedNote}</p>}
-      </section>
+        {plan.size > 0 && <p className="font-type mt-4 text-xs text-muted-foreground">{t.plannedNote}</p>}
+      </Panel>
     </main>
   );
 }
