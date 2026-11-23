@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Bricolage_Grotesque, Geist_Mono, IBM_Plex_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
+import { Anton, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
@@ -25,18 +25,6 @@ const anton = Anton({
   subsets: ["latin", "latin-ext"],
 });
 
-// Risograph konsepti: karakterli grotesk ve daktilo etkili mono
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  weight: ["400", "600", "800"],
-  subsets: ["latin", "latin-ext"],
-});
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  weight: ["400", "600"],
-  subsets: ["latin", "latin-ext"],
-});
-
 // Logo: el yazısı
 const yellowtail = Yellowtail({
   variable: "--font-yellowtail",
@@ -58,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${bricolage.variable} ${plexMono.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>
