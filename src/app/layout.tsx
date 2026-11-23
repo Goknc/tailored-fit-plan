@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
+import { Anton, Archivo_Black, Caveat, DM_Serif_Display, Geist_Mono, Montserrat, Poppins, Special_Elite, Yellowtail } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
@@ -25,6 +25,12 @@ const anton = Anton({
   subsets: ["latin", "latin-ext"],
 });
 
+// Kolaj konsepti: kesik dergi harfleri, el yazısı notlar, daktilo metni
+const archivoBlack = Archivo_Black({ variable: "--font-archivo-black", weight: "400", subsets: ["latin", "latin-ext"] });
+const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", weight: "400", subsets: ["latin", "latin-ext"] });
+const caveat = Caveat({ variable: "--font-caveat", weight: ["500", "700"], subsets: ["latin", "latin-ext"] });
+const specialElite = Special_Elite({ variable: "--font-special-elite", weight: "400", subsets: ["latin", "latin-ext"] });
+
 // Logo: el yazısı
 const yellowtail = Yellowtail({
   variable: "--font-yellowtail",
@@ -46,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${archivoBlack.variable} ${dmSerif.variable} ${caveat.variable} ${specialElite.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">{children}</div>
