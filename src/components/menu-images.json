@@ -1,0 +1,34 @@
+[
+  {
+    "meal": "breakfast",
+    "title": "Kahvaltı sofrası",
+    "url": "https://images.unsplash.com/photo-1558497446-1fd7429d9be4?ixid=M3wxMTQzNjg5fDB8MXxzZWFyY2h8NHx8ZWxlZ2FudCUyMGJyZWFrZmFzdCUyMHRhYmxlfGVufDF8MHx8fDE3OTU2MTEyMTl8MA&ixlib=rb-4.1.0",
+    "page": "https://unsplash.com/photos/baked-pastries-on-brow-table-PkuYeKOGZYA?utm_source=gokofit&utm_medium=referral",
+    "artist": "Erick Palacio",
+    "artistUrl": "https://unsplash.com/@afloserick?utm_source=gokofit&utm_medium=referral"
+  },
+  {
+    "meal": "lunch",
+    "title": "Öğle yemeği",
+    "url": "https://images.unsplash.com/photo-1565895405139-e188df996e0b?ixid=M3wxMTQzNjg5fDB8MXxzZWFyY2h8M3x8aGVhbHRoeSUyMGx1bmNoJTIwcGxhdGUlMjByZXN0YXVyYW50fGVufDF8MHx8fDE3OTU2MTEyMjR8MA&ixlib=rb-4.1.0",
+    "page": "https://unsplash.com/photos/two-cooked-food-on-plate-53LQmwX1I7o?utm_source=gokofit&utm_medium=referral",
+    "artist": "Louis Hansel",
+    "artistUrl": "https://unsplash.com/@louishansel?utm_source=gokofit&utm_medium=referral"
+  },
+  {
+    "meal": "dinner",
+    "title": "Akşam yemeği",
+    "url": "https://images.unsplash.com/photo-1616671276441-2f2c277b8bf9?ixid=M3wxMTQzNjg5fDB8MXxzZWFyY2h8MXx8ZmluZSUyMGRpbmluZyUyMGRpbm5lciUyMHBsYXRlfGVufDF8MHx8fDE3OTU2MTEyMzB8MA&ixlib=rb-4.1.0",
+    "page": "https://unsplash.com/photos/green-vegetable-on-white-ceramic-plate-jHjMWJq2XqU?utm_source=gokofit&utm_medium=referral",
+    "artist": "Delightin Dee",
+    "artistUrl": "https://unsplash.com/@delightindee?utm_source=gokofit&utm_medium=referral"
+  },
+  {
+    "meal": "snack",
+    "title": "Ara öğün",
+    "url": "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?ixid=M3wxMTQzNjg5fDB8MXxzZWFyY2h8M3x8aGVhbHRoeSUyMHNuYWNrJTIwZnJ1aXQlMjBib3dsJTIwbWluaW1hbHxlbnwxfDB8fHwxNzk1NjExMjM2fDA&ixlib=rb-4.1.0",
+    "page": "https://unsplash.com/photos/bowl-of-sliced-fruits-on-white-textile-_Zn_7FzoL1w?utm_source=gokofit&utm_medium=referral",
+    "artist": "Brenda Godinez",
+    "artistUrl": "https://unsplash.com/@cravethebenefits?utm_source=gokofit&utm_medium=referral"
+  }
+]

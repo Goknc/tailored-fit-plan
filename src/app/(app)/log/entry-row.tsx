@@ -68,15 +68,15 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
   return (
     <li className="py-2">
       <div className="flex items-center justify-between gap-3">
-        <FoodThumb foodKey={entry.food.key} />
+        <FoodThumb foodKey={entry.food.key} category={entry.food.category} size={80} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">
             {entry.food.name}
             {entry.food.estimated && (
-              <span className="font-type ml-2 border border-riso-ink/40 px-1 text-[11px] text-muted-foreground uppercase">{t.estimated}</span>
+              <span className="ml-2 border border-border px-1 text-[11px] text-muted-foreground">{t.estimated}</span>
             )}
           </p>
-          <p className="font-type text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {amountLabel(entry)} · {entry.nutrition.kcal} kcal
           </p>
         </div>
@@ -95,7 +95,7 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
                 >
                   <Minus />
                 </Button>
-                <span className="font-type min-w-8 text-center text-sm font-semibold tabular-nums">
+                <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
                   {numberFormat.format(entry.servings)}
                 </span>
                 <Button
@@ -118,7 +118,7 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
       </div>
 
       {editing && (
-        <div className="mt-2 space-y-3 border-2 border-dashed border-riso-ink/40 bg-riso-paper p-3">
+        <div className="rounded-lg mt-2 space-y-3 border border-dashed bg-muted/50 p-3">
           {mode === "servings" ? (
             <div className="flex items-center gap-3">
               <span className="text-sm">{t.amountLabel}</span>
@@ -163,7 +163,7 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
           )}
           <button
             type="button"
-            className="font-type text-xs underline decoration-riso-pink decoration-2 underline-offset-2"
+            className="text-xs underline decoration-primary decoration-2 underline-offset-2"
             onClick={() => setMode((m) => (m === "servings" ? "grams" : "servings"))}
           >
             {mode === "servings" ? t.useGrams : t.useServings}

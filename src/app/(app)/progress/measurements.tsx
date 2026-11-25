@@ -53,7 +53,7 @@ export function MeasurementForm({ today }: { today: MeasurementValues | null }) 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {MEASUREMENT_KEYS.map((k) => (
           <label key={k} className="space-y-1.5">
-            <span className="font-type text-xs font-semibold uppercase">{t.labels[k]}</span>
+            <span className="text-xs font-semibold">{t.labels[k]}</span>
             <div className="relative">
               <Input
                 type="text"
@@ -107,8 +107,8 @@ export function MeasurementChart({ entries }: { entries: ({ date: string } & Mea
             aria-pressed={k === key}
             onClick={() => setSelected(k)}
             className={cn(
-              "font-type border-2 px-3 py-1.5 text-xs font-semibold transition-colors",
-              k === key ? "border-riso-ink bg-riso-yellow text-riso-ink" : "border-riso-ink/30 text-muted-foreground hover:border-riso-ink hover:text-foreground",
+              "border px-3 py-1.5 text-xs font-semibold transition-colors",
+              k === key ? "border-border bg-tone-amber-soft text-foreground" : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
             )}
           >
             {t.labels[k]}

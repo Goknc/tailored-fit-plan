@@ -52,3 +52,30 @@ export function measurementSummary(
   }
   return result;
 }
+
+/** Tarihin bulunduğu haftanın pazartesisi ("YYYY-MM-DD") */
+export function weekStartMonday(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  const offset = (d.getUTCDay() + 6) % 7; // pazartesi 0 ... pazar 6
+  d.setUTCDate(d.getUTCDate() - offset);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Haftalık ölçü hatırlatması gösterilmeli mi: takip açık, bu hafta (pazartesiden beri)
+ * ölçü girilmemiş ve "bu hafta ölçmedim" denmemişse hafta boyunca görünür.
+ */
+export function measurementDue(input: {
+  today: string;
+  track: boolean;
+  lastMeasurement: string | null;
+  skippedOn: string | null;
+}): boolean {
+  if (!input.track) return false;
+  const monday = weekStartMonday(input.today);
+  if (input.lastMeasurement && input.lastMeasurement >= monday) return false;
+  if (input.skippedOn && input.skippedOn >= monday) return false;
+  return true;
+}
+
+export const weeklyActionSchema = z.object({ action: z.enum(["skip", "same"]) });

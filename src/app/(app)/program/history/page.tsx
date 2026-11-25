@@ -5,7 +5,7 @@ import { formatSignedKcal, formatSignedKg } from "@/domain/training/program-view
 import { getProgramHistory } from "@/server/weight-cycle";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
-import { Misprint, Stamp } from "@/components/riso/riso";
+import { Heading, StatusPill } from "@/components/kit/kit";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 
@@ -23,7 +23,7 @@ const dateFormat = new Intl.DateTimeFormat("tr-TR", {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
-      <dt className="font-type text-xs text-muted-foreground uppercase">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="text-right font-semibold tabular-nums">{value}</dd>
     </div>
   );
@@ -57,48 +57,48 @@ export default async function ProgramHistoryPage() {
         </Panel>
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-            <StatCard icon={History} ink="blue" label={t.stats.programs} value={programs.length} />
+          <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StatCard icon={History} tone="blue" label={t.stats.programs} value={programs.length} />
             <StatCard
               icon={CalendarRange}
-              ink="yellow"
+              tone="amber"
               label={t.stats.since}
               value={first ? dateFormat.format(first.startDate) : "—"}
             />
-            <StatCard icon={Flame} ink="pink" label={t.stats.currentTarget} value={latest ? `${latest.targetKcal} kcal` : "—"} />
+            <StatCard icon={Flame} tone="green" label={t.stats.currentTarget} value={latest ? `${latest.targetKcal} kcal` : "—"} />
             <StatCard
               icon={Scale}
-              ink="blue"
+              tone="blue"
               label={t.stats.weightChange}
               value={weightChange === null ? "—" : `${formatSignedKg(weightChange)} kg`}
             />
           </section>
 
-          <ol className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
+          <ol className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
             {programs.map((p, i) => {
               const active = p.status === "ACTIVE";
               return (
                 <li
                   key={p.id}
-                  className={cn("space-y-4 border bg-card p-5", active && "shadow-[5px_5px_0_rgb(255_72_176/0.55)]")}
+                  className={cn("space-y-4 border bg-card p-5", active && "")}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-end gap-3">
-                      <Misprint base={active ? "pink" : "blue"} over={active ? "blue" : "pink"} className="text-5xl leading-none font-extrabold tracking-tighter">
+                      <Heading className="text-3xl font-semibold text-muted-foreground tabular-nums">
                         {String(programs.length - i).padStart(2, "0")}
-                      </Misprint>
+                      </Heading>
                       <div>
-                        <p className="font-type text-xs text-muted-foreground uppercase">{t.number(programs.length - i)}</p>
-                        <h2 className="text-base leading-tight font-extrabold">
+                        <p className="text-xs text-muted-foreground">{t.number(programs.length - i)}</p>
+                        <h2 className="text-base leading-tight font-semibold">
                           {tr.program.dateRange(dateFormat.format(p.startDate), dateFormat.format(p.endDate))}
                         </h2>
                       </div>
                     </div>
-                    <Stamp ink={active ? "blue" : p.replacedEarly ? "pink" : "blue"} className={cn("shrink-0", !active && !p.replacedEarly && "opacity-60")}>
+                    <StatusPill tone={active ? "green" : p.replacedEarly ? "amber" : undefined} className="shrink-0">
                       {active ? t.active : p.replacedEarly ? t.replacedEarly : t.archived}
-                    </Stamp>
+                    </StatusPill>
                   </div>
-                  <dl className="divide-y divide-dashed divide-riso-ink/30 border-t-2 border-riso-ink pt-2">
+                  <dl className="divide-y divide-border border-t pt-2">
                     <Row label={t.labels.target} value={`${p.targetKcal} kcal`} />
                     <Row label={t.labels.split} value={tr.enums.splitType[p.splitType]} />
                     <Row label={t.labels.expected} value={`${formatSignedKg(p.expectedWeeklyChangeKg)} kg/hafta`} />

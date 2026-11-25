@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,14 +65,14 @@ export function ActivityForm({
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
+      <div className="flex flex-wrap gap-3 sm:flex-nowrap">
+        <div className="min-w-0 flex-1 basis-full space-y-1 sm:basis-auto">
           <Label htmlFor={typeId}>{t.activityLabel}</Label>
           <select
             id={typeId}
             value={activity}
             onChange={(e) => setActivity(e.target.value as ActivityKey)}
-            className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+            className="h-9 w-full rounded-md border bg-card px-2 text-sm"
           >
             {ACTIVITY_KEYS.map((key) => (
               <option key={key} value={key}>
@@ -92,6 +93,11 @@ export function ActivityForm({
             onChange={(e) => setDuration(e.target.value)}
           />
         </div>
+        {/* Ekle butonu satırın sağında, alanlarla aynı hizada */}
+        <Button type="button" className="h-9 shrink-0 self-end" disabled={busy || !durationValid} onClick={() => void add()}>
+          <Plus className="size-4" aria-hidden />
+          {t.addActivity}
+        </Button>
       </div>
 
       {weightKg !== null && durationValid && (
@@ -100,15 +106,6 @@ export function ActivityForm({
         </p>
       )}
 
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        disabled={busy || !durationValid}
-        onClick={() => void add()}
-      >
-        {t.addActivity}
-      </Button>
       {added && <p className="text-sm text-muted-foreground">{t.activityAdded}</p>}
       {error && <p className="text-sm text-destructive">{t.error}</p>}
       <p className="text-xs text-muted-foreground">{t.activityNote}</p>

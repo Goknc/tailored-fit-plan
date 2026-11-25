@@ -83,7 +83,7 @@ function WeightForm() {
       <div aria-live="polite" className="text-sm">
         {saved && <p className="text-muted-foreground">{t.saved}</p>}
         {unusual && (
-          <div role="alert" className="space-y-2 border-2 border-riso-ink bg-riso-yellow/70 p-3 text-riso-ink">
+          <div role="alert" className="space-y-2 border bg-tone-amber-soft p-3 text-foreground">
             <p>
               {t.unusual(
                 unusual.previous.weightKg.toFixed(1),
@@ -125,9 +125,8 @@ export function WeighInCard({
   last: { weightKg: string; date: string } | null;
 }) {
   return (
-    <section aria-labelledby="weigh-in-title" className="space-y-3 border bg-card p-5 sm:p-6">
-      <h2 id="weigh-in-title" className="relative inline-block text-lg font-extrabold tracking-tight">
-        <span aria-hidden className="absolute inset-x-[-0.2em] bottom-[0.1em] h-[0.5em] bg-riso-pink mix-blend-multiply" />
+    <section aria-labelledby="weigh-in-title" className="rounded-xl space-y-3 border bg-card p-5 sm:p-6">
+      <h2 id="weigh-in-title" className="font-semibold">
         <span className="relative">{t.title}</span>
       </h2>
       {due || !last ? (

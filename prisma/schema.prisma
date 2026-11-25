@@ -171,6 +171,10 @@ model Profile {
   mealsPerDay    Int           @default(4)
   /// Kabul edilen kalori ayarlarının toplamı (kcal/gün); sonraki programın harcama tahminine eklenir
   kcalAdjustment Int           @default(0)
+  /// Kayıtta seçilir: vücut ölçülerini haftalık takip etmek istiyor mu (pazartesi hatırlatması)
+  trackMeasurements    Boolean   @default(false)
+  /// "Bu hafta ölçmedim" denilen gün; o haftanın hatırlatması kapanır
+  measurementSkippedOn DateTime? @db.Date
   locale         String        @default("tr")
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt

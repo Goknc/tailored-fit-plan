@@ -65,7 +65,7 @@ export function buildMealPlanMessages(
     "- Portions are realistic and capped: a bowl or plate (soup, main dish) at most 1.5, a big portion (kebab, pide) at most 1.5, small items (egg, olive, bread slice) a few pieces. Ideally close to 1.",
     "- Each meal's kcal must be reachable with such portions: for high calorie targets add more foods (up to the limit) and calorie-dense ones (nuts, bread, cheese, olive oil dishes, pilaf); never rely on large portions. For low targets choose lighter foods.",
     "- Do not make exaggerated or absolute claims. Keep a modest, realistic tone.",
-    '- "explanation": 2-4 short, plain sentences in Turkish explaining how these menus fit the user\'s goal and preferences. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.',
+    `- "explanation": a clear, friendly explanation in Turkish, 2-3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 6-9 sentences in total. Explain how the menus fit the user's goal and diet preferences, why protein sources are spread across meals, what role the snacks play, and how the user can mix the menus or swap a food with a similar one. End with one or two practical tips (e.g. drinking water, preparing meals ahead). Use simple everyday words. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.`,
     `JSON shape: {"explanation": string, "menus": [{"menuIndex": number, "meals": {${mealsShape}}}]}`,
   ].join("\n");
 
@@ -89,7 +89,7 @@ export function buildMealPlanMessages(
 const refList = z.array(z.string());
 
 const responseSchema = z.object({
-  explanation: z.string().min(20).max(1000),
+  explanation: z.string().min(20).max(2500),
   menus: z.array(
     z.object({
       menuIndex: z.number().int(),

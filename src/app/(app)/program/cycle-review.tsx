@@ -61,11 +61,11 @@ export function CycleReview({
   }
 
   return (
-    <section aria-labelledby="cycle-end-title" className="space-y-3 border-2 border-riso-ink bg-riso-yellow/50 p-5 shadow-[4px_4px_0_rgb(255_72_176/0.35)] sm:p-6">
-      <h2 id="cycle-end-title" className="text-2xl font-extrabold tracking-tight">
+    <section aria-labelledby="cycle-end-title" className="space-y-3 border bg-tone-amber-soft p-5 sm:p-6">
+      <h2 id="cycle-end-title" className="text-2xl font-semibold tracking-tight">
         {t.title}
       </h2>
-      <div className="font-type space-y-1 text-sm">
+      <div className="space-y-1 text-sm">
         <p>{t.expected(formatSignedKg(expectedWeeklyChangeKg))}</p>
         {observedWeeklyChangeKg !== null && (
           <p>{t.observed(formatSignedKg(observedWeeklyChangeKg))}</p>

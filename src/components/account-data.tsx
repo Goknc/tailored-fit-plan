@@ -36,12 +36,11 @@ export function AccountData() {
   }
 
   return (
-    <section aria-labelledby="account-title" className="space-y-3 border bg-card p-5">
-      <h2 id="account-title" className="relative inline-block text-lg font-extrabold tracking-tight">
-        <span aria-hidden className="absolute inset-x-[-0.2em] bottom-[0.1em] h-[0.5em] mix-blend-multiply bg-riso-blue" />
+    <section aria-labelledby="account-title" className="rounded-xl space-y-3 border bg-card p-5">
+      <h2 id="account-title" className="relative inline-block text-lg font-semibold tracking-tight">
         <span className="relative">{t.title}</span>
       </h2>
-      <p className="font-type text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {t.intro}{" "}
         <a href="/privacy" target="_blank" className="underline">
           {t.privacyLink}
@@ -51,9 +50,9 @@ export function AccountData() {
         {t.export}
       </a>
 
-      <div className="space-y-2 border-t-2 border-dashed border-riso-ink/30 pt-3">
-        <h3 className="text-sm font-extrabold">{t.deleteTitle}</h3>
-        <p className="font-type text-xs text-muted-foreground">{t.deleteWarning}</p>
+      <div className="space-y-2 border-t border-dashed pt-3">
+        <h3 className="text-sm font-semibold">{t.deleteTitle}</h3>
+        <p className="text-xs text-muted-foreground">{t.deleteWarning}</p>
         {!open ? (
           <Button variant="outline" className="text-destructive" onClick={() => setOpen(true)}>
             {t.deleteOpen}
@@ -66,7 +65,7 @@ export function AccountData() {
             </label>
             <div className="flex flex-wrap gap-2">
               <Button
-                className="border-2 border-riso-ink bg-destructive text-white hover:bg-destructive/85"
+                className="border bg-destructive text-white hover:bg-destructive/85"
                 disabled={busy || word !== DELETE_CONFIRM_WORD}
                 onClick={() => void remove()}
               >

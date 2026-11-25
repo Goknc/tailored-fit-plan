@@ -8,6 +8,7 @@ import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { cn } from "@/lib/utils";
 import { youtubeEmbedUrl } from "@/domain/training/exercise-media";
 import type { ExerciseDetail } from "@/server/exercise-detail";
+import { MuscleMap } from "@/components/muscle-map";
 import { tr } from "@/i18n/tr";
 
 const t = tr.program.exercise;
@@ -72,13 +73,12 @@ function ExerciseDialogInner({
         onClose={() => setOpen(false)}
         // Pencere dışına (arka plana) tıklayınca kapanır
         onClick={(e) => e.target === dialogRef.current && dialogRef.current.close()}
-        className="m-auto w-[calc(100%-2rem)] max-w-2xl border-2 border-riso-ink bg-riso-sheet p-0 text-card-foreground shadow-[8px_8px_0_rgb(0_120_191/0.45)]"
+        className="m-auto w-[calc(100%-2rem)] max-w-3xl rounded-xl border bg-card p-0 text-card-foreground shadow-xl"
         aria-labelledby={`exercise-${exerciseId}-title`}
       >
         <div className="max-h-[85svh] space-y-4 overflow-y-auto p-5">
           <div className="flex items-start justify-between gap-2">
-            <h2 id={`exercise-${exerciseId}-title`} className="relative text-2xl font-extrabold tracking-tight">
-              <span aria-hidden className="absolute inset-x-[-0.15em] bottom-[0.08em] h-[0.45em] bg-riso-pink mix-blend-multiply" />
+            <h2 id={`exercise-${exerciseId}-title`} className="relative text-2xl font-semibold tracking-tight">
               <span className="relative">{name}</span>
             </h2>
             <Button
@@ -105,7 +105,7 @@ function ExerciseDialogInner({
               {/* Pencere kapanınca iframe kaldırılır, video arkada çalmaya devam etmez */}
               {detail.videoId && open && (
                 <div className="space-y-2">
-                  <div ref={videoRef} className="aspect-video overflow-hidden border-2 border-riso-ink bg-riso-ink">
+                  <div ref={videoRef} className="aspect-video overflow-hidden border bg-foreground">
                     <iframe
                       src={youtubeEmbedUrl(detail.videoId)}
                       title={t.videoTitle(name)}
@@ -139,16 +139,21 @@ function ExerciseDialogInner({
                       alt={t.imageAlt(name, i + 1)}
                       width={300}
                       height={200}
-                      className="h-auto w-full border-2 border-riso-ink bg-white"
+                      className="h-auto w-full border bg-white"
                     />
                   ))}
                 </div>
               )}
 
+              <div className="space-y-2 rounded-lg border p-4">
+                <h3 className="font-semibold">{tr.muscleMap.title}</h3>
+                <MuscleMap primary={detail.primaryMuscles} secondary={detail.secondaryMuscles} />
+              </div>
+
               {detail.instructions.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="font-extrabold">{t.howTo}</h3>
-                  <ol className="list-decimal space-y-1.5 pl-5 text-sm marker:font-type marker:font-semibold marker:text-riso-pink">
+                  <h3 className="font-semibold">{t.howTo}</h3>
+                  <ol className="list-decimal space-y-1.5 pl-5 text-sm marker: marker:font-semibold marker:text-tone-green-text">
                     {detail.instructions.map((step, i) => (
                       <li key={i}>{step}</li>
                     ))}
@@ -170,11 +175,13 @@ export function ExerciseMediaTrigger({
   name,
   image,
   className,
+  thumbClassName,
 }: {
   exerciseId: string;
   name: string;
   image: string | null;
   className?: string;
+  thumbClassName?: string;
 }) {
   return (
     <ExerciseDialog
@@ -183,9 +190,9 @@ export function ExerciseMediaTrigger({
       triggerClassName={cn("group relative block w-full cursor-pointer text-left", className)}
       trigger={
         <>
-          <ExerciseThumb image={image} />
-          <span aria-hidden className="absolute inset-0 bg-riso-pink/0 mix-blend-multiply transition-colors group-hover:bg-riso-pink/25" />
-          <span className="font-type absolute bottom-2 left-2 inline-flex items-center gap-1 bg-riso-yellow px-1.5 py-0.5 text-[11px] font-semibold text-riso-ink uppercase">
+          <ExerciseThumb image={image} className={thumbClassName} />
+          <span aria-hidden className="absolute inset-0 transition-colors group-hover:bg-black/10" />
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
             <Play className="size-3 fill-current" aria-hidden />
             {t.watch}
           </span>

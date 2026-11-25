@@ -10,7 +10,10 @@
     "test": "vitest",
     "test:run": "vitest run",
     "videos:fetch": "tsx prisma/fetch-videos.ts",
-    "foods:review": "tsx prisma/foods-review.ts"
+    "foods:review": "tsx prisma/foods-review.ts",
+    "foods:candidates": "tsx prisma/food-image-candidates.ts",
+    "foods:apply": "tsx prisma/food-image-apply.ts",
+    "foods:unsplash": "tsx prisma/food-image-unsplash.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -25,6 +28,7 @@
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
+    "react-body-highlighter": "^2.0.5",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.91.0",
     "recharts": "^3.10.1",

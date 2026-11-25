@@ -22,13 +22,13 @@ const n = tr.program.nutrition;
 const CHART_HEIGHT = 200;
 
 const margin = { top: 8, right: 8, left: 0, bottom: 0 };
-const tick = { fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "var(--font-plex-mono)" };
+const tick = { fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "inherit" };
 const xAxis = {
   dataKey: "date",
   tickFormatter: formatDayMonth,
   tick,
   tickLine: false,
-  axisLine: { stroke: "var(--riso-ink)", strokeWidth: 1.5 },
+  axisLine: { stroke: "var(--border)" },
   minTickGap: 24,
 } as const;
 const yAxis = { tick, tickLine: false, axisLine: false, width: 40 } as const;
@@ -43,7 +43,7 @@ function dayTooltip(unit: string) {
     const point = payload?.[0];
     if (!active || !point?.payload) return null;
     return (
-      <div className="font-type border-2 border-riso-ink bg-riso-sheet px-2 py-1 text-xs text-popover-foreground shadow-[3px_3px_0_rgb(255_72_176/0.6)]">
+      <div className="rounded-lg border bg-card px-2 py-1 text-xs text-popover-foreground">
         <p className="text-muted-foreground">{formatDayMonth(point.payload.date)}</p>
         <p className="font-semibold">
           {typeof point.value === "number" ? t.value(point.value, unit) : t.noEntry}
@@ -58,20 +58,18 @@ function ChartCard({
   title,
   note,
   empty,
-  ink,
   children,
 }: {
   id: string;
   title: string;
-  ink?: "pink" | "blue" | "yellow";
   note?: string;
   /** Doluysa grafik yerine bu mesaj gösterilir */
   empty: string | null;
   children: ReactNode;
 }) {
   return (
-    <Panel title={title} id={id} ink={ink}>
-      {note && !empty && <p className="font-type -mt-3 mb-3 text-xs text-muted-foreground">{note}</p>}
+    <Panel title={title} id={id} >
+      {note && !empty && <p className="-mt-3 mb-3 text-xs text-muted-foreground">{note}</p>}
       {empty ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
@@ -97,7 +95,7 @@ export function ProgressCharts({
         id="kcal-chart"
         title={t.kcal}
         note={targetKcal === null ? undefined : t.target(targetKcal)}
-        ink="blue"
+       
         empty={hasKcal ? null : t.noKcal}
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -105,12 +103,11 @@ export function ProgressCharts({
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
             <XAxis {...xAxis} />
             <YAxis {...yAxis} allowDecimals={false} />
-            <Tooltip content={dayTooltip(n.kcal)} cursor={{ fill: "rgb(255 232 0 / 0.35)" }} />
+            <Tooltip content={dayTooltip(n.kcal)} cursor={{ fill: "var(--muted)" }} />
             <Bar
               dataKey="kcal"
               fill="var(--chart-1)"
-              stroke="var(--riso-ink)"
-              strokeWidth={1.5}
+              radius={[4, 4, 0, 0]}
               maxBarSize={16}
               isAnimationActive={false}
             />
@@ -118,8 +115,8 @@ export function ProgressCharts({
               <ReferenceLine
                 y={targetKcal}
                 ifOverflow="extendDomain"
-                stroke="var(--riso-pink)"
-                strokeWidth={2}
+                stroke="var(--muted-foreground)"
+                strokeWidth={1.5}
                 strokeDasharray="6 4"
               />
             )}
@@ -127,18 +124,17 @@ export function ProgressCharts({
         </ResponsiveContainer>
       </ChartCard>
 
-      <ChartCard id="burn-chart" title={t.burn} ink="pink" empty={hasBurn ? null : t.noBurn}>
+      <ChartCard id="burn-chart" title={t.burn} empty={hasBurn ? null : t.noBurn}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={days} margin={margin}>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
             <XAxis {...xAxis} />
             <YAxis {...yAxis} allowDecimals={false} />
-            <Tooltip content={dayTooltip(n.kcal)} cursor={{ fill: "rgb(255 232 0 / 0.35)" }} />
+            <Tooltip content={dayTooltip(n.kcal)} cursor={{ fill: "var(--muted)" }} />
             <Bar
               dataKey="burn"
               fill="var(--chart-2)"
-              stroke="var(--riso-ink)"
-              strokeWidth={1.5}
+              radius={[4, 4, 0, 0]}
               maxBarSize={16}
               isAnimationActive={false}
             />

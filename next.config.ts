@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
   images: {
     // 90: ana sayfa banner fotoğrafları
     qualities: [75, 90],
-    // free-exercise-db hareket görselleri (public domain)
-    remotePatterns: [new URL("https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/**")],
+    // free-exercise-db hareket görselleri (public domain); Unsplash besin fotoğrafları (optimize edilmeden, doğrudan gösterilir)
+    remotePatterns: [new URL("https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/**"), new URL("https://images.unsplash.com/**")],
   },
   turbopack: {
     rules: {

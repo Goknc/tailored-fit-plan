@@ -37,9 +37,9 @@ export function DatePick({
           if (typeof input.showPicker === "function") input.showPicker();
           else input.focus();
         }}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-lg font-extrabold tracking-tight transition-colors hover:bg-riso-yellow"
+        className="inline-flex items-center gap-2 px-3 py-1.5 text-lg font-semibold tracking-tight transition-colors hover:bg-muted"
       >
-        <CalendarDays className="size-4 text-riso-pink" aria-hidden />
+        <CalendarDays className="size-4 text-tone-green-text" aria-hidden />
         {label}
       </button>
       <input

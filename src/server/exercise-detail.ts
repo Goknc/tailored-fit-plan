@@ -45,6 +45,7 @@ export async function getExerciseDetail(exerciseId: string) {
     instructions: exercise.instructionsEn,
     equipment: exercise.equipment,
     primaryMuscles: exercise.primaryMuscles,
+    secondaryMuscles: exercise.secondaryMuscles,
   };
 }
 

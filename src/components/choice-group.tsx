@@ -8,7 +8,8 @@ export type ChoiceOption<T extends string> = {
   description?: string;
 };
 
-const gridCols = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const;
+/** Seçenekler sola hizalı, yan yana; sığmazsa alt satıra iner. Tekli seçimde radyo, çoklu seçimde onay kutusu */
+const ROW = "flex flex-wrap justify-start gap-x-6 gap-y-3";
 
 function OptionButton({
   selected,
@@ -29,15 +30,30 @@ function OptionButton({
       role={role}
       aria-checked={selected}
       onClick={onClick}
-      className={cn(
-        "w-full rounded-lg border px-4 py-3 text-left transition-colors",
-        selected ? "border-primary bg-primary/10" : "border-border hover:bg-muted",
-      )}
+      className="group flex max-w-sm items-start gap-2.5 rounded-md py-1 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
-      <span className="font-medium">{label}</span>
-      {description && (
-        <span className="block text-sm text-muted-foreground">{description}</span>
-      )}
+      {/* Görsel gösterge: radyo (daire) ya da onay kutusu (kare) */}
+      <span
+        aria-hidden
+        className={cn(
+          "mt-0.5 flex size-[18px] shrink-0 items-center justify-center border-2 transition-colors",
+          role === "radio" ? "rounded-full" : "rounded-[5px]",
+          selected ? "border-primary bg-primary" : "border-input bg-card group-hover:border-foreground/40",
+        )}
+      >
+        {selected &&
+          (role === "radio" ? (
+            <span className="size-1.5 rounded-full bg-primary-foreground" />
+          ) : (
+            <svg viewBox="0 0 12 12" className="size-3 text-primary-foreground">
+              <path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ))}
+      </span>
+      <span>
+        <span className={cn("text-sm", selected ? "font-medium" : "")}>{label}</span>
+        {description && <span className="block text-xs text-muted-foreground">{description}</span>}
+      </span>
     </button>
   );
 }
@@ -54,7 +70,7 @@ export function SingleChoice<T extends string>({
   columns?: 1 | 2 | 3;
 }) {
   return (
-    <div role="radiogroup" className={cn("grid gap-2", gridCols[columns])}>
+    <div role="radiogroup" className={ROW} data-columns={columns}>
       {options.map((o) => (
         <OptionButton
           key={o.value}
@@ -84,7 +100,7 @@ export function MultiChoice<T extends string>({
     onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
 
   return (
-    <div className={cn("grid gap-2", gridCols[columns])}>
+    <div className={ROW} data-columns={columns}>
       {options.map((o) => (
         <OptionButton
           key={o.value}

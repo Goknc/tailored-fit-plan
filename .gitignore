@@ -54,3 +54,7 @@ skills-lock.json
 video-review.md
 # besin listesi gözden geçirme tablosu (foods.json'dan üretilir)
 foods-review.md
+
+# Besin fotoğrafı seçimi (yerel inceleme dosyaları)
+food-image-review.html
+food-image-picks.json

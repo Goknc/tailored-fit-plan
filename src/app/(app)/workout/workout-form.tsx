@@ -35,7 +35,7 @@ import {
   type LoadSuggestion,
 } from "@/domain/training/workout-log";
 import { formatDayMonth } from "@/domain/date";
-import { INK, INK_ORDER, ON_INK } from "@/components/riso/riso";
+import { TONE_ORDER, TONE_SOFT, TONE_TEXT } from "@/components/kit/kit";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { ActivityForm } from "./activity-form";
@@ -150,14 +150,14 @@ function LoadHint({
         <button
           type="button"
           onClick={() => onApply(suggestion.to)}
-          className="font-type inline-flex items-center gap-1 border-2 border-riso-ink bg-riso-yellow px-2 py-1 font-semibold text-riso-ink transition-colors hover:bg-riso-pink"
+          className="inline-flex items-center gap-1 border bg-tone-amber-soft px-2 py-1 font-semibold text-foreground transition-colors hover:bg-muted"
         >
           <ArrowUp className="size-3.5" aria-hidden />
           {t.loadIncrease(kgFormat.format(suggestion.to))}
         </button>
       )}
       {suggestion.kind === "hold" && (
-        <p className="font-type"><span className="hl">{t.loadHold}</span></p>
+        <p><span className="hl">{t.loadHold}</span></p>
       )}
     </div>
   );
@@ -255,12 +255,12 @@ function Step({
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-riso-ink bg-riso-pink text-sm font-extrabold text-riso-ink">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
           {n}
         </span>
         <div>
-          <h3 className="text-lg font-extrabold tracking-tight">{title}</h3>
-          {hint && <p className="font-type text-xs text-muted-foreground">{hint}</p>}
+          <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+          {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
         </div>
       </div>
       {children}
@@ -294,15 +294,19 @@ function ExerciseRow({
   children: ReactNode;
 }) {
   return (
-    <li className="flex flex-col overflow-hidden border-2 border-riso-ink bg-riso-sheet">
-      <div className="relative">
+    // Yatay kart: solda görsel, sağda ad ve set/tekrar; geniş ekranda 2–3 sütun yan yana
+    <li className="flex flex-col overflow-hidden rounded-xl border bg-card sm:flex-row">
+      {/* Geniş ekranda görsel kartın tüm yüksekliğini kaplar */}
+      <div className="relative sm:min-h-40 sm:w-52 sm:shrink-0 2xl:w-60">
         <ExerciseMediaTrigger
           exerciseId={exerciseId}
           name={name}
           image={image}
+          className="sm:absolute sm:inset-0"
+          thumbClassName="sm:aspect-auto sm:h-full"
         />
         {tag && (
-          <span className="font-type absolute top-2 left-2 bg-riso-yellow px-1.5 py-0.5 text-[11px] font-semibold text-riso-ink uppercase">
+          <span className="absolute top-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
             {tag}
           </span>
         )}
@@ -315,7 +319,7 @@ function ExerciseRow({
               aria-label={t.swapExercise(name)}
               title={t.swapOpen}
               onClick={onSwap}
-              className="border-2 border-riso-ink bg-riso-sheet text-riso-ink hover:bg-riso-yellow"
+              className="rounded-lg border bg-card text-foreground hover:bg-muted"
             >
               <ArrowLeftRight aria-hidden />
             </Button>
@@ -327,27 +331,27 @@ function ExerciseRow({
               size="icon-sm"
               aria-label={t.removeExercise(name)}
               onClick={onRemove}
-              className="border-2 border-riso-ink bg-riso-sheet text-riso-ink hover:bg-riso-pink"
+              className="rounded-lg border bg-card text-foreground hover:bg-muted"
             >
               <X />
             </Button>
           )}
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 p-4">
         <div>
-          <p className="font-extrabold text-foreground sm:text-base">{name}</p>
-          <p className="font-type mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <p className="font-semibold text-foreground sm:text-base">{name}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {hint && <span>{hint}</span>}
             {kcal !== null && kcal > 0 && (
-              <span className="inline-flex items-center gap-1 font-semibold text-riso-blue">
+              <span className="inline-flex items-center gap-1 font-semibold text-tone-blue-text">
                 <Flame className="size-3.5" aria-hidden />
                 {t.exerciseKcal(kcal)}
               </span>
             )}
           </p>
         </div>
-        <div className="mt-auto flex flex-wrap items-end gap-x-4 gap-y-3 border-2 border-dashed border-riso-ink/30 bg-riso-paper p-3">
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-lg bg-muted/50 p-3">
           {children}
         </div>
         {panel}
@@ -407,7 +411,7 @@ export function WorkoutDayCard({
   const [error, setError] = useState(false);
   const durationId = `duration-${workoutDayId}`;
   const logged = loggedDuration !== null;
-  const dayInk = INK_ORDER[(dayIndex - 1) % INK_ORDER.length];
+  const dayInk = TONE_ORDER[(dayIndex - 1) % TONE_ORDER.length];
 
   // Form her açılışta kaydın güncel halinden başlar
   function openForm() {
@@ -583,13 +587,14 @@ export function WorkoutDayCard({
     <section
       aria-labelledby={`day-${workoutDayId}`}
       className={cn(
-        "overflow-hidden border bg-card",
-        open && "shadow-[5px_5px_0_rgb(255_72_176/0.5)]",
+        "overflow-hidden rounded-xl border bg-card",
+        // Kapalı günler ızgarada yan yana; açılan gün (form ya da özet) tam genişliğe yayılır
+        (open || expanded) && "xl:col-span-2",
       )}
     >
       {/* Başlığın tamamı tıklanır: kayıtsız günde formu, kayıtlı günde özeti açıp kapatır */}
       <header
-        className="flex cursor-pointer flex-wrap items-center gap-4 p-5 transition-colors hover:bg-riso-yellow/25"
+        className="flex cursor-pointer flex-wrap items-center gap-4 p-5 transition-colors hover:bg-muted"
         onClick={(e) => {
           if (busy || (e.target as HTMLElement).closest("button")) return;
           toggle();
@@ -597,19 +602,19 @@ export function WorkoutDayCard({
       >
         <span
           aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-riso-ink text-xl font-extrabold"
-          style={{ background: INK[dayInk], color: ON_INK[dayInk] }}
+          className="flex size-12 shrink-0 items-center justify-center rounded-full text-xl font-semibold"
+          style={{ background: TONE_SOFT[dayInk], color: TONE_TEXT[dayInk] }}
         >
           {dayIndex}
         </span>
         <div className="min-w-0 flex-1">
           <h2
             id={`day-${workoutDayId}`}
-            className="text-xl font-extrabold tracking-tight"
+            className="text-xl font-semibold tracking-tight"
           >
             {title}
           </h2>
-          <p className="font-type text-xs text-muted-foreground">{meta}</p>
+          <p className="text-xs text-muted-foreground">{meta}</p>
         </div>
         <Button
           type="button"
@@ -636,7 +641,7 @@ export function WorkoutDayCard({
       </header>
 
       {!open && expanded && summary && (
-        <div className="space-y-4 border-t-2 border-dashed border-riso-ink/30 px-5 py-4">
+        <div className="space-y-4 border-t border-dashed px-5 py-4">
           <div className="flex flex-wrap items-center justify-end gap-2">
             {headerExtra}
             <Button type="button" variant="outline" onClick={openForm}>
@@ -648,7 +653,7 @@ export function WorkoutDayCard({
       )}
 
       {open && (
-        <div className="space-y-6 border-t-2 border-dashed border-riso-ink/30 p-5">
+        <div className="space-y-6 border-t border-dashed p-5">
           <Step n={1} title={t.steps.duration}>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <div className="flex items-center gap-3">
@@ -666,7 +671,7 @@ export function WorkoutDayCard({
               </div>
               {totalKcal !== null && (
                 <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <Flame className="size-4 text-riso-pink" aria-hidden />
+                  <Flame className="size-4 text-tone-green-text" aria-hidden />
                   {t.burnPreview(totalKcal)}
                 </p>
               )}
@@ -674,7 +679,7 @@ export function WorkoutDayCard({
           </Step>
 
           <Step n={2} title={t.steps.exercises} hint={t.steps.exercisesHint}>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
               {activeExercises.map((e, i) => (
                 <ExerciseRow
                   key={e.id}
@@ -693,6 +698,7 @@ export function WorkoutDayCard({
                     swapFor === e.id && (
                       <SwapPicker
                         workoutExerciseId={e.id}
+                        name={e.name}
                         takenIds={takenIds}
                         onPick={(alt) => swapExercise(e, alt)}
                         onClose={() => setSwapFor(null)}
@@ -831,7 +837,7 @@ export function WorkoutDayCard({
 
           <Step n={3} title={t.steps.extra}>
             {showActivity ? (
-              <div className="space-y-3 border-2 border-dashed border-riso-ink/40 bg-riso-paper p-4">
+              <div className="rounded-lg space-y-3 border border-dashed bg-muted/50 p-4">
                 <ActivityForm
                   date={date}
                   workoutDayId={workoutDayId}
@@ -850,8 +856,8 @@ export function WorkoutDayCard({
           </Step>
 
           {/* Kaydet çubuğu formun altında sabit kalır; uzun listede yukarı kaydırmaya gerek yok */}
-          <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 border-2 border-riso-ink bg-riso-sheet p-4 shadow-[5px_5px_0_rgb(0_120_191/0.4)]">
-            <div className="font-type min-w-0 flex-1 text-sm">
+          <div className="rounded-lg sticky bottom-4 z-10 flex flex-wrap items-center gap-3 border bg-card p-4">
+            <div className="min-w-0 flex-1 text-sm">
               {!anySets ? (
                 <p className="text-muted-foreground">{t.noSets}</p>
               ) : !loadsValid ? (

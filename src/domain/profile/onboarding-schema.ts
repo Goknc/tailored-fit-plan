@@ -57,6 +57,7 @@ const profileFields = {
     .number({ message: "Kilonu gir" })
     .min(35, "Kilo 35–250 kg arasında olmalı")
     .max(250, "Kilo 35–250 kg arasında olmalı"),
+  trackMeasurements: z.boolean({ message: "Bir seçenek seç" }),
 
   goal: z.enum(GOALS, { message: "Bir hedef seç" }),
   pace: z.enum(PACES),
@@ -123,6 +124,7 @@ export function toProfileData(d: ProfileValues) {
     dietPrefs: d.dietPrefs,
     excludedFoods: parseExcludedFoods(d.excludedFoods),
     mealsPerDay: d.mealsPerDay,
+    trackMeasurements: d.trackMeasurements,
   };
 }
 

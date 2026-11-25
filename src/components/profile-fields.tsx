@@ -100,6 +100,23 @@ export function BodyFields({ form }: { form: ProfileForm }) {
           />
         </Field>
       </div>
+      <Field label={t.body.track} error={errors.trackMeasurements?.message}>
+        <Controller
+          control={form.control}
+          name="trackMeasurements"
+          render={({ field }) => (
+            <SingleChoice
+              columns={2}
+              options={[
+                { value: "yes", label: t.body.trackYes, description: t.body.trackYesHint },
+                { value: "no", label: t.body.trackNo, description: t.body.trackNoHint },
+              ]}
+              value={field.value === undefined ? undefined : field.value ? "yes" : "no"}
+              onChange={(v) => field.onChange(v === "yes")}
+            />
+          )}
+        />
+      </Field>
     </div>
   );
 }

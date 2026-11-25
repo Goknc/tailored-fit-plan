@@ -45,6 +45,7 @@ export default async function SettingsPage() {
     dietPrefs: profile.dietPrefs,
     excludedFoods: profile.excludedFoods.join(", "),
     mealsPerDay: profile.mealsPerDay,
+    trackMeasurements: profile.trackMeasurements,
   };
 
   const bmi = weightKg !== undefined ? calculateBmi(weightKg, profile.heightCm) : null;
@@ -62,38 +63,38 @@ export default async function SettingsPage() {
         <Notice role="alert">{t.goalBlocked}</Notice>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <ProfileEditForm defaultValues={defaultValues} />
-
-        <aside className="space-y-5 xl:sticky xl:top-6">
-          <section className="border bg-card p-5">
-            <div className="flex items-center gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-riso-ink bg-riso-pink text-xl font-extrabold text-riso-ink">
-                {(user.name || user.email).charAt(0).toLocaleUpperCase("tr")}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-lg font-extrabold tracking-tight">{user.name}</p>
-                <p className="font-type truncate text-xs text-muted-foreground">{user.email}</p>
-              </div>
+      {/* Her şey alt alta, tam genişlikte: önce özet, sonra profil formu, en sonda liste ve hesap işlemleri */}
+      <section className="rounded-xl border bg-card p-5 sm:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 items-center gap-3 lg:w-72 lg:shrink-0">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tone-green-soft text-xl font-semibold text-tone-green-text">
+              {(user.name || user.email).charAt(0).toLocaleUpperCase("tr")}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold tracking-tight">{user.name}</p>
+              <p className="truncate text-sm text-muted-foreground">{user.email}</p>
             </div>
-            <dl className="mt-5 grid grid-cols-2 gap-3">
-              {summary.map((row) => (
-                <div key={row.label} className="border-2 border-riso-ink bg-riso-sheet p-3">
-                  <dt className="font-type text-[11px] font-semibold text-muted-foreground uppercase">{row.label}</dt>
-                  <dd className="mt-1 text-xl font-extrabold tracking-tight tabular-nums">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-          <ExcludedExercises
-            items={excluded.map((e) => ({
-              exerciseId: e.exerciseId,
-              name: e.exercise.nameTr ?? e.exercise.nameEn,
-            }))}
-          />
-          <AccountData />
-        </aside>
-      </div>
+          </div>
+          <dl className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
+            {summary.map((row) => (
+              <div key={row.label} className="rounded-lg bg-muted/60 p-3">
+                <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                <dd className="mt-1 text-lg font-semibold tracking-tight tabular-nums">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <ProfileEditForm defaultValues={defaultValues} />
+
+      <ExcludedExercises
+        items={excluded.map((e) => ({
+          exerciseId: e.exerciseId,
+          name: e.exercise.nameTr ?? e.exercise.nameEn,
+        }))}
+      />
+      <AccountData />
     </main>
   );
 }

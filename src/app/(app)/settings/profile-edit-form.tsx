@@ -21,9 +21,9 @@ const t = tr.settings;
 
 function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <section className="space-y-5 border bg-card p-5 lg:p-6">
-      <h2 className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
-        <span className="flex size-9 items-center justify-center rounded-full border-2 border-riso-ink bg-riso-yellow text-riso-ink">
+    <section className="space-y-5 rounded-xl border bg-card p-5 lg:p-6">
+      <h2 className="flex items-center gap-3 text-lg font-semibold tracking-tight">
+        <span className="flex size-9 items-center justify-center rounded-lg bg-tone-green-soft text-tone-green-text">
           <Icon className="size-4" aria-hidden />
         </span>
         {title}
@@ -66,28 +66,22 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      {/* Kartların boyu farklı; ızgara yerine iki bağımsız sütun, kısa kartın altında boşluk kalmaz */}
-      <div className="grid items-start gap-5 2xl:grid-cols-2">
-        <div className="space-y-5">
-          <Section title={t.sections.body} icon={Ruler}>
-            <BodyFields form={form} />
-          </Section>
-          <Section title={t.sections.training} icon={Dumbbell}>
-            <TrainingFields form={form} />
-          </Section>
-        </div>
-        <div className="space-y-5">
-          <Section title={t.sections.goal} icon={Target}>
-            <GoalFields form={form} />
-          </Section>
-          <Section title={t.sections.diet} icon={Apple}>
-            <DietFields form={form} />
-          </Section>
-        </div>
-      </div>
+      {/* Yeni kullanıcı formu gibi: bölümler ve alanlar tek sütunda, sırayla */}
+      <Section title={t.sections.body} icon={Ruler}>
+        <BodyFields form={form} />
+      </Section>
+      <Section title={t.sections.goal} icon={Target}>
+        <GoalFields form={form} />
+      </Section>
+      <Section title={t.sections.training} icon={Dumbbell}>
+        <TrainingFields form={form} />
+      </Section>
+      <Section title={t.sections.diet} icon={Apple}>
+        <DietFields form={form} />
+      </Section>
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 border-2 border-riso-ink bg-riso-sheet p-4 shadow-[5px_5px_0_rgb(0_120_191/0.4)]">
-        <p className="font-type flex-1 text-sm">{isDirty ? <span className="hl">{t.unsaved}</span> : <span className="text-muted-foreground">{t.intro}</span>}</p>
+      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 shadow-lg">
+        <p className="flex-1 text-sm">{isDirty ? <span className="hl">{t.unsaved}</span> : <span className="text-muted-foreground">{t.intro}</span>}</p>
         <Button type="submit" disabled={isSubmitting || !isDirty}>
           {isSubmitting ? t.saving : t.save}
         </Button>
@@ -95,7 +89,7 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
 
       <div aria-live="polite" className="space-y-2 text-sm">
         {status === "saved" && (
-          <p className="border-2 border-riso-ink bg-riso-blue p-3 text-white">
+          <p className="rounded-lg bg-tone-green-soft p-3 text-tone-green-text">
             {t.saved}{" "}
             <Link href="/program" className="underline">
               {t.goToProgram}

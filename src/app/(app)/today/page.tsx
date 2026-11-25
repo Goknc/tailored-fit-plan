@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Activity, Dumbbell, Flame, Plus, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { formatDayMonth, fromDbDate, todayIn } from "@/domain/date";
 import { PROGRAM_WEEKS, estimateDayMinutes, programWeek } from "@/domain/training/program-view";
@@ -8,30 +9,32 @@ import { getLastWeight } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
 import { getDayLog } from "@/server/meal-log";
 import { getProgress } from "@/server/progress";
-import { Duotone, InkBlock, MacroOverprint, Misprint, PrintArea, RisoPage, TypeLink, exercisePhoto } from "@/components/riso/riso";
-import { Panel } from "@/components/dashboard/ui";
+import { getWeeklyMeasurementStatus } from "@/server/measurements";
+import { Page, StatTile, Tag, TextLink } from "@/components/kit/kit";
+import { MuscleFigures, dayMuscles } from "@/components/muscle-map";
+import { KcalRing, MACRO_COLORS, MacroProgress, Notice, PageHeader, Panel, SectionHeading } from "@/components/dashboard/ui";
+import { buttonVariants } from "@/components/ui/button";
 import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
+import { MeasurementReminder } from "./measurement-reminder";
 
 const t = tr.today;
 const d = tr.dashboard;
-const r = d.riso;
+const h = d.home;
 const TREND_DAYS = 30;
-const PHOTO_INKS = ["pink", "blue", "yellow"] as const;
 
-const shortDate = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
-
-/** Panel (risograph): fanzin kapağı, mürekkep blokları, üst üste binen makro daireleri, duoton gün sayfaları */
+/** Panel: günün özeti (kalori, makrolar), tartı ve kilo trendi, antrenman günleri */
 export default async function DashboardPage() {
   const user = await requireOnboardedUser();
   const today = todayIn();
 
-  const [last, program, dayLog, progress] = await Promise.all([
+  const [last, program, dayLog, progress, measure] = await Promise.all([
     getLastWeight(user.id),
     getActiveProgram(user.id),
     getDayLog(user.id, today),
     getProgress(user.id, datesInRange(today, TREND_DAYS)),
+    getWeeklyMeasurementStatus(user.id, today),
   ]);
 
   const cycleEnded = program !== null && today > fromDbDate(program.endDate);
@@ -43,142 +46,124 @@ export default async function DashboardPage() {
   const weights = progress.days.flatMap((day) => (day.weightKg === null ? [] : [{ date: day.date, weightKg: day.weightKg }]));
   const trainingDays = program?.workoutDays.length ?? 0;
   const firstName = user.name.split(" ")[0];
-  const coverPhoto = exercisePhoto(program?.workoutDays[0]?.exercises[0]?.exercise.images[0]);
+  const protein = Math.round(dayLog.total.proteinG);
 
   return (
-    <RisoPage>
-      {/* Kapak */}
-      <PrintArea>
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <div className="space-y-6">
-            <p className="font-type text-xs uppercase">
-              {r.issue(week ?? 0, PROGRAM_WEEKS)} · {shortDate.format(new Date(`${today}T00:00:00Z`))} · {firstName}
-            </p>
-            <Misprint as="h1" className="text-[clamp(3.5rem,9vw,8rem)] leading-[0.85]">
-              {r.title}
-            </Misprint>
-            <p className="max-w-md text-xl">
-              {!target ? r.noTarget : eaten === 0 ? r.empty : over ? r.over(eaten - target) : r.left(target - eaten)}
-            </p>
-            <div className="flex flex-wrap gap-5">
-              <TypeLink href="/log" ink="pink">
-                {r.addFood}
-              </TypeLink>
-              <TypeLink href="/workout" ink="yellow">
-                {r.logWorkout}
-              </TypeLink>
-              <TypeLink href="/program" ink="blue">
-                {r.program}
-              </TypeLink>
-            </div>
-          </div>
-          <div className="relative">
-            <Duotone src={coverPhoto} ink="pink" className="aspect-[4/3] w-full" />
-            <div className="absolute -bottom-10 left-4 bg-riso-paper px-4 pt-2 pb-3 sm:left-8">
-              <Misprint as="p" base="blue" over="yellow" offset={[6, 4]} className="text-[clamp(5rem,13vw,10rem)] leading-none font-extrabold tracking-tighter">
-                {target ? Math.abs(target - eaten) : eaten}
-              </Misprint>
-              <p className="font-type text-sm uppercase">{!target ? r.kcal : over ? r.kcalOver : r.kcalLeft}</p>
-            </div>
-          </div>
-        </div>
-      </PrintArea>
+    <Page>
+      <PageHeader
+        title={h.greeting(firstName)}
+        subtitle={week ? d.subtitleWeek(week, PROGRAM_WEEKS) : d.subtitleNoProgram}
+        actions={
+          <>
+            <Link href="/log" className={buttonVariants()}>
+              <Plus className="size-4" aria-hidden />
+              {h.addFood}
+            </Link>
+            <Link href="/workout" className={buttonVariants({ variant: "outline" })}>
+              <Activity className="size-4" aria-hidden />
+              {h.logWorkout}
+            </Link>
+          </>
+        }
+      />
+
+      {measure.due && <MeasurementReminder hasPrevious={measure.hasPrevious} />}
 
       {cycleEnded && (
-        <p role="status" className="font-type border-2 border-riso-ink bg-riso-yellow px-5 py-3 text-sm">
+        <Notice role="status">
           {t.cycle.ended}{" "}
-          <Link href="/program" className="font-semibold underline">
+          <Link href="/program" className="font-medium underline">
             {t.cycle.endedLink}
           </Link>
-        </p>
+        </Notice>
       )}
 
-      {/* Mürekkep blokları */}
-      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <InkBlock ink="pink" shape="yellow" label={r.stats.eaten} value={eaten} note={target ? r.of(target, "kcal") : "kcal"} />
-        <InkBlock
-          ink="yellow"
-          shape="blue"
-          label={r.stats.protein}
-          value={`${Math.round(dayLog.total.proteinG)}g`}
-          note={program ? r.of(program.proteinG, "g") : undefined}
+      {/* Özet: dört kutu tek sırada */}
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatTile
+          tone="green"
+          icon={Flame}
+          label={h.stats.eaten}
+          value={eaten}
+          note={target ? h.of(target, "kcal") : "kcal"}
+          progress={target ? eaten / target : null}
         />
-        <InkBlock ink="blue" shape="pink" label={r.stats.weight} value={last ? last.weightKg.toFixed(1) : "—"} note={last ? `kg · ${formatDayMonth(last.date)}` : r.noWeight} />
-        <InkBlock ink="yellow" shape="pink" label={r.stats.workouts} value={trainingDays ? `${workouts7}/${trainingDays}` : workouts7} note={r.last7} />
+        <StatTile
+          tone="violet"
+          label={h.stats.protein}
+          value={`${protein} g`}
+          note={program ? h.of(program.proteinG, "g") : undefined}
+          progress={program ? protein / program.proteinG : null}
+        />
+        <StatTile tone="blue" icon={Scale} label={h.stats.weight} value={last ? `${last.weightKg.toFixed(1)} kg` : "—"} note={last ? formatDayMonth(last.date) : h.noWeight} />
+        <StatTile
+          tone="amber"
+          icon={Dumbbell}
+          label={h.stats.workouts}
+          value={trainingDays ? `${workouts7} / ${trainingDays}` : workouts7}
+          note={h.last7}
+          progress={trainingDays ? workouts7 / trainingDays : null}
+        />
       </section>
 
-      {/* Makrolar + tartı */}
-      <section className="grid items-start gap-12 lg:grid-cols-[1fr_22rem]">
-        <div>
-          <Misprint as="h2" base="pink" over="blue" offset={[3, 2]} className="mb-6 text-4xl">
-            {r.macros}
-          </Misprint>
+      {/* Beslenme, tartı ve kilo trendi tek sırada: grafik de geniş alan alır */}
+      <section className="grid items-stretch gap-6 lg:grid-cols-2 2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,1.25fr)]">
+        <Panel title={h.macros} id="macros-title" action={<TextLink href="/log">{tr.nav.foodLog}</TextLink>}>
           {program ? (
-            <MacroOverprint
-              items={[
-                { label: tr.macros.protein, value: dayLog.total.proteinG, target: program.proteinG, ink: "pink" },
-                { label: tr.macros.carb, value: dayLog.total.carbG, target: program.carbG, ink: "blue" },
-                { label: tr.macros.fat, value: dayLog.total.fatG, target: program.fatG, ink: "yellow" },
-              ]}
-            />
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              <div className="flex flex-col items-center gap-2">
+                <KcalRing value={eaten} target={target} size={148} />
+                <p className={over ? "text-sm font-medium text-tone-amber-text" : "text-sm text-muted-foreground"}>
+                  {!target ? h.noTarget : eaten === 0 ? h.empty : over ? h.over(eaten - target) : h.left(target - eaten)}
+                </p>
+              </div>
+              <div className="flex-1 space-y-5">
+                <MacroProgress label={tr.macros.protein} value={dayLog.total.proteinG} target={program.proteinG} color={MACRO_COLORS.protein} />
+                <MacroProgress label={tr.macros.carb} value={dayLog.total.carbG} target={program.carbG} color={MACRO_COLORS.carb} />
+                <MacroProgress label={tr.macros.fat} value={dayLog.total.fatG} target={program.fatG} color={MACRO_COLORS.fat} />
+                <p className="text-xs text-muted-foreground">{h.macrosHint}</p>
+              </div>
+            </div>
           ) : (
-            <p>{d.noTarget}</p>
+            <p className="text-sm text-muted-foreground">{d.noTarget}</p>
           )}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="font-type text-xs">{r.macrosHint}</p>
-            <TypeLink href="/log" ink="pink">
-              {tr.nav.foodLog}
-            </TypeLink>
-          </div>
-        </div>
-        <div className="space-y-8">
-          <WeighInCard
-            due={needsWeighIn(last?.date ?? null, today)}
-            last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
-          />
-          <Panel
-            title={d.weightTrend}
-            id="trend-title"
-            ink="blue"
-            action={
-              <TypeLink href="/progress" ink="blue">
-                {d.seeAll}
-              </TypeLink>
-            }
-          >
-            {weights.length > 0 ? <WeightTrendChart points={weights} height={180} /> : <p className="text-sm text-muted-foreground">{d.weightTrendEmpty}</p>}
-          </Panel>
-        </div>
+        </Panel>
+        <WeighInCard
+          due={needsWeighIn(last?.date ?? null, today)}
+          last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
+        />
+        <Panel title={d.weightTrend} id="trend-title" className="lg:col-span-2 2xl:col-span-1" action={<TextLink href="/progress">{d.seeAll}</TextLink>}>
+          {weights.length > 0 ? <WeightTrendChart points={weights} height={200} /> : <p className="text-sm text-muted-foreground">{d.weightTrendEmpty}</p>}
+        </Panel>
       </section>
 
-      {/* Antrenman günleri: duoton fotoğraflı fanzin sayfaları */}
-      <section>
-        <Misprint as="h2" base="blue" over="pink" offset={[3, 2]} className="mb-6 text-4xl">
-          {r.days}
-        </Misprint>
+      {/* Antrenman günleri */}
+      <section className="space-y-4">
+        <SectionHeading action={program ? <TextLink href="/program/training">{tr.program.page.seeTraining}</TextLink> : undefined}>{h.days}</SectionHeading>
         {program && program.workoutDays.length > 0 ? (
-          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-            {program.workoutDays.map((day, i) => (
-              <Link key={day.id} href="/program/training" className="group block">
-                <div className="relative">
-                  <Duotone src={exercisePhoto(day.exercises[0]?.exercise.images[0])} ink={PHOTO_INKS[i % 3]} className="aspect-[3/4] w-full transition-transform group-hover:-rotate-1" />
-                  <span className="absolute top-3 left-3 bg-riso-paper px-2 pt-1">
-                    <Misprint base="blue" over="pink" className="text-5xl leading-none font-extrabold">
-                      {String(day.dayIndex).padStart(2, "0")}
-                    </Misprint>
-                  </span>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {program.workoutDays.map((day) => (
+              <Link key={day.id} href="/program/training" className="group overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md">
+                {/* Günün çalıştırdığı bölge: aletlerdeki gibi vücut figürü */}
+                <div className="relative bg-muted/40 px-4 pt-10 pb-3">
+                  <Tag tone="dark" className="absolute top-3 left-3">
+                    {tr.program.day(day.dayIndex)}
+                  </Tag>
+                  <MuscleFigures {...dayMuscles(day.exercises.map((e) => e.exercise))} height={170} />
                 </div>
-                <p className="mt-3 text-2xl leading-tight font-extrabold">{tr.program.dayKeys[day.key] ?? day.key}</p>
-                <p className="font-type text-xs uppercase">
-                  {d.exercisesCount(day.exercises.length)} · {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}
-                </p>
+                <div className="border-t p-4">
+                  <p className="font-medium group-hover:text-primary">{tr.program.dayKeys[day.key] ?? day.key}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {d.exercisesCount(day.exercises.length)} · {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
         ) : (
-          <p>{d.trainingDaysEmpty}</p>
+          <p className="text-sm text-muted-foreground">{d.trainingDaysEmpty}</p>
         )}
       </section>
-    </RisoPage>
+    </Page>
   );
 }

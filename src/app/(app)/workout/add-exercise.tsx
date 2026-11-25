@@ -82,7 +82,7 @@ export function AddExercise({
               <button
                 type="button"
                 onClick={() => onPick(exercise)}
-                className="w-full border-2 border-riso-ink/25 bg-riso-sheet p-2 text-left text-sm transition-colors hover:border-riso-ink hover:bg-riso-yellow/40"
+                className="rounded-lg w-full border bg-card p-2 text-left text-sm transition-colors hover:border-foreground/30 hover:bg-muted"
               >
                 {exercise.name}
               </button>

@@ -19,8 +19,8 @@ export function ExerciseThumb({
   return (
     <span
       className={cn(
-        "print-photo relative flex shrink-0 items-center justify-center overflow-hidden bg-white",
-        width === undefined ? "aspect-[3/2] w-full" : "border-2 border-riso-ink",
+        "relative flex shrink-0 items-center justify-center overflow-hidden bg-white",
+        width === undefined ? "aspect-[3/2] w-full" : "rounded-md border",
         className,
       )}
       style={width === undefined ? undefined : { width, height: Math.round((width * 2) / 3) }}
@@ -34,7 +34,7 @@ export function ExerciseThumb({
           className="object-cover"
         />
       ) : (
-        <Dumbbell className="size-6 text-riso-blue" aria-hidden />
+        <Dumbbell className="size-6 text-tone-blue-text" aria-hidden />
       )}
     </span>
   );

@@ -17,6 +17,7 @@ const foodSelect = {
   key: true,
   nameTr: true,
   searchName: true,
+  category: true,
   servingUnit: true,
   servingGrams: true,
   kcal: true,
@@ -43,6 +44,7 @@ export async function searchFoods(query: string) {
       id: f.id,
       key: f.key,
       nameTr: f.nameTr,
+      category: f.category,
       servingUnit: f.servingUnit,
       kcal: f.kcal,
       source: f.source,
@@ -67,6 +69,7 @@ export async function getDayLog(userId: string, date: string) {
     food: {
       key: e.food.key,
       name: e.food.nameTr,
+      category: e.food.category,
       servingUnit: e.food.servingUnit,
       servingGrams: e.food.servingGrams,
       estimated: e.food.source === "ESTIMATE",

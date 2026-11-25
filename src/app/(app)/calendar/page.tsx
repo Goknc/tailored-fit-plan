@@ -2,13 +2,13 @@ import Link from "next/link";
 import { Activity, ChevronLeft, ChevronRight, Dumbbell, Flame, Utensils } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { addDays, fromDbDate, toDbDate, todayIn } from "@/domain/date";
+import { addDays, APP_TIME_ZONE, fromDbDate, toDbDate, todayIn } from "@/domain/date";
 import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import { estimateDayMinutes, planRemainingWeek, weekdayIndex } from "@/domain/training/program-view";
 import { getProgress } from "@/server/progress";
 import { buttonVariants } from "@/components/ui/button";
 import { Panel, PageHeader, StatCard } from "@/components/dashboard/ui";
-import { INK } from "@/components/riso/riso";
+import { TONE, TONE_SOFT, TONE_TEXT } from "@/components/kit/kit";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 
@@ -26,14 +26,14 @@ function parseOffset(value: unknown): number {
 
 /** Kayıt türlerinin mürekkebi: soldaki kalın bant ve etiket zemini */
 const KINDS = {
-  nutrition: { band: INK.yellow, tag: INK.yellow, tagText: "#1d1d2c", dashed: false },
-  workout: { band: INK.blue, tag: INK.blue, tagText: "#ffffff", dashed: false },
-  activity: { band: INK.pink, tag: INK.pink, tagText: "#1d1d2c", dashed: false },
-  weighIn: { band: "#1d1d2c", tag: "#1d1d2c", tagText: "#fffaf0", dashed: false },
-  planned: { band: INK.blue, tag: "transparent", tagText: INK.blue, dashed: true },
+  nutrition: { band: TONE.amber, tag: TONE_SOFT.amber, tagText: TONE_TEXT.amber, dashed: false },
+  workout: { band: TONE.blue, tag: TONE_SOFT.blue, tagText: TONE_TEXT.blue, dashed: false },
+  activity: { band: TONE.green, tag: TONE_SOFT.green, tagText: TONE_TEXT.green, dashed: false },
+  weighIn: { band: "#71717a", tag: "#f4f4f5", tagText: "#3f3f46", dashed: false },
+  planned: { band: "#d4d4d8", tag: "transparent", tagText: "#71717a", dashed: true },
 } as const;
 
-/** Gün kartındaki tek kayıt: solda mürekkep bant, üstte tür etiketi */
+/** Gün kartındaki tek kayıt: solda renkli bant, üstte tür etiketi */
 function EventCard({
   href,
   kind,
@@ -53,23 +53,23 @@ function EventCard({
   const body = (
     <>
       <span
-        className={cn("font-type inline-block px-1 text-[10px] font-semibold uppercase", k.dashed && "border border-dashed")}
+        className={cn("inline-block px-1 text-[10px] font-semibold uppercase", k.dashed && "border border-dashed")}
         style={{ background: k.tag, color: k.tagText, borderColor: k.dashed ? k.band : undefined }}
       >
         {label}
       </span>
-      <p className="mt-1 text-sm leading-snug font-extrabold">{title}</p>
-      {meta && <p className="font-type text-[11px] text-muted-foreground">{meta}</p>}
+      <p className="mt-1 text-sm leading-snug font-semibold">{title}</p>
+      {meta && <p className="text-[11px] text-muted-foreground">{meta}</p>}
       {progress !== undefined && (
-        <div className="mt-2 h-2 border border-riso-ink bg-riso-sheet" aria-hidden>
-          <div className="h-full mix-blend-multiply" style={{ width: `${Math.min(progress, 1) * 100}%`, background: progress > 1 ? INK.pink : INK.blue }} />
+        <div className="rounded-lg mt-2 h-2 border border-border bg-card" aria-hidden>
+          <div className="h-full" style={{ width: `${Math.min(progress, 1) * 100}%`, background: progress > 1 ? TONE.green : TONE.blue }} />
         </div>
       )}
     </>
   );
   const className = cn(
-    "block border-2 border-l-[7px] p-2.5",
-    k.dashed ? "border-dashed bg-transparent" : "border-riso-ink bg-riso-sheet",
+    "block border border-l-[7px] p-2.5",
+    k.dashed ? "border-dashed bg-transparent" : "border-border bg-card",
   );
   const style = { borderLeftColor: k.band, borderColor: k.dashed ? k.band : undefined, borderLeftStyle: "solid" as const };
   return href ? (
@@ -142,6 +142,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   const totalBurn = days.reduce((sum, d) => sum + (d.burn ?? 0), 0);
   const loggedDays = days.filter((d) => d.kcal !== null).length;
   const query = (base: string, date: string) => (date === today ? base : `${base}?date=${date}`);
+  // Hesap açılmadan önceki günler "eksik" sayılmaz
+  const joined = todayIn(APP_TIME_ZONE, user.createdAt);
 
   return (
     <main className="space-y-6">
@@ -167,14 +169,14 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         }
       />
 
-      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard icon={Dumbbell} ink="blue" label={t.stats.workouts} value={workouts.length} />
-        <StatCard icon={Activity} ink="pink" label={t.stats.activities} value={activities.length} />
-        <StatCard icon={Utensils} ink="yellow" label={t.stats.loggedDays} value={`${loggedDays} / 7`} progress={loggedDays / 7} />
-        <StatCard icon={Flame} ink="pink" label={t.stats.burn} value={t.kcal(totalBurn)} />
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard icon={Dumbbell} tone="blue" label={t.stats.workouts} value={workouts.length} />
+        <StatCard icon={Activity} tone="green" label={t.stats.activities} value={activities.length} />
+        <StatCard icon={Utensils} tone="amber" label={t.stats.loggedDays} value={`${loggedDays} / 7`} progress={loggedDays / 7} />
+        <StatCard icon={Flame} tone="green" label={t.stats.burn} value={t.kcal(totalBurn)} />
       </section>
 
-      <Panel title={t.week(fmt(dates[0]), fmt(dates[6]))} id="week-title" ink="pink">
+      <Panel title={t.week(fmt(dates[0]), fmt(dates[6]))} id="week-title">
         <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
           {dates.map((date, i) => {
             const { day, workouts: dayWorkouts, activities: dayActivities } = byDate(date);
@@ -183,13 +185,21 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             const plannedId = plan.get(i);
             const planned = plannedId ? plannedDays.find((d) => d.id === plannedId) : undefined;
             const isEmpty = day.kcal === null && day.weightKg === null && dayWorkouts.length === 0 && dayActivities.length === 0;
+            // Geçmişte hiçbir şey girilmemiş gün: kırmızı; geriye dönük ekleme bağlantılarıyla
+            const missed = isEmpty && loggable && date < today && date >= joined;
             return (
               <li key={date} className="flex flex-col gap-2">
-                <div className="flex items-center justify-between border-b-2 border-riso-ink pb-1.5 xl:flex-col xl:items-start xl:gap-1">
-                  <p className="font-type text-xs font-semibold uppercase">{t.weekdays[i]}</p>
-                  <p className="relative text-3xl leading-none font-extrabold tabular-nums" aria-current={isToday ? "date" : undefined}>
-                    {isToday && <span aria-hidden className="absolute -inset-x-2 -inset-y-1.5 rounded-full bg-riso-pink mix-blend-multiply" />}
-                    <span className="relative">{new Date(`${date}T00:00:00Z`).getUTCDate()}</span>
+                <div className="flex items-center justify-between border-b pb-1.5 xl:flex-col xl:items-start xl:gap-1">
+                  <p className="text-xs font-semibold">{t.weekdays[i]}</p>
+                  <p
+                    className={cn(
+                      "flex size-9 items-center justify-center rounded-full text-lg font-semibold tabular-nums",
+                      isToday && "bg-primary text-primary-foreground",
+                      missed && "bg-red-100 text-red-700",
+                    )}
+                    aria-current={isToday ? "date" : undefined}
+                  >
+                    {new Date(`${date}T00:00:00Z`).getUTCDate()}
                   </p>
                 </div>
 
@@ -235,16 +245,31 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                     meta={t.plannedMeta(planned.exercises.length, estimateDayMinutes(planned.exercises))}
                   />
                 )}
-                {isEmpty && !planned && (
-                  <p className="font-type border-2 border-dashed border-riso-ink/25 p-3 text-center text-xs text-muted-foreground">
-                    {t.empty}
-                  </p>
+                {missed ? (
+                  <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                    <p className="font-medium">{t.missed}</p>
+                    <div className="flex flex-wrap gap-x-3 gap-y-1">
+                      <Link href={query("/log", date)} className="underline hover:no-underline">
+                        {t.addFood}
+                      </Link>
+                      <Link href={query("/workout", date)} className="underline hover:no-underline">
+                        {t.addWorkout}
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  isEmpty &&
+                  !planned && (
+                    <p className="rounded-lg border border-dashed p-3 text-center text-xs text-muted-foreground">
+                      {t.empty}
+                    </p>
+                  )
                 )}
               </li>
             );
           })}
         </ol>
-        {plan.size > 0 && <p className="font-type mt-4 text-xs text-muted-foreground">{t.plannedNote}</p>}
+        {plan.size > 0 && <p className="mt-4 text-xs text-muted-foreground">{t.plannedNote}</p>}
       </Panel>
     </main>
   );

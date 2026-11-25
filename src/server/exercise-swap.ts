@@ -10,6 +10,7 @@ const catalogSelect = {
   mechanic: true,
   equipment: true,
   primaryMuscles: true,
+  secondaryMuscles: true,
   images: true,
 } as const;
 
@@ -69,6 +70,8 @@ export async function getAlternatives(userId: string, workoutExerciseId: string)
     equipment: e.equipment,
     mechanic: e.mechanic,
     image: e.images[0] ?? null,
+    primaryMuscles: e.primaryMuscles,
+    secondaryMuscles: e.secondaryMuscles,
   }));
 }
 

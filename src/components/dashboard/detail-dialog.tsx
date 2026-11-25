@@ -45,14 +45,13 @@ export function DetailDialog({
         aria-labelledby={`${id}-title`}
         onClick={(e) => e.target === ref.current && ref.current.close()}
         className={cn(
-          "m-auto w-[calc(100%-2rem)] border-2 border-riso-ink bg-riso-sheet p-0 text-card-foreground shadow-[8px_8px_0_rgb(255_72_176/0.55)]",
+          "m-auto w-[calc(100%-2rem)] border bg-card p-0 text-card-foreground",
           size === "wide" ? "max-w-6xl" : "max-w-xl",
         )}
       >
         <div className="max-h-[85svh] overflow-y-auto p-6">
           <div className="mb-5 flex items-start justify-between gap-3">
-            <h2 id={`${id}-title`} className="relative text-2xl font-extrabold tracking-tight">
-              <span aria-hidden className="absolute inset-x-[-0.15em] bottom-[0.08em] h-[0.45em] bg-riso-yellow mix-blend-multiply" />
+            <h2 id={`${id}-title`} className="relative text-2xl font-semibold tracking-tight">
               <span className="relative">{title}</span>
             </h2>
             <Button type="button" variant="outline" size="icon" aria-label={closeLabel} onClick={() => ref.current?.close()}>

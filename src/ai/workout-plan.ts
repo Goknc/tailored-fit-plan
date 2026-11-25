@@ -78,7 +78,7 @@ export function buildWorkoutMessages(
     "- Beginners get fewer sets and simpler movements.",
     "- If user.limitations is not empty the candidates are already filtered for it; additionally keep the plan gentle: choose the simplest, most stable movements, 2-3 sets, 10-15 reps, at least 75 s rest, and never suggest pushing through pain. GENTLE = older or long inactive person; BACK/KNEE/SHOULDER = sensitivity in that area.",
     "- Do not make exaggerated or absolute claims (e.g. 'maximizes fat burning', 'guaranteed results'). Keep a modest, realistic tone.",
-    '- "explanation": 3-5 short, plain sentences in Turkish explaining why this split, training volume and the given calorie target fit the user. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.',
+    `- "explanation": a clear, friendly explanation in Turkish, 3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 7-10 sentences in total. Paragraph 1: why this split and number of training days suit the user's goal, experience and training place. Paragraph 2: what each training day focuses on (by body region, e.g. upper body / lower body) and why the exercises were chosen (including any movement limitations). Paragraph 3: how the given calorie target supports the goal, and practical advice on rest days, sleep and gradually increasing the load when sets feel easy. Use simple everyday words, avoid jargon (explain a term in a few words if you must use one). Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.`,
     "- In the explanation do not state specific set, rep or rest numbers; the user sees them in the plan, and a mismatch is confusing.",
     'JSON shape: {"explanation": string, "days": [{"dayIndex": number, "exercises": [{"ref": string, "sets": number, "repsMin": number, "repsMax": number, "restSec": number}]}]}',
   ].join("\n");
@@ -114,7 +114,7 @@ const exerciseSchema = z
   .refine((e) => e.repsMin <= e.repsMax, "repsMin, repsMax'tan büyük olamaz");
 
 const responseSchema = z.object({
-  explanation: z.string().min(20).max(1500),
+  explanation: z.string().min(20).max(3000),
   days: z.array(
     z.object({
       dayIndex: z.number().int(),

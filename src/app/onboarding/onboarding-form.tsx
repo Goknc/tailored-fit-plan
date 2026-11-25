@@ -25,7 +25,7 @@ const e = tr.enums;
 /** Her adımda "Devam"a basınca sadece o adımın alanları doğrulanır. */
 const STEP_FIELDS: FieldPath<OnboardingValues>[][] = [
   ["kvkk", "disclaimer", "crossBorder"],
-  ["sex", "birthDate", "heightCm", "weightKg"],
+  ["sex", "birthDate", "heightCm", "weightKg", "trackMeasurements"],
   ["goal", "pace", "activityLevel"],
   ["trainingEnv", "daysPerWeek", "experience", "splitType", "limitations"],
   ["mealsPerDay", "dietPrefs", "excludedFoods"],

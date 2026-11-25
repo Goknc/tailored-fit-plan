@@ -11,14 +11,19 @@
   --font-script: var(--font-yellowtail);
   --font-hero: var(--font-poppins);
   --font-condensed: var(--font-anton);
-  --font-zine: var(--font-bricolage);
-  --font-type: var(--font-plex-mono);
-  --color-riso-pink: #ff48b0;
-  --color-riso-blue: #0078bf;
-  --color-riso-yellow: #ffe800;
-  --color-riso-paper: #f4efe4;
-  --color-riso-sheet: #fffaf0;
-  --color-riso-ink: #1d1d2c;
+  --font-ui: var(--font-geist);
+  --color-tone-green: #10b981;
+  --color-tone-green-soft: #ecfdf5;
+  --color-tone-green-text: #047857;
+  --color-tone-blue: #3b82f6;
+  --color-tone-blue-soft: #eff6ff;
+  --color-tone-blue-text: #1d4ed8;
+  --color-tone-amber: #f59e0b;
+  --color-tone-amber-soft: #fffbeb;
+  --color-tone-amber-text: #b45309;
+  --color-tone-violet: #8b5cf6;
+  --color-tone-violet-soft: #f5f3ff;
+  --color-tone-violet-text: #6d28d9;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-mono: var(--font-geist-mono);
@@ -153,93 +158,57 @@
 }
 
 
-/* ================= Risograph teması (.riso) =================
-   Uygulamanın tamamı (giriş yapılmış alan): kâğıt zemin ve baskı greni; üç floresan mürekkep
-   (pembe, mavi, sarı) multiply ile üst üste biner; kayık baskı başlıklar.
-   Fotoğraflar doğal renginde kalır, renk arkadaki kayık mürekkep bloğundan ve çerçeveden gelir.
-   Kurallar components katmanında: Tailwind utility'leri gerektiğinde bunları ezebilir. */
+/* ================= Sade tema (.app-theme) =================
+   Giriş yapılmış alanın tamamı: krem zemin, açık krem kartlar, ince çerçeveler, antrasit butonlar.
+   Yeşil/mavi/turuncu yalnızca veri tonudur (makrolar, öğünler, takvim).
+   Yazı tipi Geist. Kurallar components katmanında: Tailwind utility'leri gerektiğinde bunları ezebilir. */
 @layer components {
-  .riso {
-    --riso-pink: #ff48b0;
-    --riso-blue: #0078bf;
-    --riso-yellow: #ffe800;
-    --riso-paper: #f4efe4;
-    --riso-sheet: #fffaf0;
-    --riso-ink: #1d1d2c;
-    --background: #f4efe4;
-    --foreground: #1d1d2c;
-    --card: #fffaf0;
-    --card-foreground: #1d1d2c;
-    --popover: #fffaf0;
-    --popover-foreground: #1d1d2c;
-    --primary: #0078bf;
-    --primary-foreground: #ffffff;
-    --secondary: #ffe800;
-    --secondary-foreground: #1d1d2c;
-    --muted: #ebe4d4;
-    --muted-foreground: #5b5768;
-    --accent: #ff48b0;
-    --accent-foreground: #1d1d2c;
-    --destructive: #d9342b;
-    --border: rgb(29 29 44 / 0.22);
-    --input: rgb(29 29 44 / 0.55);
-    --ring: #ff48b0;
-    --radius: 0.25rem;
-    --chart-1: #0078bf;
-    --chart-2: #ff48b0;
-    --chart-3: #e0b800;
-    --chart-4: #1d1d2c;
-    --chart-5: #8a8596;
-    --sidebar: #ece4d2;
-    --sidebar-foreground: #1d1d2c;
-    --sidebar-primary: #0078bf;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #ffe800;
-    --sidebar-accent-foreground: #1d1d2c;
-    --sidebar-border: #1d1d2c;
-    --sidebar-ring: #ff48b0;
-    color: #1d1d2c;
-    font-family: var(--font-bricolage), sans-serif;
-    background-color: #f4efe4;
-  }
-  /* Baskı greni: ekranın üstünde sabit, hafif gürültü */
-  .riso::after {
-    content: "";
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    opacity: 0.28;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.35 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  .app-theme {
+    --background: #f6f1e7;
+    --foreground: #1f1d1a;
+    --card: #fffcf6;
+    --card-foreground: #1f1d1a;
+    --popover: #fffcf6;
+    --popover-foreground: #1f1d1a;
+    --primary: #27272a;
+    --primary-foreground: #fffcf6;
+    --secondary: #eee7d9;
+    --secondary-foreground: #1f1d1a;
+    --muted: #eee7d9;
+    --muted-foreground: #6f685c;
+    --accent: #eee7d9;
+    --accent-foreground: #1f1d1a;
+    --destructive: #dc2626;
+    --border: #e4dccb;
+    --input: #d8cfbd;
+    --ring: #27272a;
+    --radius: 0.625rem;
+    --chart-1: #10b981;
+    --chart-2: #3b82f6;
+    --chart-3: #f59e0b;
+    --chart-4: #27272a;
+    --chart-5: #a8a091;
+    --sidebar: #fbf7ef;
+    --sidebar-foreground: #1f1d1a;
+    --sidebar-primary: #27272a;
+    --sidebar-primary-foreground: #fffcf6;
+    --sidebar-accent: #eee7d9;
+    --sidebar-accent-foreground: #1f1d1a;
+    --sidebar-border: #e4dccb;
+    --sidebar-ring: #27272a;
+    color: #1f1d1a;
+    font-family: var(--font-app), system-ui, sans-serif;
+    background-color: #f6f1e7;
   }
 
-  /* Yazı: başlıklar karakterli grotesk, eski yazı tipi sınıfları bu temaya eşlenir */
-  .riso :is(h1, h2, h3) { font-family: var(--font-bricolage), sans-serif; letter-spacing: -0.02em; }
-  .riso .font-hero { font-family: var(--font-bricolage), sans-serif; font-weight: 800; letter-spacing: -0.02em; }
-  .riso .font-condensed { font-family: var(--font-bricolage), sans-serif; font-weight: 800; letter-spacing: -0.03em; }
-  .riso .font-type { font-family: var(--font-plex-mono), monospace; }
+  /* Başlıklar Fraunces (serif), gövde Fira Sans: eski yazı tipi sınıfları da başlık fontuna eşlenir */
+  .app-theme :is(h1, h2, h3, .font-hero, .font-condensed) { font-family: var(--font-app-heading), Georgia, serif; letter-spacing: -0.01em; }
+  .app-theme .font-hero, .app-theme .font-condensed { font-weight: 600; }
 
-  /* Butonlar: mono yazı; birincil buton pembe kayık baskı gölgesiyle */
-  .riso [data-slot="button"] { font-family: var(--font-plex-mono), monospace; font-weight: 600; letter-spacing: 0.01em; }
-  .riso [data-slot="button"].bg-primary { box-shadow: 3px 3px 0 var(--riso-pink); }
-  .riso [data-slot="button"].bg-primary:hover { background-color: #00679f; }
-  .riso [data-slot="button"].bg-primary:active { box-shadow: 0 0 0 var(--riso-pink); transform: translate(2px, 2px); }
-  .riso [data-slot="button"].border-border { border-color: var(--riso-ink); background-color: var(--riso-sheet); }
-  .riso [data-slot="button"].border-border:hover { background-color: var(--riso-yellow); }
+  .app-theme [data-slot="button"] { font-weight: 500; }
+  .app-theme :is([data-slot="input"], textarea, select) { background-color: #fffcf6; }
+  .app-theme dialog::backdrop { background: rgb(31 29 26 / 0.45); }
 
-  /* Form alanları: açık kâğıt, mürekkep çerçeve, pembe odak */
-  .riso :is([data-slot="input"], textarea, select) { background-color: var(--riso-sheet); border-color: rgb(29 29 44 / 0.55); }
-  .riso :is([data-slot="input"], textarea, select):focus-visible { border-color: var(--riso-ink); }
-
-  /* Kartlar: mürekkep çerçeve ve mavi kayık gölge */
-  .riso .bg-card.border { border-color: var(--riso-ink); border-width: 2px; box-shadow: 4px 4px 0 rgb(0 120 191 / 0.22); }
-  .riso dialog::backdrop { background: rgb(29 29 44 / 0.55); }
-
-  /* Fosforlu kalem vurgusu (sarı, multiply) */
-  .riso .hl { background-image: linear-gradient(transparent 55%, rgb(255 232 0 / 0.9) 55%, rgb(255 232 0 / 0.9) 92%, transparent 92%); }
-
-  /* Baskı fotoğrafı: doğal renk, hafif kontrast; üstte çok hafif mürekkep tonu ve raster */
-  .riso .print-photo img { filter: saturate(0.94) contrast(1.04); }
-  .riso .print-dots { background-image: radial-gradient(circle, rgb(29 29 44 / 0.5) 0.7px, transparent 1px); background-size: 4px 4px; mix-blend-mode: multiply; opacity: 0.12; }
+  /* Vurgu: kaydedilmemiş değişiklik gibi kısa uyarılar */
+  .app-theme .hl { color: #b45309; font-weight: 500; }
 }

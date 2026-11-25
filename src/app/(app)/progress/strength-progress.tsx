@@ -34,9 +34,9 @@ export function StrengthProgress({ rows }: { rows: LoadRow[] }) {
   return (
     <div className="space-y-5">
       <label className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="font-type text-xs uppercase">{t.pick}</span>
+        <span className="text-xs">{t.pick}</span>
         <select
-          className="h-9 min-w-56 border-2 px-3 text-sm font-semibold"
+          className="h-9 min-w-56 border px-3 text-sm font-semibold"
           value={current.id}
           onChange={(e) => setSelected(e.target.value)}
         >
@@ -59,9 +59,9 @@ export function StrengthProgress({ rows }: { rows: LoadRow[] }) {
             hint: current.list.length >= 2 ? t.since(formatDayMonth(first.date)) : undefined,
           },
         ].map((card) => (
-          <div key={card.label} className="border-2 border-riso-ink bg-riso-sheet p-3">
-            <dt className="font-type text-[11px] font-semibold text-muted-foreground uppercase">{card.label}</dt>
-            <dd className="mt-1 text-2xl font-extrabold tracking-tight tabular-nums">{card.value}</dd>
+          <div key={card.label} className="rounded-lg border bg-card p-3">
+            <dt className="text-[11px] font-semibold text-muted-foreground">{card.label}</dt>
+            <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{card.value}</dd>
             {card.hint && <dd className="text-xs text-muted-foreground">{card.hint}</dd>}
           </div>
         ))}
