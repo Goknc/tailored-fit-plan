@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 // Besin fotoğrafı inceleme sayfası: Unsplash ve Openverse adaylarını yan yana gösterir.
 // Hem foods:candidates hem foods:unsplash çalışınca yeniden üretilir.
+// `only` verilirse (foods:commons) yalnızca o besinler ve yalnızca Wikimedia Commons adayları gösterilir.
 
 const SEED = join(__dirname, "seed-data");
 export const REVIEW = join(__dirname, "..", "food-image-review.html");
@@ -18,18 +19,22 @@ function escape(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 }
 
-export function writeReview() {
+export function writeReview(only?: string[]) {
   const foods = readJson<{ key: string; name: string }[]>("foods.json", []);
   const current = readJson<Record<string, { source?: string; url?: string }>>("food-images.json", {});
   const openverse = readJson<Record<string, { id: string; thumb: string; license: string; creator: string }[]>>("food-image-candidates.json", {});
   const unsplash = readJson<Record<string, { id: string; thumb: string; creator: string }[]>>("food-image-unsplash.json", {});
+  const commons = readJson<Record<string, { id: string; thumb: string; license: string; creator: string }[]>>("food-image-commons.json", {});
 
   const rows = foods
+    .filter((f) => !only || only.includes(f.key))
     .map((f) => {
-      const options: Option[] = [
-        ...(unsplash[f.key] ?? []).map((c) => ({ value: `u:${c.id}`, thumb: c.thumb, label: `Unsplash · ${c.creator}` })),
-        ...(openverse[f.key] ?? []).map((c) => ({ value: c.id, thumb: c.thumb, label: `${c.license.toUpperCase()} · ${c.creator}` })),
-      ];
+      const options: Option[] = only
+        ? (commons[f.key] ?? []).map((c) => ({ value: c.id, thumb: c.thumb, label: `Commons · ${c.license} · ${c.creator}` }))
+        : [
+            ...(unsplash[f.key] ?? []).map((c) => ({ value: `u:${c.id}`, thumb: c.thumb, label: `Unsplash · ${c.creator}` })),
+            ...(openverse[f.key] ?? []).map((c) => ({ value: c.id, thumb: c.thumb, label: `${c.license.toUpperCase()} · ${c.creator}` })),
+          ];
       const info = current[f.key];
       if (!options.length && !info) return "";
       const currentSrc = info?.source === "Unsplash" && info.url ? `${info.url}&w=360&auto=format` : `public/foods/${f.key}.jpg`;
@@ -40,7 +45,7 @@ export function writeReview() {
       const opts = options
         .map(
           (o, i) =>
-            `<label class="opt"><input type="radio" name="${f.key}" value="${escape(o.value)}" ${i === 0 && !info ? "checked" : ""}><img src="${escape(o.thumb)}" loading="lazy"><span>${escape(o.label.slice(0, 40))}</span></label>`,
+            `<label class="opt"><input type="radio" name="${f.key}" value="${escape(o.value)}" ${i === 0 && !info && !only ? "checked" : ""}><img src="${escape(o.thumb)}" loading="lazy"><span>${escape(o.label.slice(0, 48))}</span></label>`,
         )
         .join("");
       return `<section><h2>${escape(f.name)} <small>${f.key}</small></h2><div class="row">${currentOpt}${opts}<label class="opt none"><input type="radio" name="${f.key}" value="__none"><span>Hiçbiri (fotoğrafsız)</span></label></div></section>`;

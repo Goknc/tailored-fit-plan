@@ -13,7 +13,8 @@
     "foods:review": "tsx prisma/foods-review.ts",
     "foods:candidates": "tsx prisma/food-image-candidates.ts",
     "foods:apply": "tsx prisma/food-image-apply.ts",
-    "foods:unsplash": "tsx prisma/food-image-unsplash.ts"
+    "foods:unsplash": "tsx prisma/food-image-unsplash.ts",
+    "foods:commons": "tsx prisma/food-image-commons.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

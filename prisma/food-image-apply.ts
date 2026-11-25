@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 type OpenverseCandidate = { id: string; url: string; license: string; licenseVersion: string; creator: string; page: string };
 type UnsplashCandidate = { id: string; raw: string; creator: string; creatorUrl: string; page: string; downloadLocation: string };
+type CommonsCandidate = { id: string; url: string; license: string; creator: string; page: string };
 type ImageInfo = { file: string; page: string; license: string; artist: string; title?: string; source?: string; url?: string; artistUrl?: string };
 
 const ROOT = join(__dirname, "..");
@@ -35,11 +36,12 @@ async function main() {
   const picks = readJson<Record<string, string>>(PICKS, {});
   const openverse = readJson<Record<string, OpenverseCandidate[]>>(join(SEED, "food-image-candidates.json"), {});
   const unsplash = readJson<Record<string, UnsplashCandidate[]>>(join(SEED, "food-image-unsplash.json"), {});
+  const commons = readJson<Record<string, CommonsCandidate[]>>(join(SEED, "food-image-commons.json"), {});
   const names = Object.fromEntries(readJson<{ key: string; name: string }[]>(join(SEED, "foods.json"), []).map((f) => [f.key, f.name]));
   const images = readJson<Record<string, ImageInfo>>(IMAGES, {});
   const key = process.env.UNSPLASH_ACCESS_KEY;
 
-  const count = { openverse: 0, unsplash: 0, removed: 0, skipped: 0 };
+  const count = { openverse: 0, unsplash: 0, commons: 0, removed: 0, skipped: 0 };
   for (const [food, pick] of Object.entries(picks)) {
     const local = join(ROOT, "public", "foods", `${food}.jpg`);
     if (pick === "__current") continue;
@@ -66,6 +68,21 @@ async function main() {
       continue;
     }
 
+    // Wikimedia Commons seçimi ("c:" ile başlar): fotoğraf indirilir, lisans ve sahibi kaydedilir
+    if (pick.startsWith("c:")) {
+      const c = commons[food]?.find((x) => x.id === pick);
+      const res = c ? await fetch(c.url, { headers: { "User-Agent": USER_AGENT } }).catch(() => null) : null;
+      if (!c || !res?.ok) {
+        console.warn(`! ${food}: Commons fotoğrafı indirilemedi, atlandı`);
+        count.skipped++;
+        continue;
+      }
+      writeFileSync(local, Buffer.from(await res.arrayBuffer()));
+      images[food] = { file: c.url, page: c.page, license: c.license, artist: c.creator || "—", title: names[food], source: "Wikimedia Commons" };
+      count.commons++;
+      continue;
+    }
+
     const c = openverse[food]?.find((x) => x.id === pick);
     if (!c) {
       console.warn(`! ${food}: seçilen aday bulunamadı, atlandı`);
@@ -86,7 +103,7 @@ async function main() {
   const sorted = Object.fromEntries(Object.entries(images).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(IMAGES, JSON.stringify(sorted, null, 1) + "\n");
   console.log(
-    `✓ Unsplash ${count.unsplash}, Openverse ${count.openverse} fotoğraf eklendi; ${count.removed} kaldırıldı, ${count.skipped} atlandı. food-images.json güncellendi`,
+    `✓ Unsplash ${count.unsplash}, Openverse ${count.openverse}, Commons ${count.commons} fotoğraf eklendi; ${count.removed} kaldırıldı, ${count.skipped} atlandı. food-images.json güncellendi`,
   );
 }
 

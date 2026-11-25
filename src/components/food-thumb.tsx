@@ -10,7 +10,7 @@ export type FoodImageInfo = {
   license: string;
   artist: string;
   title?: string;
-  source?: "Openverse" | "Unsplash";
+  source?: "Openverse" | "Unsplash" | "Wikimedia Commons";
   /** Unsplash ham adresi; boyut parametresi eklenerek kullanılır */
   url?: string;
   artistUrl?: string;
