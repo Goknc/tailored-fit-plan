@@ -14,6 +14,7 @@ import { nextGenerationAt } from "@/domain/program-limit";
 import { CycleCalendar, Page, Photo, StatTile, Tag, TextLink } from "@/components/kit/kit";
 import { menuPhoto } from "@/components/menu-photos";
 import { MuscleFigures, dayMuscles } from "@/components/muscle-map";
+import { ExerciseDialog } from "./exercise-dialog";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { DisclaimerNote, PageHeader, Panel, SectionHeading } from "@/components/dashboard/ui";
 import { buttonVariants } from "@/components/ui/button";
@@ -205,8 +206,20 @@ export default async function ProgramPage() {
                 <ol className="mt-3 divide-y border-t text-sm sm:text-[0.9375rem]">
                   {day.exercises.map((e) => (
                     <li key={e.id} className="flex items-center gap-3 py-2.5">
-                      <ExerciseThumb image={e.exercise.images[0] ?? null} width={120} />
-                      <span className="min-w-0 flex-1 font-medium leading-snug">{e.exercise.nameTr ?? e.exercise.nameEn}</span>
+                      {/* Görsele veya ada tıklayınca hareket penceresi (video, anlatım) açılır */}
+                      <ExerciseDialog
+                        exerciseId={e.exerciseId}
+                        name={e.exercise.nameTr ?? e.exercise.nameEn}
+                        triggerClassName="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                        trigger={
+                          <>
+                            <ExerciseThumb image={e.exercise.images[0] ?? null} width={120} />
+                            <span className="min-w-0 flex-1 font-medium leading-snug group-hover:underline">
+                              {e.exercise.nameTr ?? e.exercise.nameEn}
+                            </span>
+                          </>
+                        }
+                      />
                       <span className="shrink-0 text-muted-foreground tabular-nums">
                         {e.sets}×{formatReps(e.repsMin, e.repsMax)}
                       </span>

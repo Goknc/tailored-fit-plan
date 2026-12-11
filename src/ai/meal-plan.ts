@@ -67,7 +67,7 @@ export function buildMealPlanMessages(
     `- Every menu must reach at least ${Math.round(profile.proteinG * MENU_MIN_PROTEIN_SHARE)} g protein (target ${profile.proteinG} g): include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes).`,
     ...(profile.portionStyle === "VARIED"
       ? [
-          "- user.portionStyle is VARIED: every food is served at most ONCE (1 portion; bread slices, eggs and spoon-measured foods up to 2). Reach each meal's kcal with MORE DIFFERENT foods, not bigger portions: e.g. 1 tomato + cucumber instead of 2 tomatoes, banana + apple instead of 2 bananas, chicken + pilaf + salad + yogurt. Main meals typically 4-5 foods, snacks usually 2 foods that go together.",
+          "- user.portionStyle is VARIED: every food is served as exactly 1 portion, never half (bread slices, eggs and spoon-measured foods may go up to 2). Portions cannot be shrunk, so do not overshoot: if a meal would be too heavy, pick lighter foods or fewer of them. Reach each meal's kcal with MORE DIFFERENT foods, not bigger portions: e.g. 1 tomato + cucumber instead of 2 tomatoes, banana + apple instead of 2 bananas, chicken + pilaf + salad + yogurt. Main meals typically 4-5 foods, snacks usually 2 foods that go together.",
           "- For high calorie targets add calorie-dense foods (nuts, cheese, olive oil dishes, pilaf, bread) as extra items. For low targets choose lighter foods.",
         ]
       : [

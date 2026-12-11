@@ -7,7 +7,7 @@ type FoodTag = (typeof FOOD_TAGS)[number];
 export type Meal = (typeof MEALS)[number];
 
 /** Programla birlikte üretilen örnek günlük menü sayısı */
-export const MENU_COUNT = 3;
+export const MENU_COUNT = 4;
 
 /** Profilde seçilebilen günlük öğün sayısı: 3 ana öğün + 1–3 ara öğün */
 export const MEALS_PER_DAY_OPTIONS = [4, 5, 6] as const;
@@ -82,14 +82,19 @@ const COUNTABLE_UNITS = new Set(["PIECE", "SLICE", "CAN", "SCOOP"]);
 /** Ana yemekler yarım porsiyona düşürülmez */
 const MAIN_CATEGORIES = new Set(["MEAT", "FISH"]);
 
-/** Porsiyon adımı: tane ile sayılanlarda 1, diğerlerinde yarım */
-export function servingStepFor(food: Portioned): number {
-  return COUNTABLE_UNITS.has(food.servingUnit) ? 1 : SERVING_STEP;
+/** Yumurtalı yemekler (omlet, menemen): yarım omlet önerilmez */
+const isEggDish = (food: Portioned) => food.servingUnit === "PORTION" && (food.tags?.includes("EGG") ?? false);
+
+/** Porsiyon adımı: çeşitli porsiyonda ve tane ile sayılanlarda 1, diğerlerinde yarım */
+export function servingStepFor(food: Portioned, style: PortionStyle = "LARGE"): number {
+  return style === "VARIED" || COUNTABLE_UNITS.has(food.servingUnit) ? 1 : SERVING_STEP;
 }
 
-/** En az porsiyon: tane ile sayılanlar ve ana yemekler 1, diğerleri yarım */
-export function minServingsFor(food: Portioned): number {
-  return COUNTABLE_UNITS.has(food.servingUnit) || MAIN_CATEGORIES.has(food.category ?? "") ? 1 : SERVING_STEP;
+/** En az porsiyon: çeşitli porsiyonda hep 1; büyük porsiyonda tane ile sayılanlar, ana ve yumurtalı yemekler 1, diğerleri yarım */
+export function minServingsFor(food: Portioned, style: PortionStyle = "LARGE"): number {
+  return style === "VARIED" || COUNTABLE_UNITS.has(food.servingUnit) || MAIN_CATEGORIES.has(food.category ?? "") || isEggDish(food)
+    ? 1
+    : SERVING_STEP;
 }
 
 /**
@@ -268,10 +273,10 @@ export function fitServings<T extends PlanFood>(
   for (let step = 0; step < MAX_FIT_STEPS; step++) {
     let best: { index: number; servings: number; cost: number } | null = null;
     items.forEach((item, index) => {
-      const stepSize = servingStepFor(item.food);
+      const stepSize = servingStepFor(item.food, style);
       for (const delta of [stepSize, -stepSize]) {
         const servings = item.servings + delta;
-        if (servings < minServingsFor(item.food) || servings > maxServingsFor(item.food, style)) continue;
+        if (servings < minServingsFor(item.food, style) || servings > maxServingsFor(item.food, style)) continue;
         const trial = items.map((it, i) => (i === index ? { ...it, servings } : it));
         const c = cost(trial, targets);
         if (c < (best?.cost ?? current) - 1e-12) best = { index, servings, cost: c };
@@ -319,9 +324,9 @@ export function foodAlternatives<T extends Pick<PlanFood, "id" | "category" | "k
  */
 export function replacementServings(previousKcal: number, newFood: Portioned, style: PortionStyle = "LARGE"): number {
   if (newFood.kcal <= 0) return 1;
-  const stepSize = servingStepFor(newFood);
+  const stepSize = servingStepFor(newFood, style);
   const raw = Math.round(previousKcal / newFood.kcal / stepSize) * stepSize;
-  return Math.min(maxServingsFor(newFood, style), Math.max(minServingsFor(newFood), raw));
+  return Math.min(maxServingsFor(newFood, style), Math.max(minServingsFor(newFood, style), raw));
 }
 
 /**

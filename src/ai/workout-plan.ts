@@ -44,8 +44,13 @@ export type ValidatedPlan = {
   }[];
 };
 
-export function exerciseCountLimits(experience: string): CountLimits {
-  return experience === "BEGINNER" ? { min: 3, max: 5 } : { min: 4, max: 7 };
+/**
+ * Günlük hareket sayısı: yeni başlayan 4–6, orta/ileri 5–8. Hareket kısıtı varsa (hafif tempo,
+ * bel/diz/omuz) daha kısa seans: 3–5.
+ */
+export function exerciseCountLimits(experience: string, limited = false): CountLimits {
+  if (limited) return { min: 3, max: 5 };
+  return experience === "BEGINNER" ? { min: 4, max: 6 } : { min: 5, max: 8 };
 }
 
 /** Her aday harekete kısa bir referans verir: e1, e2, ... */
@@ -76,7 +81,8 @@ export function buildWorkoutMessages(
     "- The days list can contain more days than user.daysPerWeek: then the extra training day rotates from week to week (e.g. 4-day PPL: week 1 push, pull, legs, push; week 2 pull, legs, push, pull; week 3 legs, push, pull, legs), and a day type listed twice is its A and B variant. Give the A and B variants of the same type mostly different exercises (other angles, equipment or grips) so the two sessions in a week are not identical. In the explanation describe this weekly rotation in simple words; never say the user trains more days than user.daysPerWeek.",
     "- Cover the day's focus muscles in a balanced way.",
     "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
-    "- Beginners get fewer sets and simpler movements.",
+    "- Volume by goal (unless limitations apply): GAIN (muscle) = 3-4 sets per exercise (beginners 3), 6-12 reps on compound lifts and 8-15 on isolation, 90-150 s rest on compounds; a session should take roughly 45-70 minutes. LOSE = 3 sets, 8-15 reps, 60-90 s rest, roughly 40-60 minutes. MAINTAIN = 3 sets, 8-12 reps. Never give only 2 sets per exercise unless user.limitations is not empty.",
+    "- Beginners get simpler, more stable movements (machines, dumbbells) rather than fewer sets.",
     "- If user.limitations is not empty the candidates are already filtered for it; additionally keep the plan gentle: choose the simplest, most stable movements, 2-3 sets, 10-15 reps, at least 75 s rest, and never suggest pushing through pain. GENTLE = older or long inactive person; BACK/KNEE/SHOULDER = sensitivity in that area.",
     "- Do not make exaggerated or absolute claims (e.g. 'maximizes fat burning', 'guaranteed results'). Keep a modest, realistic tone.",
     `- "explanation": a clear, friendly explanation in Turkish, 3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 7-10 sentences in total. Paragraph 1: why this split and number of training days suit the user's goal, experience and training place. Paragraph 2: what each training day focuses on (by body region, e.g. upper body / lower body) and why the exercises were chosen (including any movement limitations). Paragraph 3: how the given calorie target supports the goal, and practical advice on rest days, sleep and gradually increasing the load when sets feel easy. Use simple everyday words, avoid jargon (explain a term in a few words if you must use one). Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.`,

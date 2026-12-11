@@ -8,8 +8,8 @@ export type ChoiceOption<T extends string> = {
   description?: string;
 };
 
-/** Seçenekler sola hizalı, yan yana; sığmazsa alt satıra iner. Tekli seçimde radyo, çoklu seçimde onay kutusu */
-const ROW = "flex flex-wrap justify-start gap-x-6 gap-y-3";
+/** Seçenekler her zaman alt alta. Tekli seçimde radyo, çoklu seçimde onay kutusu */
+const ROW = "flex flex-col items-start gap-2.5";
 
 function OptionButton({
   selected,

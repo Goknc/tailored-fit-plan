@@ -47,7 +47,7 @@ describe("parseExcludedFoods", () => {
 describe("profileSchema", () => {
   const valid = {
     sex: "MALE",
-    birthDate: "1995-05-10",
+    age: 30,
     heightCm: 180,
     weightKg: 80,
     trackMeasurements: true,
@@ -89,7 +89,7 @@ describe("toProfileData", () => {
   it("koruma hedefinde hızı SLOW olarak kaydeder", () => {
     const data = toProfileData({
       sex: "FEMALE",
-      birthDate: "1990-01-01",
+      age: 36,
       heightCm: 165,
       weightKg: 60,
       trackMeasurements: false,

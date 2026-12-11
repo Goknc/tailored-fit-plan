@@ -22,7 +22,8 @@ import {
 } from "@/ai/workout-plan";
 
 const PROGRAM_LENGTH_DAYS = 28;
-const MAX_ATTEMPTS = 2;
+/** Geçersiz cevapta yeniden deneme; ret nedeni bir sonraki denemede AI'a bildirilir */
+const MAX_ATTEMPTS = 3;
 
 export class ProfileIncompleteError extends Error {}
 /** VKİ 18.5 altındayken kilo verme hedefiyle program istenirse */
@@ -82,7 +83,7 @@ export async function generateProgram(userId: string) {
 
   // 3. Hareket seçimi ve açıklama (AI), doğrulamayla birlikte
   const refs = assignRefs(days);
-  const limits = exerciseCountLimits(profile.experience);
+  const limits = exerciseCountLimits(profile.experience, limitations.length > 0);
   const messages = buildWorkoutMessages(
     {
       sex: profile.sex,
@@ -109,7 +110,17 @@ export async function generateProgram(userId: string) {
     let lastError: unknown = null;
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try {
-        return parseWorkoutResponse(await provider.completeJson(messages), days, refs, limits);
+        const attemptMessages =
+          lastError instanceof AiResponseError
+            ? [
+                ...messages,
+                {
+                  role: "user" as const,
+                  content: `Your previous answer was rejected: ${lastError.message}. Return a corrected, complete JSON that follows every rule.`,
+                },
+              ]
+            : messages;
+        return parseWorkoutResponse(await provider.completeJson(attemptMessages), days, refs, limits);
       } catch (error) {
         if (!(error instanceof AiResponseError)) throw error;
         console.warn(`AI cevabı geçersiz (deneme ${attempt}):`, error.message);

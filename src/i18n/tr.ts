@@ -20,7 +20,7 @@ export const tr = {
     },
     body: {
       sex: "Cinsiyet",
-      birthDate: "Doğum tarihi",
+      age: "Yaşın",
       height: "Boy (cm)",
       weight: "Kilo (kg)",
       track: "Vücut ölçülerini haftalık takip etmek ister misin?",
@@ -32,7 +32,8 @@ export const tr = {
     goal: {
       goal: "Hedefin ne?",
       pace: "Ne kadar hızlı?",
-      activity: "Günlük aktivite seviyen",
+      activity: "Haftalık aktivite seviyen",
+      activityHint: "Antrenman dışında bir haftada ne kadar hareket ettiğini düşün",
       lossBlocked:
         "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme hedefini sunmuyoruz.",
     },
@@ -944,12 +945,22 @@ export const tr = {
   },
   enums: {
     sex: { MALE: "Erkek", FEMALE: "Kadın" },
-    goal: { LOSE: "Kilo vermek", MAINTAIN: "Kilomu korumak", GAIN: "Kas kazanmak" },
+    goal: { LOSE: "Kilo vermek", MAINTAIN: "Kilomu korumak", GAIN: "Kilo almak / kas kazanmak" },
+    goalHint: {
+      LOSE: "Kalori açığıyla yağ yakarken kasını korursun",
+      MAINTAIN: "Kilon sabit kalır, formunu ve gücünü geliştirirsin",
+      GAIN: "Hafif kalori fazlası ve yüksek proteinle kas ve kilo kazanırsın",
+    },
     pace: { SLOW: "Yavaş", MEDIUM: "Orta", FAST: "Hızlı" },
     paceHint: {
       SLOW: "Haftada kilonun yaklaşık %0.5'i, önerilen",
       MEDIUM: "Haftada kilonun yaklaşık %0.75'i",
       FAST: "Haftada kilonun yaklaşık %1'i",
+    },
+    gainPaceHint: {
+      SLOW: "Haftada kilonun yaklaşık %0.25'i, en az yağlanma, önerilen",
+      MEDIUM: "Haftada kilonun yaklaşık %0.4'ü",
+      FAST: "Haftada kilonun yaklaşık %0.5'i, biraz yağlanma olabilir",
     },
     activityLevel: {
       SEDENTARY: "Hareketsiz (masa başı)",

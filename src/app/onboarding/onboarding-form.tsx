@@ -25,7 +25,7 @@ const e = tr.enums;
 /** Her adımda "Devam"a basınca sadece o adımın alanları doğrulanır. */
 const STEP_FIELDS: FieldPath<OnboardingValues>[][] = [
   ["kvkk", "disclaimer", "crossBorder"],
-  ["sex", "birthDate", "heightCm", "weightKg", "trackMeasurements"],
+  ["sex", "age", "heightCm", "weightKg", "trackMeasurements"],
   ["goal", "pace", "activityLevel"],
   ["trainingEnv", "daysPerWeek", "experience", "splitType", "limitations"],
   ["mealsPerDay", "portionStyle", "dietPrefs", "excludedFoods"],
@@ -142,8 +142,8 @@ export function OnboardingForm() {
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
             <dt className="text-muted-foreground">{t.body.sex}</dt>
             <dd>{e.sex[values.sex]}</dd>
-            <dt className="text-muted-foreground">{t.body.birthDate}</dt>
-            <dd>{values.birthDate}</dd>
+            <dt className="text-muted-foreground">{t.body.age}</dt>
+            <dd>{values.age}</dd>
             <dt className="text-muted-foreground">{t.body.height}</dt>
             <dd>{values.heightCm}</dd>
             <dt className="text-muted-foreground">{t.body.weight}</dt>

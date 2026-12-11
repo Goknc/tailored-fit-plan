@@ -29,7 +29,7 @@ describe("onboardingSchema: VKİ ile hedef kontrolü", () => {
     disclaimer: true,
     crossBorder: true,
     sex: "MALE",
-    birthDate: "1990-01-01",
+    age: 36,
     heightCm: 230,
     weightKg: 36,
     goal: "LOSE",

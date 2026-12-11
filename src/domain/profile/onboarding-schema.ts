@@ -13,7 +13,6 @@ import {
   TRAINING_ENVS,
 } from "./enums";
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const MIN_AGE = 18;
 const MAX_AGE = 100;
 
@@ -24,6 +23,11 @@ export function ageOn(birthDate: string, today: Date = new Date()): number {
   const month = today.getMonth() + 1;
   if (month < m || (month === m && today.getDate() < d)) age--;
   return age;
+}
+
+/** Yaştan doğum tarihi üretir: o yılın 1 Ocak'ı, böylece yıl boyunca yaş aynı kalır. */
+export function birthDateFromAge(age: number, today: Date = new Date()): Date {
+  return new Date(Date.UTC(today.getFullYear() - age, 0, 1));
 }
 
 /** "Yemediğim besinler" sınırları: metin uzunluğu ve madde sayısı */
@@ -41,14 +45,11 @@ export function parseExcludedFoods(text: string): string[] {
 /** Profil alanları: onboarding ve profil düzenleme ortak kullanır */
 const profileFields = {
   sex: z.enum(SEXES, { message: "Cinsiyetini seç" }),
-  birthDate: z
-    .string()
-    .regex(DATE_RE, "Doğum tarihini gir")
-    .refine(
-      (v) => !DATE_RE.test(v) || ageOn(v) >= MIN_AGE,
-      "GokoFit'i kullanmak için en az 18 yaşında olmalısın",
-    )
-    .refine((v) => !DATE_RE.test(v) || ageOn(v) <= MAX_AGE, "Geçerli bir doğum tarihi gir"),
+  age: z
+    .number({ message: "Yaşını gir" })
+    .int("Tam sayı gir")
+    .min(MIN_AGE, "GokoFit'i kullanmak için en az 18 yaşında olmalısın")
+    .max(MAX_AGE, "Geçerli bir yaş gir"),
   heightCm: z
     .number({ message: "Boyunu gir" })
     .int("Tam sayı gir")
@@ -113,7 +114,7 @@ export type ProfileValues = z.infer<typeof profileSchema>;
 export function toProfileData(d: ProfileValues) {
   return {
     sex: d.sex,
-    birthDate: new Date(d.birthDate),
+    birthDate: birthDateFromAge(d.age),
     heightCm: d.heightCm,
     activityLevel: d.activityLevel,
     goal: d.goal,

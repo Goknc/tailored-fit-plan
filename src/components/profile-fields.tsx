@@ -46,16 +46,19 @@ export function FieldError({ message }: { message?: string }) {
 
 function Field({
   label,
+  hint,
   error,
   children,
 }: {
   label: string;
+  hint?: string;
   error?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
+      {hint && <p className="-mt-1 text-xs text-muted-foreground">{hint}</p>}
       {children}
       <FieldError message={error} />
     </div>
@@ -80,8 +83,15 @@ export function BodyFields({ form }: { form: ProfileForm }) {
           )}
         />
       </Field>
-      <Field label={t.body.birthDate} error={errors.birthDate?.message}>
-        <Input type="date" {...form.register("birthDate")} />
+      <Field label={t.body.age} error={errors.age?.message}>
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={18}
+          max={100}
+          className="max-w-32"
+          {...form.register("age", { valueAsNumber: true })}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label={t.body.height} error={errors.heightCm?.message}>
@@ -150,7 +160,7 @@ export function GoalFields({ form }: { form: ProfileForm }) {
           name="goal"
           render={({ field }) => (
             <SingleChoice
-              options={toOptions(GOALS, e.goal).filter((o) => o.value !== "LOSE" || lossAllowed)}
+              options={toOptions(GOALS, e.goal, e.goalHint).filter((o) => o.value !== "LOSE" || lossAllowed)}
               value={field.value}
               onChange={field.onChange}
             />
@@ -165,7 +175,7 @@ export function GoalFields({ form }: { form: ProfileForm }) {
             name="pace"
             render={({ field }) => (
               <SingleChoice
-                options={toOptions(PACES, e.pace, goal === "LOSE" ? e.paceHint : undefined)}
+                options={toOptions(PACES, e.pace, goal === "LOSE" ? e.paceHint : e.gainPaceHint)}
                 value={field.value}
                 onChange={field.onChange}
               />
@@ -173,7 +183,7 @@ export function GoalFields({ form }: { form: ProfileForm }) {
           />
         </Field>
       )}
-      <Field label={t.goal.activity} error={errors.activityLevel?.message}>
+      <Field label={t.goal.activity} hint={t.goal.activityHint} error={errors.activityLevel?.message}>
         <Controller
           control={form.control}
           name="activityLevel"

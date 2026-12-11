@@ -3,7 +3,7 @@ import { AccountData } from "@/components/account-data";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { calculateBmi, canChooseWeightLoss } from "@/domain/profile/bmi";
-import type { ProfileValues } from "@/domain/profile/onboarding-schema";
+import { ageOn, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 import { ProfileEditForm } from "./profile-edit-form";
 import { ExcludedExercises } from "./excluded-exercises";
@@ -31,7 +31,7 @@ export default async function SettingsPage() {
 
   const defaultValues: Partial<ProfileValues> = {
     sex: profile.sex,
-    birthDate: profile.birthDate.toISOString().slice(0, 10),
+    age: ageOn(profile.birthDate.toISOString().slice(0, 10)),
     heightCm: profile.heightCm,
     weightKg,
     goal: goalBlocked ? undefined : profile.goal,

@@ -39,6 +39,11 @@ export function createOpenAiCompatibleProvider(options: {
         });
 
       let res = await send();
+      // Geçici sunucu hatası (ör. Gemini ücretsiz katmanı yoğunlukta 503): kısa bekleyip bir kez daha dene
+      if (res.status >= 500) {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        res = await send();
+      }
       let waited = 0;
       while (res.status === 429) {
         // Beklenen süre geçince kota hâlâ yetmeyebilir; bu yüzden döngü
