@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PORTION_STYLES } from "../nutrition/meal-plan";
 import { canChooseWeightLoss } from "./bmi";
 import {
   ACTIVITY_LEVELS,
@@ -72,6 +73,7 @@ const profileFields = {
   dietPrefs: z.array(z.enum(DIET_PREFS)),
   excludedFoods: z.string().max(EXCLUDED_FOODS_LIMITS.maxChars, "En fazla 300 karakter yazabilirsin"),
   mealsPerDay: z.number({ message: "Günde kaç öğün yemek istediğini seç" }).int().min(4).max(6),
+  portionStyle: z.enum(PORTION_STYLES, { message: "Porsiyon tercihini seç" }),
 };
 
 /**
@@ -124,6 +126,7 @@ export function toProfileData(d: ProfileValues) {
     dietPrefs: d.dietPrefs,
     excludedFoods: parseExcludedFoods(d.excludedFoods),
     mealsPerDay: d.mealsPerDay,
+    portionStyle: d.portionStyle,
     trackMeasurements: d.trackMeasurements,
   };
 }

@@ -14,7 +14,7 @@ export default async function AppLayout({
   const user = await requireOnboardedUser();
   const { due } = await getWeeklyMeasurementStatus(user.id, todayIn());
   return (
-    <div className={`app-theme ${appFontVariables} min-h-svh bg-background text-foreground lg:pl-64`}>
+    <div className={`app-theme theme-landing dark ${appFontVariables} min-h-svh bg-background text-foreground lg:pl-64`}>
       <AppSidebar user={{ name: user.name, email: user.email }} badges={due ? { "/progress": tr.dashboard.measureReminder.badge } : {}} />
       <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8 2xl:px-12">{children}</div>
     </div>

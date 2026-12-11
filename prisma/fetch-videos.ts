@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { videoFetchOrder } from "../src/domain/training/exercise-media";
+import { videoFetchOrder, youtubeThumbnailUrl } from "../src/domain/training/exercise-media";
 import { searchExerciseVideo, YoutubeUnavailableError } from "../src/server/youtube";
 
 // Kullanım: npm run videos:fetch [-- --limit 50]
@@ -27,9 +27,15 @@ function parseLimit(): number {
 
 async function fetchVideos(limit: number) {
   const pending = await prisma.exercise.findMany({
-    where: { category: "strength", youtubeVideoId: null, youtubeSearchedAt: null },
+    // Kuvvet hareketleri + elle eklenen (Custom_) hareketler
+    where: {
+      OR: [{ category: "strength" }, { externalId: { startsWith: "Custom_" } }],
+      youtubeVideoId: null,
+      youtubeSearchedAt: null,
+    },
     select: {
       id: true,
+      images: true,
       nameEn: true,
       level: true,
       mechanic: true,
@@ -47,7 +53,12 @@ async function fetchVideos(limit: number) {
       const videoId = await searchExerciseVideo(exercise.nameEn);
       await prisma.exercise.update({
         where: { id: exercise.id },
-        data: { youtubeVideoId: videoId, youtubeSearchedAt: new Date() },
+        data: {
+          youtubeVideoId: videoId,
+          youtubeSearchedAt: new Date(),
+          // Görseli olmayan harekete videonun küçük resmi
+          ...(videoId && exercise.images.length === 0 ? { images: [youtubeThumbnailUrl(videoId)] } : {}),
+        },
       });
       if (videoId) found++;
       else empty++;

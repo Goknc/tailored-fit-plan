@@ -61,6 +61,7 @@ describe("profileSchema", () => {
     dietPrefs: [],
     excludedFoods: "",
     mealsPerDay: 4,
+    portionStyle: "VARIED" as const,
     limitations: [],
   } as const;
 
@@ -102,6 +103,7 @@ describe("toProfileData", () => {
       dietPrefs: ["VEGAN"],
       excludedFoods: "Mantar, bamya",
       mealsPerDay: 5,
+      portionStyle: "VARIED",
       limitations: [],
     });
     expect(data.pace).toBe("SLOW");

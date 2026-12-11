@@ -42,6 +42,7 @@ describe("onboardingSchema: VKİ ile hedef kontrolü", () => {
     dietPrefs: [],
     excludedFoods: "",
     mealsPerDay: 4,
+    portionStyle: "VARIED" as const,
     trackMeasurements: false,
     limitations: [],
   } as const;

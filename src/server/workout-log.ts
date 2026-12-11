@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { programWeek } from "@/domain/training/program-view";
+import { weekDays } from "@/domain/training/week-layout";
 import { fromDbDate, toDbDate } from "@/domain/date";
 import { ACTIVITIES, estimateActivityKcal, type ActivityInput } from "@/domain/training/activity";
 import { exerciseSearchVariants } from "@/domain/training/exercise-search";
@@ -54,6 +56,8 @@ export async function getWorkoutDay(userId: string, date: string) {
       where: { userId, status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
       select: {
+        startDate: true,
+        daysPerWeek: true,
         workoutDays: {
           orderBy: { dayIndex: "asc" },
           include: {
@@ -72,7 +76,9 @@ export async function getWorkoutDay(userId: string, date: string) {
     ...logs.flatMap((l) => l.exercises.map((e) => e.exerciseId)),
   ];
   const lastLoads = await lastLoadsBefore(userId, dbDate, exerciseIds);
-  return { logs, activities, days: program?.workoutDays ?? null, weightKg, lastLoads };
+  // O tarihin program haftasındaki günler (ek gün haftadan haftaya dönebilir); allDays varyant harfi için
+  const days = program ? weekDays(program.workoutDays, program.daysPerWeek, programWeek(program.startDate, dbDate)) : null;
+  return { logs, activities, days, allDays: program?.workoutDays ?? [], weightKg, lastLoads };
 }
 
 export type LastLoad = { date: string; weightKg: number | null; reps: number | null; completedSets: number };

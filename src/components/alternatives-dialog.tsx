@@ -119,7 +119,7 @@ export function AlternativesDialog({
                       {alt.primaryMuscles && alt.primaryMuscles.length > 0 && (
                         <span className="mt-1 flex flex-wrap gap-1">
                           {alt.primaryMuscles.map((m) => (
-                            <span key={m} className="rounded-md bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-red-700">
+                            <span key={m} className="rounded-md bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">
                               {muscleLabel(m)}
                             </span>
                           ))}

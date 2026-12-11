@@ -43,7 +43,7 @@ async function loadMenuItem(userId: string, menuItemId: string) {
 async function loadAlternatives(userId: string, menuItemId: string) {
   const item = await loadMenuItem(userId, menuItemId);
   const [profile, foods] = await Promise.all([
-    prisma.profile.findUniqueOrThrow({ where: { userId }, select: { dietPrefs: true, excludedFoods: true } }),
+    prisma.profile.findUniqueOrThrow({ where: { userId }, select: { dietPrefs: true, excludedFoods: true, portionStyle: true } }),
     prisma.food.findMany({ select: foodSelect }),
   ]);
   const candidates = mealPlanCandidates(foods, profile.dietPrefs, profile.excludedFoods);
@@ -51,7 +51,7 @@ async function loadAlternatives(userId: string, menuItemId: string) {
   const previousKcal = item.food.kcal * Number(item.servings);
   const alternatives = foodAlternatives(candidates, item.food, takenIds).map((food) => ({
     food,
-    servings: replacementServings(previousKcal, food),
+    servings: replacementServings(previousKcal, food, profile.portionStyle),
   }));
   return { item, profile, alternatives };
 }

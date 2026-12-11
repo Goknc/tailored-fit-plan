@@ -70,7 +70,12 @@ export function mealToSlot(meal: Meal, slot: number): MealSlot {
   return meal === "SNACK" ? (`SNACK_${Math.min(3, Math.max(1, slot))}` as MealSlot) : meal;
 }
 
-type Portioned = { servingUnit: string; kcal: number; category?: string };
+type Portioned = { servingUnit: string; kcal: number; category?: string; tags?: readonly string[] };
+
+/** Profildeki porsiyon tercihi: VARIED her besinden en fazla 1 porsiyon (çeşit artar), LARGE büyük porsiyonlar */
+export const PORTION_STYLES = ["VARIED", "LARGE"] as const;
+export type PortionStyle = (typeof PORTION_STYLES)[number];
+export const DEFAULT_PORTION_STYLE: PortionStyle = "VARIED";
 
 /** Tane ile sayılan birimler: yarım adet (yarım sigara böreği, yarım yumurta) önerilmez */
 const COUNTABLE_UNITS = new Set(["PIECE", "SLICE", "CAN", "SCOOP"]);
@@ -93,7 +98,14 @@ export function minServingsFor(food: Portioned): number {
  * 2'yi geçmez; zeytin, yumurta, ekmek dilimi gibi küçük kalemler birkaç adet olabilir.
  * Yüksek kalori hedefi porsiyonu büyütmek yerine daha çok besin ve öğünle karşılanır.
  */
-export function maxServingsFor(food: Portioned): number {
+export function maxServingsFor(food: Portioned, style: PortionStyle = "LARGE"): number {
+  // Çeşitli porsiyon: her besinden 1 porsiyon; ekmek dilimi, yumurta ve kaşıkla ölçülenler 2'ye kadar
+  if (style === "VARIED") {
+    const smallItem =
+      food.category === "BREAD" || food.servingUnit === "TABLESPOON" || food.servingUnit === "TEASPOON" ||
+      (food.servingUnit === "PIECE" && food.tags?.includes("EGG") && food.kcal < 100);
+    return smallItem ? 2 : 1;
+  }
   const raw = (() => {
     if (food.servingUnit === "CAN") return 1;
     if (food.servingUnit === "BOWL" || food.servingUnit === "PLATE" || food.servingUnit === "HANDFUL") return 1.5;
@@ -246,6 +258,7 @@ const MAX_FIT_STEPS = 200;
 export function fitServings<T extends PlanFood>(
   meals: Readonly<Partial<Record<MealSlot, readonly T[]>>>,
   targets: MenuTargets,
+  style: PortionStyle = "LARGE",
 ): MenuItem<T>[] {
   const items: MenuItem<T>[] = MEAL_SLOTS.flatMap((slot) =>
     (meals[slot] ?? []).map((food) => ({ slot, food, servings: 1 })),
@@ -258,7 +271,7 @@ export function fitServings<T extends PlanFood>(
       const stepSize = servingStepFor(item.food);
       for (const delta of [stepSize, -stepSize]) {
         const servings = item.servings + delta;
-        if (servings < minServingsFor(item.food) || servings > maxServingsFor(item.food)) continue;
+        if (servings < minServingsFor(item.food) || servings > maxServingsFor(item.food, style)) continue;
         const trial = items.map((it, i) => (i === index ? { ...it, servings } : it));
         const c = cost(trial, targets);
         if (c < (best?.cost ?? current) - 1e-12) best = { index, servings, cost: c };
@@ -304,11 +317,11 @@ export function foodAlternatives<T extends Pick<PlanFood, "id" | "category" | "k
  * Değiştirilen besinin yerine gelenin porsiyonu: kalori yaklaşık korunur, yarım porsiyona
  * yuvarlanır ve plan sınırları içinde kalır.
  */
-export function replacementServings(previousKcal: number, newFood: Portioned): number {
+export function replacementServings(previousKcal: number, newFood: Portioned, style: PortionStyle = "LARGE"): number {
   if (newFood.kcal <= 0) return 1;
   const stepSize = servingStepFor(newFood);
   const raw = Math.round(previousKcal / newFood.kcal / stepSize) * stepSize;
-  return Math.min(maxServingsFor(newFood), Math.max(minServingsFor(newFood), raw));
+  return Math.min(maxServingsFor(newFood, style), Math.max(minServingsFor(newFood), raw));
 }
 
 /**

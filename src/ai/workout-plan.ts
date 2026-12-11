@@ -73,6 +73,7 @@ export function buildWorkoutMessages(
     "- Respond with a single JSON object and nothing else.",
     `- For each day choose ${limits.min} to ${limits.max} exercises from THAT day's candidates, using their ref (e.g. "e12"). Never invent refs. No duplicates within a day.`,
     "- Put compound movements first, isolation movements after.",
+    "- The days list can contain more days than user.daysPerWeek: then the extra training day rotates from week to week (e.g. 4-day PPL: week 1 push, pull, legs, push; week 2 pull, legs, push, pull; week 3 legs, push, pull, legs), and a day type listed twice is its A and B variant. Give the A and B variants of the same type mostly different exercises (other angles, equipment or grips) so the two sessions in a week are not identical. In the explanation describe this weekly rotation in simple words; never say the user trains more days than user.daysPerWeek.",
     "- Cover the day's focus muscles in a balanced way.",
     "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
     "- Beginners get fewer sets and simpler movements.",

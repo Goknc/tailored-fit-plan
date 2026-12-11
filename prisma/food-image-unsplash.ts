@@ -96,7 +96,8 @@ async function main() {
     if (result.remaining <= 0) await waitHour(fetched);
     else await sleep(1000);
   }
-  writeReview();
+  // --only-redo: inceleme sayfası yalnızca food-image-redo.json'daki besinlerle üretilir
+  writeReview(process.argv.includes("--only-redo") ? JSON.parse(readFileSync(join(SEED, "food-image-redo.json"), "utf8")) : undefined);
   console.log(`✓ ${fetched} besin Unsplash'te arandı; ${Object.keys(candidates).length}/${FOODS.length} hazır`);
   console.log(`✓ İnceleme sayfası: ${REVIEW}`);
 }

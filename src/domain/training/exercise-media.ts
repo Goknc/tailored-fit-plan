@@ -2,8 +2,14 @@
 export const EXERCISE_IMAGE_BASE =
   "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
 
+/** Göreli yol free-exercise-db görselidir; tam adres (ör. YouTube küçük resmi) olduğu gibi kullanılır */
 export function exerciseImageUrl(path: string): string {
-  return EXERCISE_IMAGE_BASE + path;
+  return /^https?:\/\//.test(path) ? path : EXERCISE_IMAGE_BASE + path;
+}
+
+/** Görseli olmayan hareketler için videonun küçük resmi (16:9, siyah bant yok) */
+export function youtubeThumbnailUrl(videoId: string): string {
+  return `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
 }
 
 /** YouTube araması için sorgu: İngilizce isim + form anlatımı videoları öne çıkar */

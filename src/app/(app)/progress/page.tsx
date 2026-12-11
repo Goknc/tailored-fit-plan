@@ -245,8 +245,8 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                               toward === null
                                 ? "bg-muted text-muted-foreground"
                                 : toward
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-amber-100 text-amber-800",
+                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                  : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
                             )}
                           >
                             {formatSignedKg(change)} kg

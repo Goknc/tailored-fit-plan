@@ -15,9 +15,20 @@ export const TONE = { green: "#10b981", blue: "#3b82f6", amber: "#f59e0b", viole
 export type Tone = keyof typeof TONE;
 export const TONE_ORDER: Tone[] = ["green", "blue", "amber"];
 /** Açık zemin (ikon kutuları, rozetler) */
-export const TONE_SOFT: Record<Tone, string> = { green: "#ecfdf5", blue: "#eff6ff", amber: "#fffbeb", violet: "#f5f3ff" };
+// Tema değişkeninden okunur (koyu temada saydam ton); tanımlı değilse açık tema rengi
+export const TONE_SOFT: Record<Tone, string> = {
+  green: "var(--tone-green-soft, #ecfdf5)",
+  blue: "var(--tone-blue-soft, #eff6ff)",
+  amber: "var(--tone-amber-soft, #fffbeb)",
+  violet: "var(--tone-violet-soft, #f5f3ff)",
+};
 /** Açık zemin üstünde okunaklı yazı rengi */
-export const TONE_TEXT: Record<Tone, string> = { green: "#047857", blue: "#1d4ed8", amber: "#b45309", violet: "#6d28d9" };
+export const TONE_TEXT: Record<Tone, string> = {
+  green: "var(--tone-green-text, #047857)",
+  blue: "var(--tone-blue-text, #1d4ed8)",
+  amber: "var(--tone-amber-text, #b45309)",
+  violet: "var(--tone-violet-text, #6d28d9)",
+};
 
 /** Sayfa gövdesi: bölümler arası eşit boşluk */
 export function Page({ children }: { children: ReactNode }) {

@@ -28,7 +28,7 @@ const STEP_FIELDS: FieldPath<OnboardingValues>[][] = [
   ["sex", "birthDate", "heightCm", "weightKg", "trackMeasurements"],
   ["goal", "pace", "activityLevel"],
   ["trainingEnv", "daysPerWeek", "experience", "splitType", "limitations"],
-  ["mealsPerDay", "dietPrefs", "excludedFoods"],
+  ["mealsPerDay", "portionStyle", "dietPrefs", "excludedFoods"],
   [],
 ];
 const LAST_STEP = STEP_FIELDS.length - 1;
@@ -51,6 +51,7 @@ export function OnboardingForm() {
       limitations: [],
       excludedFoods: "",
       mealsPerDay: 4,
+      portionStyle: "VARIED",
     },
   });
   const { errors, isSubmitting } = form.formState;

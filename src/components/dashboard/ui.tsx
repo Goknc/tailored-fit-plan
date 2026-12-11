@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1 text-sm text-muted-foreground">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow mb-1 text-sm text-muted-foreground">{eyebrow}</p>}
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         {subtitle && <p className="mt-1.5 max-w-2xl text-muted-foreground">{subtitle}</p>}
       </div>
@@ -225,8 +225,8 @@ export function MacroProgress({
       <div className="flex justify-between text-sm">
         <span className="font-medium">{label}</span>
         <span className="text-muted-foreground tabular-nums">
-          <span className={cn("font-medium", over ? "text-red-600" : "text-foreground")}>{Math.round(value)}</span> / {target} g
-          {over && <span className="ml-1.5 text-xs text-red-600">+{Math.round(value - target)} g</span>}
+          <span className={cn("font-medium", over ? "text-red-600 dark:text-red-400" : "text-foreground")}>{Math.round(value)}</span> / {target} g
+          {over && <span className="ml-1.5 text-xs text-red-600 dark:text-red-400">+{Math.round(value - target)} g</span>}
         </span>
       </div>
       <div className="relative mt-1.5 flex h-2 gap-px overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -258,7 +258,7 @@ export function DisclaimerNote() {
 /** Uyarı / bilgi kutusu: açık turuncu zemin */
 export function Notice({ children, className, role = "note" }: { children: ReactNode; className?: string; role?: "note" | "alert" | "status" }) {
   return (
-    <div role={role} className={cn("rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900", className)}>
+    <div role={role} className={cn("rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200", className)}>
       {children}
     </div>
   );

@@ -41,7 +41,7 @@ export function BodyFigure({ view, primary, secondary, height }: { view: "front"
     <Model
       type={view === "front" ? "anterior" : "posterior"}
       data={data}
-      bodyColor="#ddd4c2"
+      bodyColor="#3a3d3c"
       highlightedColors={["#fca5a5", "#dc2626"]}
       style={{ height, width: "auto", aspectRatio: "1 / 2" }}
       svgStyle={{ height: "100%", width: "100%" }}

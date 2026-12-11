@@ -45,6 +45,7 @@ export default async function SettingsPage() {
     dietPrefs: profile.dietPrefs,
     excludedFoods: profile.excludedFoods.join(", "),
     mealsPerDay: profile.mealsPerDay,
+    portionStyle: profile.portionStyle,
     trackMeasurements: profile.trackMeasurements,
   };
 

@@ -58,6 +58,11 @@ export const tr = {
       mealsOption: (n: number) => `${n} öğün`,
       mealsHint:
         "3 ana öğün ve 1–3 ara öğün. Kalori hedefin yüksekse daha çok öğün, porsiyonların makul kalmasını sağlar.",
+      portionStyle: "Örnek menülerde porsiyonlar nasıl olsun?",
+      portionOptions: {
+        VARIED: { label: "Çeşitli (önerilen)", description: "Her besinden 1 porsiyon; kalori daha çok çeşitle tamamlanır (ör. 1 muz + 1 elma)" },
+        LARGE: { label: "Büyük porsiyon", description: "Daha az çeşit; bazı besinler 1,5–2 porsiyon olabilir" },
+      },
     },
     summary: {
       intro: "Bilgilerini kontrol et. Sonradan profil ayarlarından değiştirebilirsin.",
@@ -909,6 +914,12 @@ export const tr = {
       loadError: "Alternatifler yüklenemedi. Lütfen tekrar dene.",
       saveError: "Hareket değiştirilemedi. Lütfen tekrar dene.",
     },
+    /** Aynı türden iki gün saklıysa varyant harfi eklenir: "Push (itiş) · B" */
+    variant: (v: string | null) => (v ? ` · ${v}` : ""),
+    regenerateTitle: "Programı yeniden oluştur",
+    regenerateHint: "Profilinde hedef, gün sayısı ya da porsiyon tercihi gibi bir şeyi değiştirdiysen yeni program bu ayarlara göre hazırlanır.",
+    rotation: (thisWeek: string, nextWeek: string) =>
+      `Ek antrenman günü haftadan haftaya döner: bu hafta ek gün ${thisWeek}, gelecek hafta ${nextWeek}. Böylece her bölge dönem boyunca eşit çalışır.`,
     dayKeys: {
       full_body_a: "Full Body A",
       full_body_b: "Full Body B",

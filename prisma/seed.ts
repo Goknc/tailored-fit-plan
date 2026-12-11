@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { isValidVideoId } from "../src/domain/training/exercise-media";
+import { isValidVideoId, youtubeThumbnailUrl } from "../src/domain/training/exercise-media";
 import { foodSeedSchema } from "../src/domain/nutrition/foods";
 import { foldForSearch } from "../src/domain/nutrition/meal-log";
 
@@ -25,9 +25,15 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
+function readSeed<T>(name: string): T {
+  return JSON.parse(readFileSync(join(process.cwd(), "prisma", "seed-data", name), "utf-8")) as T;
+}
+
 async function seedExercises() {
-  const file = join(process.cwd(), "prisma", "seed-data", "exercises.json");
-  const exercises: RawExercise[] = JSON.parse(readFileSync(file, "utf-8"));
+  // free-exercise-db + listede olmayan popüler hareketler (Custom_ ile başlar, görselsiz)
+  const exercises = [...readSeed<RawExercise[]>("exercises.json"), ...readSeed<RawExercise[]>("exercises-extra.json")];
+  // free-exercise-db'de açıklaması boş olan hareketler için elle yazılan adımlar
+  const patches = readSeed<Record<string, string[]>>("exercise-instruction-patches.json");
 
   for (const ex of exercises) {
     const data = {
@@ -39,15 +45,16 @@ async function seedExercises() {
       equipment: ex.equipment,
       primaryMuscles: ex.primaryMuscles,
       secondaryMuscles: ex.secondaryMuscles,
-      instructionsEn: ex.instructions,
-      images: ex.images,
+      instructionsEn: ex.instructions.length ? ex.instructions : (patches[ex.id] ?? []),
+      // Görseli olmayan harekete sonradan video küçük resmi atanır; seed onu silmesin
+      ...(ex.images.length ? { images: ex.images } : {}),
     };
 
     // upsert: varsa günceller, yoksa ekler. nameTr ve youtubeVideoId'ye dokunmaz,
     // yani sonradan girilen çeviriler ve API'nin bulduğu videolar seed tekrar çalışınca silinmez.
     await prisma.exercise.upsert({
       where: { externalId: ex.id },
-      create: { externalId: ex.id, ...data },
+      create: { externalId: ex.id, images: [], ...data },
       update: data,
     });
   }
@@ -72,6 +79,16 @@ async function applyVideoOverrides() {
   }
 
   console.log(`✓ ${Object.keys(overrides).length} video override uygulandı`);
+
+  // Görseli olmayan ama videosu olan hareketlerde video küçük resmi görsel olarak kullanılır
+  const noImage = await prisma.exercise.findMany({
+    where: { images: { isEmpty: true }, youtubeVideoId: { not: null } },
+    select: { id: true, youtubeVideoId: true },
+  });
+  for (const e of noImage) {
+    await prisma.exercise.update({ where: { id: e.id }, data: { images: [youtubeThumbnailUrl(e.youtubeVideoId!)] } });
+  }
+  if (noImage.length) console.log(`✓ ${noImage.length} görselsiz harekete video küçük resmi atandı`);
 }
 
 /**

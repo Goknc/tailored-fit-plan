@@ -62,6 +62,7 @@ export async function planMenus(
       carbG: profile.carbG,
       fatG: profile.fatG,
       mealsPerDay: profile.mealsPerDay,
+      portionStyle: profile.portionStyle,
     },
     candidates,
     refs,
@@ -88,7 +89,13 @@ export async function planMenus(
             ]
           : messages;
       const plan = parseMealPlanResponse(await provider.completeJson(attemptMessages), candidates, refs, profile.mealsPerDay);
-      const menus = plan.menus.map((meals) => fitServings(meals, targets));
+      // Çeşitli porsiyonda hedefe 1 porsiyonla ulaşılamayan menüde porsiyonlar gerektiği kadar büyür
+      const menus = plan.menus.map((meals) => {
+        const fitted = fitServings(meals, targets, profile.portionStyle);
+        return profile.portionStyle === "VARIED" && !menuWithinLimits(menuTotals(fitted), targets)
+          ? fitServings(meals, targets, "LARGE")
+          : fitted;
+      });
       menus.forEach((m, i) => {
         const totals = menuTotals(m);
         if (!menuWithinLimits(totals, targets)) {

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { weekDays } from "@/domain/training/week-layout";
+import { programWeek } from "@/domain/training/program-view";
 import { Activity, ChevronLeft, ChevronRight, Dumbbell, Flame, Utensils } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
@@ -29,7 +31,7 @@ const KINDS = {
   nutrition: { band: TONE.amber, tag: TONE_SOFT.amber, tagText: TONE_TEXT.amber, dashed: false },
   workout: { band: TONE.blue, tag: TONE_SOFT.blue, tagText: TONE_TEXT.blue, dashed: false },
   activity: { band: TONE.green, tag: TONE_SOFT.green, tagText: TONE_TEXT.green, dashed: false },
-  weighIn: { band: "#71717a", tag: "#f4f4f5", tagText: "#3f3f46", dashed: false },
+  weighIn: { band: "#71717a", tag: "var(--muted)", tagText: "var(--muted-foreground)", dashed: false },
   planned: { band: "#d4d4d8", tag: "transparent", tagText: "#71717a", dashed: true },
 } as const;
 
@@ -117,16 +119,21 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
           where: { userId: user.id, status: "ACTIVE" },
           orderBy: { createdAt: "desc" },
           select: {
+            startDate: true,
+            daysPerWeek: true,
             workoutDays: {
               orderBy: { dayIndex: "asc" },
-              select: { id: true, key: true, exercises: { select: { sets: true, restSec: true } } },
+              select: { id: true, key: true, dayIndex: true, exercises: { select: { sets: true, restSec: true } } },
             },
           },
         })
       : null,
   ]);
 
-  const plannedDays = program?.workoutDays ?? [];
+  // Bu haftanın planlanan günleri (ek gün haftadan haftaya dönebilir)
+  const plannedDays = program
+    ? weekDays(program.workoutDays, program.daysPerWeek, programWeek(program.startDate, new Date(`${today}T00:00:00Z`)))
+    : [];
   const plan = planRemainingWeek(
     plannedDays.map((d) => d.id),
     new Set(workouts.map((w) => w.workoutDayId)),
@@ -195,7 +202,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                     className={cn(
                       "flex size-9 items-center justify-center rounded-full text-lg font-semibold tabular-nums",
                       isToday && "bg-primary text-primary-foreground",
-                      missed && "bg-red-100 text-red-700",
+                      missed && "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
                     )}
                     aria-current={isToday ? "date" : undefined}
                   >
@@ -246,7 +253,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                   />
                 )}
                 {missed ? (
-                  <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                  <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">
                     <p className="font-medium">{t.missed}</p>
                     <div className="flex flex-wrap gap-x-3 gap-y-1">
                       <Link href={query("/log", date)} className="underline hover:no-underline">

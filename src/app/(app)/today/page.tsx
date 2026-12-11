@@ -3,6 +3,7 @@ import { Activity, Dumbbell, Flame, Plus, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { formatDayMonth, fromDbDate, todayIn } from "@/domain/date";
 import { PROGRAM_WEEKS, estimateDayMinutes, programWeek } from "@/domain/training/program-view";
+import { dayVariant, weekDays } from "@/domain/training/week-layout";
 import { datesInRange } from "@/domain/progress";
 import { needsWeighIn } from "@/domain/weight";
 import { getLastWeight } from "@/server/weight-cycle";
@@ -44,7 +45,9 @@ export default async function DashboardPage() {
   const over = target !== null && eaten > target;
   const workouts7 = progress.days.slice(-7).reduce((sum, day) => sum + day.workouts, 0);
   const weights = progress.days.flatMap((day) => (day.weightKg === null ? [] : [{ date: day.date, weightKg: day.weightKg }]));
-  const trainingDays = program?.workoutDays.length ?? 0;
+  // Bu haftanın antrenman günleri (ek gün haftadan haftaya dönebilir)
+  const thisWeekDays = program && week ? weekDays(program.workoutDays, program.daysPerWeek, week) : [];
+  const trainingDays = thisWeekDays.length;
   const firstName = user.name.split(" ")[0];
   const protein = Math.round(dayLog.total.proteinG);
 
@@ -140,19 +143,22 @@ export default async function DashboardPage() {
       {/* Antrenman günleri */}
       <section className="space-y-4">
         <SectionHeading action={program ? <TextLink href="/program/training">{tr.program.page.seeTraining}</TextLink> : undefined}>{h.days}</SectionHeading>
-        {program && program.workoutDays.length > 0 ? (
+        {program && thisWeekDays.length > 0 ? (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {program.workoutDays.map((day) => (
+            {thisWeekDays.map((day) => (
               <Link key={day.id} href="/program/training" className="group overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md">
                 {/* Günün çalıştırdığı bölge: aletlerdeki gibi vücut figürü */}
                 <div className="relative bg-muted/40 px-4 pt-10 pb-3">
                   <Tag tone="dark" className="absolute top-3 left-3">
-                    {tr.program.day(day.dayIndex)}
+                    {tr.program.day(day.slot)}
                   </Tag>
                   <MuscleFigures {...dayMuscles(day.exercises.map((e) => e.exercise))} height={170} />
                 </div>
                 <div className="border-t p-4">
-                  <p className="font-medium group-hover:text-primary">{tr.program.dayKeys[day.key] ?? day.key}</p>
+                  <p className="font-medium group-hover:text-primary">
+                    {tr.program.dayKeys[day.key] ?? day.key}
+                    {tr.program.variant(dayVariant(program.workoutDays, day))}
+                  </p>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {d.exercisesCount(day.exercises.length)} · {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}
                   </p>

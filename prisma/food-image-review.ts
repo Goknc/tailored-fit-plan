@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 // Besin fotoğrafı inceleme sayfası: Unsplash ve Openverse adaylarını yan yana gösterir.
 // Hem foods:candidates hem foods:unsplash çalışınca yeniden üretilir.
-// `only` verilirse (foods:commons) yalnızca o besinler ve yalnızca Wikimedia Commons adayları gösterilir.
+// `only` verilirse yalnızca o besinler gösterilir (ör. yeni eklenen ya da yeniden aranan besinler).
 
 const SEED = join(__dirname, "seed-data");
 export const REVIEW = join(__dirname, "..", "food-image-review.html");
@@ -29,12 +29,11 @@ export function writeReview(only?: string[]) {
   const rows = foods
     .filter((f) => !only || only.includes(f.key))
     .map((f) => {
-      const options: Option[] = only
-        ? (commons[f.key] ?? []).map((c) => ({ value: c.id, thumb: c.thumb, label: `Commons · ${c.license} · ${c.creator}` }))
-        : [
-            ...(unsplash[f.key] ?? []).map((c) => ({ value: `u:${c.id}`, thumb: c.thumb, label: `Unsplash · ${c.creator}` })),
-            ...(openverse[f.key] ?? []).map((c) => ({ value: c.id, thumb: c.thumb, label: `${c.license.toUpperCase()} · ${c.creator}` })),
-          ];
+      const options: Option[] = [
+        ...(unsplash[f.key] ?? []).map((c) => ({ value: `u:${c.id}`, thumb: c.thumb, label: `Unsplash · ${c.creator}` })),
+        ...(openverse[f.key] ?? []).map((c) => ({ value: c.id, thumb: c.thumb, label: `${c.license.toUpperCase()} · ${c.creator}` })),
+        ...(commons[f.key] ?? []).map((c) => ({ value: c.id, thumb: c.thumb, label: `Commons · ${c.license} · ${c.creator}` })),
+      ];
       const info = current[f.key];
       if (!options.length && !info) return "";
       const currentSrc = info?.source === "Unsplash" && info.url ? `${info.url}&w=360&auto=format` : `public/foods/${f.key}.jpg`;

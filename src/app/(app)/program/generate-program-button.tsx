@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tr } from "@/i18n/tr";
 
@@ -23,7 +23,7 @@ function toError(code: unknown): GenerateError {
 }
 
 /** Programı API üzerinden üretir; mevcut program varsa önce onay ister. */
-export function GenerateProgramButton({ hasProgram }: { hasProgram: boolean }) {
+export function GenerateProgramButton({ hasProgram, inline = false }: { hasProgram: boolean; inline?: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<GenerateError | null>(null);
@@ -48,14 +48,10 @@ export function GenerateProgramButton({ hasProgram }: { hasProgram: boolean }) {
   }
 
   return (
-    <div className="space-y-3">
-      <Button
-        variant={hasProgram ? "outline" : "default"}
-        className="w-full"
-        disabled={pending}
-        onClick={generate}
-      >
-        {pending && <Loader2 className="animate-spin" aria-hidden />}
+    <div className={inline ? "space-y-2" : "space-y-3"}>
+      {/* Belirgin, dolu buton; sayfa başlığında (inline) yan yana, kartta tam genişlik */}
+      <Button size={inline ? "default" : "lg"} className={inline ? undefined : "w-full"} disabled={pending} onClick={generate}>
+        {pending ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />}
         {hasProgram ? t.regenerate : t.generate}
       </Button>
       <div aria-live="polite" className="text-sm">

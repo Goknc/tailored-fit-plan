@@ -3,7 +3,7 @@ import { ageOn } from "@/domain/profile/onboarding-schema";
 import { canChooseWeightLoss } from "@/domain/profile/bmi";
 import { calculateNutritionPlan } from "@/domain/nutrition/calculate";
 import { resolveSplit } from "@/domain/training/split";
-import { buildWeekLayout } from "@/domain/training/week-layout";
+import { buildProgramDays } from "@/domain/training/week-layout";
 import { selectCandidates } from "@/domain/training/candidates";
 import type { Limitation } from "@/domain/training/suitability";
 import { LIMITATIONS } from "@/domain/profile/enums";
@@ -72,7 +72,8 @@ export async function generateProgram(userId: string) {
     },
   });
   const limitations = profile.limitations.filter((l): l is Limitation => (LIMITATIONS as readonly string[]).includes(l));
-  const days: PlanDayInput[] = buildWeekLayout(split, profile.daysPerWeek).map((t, i) => ({
+  // Bölüm haftaya oturmuyorsa ek gün haftadan haftaya döner; ikinci kez gelen türler için B varyantı da üretilir
+  const days: PlanDayInput[] = buildProgramDays(split, profile.daysPerWeek).map((t, i) => ({
     dayIndex: i + 1,
     key: t.key,
     focus: t.focus,
@@ -128,6 +129,7 @@ export async function generateProgram(userId: string) {
     dietPrefs: profile.dietPrefs,
     excludedFoods: profile.excludedFoods,
     mealsPerDay: profile.mealsPerDay,
+    portionStyle: profile.portionStyle,
     targetKcal: nutrition.targetKcal,
     proteinG: nutrition.proteinG,
     carbG: nutrition.carbG,
@@ -154,6 +156,7 @@ export async function generateProgram(userId: string) {
         kcalAdjustment: profile.kcalAdjustment,
         splitType: split,
         splitAdjusted: adjusted,
+        daysPerWeek: profile.daysPerWeek,
         aiExplanation: validPlan.explanation,
         dietExplanation: menus.explanation,
         aiProvider: provider.name,

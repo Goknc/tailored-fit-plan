@@ -7,6 +7,7 @@ import {
   MENU_MIN_PROTEIN_SHARE,
   type MealSlot,
   type PlanFood,
+  type PortionStyle,
 } from "../domain/nutrition/meal-plan";
 import { AiResponseError } from "./workout-plan";
 import type { ChatMessage } from "./provider";
@@ -24,6 +25,8 @@ export type DietSummary = {
   fatG: number;
   /** Günlük öğün sayısı (4–6) */
   mealsPerDay: number;
+  /** VARIED: her besinden en fazla 1 porsiyon, daha çok çeşit; LARGE: daha az çeşit, büyük porsiyon */
+  portionStyle: PortionStyle;
 };
 
 export type ValidatedMealPlan<T extends PlanFood = PlanFood> = {
@@ -62,8 +65,15 @@ export function buildMealPlanMessages(
     "- Prefer simple foods that are quick to prepare at home on a normal day; use as few foods per meal as the calorie target allows (typically 3-4 in a main meal).",
     "- Match the goal: for muscle gain or weight loss choose lean, protein-dense, minimally processed foods; avoid fried and sugary items.",
     `- Every menu must reach at least ${Math.round(profile.proteinG * MENU_MIN_PROTEIN_SHARE)} g protein (target ${profile.proteinG} g): include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes).`,
-    "- Portions are realistic and capped: a bowl or plate (soup, main dish) at most 1.5, a big portion (kebab, pide) at most 1.5, small items (egg, olive, bread slice) a few pieces. Ideally close to 1.",
-    "- Each meal's kcal must be reachable with such portions: for high calorie targets add more foods (up to the limit) and calorie-dense ones (nuts, bread, cheese, olive oil dishes, pilaf); never rely on large portions. For low targets choose lighter foods.",
+    ...(profile.portionStyle === "VARIED"
+      ? [
+          "- user.portionStyle is VARIED: every food is served at most ONCE (1 portion; bread slices, eggs and spoon-measured foods up to 2). Reach each meal's kcal with MORE DIFFERENT foods, not bigger portions: e.g. 1 tomato + cucumber instead of 2 tomatoes, banana + apple instead of 2 bananas, chicken + pilaf + salad + yogurt. Main meals typically 4-5 foods, snacks usually 2 foods that go together.",
+          "- For high calorie targets add calorie-dense foods (nuts, cheese, olive oil dishes, pilaf, bread) as extra items. For low targets choose lighter foods.",
+        ]
+      : [
+          "- user.portionStyle is LARGE: the user prefers fewer foods with bigger portions. Portions are capped: a bowl or plate (soup, main dish) at most 1.5, a big portion at most 1.5, small items (egg, olive, bread slice) a few pieces.",
+          "- Each meal's kcal must be reachable with such portions: for high calorie targets add calorie-dense foods (nuts, bread, cheese, olive oil dishes, pilaf). For low targets choose lighter foods.",
+        ]),
     "- Do not make exaggerated or absolute claims. Keep a modest, realistic tone.",
     `- "explanation": a clear, friendly explanation in Turkish, 2-3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 6-9 sentences in total. Explain how the menus fit the user's goal and diet preferences, why protein sources are spread across meals, what role the snacks play, and how the user can mix the menus or swap a food with a similar one. End with one or two practical tips (e.g. drinking water, preparing meals ahead). Use simple everyday words. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.`,
     `JSON shape: {"explanation": string, "menus": [{"menuIndex": number, "meals": {${mealsShape}}}]}`,

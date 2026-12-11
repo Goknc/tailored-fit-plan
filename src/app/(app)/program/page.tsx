@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
 import { APP_TIME_ZONE, todayIn } from "@/domain/date";
 import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, PROGRAM_WEEKS, programWeek } from "@/domain/training/program-view";
+import { dayVariant, rotatesWeekly, weekDays } from "@/domain/training/week-layout";
 import { getCycleReview } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
 import { nutritionFor } from "@/domain/nutrition/foods";
@@ -65,6 +66,18 @@ export default async function ProgramPage() {
   }
 
   const week = programWeek(program.startDate, new Date(`${today}T00:00:00Z`));
+  // Bu haftanın antrenman günleri (ek gün haftadan haftaya dönebilir)
+  const thisWeekDays = weekDays(program.workoutDays, program.daysPerWeek, week);
+  const perWeek = thisWeekDays.length;
+  const rotation = rotatesWeekly(program.workoutDays, program.daysPerWeek)
+    ? t.rotation(
+        t.dayKeys[thisWeekDays[perWeek - 1].key] ?? thisWeekDays[perWeek - 1].key,
+        (() => {
+          const next = weekDays(program.workoutDays, program.daysPerWeek, week + 1);
+          return t.dayKeys[next[next.length - 1].key] ?? next[next.length - 1].key;
+        })(),
+      )
+    : null;
   const cycleEnded = review?.programId === program.id && review.ended;
   const availableAt = nextGenerationAt(program.createdAt, new Date());
   const diff = program.targetKcal - program.tdee;
@@ -106,7 +119,7 @@ export default async function ProgramPage() {
       <PageHeader
         eyebrow={`${pg.week(week, PROGRAM_WEEKS)} · ${dateFormat.format(program.startDate)} – ${dateFormat.format(program.endDate)}`}
         title={t.title}
-        subtitle={pg.lead(program.workoutDays.length, program.menuDays.length, tr.enums.splitType[program.splitType])}
+        subtitle={pg.lead(perWeek, program.menuDays.length, tr.enums.splitType[program.splitType])}
         actions={
           <>
             <Link href="/program/diet" className={buttonVariants({ variant: "outline" })}>
@@ -118,6 +131,7 @@ export default async function ProgramPage() {
             <Link href="/program/history" className={buttonVariants({ variant: "ghost" })}>
               {t.historyLink}
             </Link>
+            {!cycleEnded && !availableAt && <GenerateProgramButton hasProgram inline />}
           </>
         }
       />
@@ -140,7 +154,7 @@ export default async function ProgramPage() {
           value={`${formatSignedKg(Number(program.expectedWeeklyChangeKg))} kg`}
           note={goalReason}
         />
-        <StatTile tone="amber" icon={Dumbbell} label={t.overview.training} value={t.overview.daysPerWeek(program.workoutDays.length)} note={tr.enums.splitType[program.splitType]} />
+        <StatTile tone="amber" icon={Dumbbell} label={t.overview.training} value={t.overview.daysPerWeek(perWeek)} note={tr.enums.splitType[program.splitType]} />
         <StatTile
           tone="green"
           icon={CalendarRange}
@@ -172,17 +186,21 @@ export default async function ProgramPage() {
       {/* Antrenman günleri */}
       <section className="space-y-4">
         <SectionHeading action={<TextLink href="/program/training">{pg.seeTraining}</TextLink>}>{pg.training}</SectionHeading>
+        {rotation && <p className="text-sm text-muted-foreground">{rotation}</p>}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {program.workoutDays.map((day) => (
+          {thisWeekDays.map((day) => (
             <article key={day.id} className="overflow-hidden rounded-xl border bg-card">
               <Link href="/program/training" className="relative block bg-muted/40 px-4 pt-10 pb-3">
                 <Tag tone="dark" className="absolute top-3 left-3">
-                  {t.day(day.dayIndex)}
+                  {t.day(day.slot)}
                 </Tag>
                 <MuscleFigures {...dayMuscles(day.exercises.map((e) => e.exercise))} height={150} />
               </Link>
               <div className="p-4">
-                <h3 className="font-medium">{t.dayKeys[day.key] ?? day.key}</h3>
+                <h3 className="font-medium">
+                  {t.dayKeys[day.key] ?? day.key}
+                  {t.variant(dayVariant(program.workoutDays, day))}
+                </h3>
                 <p className="text-sm text-muted-foreground">{tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))}</p>
                 <ol className="mt-3 divide-y border-t text-sm sm:text-[0.9375rem]">
                   {day.exercises.map((e) => (
@@ -238,14 +256,22 @@ export default async function ProgramPage() {
       <Panel title={t.why} id="why-title">
         {program.splitAdjusted && <p className="mb-3 text-sm font-medium">{t.splitAdjusted(tr.enums.splitType[program.splitType])}</p>}
         <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{program.aiExplanation}</p>
-        <div className="mt-5">
-          {!cycleEnded &&
-            (availableAt ? (
-              <p className="text-sm text-muted-foreground">{t.regenerateAvailableAt(availableAtFormat.format(availableAt))}</p>
-            ) : (
-              <GenerateProgramButton hasProgram />
-            ))}
-        </div>
+        {!cycleEnded && (
+          // Yeniden oluşturma: profil değiştiyse yeni program; vurgulu kutu içinde
+          <div className="mt-6 flex flex-col gap-4 rounded-lg border bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="font-medium">{t.regenerateTitle}</p>
+              <p className="text-sm text-muted-foreground">
+                {availableAt ? t.regenerateAvailableAt(availableAtFormat.format(availableAt)) : t.regenerateHint}
+              </p>
+            </div>
+            {!availableAt && (
+              <div className="sm:w-72 sm:shrink-0">
+                <GenerateProgramButton hasProgram />
+              </div>
+            )}
+          </div>
+        )}
       </Panel>
 
       <DisclaimerNote />

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dayVariant } from "@/domain/training/week-layout";
 import { redirect } from "next/navigation";
 import { Activity, Clock, Dumbbell, Flame } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
@@ -20,13 +21,14 @@ import { ExerciseMediaTrigger } from "../program/exercise-dialog";
 const t = tr.workout;
 const p = tr.program;
 
-type DayRef = { key: string; dayIndex: number };
+type DayRef = { key: string; dayIndex: number; slot: number };
 type WorkoutDayData = Awaited<ReturnType<typeof getWorkoutDay>>;
 type Log = WorkoutDayData["logs"][number];
 type ActivityRow = WorkoutDayData["activities"][number];
 
-function dayTitle(day: DayRef): string {
-  return `${p.day(day.dayIndex)} · ${p.dayKeys[day.key] ?? day.key}`;
+/** "2. gün · Pull (çekiş) · B": haftadaki sıra, gün türü ve varsa varyant */
+function dayTitle(day: DayRef, allDays: readonly Omit<DayRef, "slot">[]): string {
+  return `${p.day(day.slot)} · ${p.dayKeys[day.key] ?? day.key}${p.variant(dayVariant(allDays, day))}`;
 }
 
 function sumKcal(rows: { kcalBurned: number }[]): number {
@@ -109,7 +111,7 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
   const date = typeof requested === "string" ? requested : today;
   if (!isLoggableDate(date, today)) redirect("/workout");
 
-  const { logs, activities, days, weightKg, lastLoads } = await getWorkoutDay(user.id, date);
+  const { logs, activities, days, allDays, weightKg, lastLoads } = await getWorkoutDay(user.id, date);
   const totalKcal = sumKcal([...logs, ...activities]);
   const looseActivities = activities.filter((a) => a.workoutDayId === null);
 
@@ -129,7 +131,7 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
         date={date}
         workoutDayId={day.id}
         dayIndex={day.dayIndex}
-        title={dayTitle(day)}
+        title={dayTitle(day, allDays)}
         meta={
           log || dayActivities.length > 0
             ? `${t.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))} · ${t.totalBurned(kcal)}`

@@ -69,10 +69,8 @@ function isActive(pathname: string, item: Item): boolean {
 
 function Logo() {
   return (
-    <Link href="/today" aria-label="GokoFit" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-      <span aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-        G
-      </span>
+    // Ana sayfadaki el yazısı logo
+    <Link href="/today" aria-label="GokoFit" className="font-script text-3xl leading-none">
       GokoFit
     </Link>
   );

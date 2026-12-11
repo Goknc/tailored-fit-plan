@@ -13,17 +13,17 @@
   --font-condensed: var(--font-anton);
   --font-ui: var(--font-geist);
   --color-tone-green: #10b981;
-  --color-tone-green-soft: #ecfdf5;
-  --color-tone-green-text: #047857;
+  --color-tone-green-soft: var(--tone-green-soft, #ecfdf5);
+  --color-tone-green-text: var(--tone-green-text, #047857);
   --color-tone-blue: #3b82f6;
-  --color-tone-blue-soft: #eff6ff;
-  --color-tone-blue-text: #1d4ed8;
+  --color-tone-blue-soft: var(--tone-blue-soft, #eff6ff);
+  --color-tone-blue-text: var(--tone-blue-text, #1d4ed8);
   --color-tone-amber: #f59e0b;
-  --color-tone-amber-soft: #fffbeb;
-  --color-tone-amber-text: #b45309;
+  --color-tone-amber-soft: var(--tone-amber-soft, #fffbeb);
+  --color-tone-amber-text: var(--tone-amber-text, #b45309);
   --color-tone-violet: #8b5cf6;
-  --color-tone-violet-soft: #f5f3ff;
-  --color-tone-violet-text: #6d28d9;
+  --color-tone-violet-soft: var(--tone-violet-soft, #f5f3ff);
+  --color-tone-violet-text: var(--tone-violet-text, #6d28d9);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-mono: var(--font-geist-mono);
@@ -211,4 +211,61 @@
 
   /* Vurgu: kaydedilmemiş değişiklik gibi kısa uyarılar */
   .app-theme .hl { color: #b45309; font-weight: 500; }
+
+  /* ================= Ana sayfa teması (.app-theme.theme-landing) =================
+     Giriş öncesi ana sayfayla aynı dil: siyah zemin, koyu kartlar, ince beyaz çerçeveler,
+     zümrüt yeşili vurgu, Poppins başlık + Montserrat gövde. Sade temaya dönmek için
+     (app)/layout.tsx'te "theme-landing dark" sınıflarını kaldırmak yeterli. */
+  .app-theme.theme-landing {
+    --background: #000000;
+    --foreground: #f5f5f4;
+    --card: #0d0f0e;
+    --card-foreground: #f5f5f4;
+    --popover: #111413;
+    --popover-foreground: #f5f5f4;
+    --primary: oklch(0.7 0.15 155);
+    --primary-foreground: #04120b;
+    --secondary: #1a1d1c;
+    --secondary-foreground: #f5f5f4;
+    --muted: #161918;
+    --muted-foreground: rgb(255 255 255 / 0.62);
+    --accent: #1a1d1c;
+    --accent-foreground: #f5f5f4;
+    --destructive: #f87171;
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.16);
+    --ring: oklch(0.7 0.15 155);
+    --chart-1: #34d399;
+    --chart-2: #60a5fa;
+    --chart-3: #fbbf24;
+    --chart-4: #f5f5f4;
+    --chart-5: #71717a;
+    --sidebar: #050605;
+    --sidebar-foreground: #f5f5f4;
+    --sidebar-primary: oklch(0.7 0.15 155);
+    --sidebar-primary-foreground: #04120b;
+    --sidebar-accent: #161918;
+    --sidebar-accent-foreground: #f5f5f4;
+    --sidebar-border: rgb(255 255 255 / 0.1);
+    --sidebar-ring: oklch(0.7 0.15 155);
+    --tone-green-soft: rgb(16 185 129 / 0.14);
+    --tone-green-text: #6ee7b7;
+    --tone-blue-soft: rgb(59 130 246 / 0.16);
+    --tone-blue-text: #93c5fd;
+    --tone-amber-soft: rgb(245 158 11 / 0.15);
+    --tone-amber-text: #fcd34d;
+    --tone-violet-soft: rgb(139 92 246 / 0.18);
+    --tone-violet-text: #c4b5fd;
+    color: #f5f5f4;
+    color-scheme: dark;
+    font-family: var(--font-montserrat), system-ui, sans-serif;
+    background-color: #000;
+  }
+  .app-theme.theme-landing :is(h1, h2, h3, .font-hero, .font-condensed) { font-family: var(--font-poppins), system-ui, sans-serif; letter-spacing: -0.005em; }
+  .app-theme.theme-landing :is([data-slot="input"], textarea, select) { background-color: #0a0c0b; }
+  .app-theme.theme-landing dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+  .app-theme.theme-landing .hl { color: #fbbf24; }
 }
+
+/* Ana sayfadaki gibi büyük harf, geniş aralıklı yeşil üst etiket. Katman dışında: utility sınıflarını ezer */
+.app-theme.theme-landing .eyebrow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #34d399; }
