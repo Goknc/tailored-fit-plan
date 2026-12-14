@@ -13,6 +13,8 @@ import { MEALS, sumMacros } from "@/domain/nutrition/meal-log";
 import { nextGenerationAt } from "@/domain/program-limit";
 import { CycleCalendar, Page, Photo, StatTile, Tag, TextLink } from "@/components/kit/kit";
 import { menuPhoto } from "@/components/menu-photos";
+import { foodImageCredit, foodImageUrl } from "@/components/food-thumb";
+import { normalizeExplanation } from "@/domain/explanation";
 import { MuscleFigures, dayMuscles } from "@/components/muscle-map";
 import { ExerciseDialog } from "./exercise-dialog";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
@@ -82,7 +84,7 @@ export default async function ProgramPage() {
   const cycleEnded = review?.programId === program.id && review.ended;
   const availableAt = nextGenerationAt(program.createdAt, new Date());
   const diff = program.targetKcal - program.tdee;
-  const goalReason = profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : n.reasonMaintain;
+  const goalReason = profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : profile.goal === "MUSCLE" ? n.reasonMuscle : n.reasonMaintain;
   const totalDays = PROGRAM_WEEKS * 7;
   const dayNumber = Math.min(totalDays, Math.max(1, Math.round((Date.parse(`${today}T00:00:00Z`) - program.startDate.getTime()) / 86_400_000) + 1));
 
@@ -90,6 +92,7 @@ export default async function ProgramPage() {
     const rows = day.items.map((item) => ({
       meal: item.meal,
       key: item.food.key,
+      category: item.food.category,
       name: item.food.nameTr,
       macros: nutritionFor(item.food, { servings: Number(item.servings) }),
     }));
@@ -97,7 +100,7 @@ export default async function ProgramPage() {
       id: day.id,
       index: day.menuIndex,
       total: Math.round(sumMacros(rows.map((x) => x.macros)).kcal),
-      photo: menuPhoto(day.menuIndex),
+      photo: dinnerPhoto(rows) ?? menuPhoto(day.menuIndex),
       meals: MEALS.map((meal) => {
         const items = rows.filter((x) => x.meal === meal);
         return { meal, names: items.map((i) => i.name), kcal: Math.round(sumMacros(items.map((i) => i.macros)).kcal) };
@@ -268,7 +271,7 @@ export default async function ProgramPage() {
 
       <Panel title={t.why} id="why-title">
         {program.splitAdjusted && <p className="mb-3 text-sm font-medium">{t.splitAdjusted(tr.enums.splitType[program.splitType])}</p>}
-        <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{program.aiExplanation}</p>
+        <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{normalizeExplanation(program.aiExplanation)}</p>
         {!cycleEnded && (
           // Yeniden oluşturma: profil değiştiyse yeni program; vurgulu kutu içinde
           <div className="mt-6 flex flex-col gap-4 rounded-lg border bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -290,4 +293,19 @@ export default async function ProgramPage() {
       <DisclaimerNote />
     </Page>
   );
+}
+
+/** Ana yemek kategorileri: menü kartının görseli akşam yemeğindeki ana yemekten seçilir */
+const MAIN_DISH_CATEGORIES = new Set(["MEAT", "FISH", "LEGUME"]);
+
+/**
+ * Menü kartı görseli: akşam yemeğinin ana yemeğinin (et, balık, baklagil) fotoğrafı; yoksa akşamın
+ * en kalorili fotoğraflı besini. Fotoğraf bulunamazsa null döner (sabit menü görseli kullanılır).
+ */
+function dinnerPhoto(rows: { meal: string; key: string; category: string; macros: { kcal: number } }[]) {
+  const dinner = rows.filter((r) => r.meal === "DINNER" && foodImageUrl(r.key));
+  const pick =
+    dinner.find((r) => MAIN_DISH_CATEGORIES.has(r.category)) ?? dinner.toSorted((a, b) => b.macros.kcal - a.macros.kcal)[0];
+  if (!pick) return null;
+  return { src: foodImageUrl(pick.key, 800)!, credit: foodImageCredit(pick.key) ?? "" };
 }

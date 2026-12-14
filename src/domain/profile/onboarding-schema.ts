@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PORTION_STYLES } from "../nutrition/meal-plan";
-import { canChooseWeightLoss } from "./bmi";
+import { canChooseWeightGain, canChooseWeightLoss } from "./bmi";
 import {
   ACTIVITY_LEVELS,
   DIET_PREFS,
@@ -93,6 +93,13 @@ function checkWeightLossAllowed(
         "Vücut kitle indeksin 18.5'in altında; kilo vermek sağlıklı olmaz. Kilonu korumayı ya da kas kazanmayı seçebilirsin.",
     });
   }
+  if (data.goal === "GAIN" && !canChooseWeightGain(data.weightKg, data.heightCm)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["goal"],
+      message: "Vücut kitle indeksin 25 veya üstünde; kilo almak yerine kas kazanmayı seçebilirsin.",
+    });
+  }
 }
 
 export const profileSchema = z.object(profileFields).superRefine(checkWeightLossAllowed);
@@ -118,7 +125,7 @@ export function toProfileData(d: ProfileValues) {
     heightCm: d.heightCm,
     activityLevel: d.activityLevel,
     goal: d.goal,
-    pace: d.goal === "MAINTAIN" ? ("SLOW" as const) : d.pace,
+    pace: d.goal === "LOSE" || d.goal === "GAIN" ? d.pace : ("SLOW" as const),
     trainingEnv: d.trainingEnv,
     daysPerWeek: d.daysPerWeek,
     experience: d.experience,

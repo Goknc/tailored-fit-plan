@@ -15,6 +15,7 @@ import { SwapExercise } from "../swap-exercise";
 import { MuscleFigures, dayMuscles, muscleLabel } from "@/components/muscle-map";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
 import { NoProgram } from "../no-program";
+import { normalizeExplanation } from "@/domain/explanation";
 
 const t = tr.trainingPlan;
 const p = tr.program;
@@ -158,7 +159,7 @@ export default async function TrainingPlanPage() {
       </section>
 
       <Panel title={p.why} id="why-title">
-        <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{program.aiExplanation}</p>
+        <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{normalizeExplanation(program.aiExplanation)}</p>
       </Panel>
     </main>
   );

@@ -1,6 +1,8 @@
 export const SEXES = ["MALE", "FEMALE"] as const;
 export const ACTIVITY_LEVELS = ["SEDENTARY", "LIGHT", "MODERATE", "HIGH", "VERY_HIGH"] as const;
-export const GOALS = ["LOSE", "MAINTAIN", "GAIN"] as const;
+export const GOALS = ["LOSE", "MAINTAIN", "MUSCLE", "GAIN"] as const;
+/** Hız sorusu sorulan hedefler; diğerlerinde hız kullanılmaz */
+export const PACED_GOALS = ["LOSE", "GAIN"] as const;
 export const PACES = ["SLOW", "MEDIUM", "FAST"] as const;
 export const TRAINING_ENVS = ["GYM", "HOME", "BODYWEIGHT"] as const;
 /** Kullanıcının belirttiği hareket kısıtları; uygun olmayan hareketler programa girmez */

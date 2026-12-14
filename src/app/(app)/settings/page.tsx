@@ -2,7 +2,7 @@ import { Notice, PageHeader } from "@/components/dashboard/ui";
 import { AccountData } from "@/components/account-data";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { calculateBmi, canChooseWeightLoss } from "@/domain/profile/bmi";
+import { calculateBmi, canChooseWeightGain, canChooseWeightLoss } from "@/domain/profile/bmi";
 import { ageOn, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 import { ProfileEditForm } from "./profile-edit-form";
@@ -25,9 +25,9 @@ export default async function SettingsPage() {
   const weightKg = weight ? Number(weight.weightKg) : undefined;
   // VKİ kuralından önce kaydedilmiş "kilo vermek" hedefi forma gelmez; kullanıcı yeniden seçer
   const goalBlocked =
-    profile.goal === "LOSE" &&
     weightKg !== undefined &&
-    !canChooseWeightLoss(weightKg, profile.heightCm);
+    ((profile.goal === "LOSE" && !canChooseWeightLoss(weightKg, profile.heightCm)) ||
+      (profile.goal === "GAIN" && !canChooseWeightGain(weightKg, profile.heightCm)));
 
   const defaultValues: Partial<ProfileValues> = {
     sex: profile.sex,

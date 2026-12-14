@@ -11,14 +11,14 @@ import {
   fitServings,
   mealPlanCandidates,
   menuTotals,
-  menuWithinLimits,
+  menuLimitIssue,
   type MenuItem,
   type MenuTargets,
 } from "@/domain/nutrition/meal-plan";
 import type { DIET_PREFS } from "@/domain/profile/enums";
 
 /** Menü cevabı antrenmandan daha sık sınıra takılıyor (kalori + protein birlikte tutmalı) */
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 4;
 
 export type PlannedMenus = { explanation: string; menus: MenuItem[][] };
 
@@ -90,20 +90,17 @@ export async function planMenus(
           : messages;
       const plan = parseMealPlanResponse(await provider.completeJson(attemptMessages), candidates, refs, profile.mealsPerDay);
       // Çeşitli porsiyonda hedefe 1 porsiyonla ulaşılamayan menüde porsiyonlar gerektiği kadar büyür
+      // Son denemede yalnızca güvenlik sınırları (kalori ±%10, protein) aranır; program hiç oluşmamaktansa
+      const strict = attempt < MAX_ATTEMPTS;
+      const issueOf = (m: ReturnType<typeof fitServings<(typeof candidates)[number]>>) =>
+        menuLimitIssue(menuTotals(m), targets, strict);
       const menus = plan.menus.map((meals) => {
         const fitted = fitServings(meals, targets, profile.portionStyle);
-        return profile.portionStyle === "VARIED" && !menuWithinLimits(menuTotals(fitted), targets)
-          ? fitServings(meals, targets, "LARGE")
-          : fitted;
+        return profile.portionStyle === "VARIED" && issueOf(fitted) ? fitServings(meals, targets, "LARGE") : fitted;
       });
       menus.forEach((m, i) => {
-        const totals = menuTotals(m);
-        if (!menuWithinLimits(totals, targets)) {
-          throw new AiResponseError(
-            `menu ${i + 1} cannot reach the targets with realistic portions: got ${Math.round(totals.kcal)} of ${targets.kcal} kcal and ` +
-              `${Math.round(totals.proteinG)} of ${targets.proteinG} g protein; choose ${totals.kcal < targets.kcal ? "more or more calorie-dense" : "fewer or lighter"} foods`,
-          );
-        }
+        const issue = issueOf(m);
+        if (issue) throw new AiResponseError(`menu ${i + 1} cannot reach the targets with realistic portions: ${issue}`);
       });
       return { explanation: plan.explanation, menus };
     } catch (error) {

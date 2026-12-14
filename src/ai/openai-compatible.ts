@@ -39,9 +39,10 @@ export function createOpenAiCompatibleProvider(options: {
         });
 
       let res = await send();
-      // Geçici sunucu hatası (ör. Gemini ücretsiz katmanı yoğunlukta 503): kısa bekleyip bir kez daha dene
-      if (res.status >= 500) {
-        await new Promise((resolve) => setTimeout(resolve, 4000));
+      // Geçici sunucu hatası (ör. Gemini ücretsiz katmanı yoğunlukta 503): artan aralıklarla iki kez daha dene
+      for (const delay of [4000, 10000]) {
+        if (res.status < 500) break;
+        await new Promise((resolve) => setTimeout(resolve, delay));
         res = await send();
       }
       let waited = 0;
@@ -58,6 +59,10 @@ export function createOpenAiCompatibleProvider(options: {
         const body = await res.text();
         // Model JSON üretemedi (Groq: json_validate_failed); istek değil cevap hatalı
         if (res.status === 400 && body.includes("json_validate_failed")) {
+          // Groq üretilen metni "failed_generation" içinde döndürür; çoğu zaman JSON aslında geçerlidir
+          // (ör. başında/sonunda fazladan metin). Kurtarılabilirse onu kullan.
+          const recovered = recoverJson(body);
+          if (recovered) return recovered;
           throw new AiResponseError(`${label} geçerli JSON üretemedi`);
         }
         throw new Error(`${label} ${res.status}: ${body}`);
@@ -69,4 +74,20 @@ export function createOpenAiCompatibleProvider(options: {
       return content;
     },
   };
+}
+
+/** Hata gövdesindeki "failed_generation" metninden ilk { ile son } arasını JSON olarak kurtarmayı dener */
+export function recoverJson(errorBody: string): string | null {
+  try {
+    const text = JSON.parse(errorBody)?.error?.failed_generation;
+    if (typeof text !== "string") return null;
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start < 0 || end <= start) return null;
+    const candidate = text.slice(start, end + 1);
+    JSON.parse(candidate);
+    return candidate;
+  } catch {
+    return null;
+  }
 }

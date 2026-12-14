@@ -19,7 +19,7 @@ import {
   SPLIT_TYPES,
   TRAINING_ENVS,
 } from "@/domain/profile/enums";
-import { canChooseWeightLoss } from "@/domain/profile/bmi";
+import { calculateBmi, canChooseWeightGain, canChooseWeightLoss, OBESE_BMI, OVERWEIGHT_BMI } from "@/domain/profile/bmi";
 import { SPLIT_DAYS, splitFitsDays } from "@/domain/training/split";
 import type { ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
@@ -143,14 +143,18 @@ export function GoalFields({ form }: { form: ProfileForm }) {
     !Number.isFinite(weightKg) ||
     !Number.isFinite(heightCm) ||
     canChooseWeightLoss(weightKg, heightCm);
+  const bodyKnown = Number.isFinite(weightKg) && Number.isFinite(heightCm) && heightCm > 0;
+  const gainAllowed = !bodyKnown || canChooseWeightGain(weightKg, heightCm);
+  const bmi = bodyKnown ? calculateBmi(weightKg, heightCm) : 0;
+  const muscleBand = bmi >= OBESE_BMI ? "OBESE" : bmi >= OVERWEIGHT_BMI ? "OVERWEIGHT" : "NORMAL";
 
   // "Kilo vermek" seçiliyken kilo/boy VKİ'yi sınırın altına düşürürse seçimi temizle.
   // resetField kullanılmaz: profil düzenlemede varsayılan değer zaten "LOSE" olabilir.
   useEffect(() => {
-    if (!lossAllowed && goal === "LOSE") {
+    if ((!lossAllowed && goal === "LOSE") || (!gainAllowed && goal === "GAIN")) {
       form.setValue("goal", undefined as unknown as ProfileValues["goal"]);
     }
-  }, [lossAllowed, goal, form]);
+  }, [lossAllowed, gainAllowed, goal, form]);
 
   return (
     <div className="space-y-5">
@@ -160,15 +164,21 @@ export function GoalFields({ form }: { form: ProfileForm }) {
           name="goal"
           render={({ field }) => (
             <SingleChoice
-              options={toOptions(GOALS, e.goal, e.goalHint).filter((o) => o.value !== "LOSE" || lossAllowed)}
+              options={toOptions(GOALS, e.goal, e.goalHint).filter(
+                (o) => (o.value !== "LOSE" || lossAllowed) && (o.value !== "GAIN" || gainAllowed),
+              )}
               value={field.value}
               onChange={field.onChange}
             />
           )}
         />
         {!lossAllowed && <p className="text-xs text-muted-foreground">{t.goal.lossBlocked}</p>}
+        {!gainAllowed && <p className="text-xs text-muted-foreground">{t.goal.gainBlocked}</p>}
+        {goal === "MUSCLE" && bodyKnown && (
+          <p className="rounded-md bg-muted/50 p-2.5 text-xs text-muted-foreground">{t.goal.muscleNote[muscleBand]}</p>
+        )}
       </Field>
-      {goal && goal !== "MAINTAIN" && (
+      {(goal === "LOSE" || goal === "GAIN") && (
         <Field label={t.goal.pace} error={errors.pace?.message}>
           <Controller
             control={form.control}

@@ -228,7 +228,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                   const change = prev ? Math.round((row.weightKg - prev.weightKg) * 10) / 10 : null;
                   // Değişim hedef yönündeyse yeşil, tersiyse sarı; kilo korumada nötr
                   const toward =
-                    change === null || change === 0 || profile.goal === "MAINTAIN"
+                    change === null || change === 0 || profile.goal === "MAINTAIN" || profile.goal === "MUSCLE"
                       ? null
                       : (change < 0) === (profile.goal === "LOSE");
                   return (

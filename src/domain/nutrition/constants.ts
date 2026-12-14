@@ -22,8 +22,15 @@ export const LOSS_RATE = { SLOW: 0.005, MEDIUM: 0.0075, FAST: 0.01 } as const;
 /** Haftalık kilo alma oranı; üst sınır %0.5 (kodlamada doğrulanacak, gereksinim dokümanı) */
 export const GAIN_RATE = { SLOW: 0.0025, MEDIUM: 0.00375, FAST: 0.005 } as const;
 
+/**
+ * Kas kazanma hedefinde haftalık değişim oranı VKİ'ye göre seçilir: normal kiloda hafif fazla
+ * (yavaş "lean bulk"), fazla kiloda bakım (rekompozisyon), obezitede hafif açık. Böylece 60 kg ile
+ * 100 kg'lık iki kişiye aynı kalori fazlası verilmez.
+ */
+export const MUSCLE_RATE = { NORMAL: 0.0015, OVERWEIGHT: 0, OBESE: -0.004 } as const;
+
 /** Kilogram başına günlük protein (gram), önerilen 1.6–2.2 aralığında */
-export const PROTEIN_G_PER_KG = { LOSE: 2.0, MAINTAIN: 1.6, GAIN: 1.8 } as const;
+export const PROTEIN_G_PER_KG = { LOSE: 2.0, MAINTAIN: 1.6, GAIN: 1.8, MUSCLE: 2.0 } as const;
 
 /** Yağ toplam kalorinin en az bu oranı */
 export const FAT_MIN_SHARE = 0.25;

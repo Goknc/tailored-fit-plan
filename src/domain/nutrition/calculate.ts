@@ -1,4 +1,5 @@
 import type { ACTIVITY_LEVELS, GOALS, PACES, SEXES } from "../profile/enums";
+import { calculateBmi, OBESE_BMI, OVERWEIGHT_BMI } from "../profile/bmi";
 import {
   ACTIVITY_FACTORS,
   FAT_MIN_SHARE,
@@ -8,6 +9,7 @@ import {
   LOSS_RATE,
   MAX_WEEKLY_LOSS_KG,
   MIN_KCAL,
+  MUSCLE_RATE,
   PROTEIN_G_PER_KG,
   PROTEIN_MAX_SHARE,
 } from "./constants";
@@ -56,13 +58,26 @@ export function calculateTdee(bmr: number, activityLevel: ActivityLevel): number
   return bmr * ACTIVITY_FACTORS[activityLevel];
 }
 
-/** Hedef ve hıza göre planlanan haftalık kilo değişimi (kg). Kayıp en fazla 1 kg. */
-export function plannedWeeklyChangeKg(goal: Goal, pace: Pace, weightKg: number): number {
+/** Kas kazanmada VKİ'ye göre haftalık değişim oranı */
+export function muscleRate(weightKg: number, heightCm: number): number {
+  const bmi = calculateBmi(weightKg, heightCm);
+  if (bmi >= OBESE_BMI) return MUSCLE_RATE.OBESE;
+  if (bmi >= OVERWEIGHT_BMI) return MUSCLE_RATE.OVERWEIGHT;
+  return MUSCLE_RATE.NORMAL;
+}
+
+/**
+ * Hedef ve hıza göre planlanan haftalık kilo değişimi (kg). Kayıp en fazla 1 kg.
+ * Kas kazanmada hız yerine VKİ kullanılır; boy verilmezse normal kilo varsayılır.
+ */
+export function plannedWeeklyChangeKg(goal: Goal, pace: Pace, weightKg: number, heightCm?: number): number {
   switch (goal) {
     case "LOSE":
       return -Math.min(weightKg * LOSS_RATE[pace], MAX_WEEKLY_LOSS_KG);
     case "GAIN":
       return weightKg * GAIN_RATE[pace];
+    case "MUSCLE":
+      return weightKg * (heightCm ? muscleRate(weightKg, heightCm) : MUSCLE_RATE.NORMAL);
     case "MAINTAIN":
       return 0;
   }
@@ -102,7 +117,7 @@ export function calculateNutritionPlan(input: NutritionInput, kcalAdjustment = 0
   const bmr = calculateBmr(input);
   const tdee = calculateTdee(bmr, input.activityLevel);
   const adjustedTdee = tdee + kcalAdjustment;
-  const planned = plannedWeeklyChangeKg(input.goal, input.pace, input.weightKg);
+  const planned = plannedWeeklyChangeKg(input.goal, input.pace, input.weightKg, input.heightCm);
   const rawTarget = adjustedTdee + (planned * KCAL_PER_KG) / 7;
   const { kcal, clamped } = applyCalorieFloor(rawTarget, input.sex);
 

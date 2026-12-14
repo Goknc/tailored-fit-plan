@@ -24,7 +24,10 @@ enum ActivityLevel {
 enum Goal {
   LOSE
   MAINTAIN
+  /// Kilo almak (zayıf/normal kilolular için kalori fazlası)
   GAIN
+  /// Kas kazanmak: kalori fazlası/açığı VKİ'ye göre otomatik
+  MUSCLE
 }
 
 enum Pace {

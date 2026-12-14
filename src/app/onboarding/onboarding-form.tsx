@@ -151,7 +151,7 @@ export function OnboardingForm() {
             <dt className="text-muted-foreground">{t.goal.goal}</dt>
             <dd>
               {e.goal[values.goal]}
-              {values.goal !== "MAINTAIN" && ` · ${e.pace[values.pace]}`}
+              {(values.goal === "LOSE" || values.goal === "GAIN") && ` · ${e.pace[values.pace]}`}
             </dd>
             <dt className="text-muted-foreground">{t.goal.activity}</dt>
             <dd>{e.activityLevel[values.activityLevel]}</dd>

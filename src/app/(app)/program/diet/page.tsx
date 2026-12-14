@@ -14,6 +14,7 @@ import { tr } from "@/i18n/tr";
 import { NoProgram } from "../no-program";
 import { MenuItemActions } from "./menu-item-actions";
 import { FoodThumb } from "@/components/food-thumb";
+import { normalizeExplanation } from "@/domain/explanation";
 
 const t = tr.dietPlan;
 const m = tr.program.menus;
@@ -143,7 +144,7 @@ export default async function DietPlanPage() {
 
       {program.dietExplanation && (
         <Panel title={tr.program.why} id="diet-why">
-          <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{program.dietExplanation}</p>
+          <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{normalizeExplanation(program.dietExplanation)}</p>
         </Panel>
       )}
 

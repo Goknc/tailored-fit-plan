@@ -113,7 +113,11 @@ export function maxServingsFor(food: Portioned, style: PortionStyle = "LARGE"): 
   }
   const raw = (() => {
     if (food.servingUnit === "CAN") return 1;
-    if (food.servingUnit === "BOWL" || food.servingUnit === "PLATE" || food.servingUnit === "HANDFUL") return 1.5;
+    // Meyve en fazla 2 adet; sebze/salata ve tabakla ölçülen pilav, makarna 1 (1,5 tabak makarna olmaz)
+    if (food.category === "FRUIT") return 2;
+    if (food.category === "VEGETABLE" || food.category === "SALAD") return 1;
+    if (food.servingUnit === "PLATE") return MAIN_CATEGORIES.has(food.category ?? "") || food.category === "LEGUME" ? 1.5 : 1;
+    if (food.servingUnit === "BOWL" || food.servingUnit === "HANDFUL") return 1.5;
     if (food.servingUnit === "TABLESPOON" || food.servingUnit === "TEASPOON") return 2;
     if (food.kcal < 40) return 5;
     if (food.kcal < 120) return 3;
@@ -124,7 +128,12 @@ export function maxServingsFor(food: Portioned, style: PortionStyle = "LARGE"): 
 }
 
 /** Menünün kalorisi hedefe en fazla bu oranda uzak olabilir */
-export const MENU_KCAL_TOLERANCE = 0.1;
+export const MENU_KCAL_TOLERANCE = 0.05;
+/** Son denemede kabul edilen gevşek kalori sapması */
+export const MENU_KCAL_TOLERANCE_LOOSE = 0.1;
+/** Karbonhidrat hedefin en az bu oranı, yağ en fazla bu oranı olmalı (sıkı kontrol) */
+export const MENU_MIN_CARB_SHARE = 0.7;
+export const MENU_MAX_FAT_SHARE = 1.35;
 /** Menünün proteini hedefin en az bu oranı olmalı */
 export const MENU_MIN_PROTEIN_SHARE = 0.8;
 
@@ -135,7 +144,7 @@ const EXCLUDED_CATEGORIES = new Set(["DESSERT"]);
  * Takviyeler menüye girmez: planlar takviye kullanılmadığı varsayılarak hazırlanır.
  * Yemek günlüğünde aranıp kaydedilebilirler.
  */
-const SUPPLEMENT_TERMS = ["protein tozu"];
+const SUPPLEMENT_TERMS = ["protein tozu", "whey", "protein bar"];
 
 /**
  * Örnek menülerde önerilmeyen besinler (yemek günlüğünde kaydedilebilirler): hamur işi ve
@@ -290,12 +299,34 @@ export function fitServings<T extends PlanFood>(
   return items;
 }
 
-/** Güvenlik kontrolü: kalori hedefin ±%10'unda, protein hedefin en az %80'i mi? */
+/**
+ * Menü hedefe yeterince yakın mı? Sıkı kontrol: kalori ±%5, protein en az %80, karbonhidrat
+ * en az %70 ve yağ en fazla %135 (ör. kas kazanırken düşük karbonhidratlı, yağlı menü olmaz).
+ * Gevşek kontrol (son deneme): yalnızca kalori ±%10 ve protein. Sorun yoksa null, varsa AI'a
+ * gidecek İngilizce açıklama döner.
+ */
+export function menuLimitIssue(totals: MenuTargets, targets: MenuTargets, strict = true): string | null {
+  const tolerance = strict ? MENU_KCAL_TOLERANCE : MENU_KCAL_TOLERANCE_LOOSE;
+  const kcal = Math.round(totals.kcal);
+  if (Math.abs(totals.kcal - targets.kcal) > targets.kcal * tolerance + 1e-9) {
+    return `got ${kcal} of ${targets.kcal} kcal; choose ${totals.kcal < targets.kcal ? "more or more calorie-dense" : "fewer or lighter"} foods`;
+  }
+  if (totals.proteinG < targets.proteinG * MENU_MIN_PROTEIN_SHARE - 1e-9) {
+    return `got ${Math.round(totals.proteinG)} of ${targets.proteinG} g protein; add protein-dense foods`;
+  }
+  if (!strict) return null;
+  if (totals.carbG < targets.carbG * MENU_MIN_CARB_SHARE - 1e-9) {
+    return `got ${Math.round(totals.carbG)} of ${targets.carbG} g carbs; add carb sources (bread, rice, bulgur, oats, potato, fruit) and fewer fatty foods`;
+  }
+  if (totals.fatG > targets.fatG * MENU_MAX_FAT_SHARE + 1e-9) {
+    return `got ${Math.round(totals.fatG)} g fat, target ${targets.fatG} g; use leaner foods (fewer nuts, cheese, oily dishes)`;
+  }
+  return null;
+}
+
+/** Güvenlik kontrolü (gevşek): kalori hedefin ±%10'unda, protein hedefin en az %80'i mi? */
 export function menuWithinLimits(totals: MenuTargets, targets: MenuTargets): boolean {
-  const kcalOk =
-    Math.abs(totals.kcal - targets.kcal) <= targets.kcal * MENU_KCAL_TOLERANCE + 1e-9;
-  const proteinOk = totals.proteinG >= targets.proteinG * MENU_MIN_PROTEIN_SHARE - 1e-9;
-  return kcalOk && proteinOk;
+  return menuLimitIssue(totals, targets, false) === null;
 }
 
 /** Menüdeki bir besin için gösterilecek en fazla alternatif sayısı */

@@ -1,3 +1,4 @@
+import { normalizeExplanation } from "./workout-plan";
 import { z } from "zod";
 import {
   dayPlan,
@@ -63,7 +64,8 @@ export function buildMealPlanMessages(
     "- Breakfast = breakfast foods only (eggs, cheese, olives, bread, oats, yogurt, fruit...). Do not combine several sweet spreads (honey, jam, tahini, molasses) in one breakfast.",
     "- Snacks = one simple pairing that fits together (fruit + nuts, yogurt + fruit, milk/kefir + banana, bread + peanut butter). Never a random pair like dried fruit with ayran.",
     "- Prefer simple foods that are quick to prepare at home on a normal day; use as few foods per meal as the calorie target allows (typically 3-4 in a main meal).",
-    "- Match the goal: for muscle gain or weight loss choose lean, protein-dense, minimally processed foods; avoid fried and sugary items.",
+    "- Match the goal (user.goal): LOSE and MUSCLE = lean, protein-dense, minimally processed foods; GAIN (weight gain for a thin person) = calorie-dense but healthy foods (nuts, dried fruit, whole milk, olive oil dishes, pilaf, bread) alongside protein; avoid fried and sugary items for every goal.",
+    "- Keep each menu's macros near user.carbG and user.fatG: carbs at least 70% of the target, fat at most 135% of it. Every main meal needs a carb source (bread, rice, bulgur, pasta, potato, oats or fruit); do not build a menu mostly from cheese, nuts and fatty dishes.",
     `- Every menu must reach at least ${Math.round(profile.proteinG * MENU_MIN_PROTEIN_SHARE)} g protein (target ${profile.proteinG} g): include enough protein-dense foods (high protein per kcal: meat, chicken, fish, eggs, yogurt, cheese, legumes).`,
     ...(profile.portionStyle === "VARIED"
       ? [
@@ -159,5 +161,5 @@ export function parseMealPlanResponse<T extends PlanFood>(
     return meals;
   });
 
-  return { explanation: parsed.data.explanation.trim(), menus };
+  return { explanation: normalizeExplanation(parsed.data.explanation), menus };
 }

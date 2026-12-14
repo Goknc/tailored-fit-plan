@@ -1,8 +1,10 @@
 import { z } from "zod";
 import type { CatalogExercise } from "../domain/training/candidates";
+import { dayStructure, dayStructureIssue, weeklyArmBalanceIssue } from "../domain/training/day-rules";
 import { AiResponseError, type ChatMessage } from "./provider";
+import { normalizeExplanation } from "../domain/explanation";
 
-export { AiResponseError };
+export { AiResponseError, normalizeExplanation };
 
 export type PlanDayInput = {
   dayIndex: number;
@@ -79,14 +81,16 @@ export function buildWorkoutMessages(
     `- For each day choose ${limits.min} to ${limits.max} exercises from THAT day's candidates, using their ref (e.g. "e12"). Never invent refs. No duplicates within a day.`,
     "- Put compound movements first, isolation movements after.",
     "- The days list can contain more days than user.daysPerWeek: then the extra training day rotates from week to week (e.g. 4-day PPL: week 1 push, pull, legs, push; week 2 pull, legs, push, pull; week 3 legs, push, pull, legs), and a day type listed twice is its A and B variant. Give the A and B variants of the same type mostly different exercises (other angles, equipment or grips) so the two sessions in a week are not identical. In the explanation describe this weekly rotation in simple words; never say the user trains more days than user.daysPerWeek.",
-    "- Cover the day's focus muscles in a balanced way.",
+    "- Build every day from movement slots (given per day below as \"slots\"), one exercise per slot, in that order: big compound lifts first, isolation after. Upper days MUST include a vertical pull (pull-up or lat pulldown) and a horizontal row; lower/leg days MUST include a squat or leg press pattern AND a hip hinge (Romanian deadlift) or leg curl for the hamstrings.",
+    "- At most ONE core (abdominal) exercise per day (except a core day). At most 2 biceps and 2 triceps exercises per day, and over the week keep biceps and triceps work about equal.",
+    "- Prefer well-known, effective gym staples (e.g. bench press, lat pulldown, rows, squat, leg press, Romanian deadlift, leg curl, lateral raise). Never choose olympic lifts, balance, rehab or stretching movements.",
     "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
-    "- Volume by goal (unless limitations apply): GAIN (muscle) = 3-4 sets per exercise (beginners 3), 6-12 reps on compound lifts and 8-15 on isolation, 90-150 s rest on compounds; a session should take roughly 45-70 minutes. LOSE = 3 sets, 8-15 reps, 60-90 s rest, roughly 40-60 minutes. MAINTAIN = 3 sets, 8-12 reps. Never give only 2 sets per exercise unless user.limitations is not empty.",
+    "- Volume by goal (unless limitations apply): MUSCLE (build muscle, hypertrophy) = 3-4 sets per exercise (beginners 3), 6-12 reps on compound lifts and 8-15 on isolation, 90-150 s rest on compounds; a session should take roughly 45-70 minutes. GAIN (gain weight, usually a thin person) = focus on the big compound lifts with progressive load, 3-4 sets of 6-10 reps, 120-180 s rest, fewer isolation exercises, no extra cardio; roughly 45-60 minutes. LOSE = 3 sets, 8-15 reps, 60-90 s rest, roughly 40-60 minutes. MAINTAIN = 3 sets, 8-12 reps. Never give only 2 sets per exercise unless user.limitations is not empty.",
     "- Beginners get simpler, more stable movements (machines, dumbbells) rather than fewer sets.",
     "- If user.limitations is not empty the candidates are already filtered for it; additionally keep the plan gentle: choose the simplest, most stable movements, 2-3 sets, 10-15 reps, at least 75 s rest, and never suggest pushing through pain. GENTLE = older or long inactive person; BACK/KNEE/SHOULDER = sensitivity in that area.",
     "- Do not make exaggerated or absolute claims (e.g. 'maximizes fat burning', 'guaranteed results'). Keep a modest, realistic tone.",
-    `- "explanation": a clear, friendly explanation in Turkish, 3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 7-10 sentences in total. Paragraph 1: why this split and number of training days suit the user's goal, experience and training place. Paragraph 2: what each training day focuses on (by body region, e.g. upper body / lower body) and why the exercises were chosen (including any movement limitations). Paragraph 3: how the given calorie target supports the goal, and practical advice on rest days, sleep and gradually increasing the load when sets feel easy. Use simple everyday words, avoid jargon (explain a term in a few words if you must use one). Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.`,
-    "- In the explanation do not state specific set, rep or rest numbers; the user sees them in the plan, and a mismatch is confusing.",
+    `- "explanation": a clear, friendly explanation in Turkish, 3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 7-10 sentences in total. Paragraph 1: why this split and number of training days suit the user's goal, experience and training place. Paragraph 2: what each training day focuses on, describing the days in dayIndex order (day 1, day 2, day 3 ...) (by body region, e.g. upper body / lower body) and why the exercises were chosen (including any movement limitations). Paragraph 3: in words only, how eating in a calorie surplus, deficit or at maintenance supports the goal, and practical advice on rest days, sleep and gradually increasing the load when sets feel easy. Use simple everyday words, avoid jargon (explain a term in a few words if you must use one). Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.`,
+    "- In the explanation do not state specific set, rep, rest, calorie or gram numbers; the user sees them elsewhere, and a mismatch is confusing.",
     'JSON shape: {"explanation": string, "days": [{"dayIndex": number, "exercises": [{"ref": string, "sets": number, "repsMin": number, "repsMax": number, "restSec": number}]}]}',
   ].join("\n");
 
@@ -98,9 +102,15 @@ export function buildWorkoutMessages(
     ...[...unique.values()].map((c) =>
       [refs.get(c.id), c.nameEn, c.primaryMuscles.join(","), c.mechanic ?? "-", c.equipment ?? "-"].join("|"),
     ),
-    "days as dayIndex|type|focus|candidate refs:",
+    "days as dayIndex|type|focus|slots|candidate refs:",
     ...days.map((d) =>
-      [d.dayIndex, d.key, d.focus.join(","), d.candidates.map((c) => refs.get(c.id)).join(",")].join("|"),
+      [
+        d.dayIndex,
+        d.key,
+        d.focus.join(","),
+        dayStructure(d.key)?.slots ?? "-",
+        d.candidates.map((c) => refs.get(c.id)).join(","),
+      ].join("|"),
     ),
   ].join("\n");
 
@@ -110,15 +120,19 @@ export function buildWorkoutMessages(
   ];
 }
 
+/** Sayı aralık dışındaysa reddetmek yerine sınıra çekilir (ör. baldırda 25 tekrar → 20) */
+const clampedInt = (min: number, max: number) =>
+  z.number().transform((v) => Math.min(max, Math.max(min, Math.round(v))));
+
 const exerciseSchema = z
   .object({
     ref: z.string(),
-    sets: z.number().int().min(2).max(5),
-    repsMin: z.number().int().min(5).max(20),
-    repsMax: z.number().int().min(5).max(20),
-    restSec: z.number().int().min(45).max(180),
+    sets: clampedInt(2, 5),
+    repsMin: clampedInt(5, 20),
+    repsMax: clampedInt(5, 20),
+    restSec: clampedInt(45, 180),
   })
-  .refine((e) => e.repsMin <= e.repsMax, "repsMin, repsMax'tan büyük olamaz");
+  .transform((e) => (e.repsMin <= e.repsMax ? e : { ...e, repsMin: e.repsMax, repsMax: e.repsMin }));
 
 const responseSchema = z.object({
   explanation: z.string().min(20).max(3000),
@@ -147,21 +161,24 @@ export function parseWorkoutResponse(
     throw new AiResponseError("Cevap geçerli JSON değil");
   }
 
+  // Bazı cevaplar nesne yerine yalnızca gün dizisi döndürür
+  if (Array.isArray(json)) throw new AiResponseError('top-level JSON must be an object {"explanation": ..., "days": [...]}, not an array');
   const parsed = responseSchema.safeParse(json);
   if (!parsed.success) throw new AiResponseError(parsed.error.message);
 
   const idByRef = new Map([...refs].map(([id, ref]) => [ref, id]));
 
+  const chosenByDay: CatalogExercise[][] = [];
   const result = days.map((day) => {
     const aiDay = parsed.data.days.find((d) => d.dayIndex === day.dayIndex);
     if (!aiDay) throw new AiResponseError(`${day.dayIndex}. gün eksik`);
 
-    const allowed = new Set(day.candidates.map((c) => c.id));
+    const byId = new Map(day.candidates.map((c) => [c.id, c]));
     const seen = new Set<string>();
 
     const exercises = aiDay.exercises.map((e) => {
       const id = idByRef.get(e.ref);
-      if (!id || !allowed.has(id)) {
+      if (!id || !byId.has(id)) {
         throw new AiResponseError(`${day.dayIndex}. günde geçersiz hareket: ${e.ref}`);
       }
       if (seen.has(id)) {
@@ -182,8 +199,15 @@ export function parseWorkoutResponse(
         `${day.dayIndex}. günde ${exercises.length} hareket var, ${limits.min}-${limits.max} olmalı`,
       );
     }
+    const chosen = exercises.map((e) => byId.get(e.exerciseId)!);
+    const available = new Set(day.candidates.flatMap((c) => c.primaryMuscles));
+    const issue = dayStructureIssue(day.key, chosen, available, limits.min);
+    if (issue) throw new AiResponseError(`day ${day.dayIndex}: ${issue}`);
+    chosenByDay.push(chosen);
     return { dayIndex: day.dayIndex, exercises };
   });
+  const armIssue = weeklyArmBalanceIssue(chosenByDay);
+  if (armIssue) throw new AiResponseError(armIssue);
 
-  return { explanation: parsed.data.explanation.trim(), days: result };
+  return { explanation: normalizeExplanation(parsed.data.explanation), days: result };
 }

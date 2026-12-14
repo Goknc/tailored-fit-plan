@@ -34,6 +34,13 @@ export const tr = {
       pace: "Ne kadar hızlı?",
       activity: "Haftalık aktivite seviyen",
       activityHint: "Antrenman dışında bir haftada ne kadar hareket ettiğini düşün",
+      gainBlocked:
+        "Vücut kitle indeksin 25 veya üstünde; kilo almak yerine kas kazanmayı seçebilirsin.",
+      muscleNote: {
+        NORMAL: "Kilona göre küçük bir kalori fazlası verilir (haftada kilonun ~%0.15'i). Yavaş ama yağlanmadan kas kazanırsın.",
+        OVERWEIGHT: "Kilona göre bakım kalorisi verilir: yağ yakarken aynı anda kas kazanırsın (rekompozisyon).",
+        OBESE: "Kilona göre hafif kalori açığı verilir: önce yağ yakılır, yüksek protein ve ağırlık antrenmanıyla kasın korunup gelişir.",
+      },
       lossBlocked:
         "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme hedefini sunmuyoruz.",
     },
@@ -826,7 +833,8 @@ export const tr = {
       targetFormula: (tdee: number, diff: string, reason: string) =>
         `Hedef nasıl hesaplandı: günlük harcaman ${tdee} kcal ${diff} kcal (${reason}).`,
       reasonLose: "kilo vermek için günlük açık",
-      reasonGain: "kas kazanmak için günlük fazla",
+      reasonGain: "kilo almak için günlük fazla",
+      reasonMuscle: "kas kazanmak için kilona göre ayar",
       reasonMaintain: "kilonu korumak için",
       macroNote: "Protein ve karbonhidratın gramı 4, yağın gramı 9 kcal; üçünün toplamı günlük hedefe eşittir.",
       floor: (kcal: number) => `Güvenlik alt sınırı: ${kcal} kcal`,
@@ -945,11 +953,12 @@ export const tr = {
   },
   enums: {
     sex: { MALE: "Erkek", FEMALE: "Kadın" },
-    goal: { LOSE: "Kilo vermek", MAINTAIN: "Kilomu korumak", GAIN: "Kilo almak / kas kazanmak" },
+    goal: { LOSE: "Kilo vermek", MAINTAIN: "Kilomu korumak", MUSCLE: "Kas kazanmak", GAIN: "Kilo almak" },
     goalHint: {
       LOSE: "Kalori açığıyla yağ yakarken kasını korursun",
       MAINTAIN: "Kilon sabit kalır, formunu ve gücünü geliştirirsin",
-      GAIN: "Hafif kalori fazlası ve yüksek proteinle kas ve kilo kazanırsın",
+      MUSCLE: "Hipertrofi odaklı antrenman; kalori kilona göre ayarlanır, yağlanmadan kas yaparsın",
+      GAIN: "Zayıf ya da ince yapılıysan kalori fazlasıyla sağlıklı kilo alırsın",
     },
     pace: { SLOW: "Yavaş", MEDIUM: "Orta", FAST: "Hızlı" },
     paceHint: {
