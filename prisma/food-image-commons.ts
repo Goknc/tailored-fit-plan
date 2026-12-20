@@ -35,7 +35,7 @@ const OUT = join(SEED, "food-image-commons.json");
 const REDO: string[] = JSON.parse(readFileSync(join(SEED, "food-image-redo.json"), "utf8"));
 const QUERIES: Record<string, string> = JSON.parse(readFileSync(join(SEED, "food-image-queries.json"), "utf8"));
 const FOODS: { key: string; name: string }[] = JSON.parse(readFileSync(join(SEED, "foods.json"), "utf8"));
-const USER_AGENT = "goko-fit-dev/0.1 (food image curation)";
+const USER_AGENT = "tailored-fit-plan-dev/0.1 (food image curation)";
 const PER_FOOD = 12;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

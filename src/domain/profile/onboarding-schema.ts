@@ -48,7 +48,7 @@ const profileFields = {
   age: z
     .number({ message: "Yaşını gir" })
     .int("Tam sayı gir")
-    .min(MIN_AGE, "GokoFit'i kullanmak için en az 18 yaşında olmalısın")
+    .min(MIN_AGE, "TailoredFit'i kullanmak için en az 18 yaşında olmalısın")
     .max(MAX_AGE, "Geçerli bir yaş gir"),
   heightCm: z
     .number({ message: "Boyunu gir" })

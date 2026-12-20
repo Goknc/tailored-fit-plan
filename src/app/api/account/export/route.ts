@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   return new NextResponse(JSON.stringify(data, null, 2), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="gokofit-verilerim-${todayIn()}.json"`,
+      "Content-Disposition": `attachment; filename="tailoredfit-verilerim-${todayIn()}.json"`,
       "Cache-Control": "no-store",
     },
   });

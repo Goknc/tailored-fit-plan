@@ -1,4 +1,4 @@
-# GokoFit
+# TailoredFit
 
 Kişisel bilgilerine göre **haftalık antrenman programı** ve **beslenme menüleri** hazırlayan, ilerlemeyi takip eden Türkçe bir fitness uygulaması.
 

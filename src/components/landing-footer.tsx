@@ -16,7 +16,7 @@ export function LandingFooter() {
     <footer className="border-t border-[#d2d5de] bg-white text-[#191c22]">
       <div className="mx-auto grid max-w-[120rem] gap-10 px-4 py-14 sm:grid-cols-2 sm:px-8 lg:px-16 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
-          <span className="font-script text-4xl text-[#0037b0]">GokoFit</span>
+          <span className="font-script text-4xl text-[#0037b0]">TailoredFit</span>
           <p className="mt-3 max-w-xs text-sm text-[#5b5e6b]">{t.footerTagline}</p>
         </div>
         <nav aria-label={t.footerExplore}>

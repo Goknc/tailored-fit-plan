@@ -19,7 +19,7 @@ const ROOT = join(__dirname, "..");
 const SEED = join(__dirname, "seed-data");
 const PICKS = join(ROOT, "food-image-picks.json");
 const IMAGES = join(SEED, "food-images.json");
-const USER_AGENT = "goko-fit-dev/0.1 (food image curation)";
+const USER_AGENT = "tailored-fit-plan-dev/0.1 (food image curation)";
 
 function readJson<T>(file: string, fallback: T): T {
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : fallback;

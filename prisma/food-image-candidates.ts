@@ -34,7 +34,7 @@ async function search(query: string): Promise<Candidate[] | "limited"> {
 async function searchOnce(query: string, photosOnly: boolean): Promise<Candidate[] | "limited"> {
   const url = new URL("https://api.openverse.org/v1/images/");
   url.search = new URLSearchParams({ q: query, license: LICENSES, ...(photosOnly ? { category: "photograph" } : {}), page_size: "20", mature: "false" }).toString();
-  const res = await fetch(url, { headers: { "User-Agent": "goko-fit-dev/0.1 (food image curation)" } });
+  const res = await fetch(url, { headers: { "User-Agent": "tailored-fit-plan-dev/0.1 (food image curation)" } });
   if (res.status === 429) return "limited";
   if (!res.ok) throw new Error(`Openverse ${res.status} (${query})`);
   const body = (await res.json()) as { results: Record<string, unknown>[] };
