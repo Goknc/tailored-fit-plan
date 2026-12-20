@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Activity, Dumbbell, Flame, Plus, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
@@ -92,7 +93,7 @@ export default async function DashboardPage() {
           progress={target ? eaten / target : null}
         />
         <StatTile
-          tone="violet"
+          tone="blue"
           label={h.stats.protein}
           value={`${protein} g`}
           note={program ? h.of(program.proteinG, "g") : undefined}
@@ -113,14 +114,14 @@ export default async function DashboardPage() {
       <section className="grid items-stretch gap-6 lg:grid-cols-2 2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,1.25fr)]">
         <Panel title={h.macros} id="macros-title" action={<TextLink href="/log">{tr.nav.foodLog}</TextLink>}>
           {program ? (
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
               <div className="flex flex-col items-center gap-2">
                 <KcalRing value={eaten} target={target} size={148} />
-                <p className={over ? "text-sm font-medium text-tone-amber-text" : "text-sm text-muted-foreground"}>
+                <p className={cn("max-w-56 text-center text-sm", over ? "font-medium text-tone-amber-text" : "text-muted-foreground")}>
                   {!target ? h.noTarget : eaten === 0 ? h.empty : over ? h.over(eaten - target) : h.left(target - eaten)}
                 </p>
               </div>
-              <div className="flex-1 space-y-5">
+              <div className="min-w-0 flex-1 space-y-5">
                 <MacroProgress label={tr.macros.protein} value={dayLog.total.proteinG} target={program.proteinG} color={MACRO_COLORS.protein} />
                 <MacroProgress label={tr.macros.carb} value={dayLog.total.carbG} target={program.carbG} color={MACRO_COLORS.carb} />
                 <MacroProgress label={tr.macros.fat} value={dayLog.total.fatG} target={program.fatG} color={MACRO_COLORS.fat} />

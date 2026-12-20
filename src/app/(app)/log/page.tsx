@@ -61,7 +61,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
           hint={budget === null ? undefined : t.stats.budget(budget)}
         />
         <StatCard
-          tone="violet"
+          tone="blue"
           label={m.protein}
           value={m.grams(Math.round(log.total.proteinG))}
           hint={program ? t.stats.ofTarget(program.proteinG) : undefined}
@@ -76,7 +76,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         />
       </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Panel title={t.totals.title} id="totals-title" className="lg:sticky lg:top-6">
           {program && budget !== null ? (
             <div className="space-y-5">
@@ -106,7 +106,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         </Panel>
 
         <div className="space-y-4">
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
             {log.meals.map((meal) => (
               <MealSection key={meal.meal} meal={meal.meal} date={date} entries={meal.entries} kcal={meal.total.kcal} />
             ))}

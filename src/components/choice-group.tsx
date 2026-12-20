@@ -8,20 +8,32 @@ export type ChoiceOption<T extends string> = {
   description?: string;
 };
 
-/** Seçenekler her zaman alt alta. Tekli seçimde radyo, çoklu seçimde onay kutusu */
-const ROW = "flex flex-col items-start gap-2.5";
+/**
+ * Seçenekler kutucuk olarak gösterilir. Kısa ve açıklamasız seçenekler (gün sayısı, cinsiyet...)
+ * yan yana küçük kutucuklar; diğerleri alt alta (geniş ekranda iki sütun) tam genişlik kutucuklar.
+ * Tekli seçimde radyo, çoklu seçimde onay kutusu.
+ */
+function layout(options: ChoiceOption<string>[]) {
+  const compact = options.every((o) => !o.description && o.label.length <= 14);
+  return {
+    compact,
+    className: compact ? "flex flex-wrap gap-2" : "grid max-w-3xl gap-2 sm:grid-cols-2",
+  };
+}
 
 function OptionButton({
   selected,
   label,
   description,
   role,
+  compact,
   onClick,
 }: {
   selected: boolean;
   label: string;
   description?: string;
   role: "radio" | "checkbox";
+  compact: boolean;
   onClick: () => void;
 }) {
   return (
@@ -30,7 +42,11 @@ function OptionButton({
       role={role}
       aria-checked={selected}
       onClick={onClick}
-      className="group flex max-w-sm items-start gap-2.5 rounded-md py-1 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className={cn(
+        "group flex items-start gap-2.5 rounded-lg border text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        compact ? "min-w-20 px-3.5 py-2" : "px-3.5 py-3",
+        selected ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-foreground/30",
+      )}
     >
       {/* Görsel gösterge: radyo (daire) ya da onay kutusu (kare) */}
       <span
@@ -52,7 +68,7 @@ function OptionButton({
       </span>
       <span>
         <span className={cn("text-sm", selected ? "font-medium" : "")}>{label}</span>
-        {description && <span className="block text-xs text-muted-foreground">{description}</span>}
+        {description && <span className={cn("mt-0.5 block text-xs", selected ? "text-accent-foreground/80" : "text-muted-foreground")}>{description}</span>}
       </span>
     </button>
   );
@@ -70,11 +86,12 @@ export function SingleChoice<T extends string>({
   columns?: 1 | 2 | 3;
 }) {
   return (
-    <div role="radiogroup" className={ROW} data-columns={columns}>
+    <div role="radiogroup" className={layout(options).className} data-columns={columns}>
       {options.map((o) => (
         <OptionButton
           key={o.value}
           role="radio"
+          compact={layout(options).compact}
           selected={o.value === value}
           label={o.label}
           description={o.description}
@@ -100,11 +117,12 @@ export function MultiChoice<T extends string>({
     onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
 
   return (
-    <div className={ROW} data-columns={columns}>
+    <div className={layout(options).className} data-columns={columns}>
       {options.map((o) => (
         <OptionButton
           key={o.value}
           role="checkbox"
+          compact={layout(options).compact}
           selected={value.includes(o.value)}
           label={o.label}
           description={o.description}

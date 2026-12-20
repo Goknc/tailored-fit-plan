@@ -1,4 +1,4 @@
-import { AiRateLimitError, type AiProvider, type ChatMessage } from "./provider";
+import { AiRateLimitError, type AiProvider, type ChatMessage, type JsonOptions } from "./provider";
 
 /**
  * Sağlayıcıları sırayla dener: biri kota (429) ya da servis hatası verirse sıradakine geçer.
@@ -15,12 +15,12 @@ export function withFallback(providers: readonly AiProvider[]): AiProvider {
     get model() {
       return used.model;
     },
-    async completeJson(messages: ChatMessage[]) {
+    async completeJson(messages: ChatMessage[], options?: JsonOptions) {
       let rateLimited = false;
       let lastError: unknown = null;
       for (const provider of providers) {
         try {
-          const content = await provider.completeJson(messages);
+          const content = await provider.completeJson(messages, options);
           used = provider;
           return content;
         } catch (error) {

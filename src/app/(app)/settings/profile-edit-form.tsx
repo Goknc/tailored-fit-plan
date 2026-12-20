@@ -22,8 +22,8 @@ const t = tr.settings;
 function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
     <section className="space-y-5 rounded-xl border bg-card p-5 lg:p-6">
-      <h2 className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-tone-green-soft text-tone-green-text">
+      <h2 className="-mx-5 flex items-center gap-3 border-b px-5 pb-4 text-lg font-semibold tracking-tight lg:-mx-6 lg:px-6">
+        <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           <Icon className="size-4" aria-hidden />
         </span>
         {title}

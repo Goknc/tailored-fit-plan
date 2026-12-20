@@ -45,15 +45,13 @@ const GROUPS: { label: string; items: Item[] }[] = [
     ],
   },
   {
-    label: t.groups.logs,
+    // Kayıtlar ve ilerleme tek grupta: "Takip"
+    label: t.groups.tracking,
     items: [
       { href: "/log", label: t.foodLog, Icon: Utensils },
       { href: "/workout", label: t.workoutLog, Icon: Activity },
+      { href: "/progress", label: t.tracking, Icon: ChartLine },
     ],
-  },
-  {
-    label: t.groups.tracking,
-    items: [{ href: "/progress", label: t.tracking, Icon: ChartLine }],
   },
   {
     label: t.groups.account,

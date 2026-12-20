@@ -47,7 +47,7 @@ function HeroLine({ line }: { line: string }) {
  */
 export function LandingHero() {
   return (
-    <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-black text-white">
+    <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#191c22] text-white">
       {/* Sol / üst: erkek */}
       <div className="absolute inset-x-0 top-0 h-[58%] [clip-path:polygon(0_0,100%_0,100%_100%,0_72.4%)] md:inset-x-auto md:inset-y-0 md:left-0 md:h-auto md:w-[58%] md:[clip-path:polygon(0_0,72.4%_0,100%_100%,0_100%)]">
         <Image
@@ -81,13 +81,13 @@ export function LandingHero() {
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
       >
-        <line x1="0" y1="42" x2="100" y2="58" className="stroke-brand md:hidden" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-        <line x1="42" y1="0" x2="58" y2="100" className="hidden stroke-brand md:block" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <line x1="0" y1="42" x2="100" y2="58" className="stroke-[#dce1ff] md:hidden" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <line x1="42" y1="0" x2="58" y2="100" className="hidden stroke-[#dce1ff] md:block" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
 
-      {/* Karartma ve yeşil ton */}
-      <div aria-hidden className="absolute inset-0 bg-emerald-900/30 mix-blend-multiply" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-black/70" />
+      {/* Karartma ve kobalt ton */}
+      <div aria-hidden className="absolute inset-0 bg-[#0037b0]/35 mix-blend-multiply" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0b1640]/65 via-black/10 to-[#0b1640]/75" />
 
       {/* Üst bar */}
       <header className="relative z-10 flex items-center justify-between px-4 py-4 sm:px-8 lg:px-16">
@@ -99,12 +99,12 @@ export function LandingHero() {
             </a>
           ))}
         </nav>
-        <GoogleSignInButton className="hidden h-9 bg-black/60 px-4 text-xs font-semibold tracking-[0.2em] uppercase backdrop-blur hover:bg-brand sm:inline-flex" />
+        <GoogleSignInButton className="hidden h-9 bg-white/15 px-4 text-xs font-semibold tracking-[0.2em] uppercase backdrop-blur hover:bg-primary sm:inline-flex" />
       </header>
 
       {/* Orta başlık */}
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6 px-4 py-8 text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-emerald-300 uppercase backdrop-blur">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#dce1ff] bg-[#dce1ff] px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-[#0037b0] uppercase backdrop-blur">
           <Sparkles className="size-3.5" aria-hidden />
           {t.aiBadge}
         </span>

@@ -47,8 +47,9 @@ export type ValidatedPlan = {
 };
 
 /**
- * Günlük hareket sayısı: yeni başlayan 4–6, orta/ileri 5–8. Hareket kısıtı varsa (hafif tempo,
- * bel/diz/omuz) daha kısa seans: 3–5.
+ * Günlük hareket sayısı: yeni başlayan 4–6, orta/ileri 5–8. Hafif tempo (ileri yaş, uzun süre
+ * hareketsizlik) seçildiyse daha kısa seans: 3–5. Bel/diz/omuz hassasiyeti sayıyı azaltmaz;
+ * yalnızca uygun olmayan hareketler adaylardan çıkar.
  */
 export function exerciseCountLimits(experience: string, limited = false): CountLimits {
   if (limited) return { min: 3, max: 5 };
@@ -80,16 +81,16 @@ export function buildWorkoutMessages(
     "- Respond with a single JSON object and nothing else.",
     `- For each day choose ${limits.min} to ${limits.max} exercises from THAT day's candidates, using their ref (e.g. "e12"). Never invent refs. No duplicates within a day.`,
     "- Put compound movements first, isolation movements after.",
-    "- The days list can contain more days than user.daysPerWeek: then the extra training day rotates from week to week (e.g. 4-day PPL: week 1 push, pull, legs, push; week 2 pull, legs, push, pull; week 3 legs, push, pull, legs), and a day type listed twice is its A and B variant. Give the A and B variants of the same type mostly different exercises (other angles, equipment or grips) so the two sessions in a week are not identical. In the explanation describe this weekly rotation in simple words; never say the user trains more days than user.daysPerWeek.",
+    "- The days list can contain more days than user.daysPerWeek: then the extra training day rotates from week to week (e.g. 4-day PPL: week 1 push, pull, legs, push; week 2 pull, legs, push, pull; week 3 legs, push, pull, legs), and a day type listed twice is its A and B variant. Give the A and B variants of the same type mostly different exercises (other angles, equipment or grips) so the two sessions in a week are not identical. In the explanation describe this weekly rotation in simple words; never say the user trains more days than user.daysPerWeek, and never mention day numbers above user.daysPerWeek (say e.g. 'the extra day alternates between push and pull from week to week' instead of 'days 5 and 6').",
     "- Build every day from movement slots (given per day below as \"slots\"), one exercise per slot, in that order: big compound lifts first, isolation after. Upper days MUST include a vertical pull (pull-up or lat pulldown) and a horizontal row; lower/leg days MUST include a squat or leg press pattern AND a hip hinge (Romanian deadlift) or leg curl for the hamstrings.",
     "- At most ONE core (abdominal) exercise per day (except a core day). At most 2 biceps and 2 triceps exercises per day, and over the week keep biceps and triceps work about equal.",
     "- Prefer well-known, effective gym staples (e.g. bench press, lat pulldown, rows, squat, leg press, Romanian deadlift, leg curl, lateral raise). Never choose olympic lifts, balance, rehab or stretching movements.",
     "- sets: 2-5. repsMin and repsMax: 5-20, repsMin <= repsMax. restSec: 45-180.",
-    "- Volume by goal (unless limitations apply): MUSCLE (build muscle, hypertrophy) = 3-4 sets per exercise (beginners 3), 6-12 reps on compound lifts and 8-15 on isolation, 90-150 s rest on compounds; a session should take roughly 45-70 minutes. GAIN (gain weight, usually a thin person) = focus on the big compound lifts with progressive load, 3-4 sets of 6-10 reps, 120-180 s rest, fewer isolation exercises, no extra cardio; roughly 45-60 minutes. LOSE = 3 sets, 8-15 reps, 60-90 s rest, roughly 40-60 minutes. MAINTAIN = 3 sets, 8-12 reps. Never give only 2 sets per exercise unless user.limitations is not empty.",
+    "- Volume by goal (unless user.limitations contains GENTLE): MUSCLE (build muscle, hypertrophy) = 3-4 sets per exercise (beginners 3), 6-12 reps on compound lifts and 8-15 on isolation, 90-150 s rest on compounds; a session should take roughly 45-70 minutes. GAIN (gain weight, usually a thin person) = focus on the big compound lifts with progressive load, 3-4 sets of 6-10 reps, 120-180 s rest, fewer isolation exercises, no extra cardio; roughly 45-60 minutes. LOSE = 3 sets, 8-15 reps, 60-90 s rest, roughly 40-60 minutes. MAINTAIN = 3 sets, 8-12 reps. Never give only 2 sets per exercise unless user.limitations contains GENTLE.",
     "- Beginners get simpler, more stable movements (machines, dumbbells) rather than fewer sets.",
-    "- If user.limitations is not empty the candidates are already filtered for it; additionally keep the plan gentle: choose the simplest, most stable movements, 2-3 sets, 10-15 reps, at least 75 s rest, and never suggest pushing through pain. GENTLE = older or long inactive person; BACK/KNEE/SHOULDER = sensitivity in that area.",
+    "- user.limitations: the candidates are already filtered for it. GENTLE (older or long inactive person) = keep the whole plan gentle: simplest, most stable movements, 2-3 sets, 10-15 reps, at least 75 s rest. BACK/KNEE/SHOULDER (sensitivity in that area) = keep the normal volume for the goal, but prefer supported, stable versions (machines, chest-supported rows, seated presses) for that area and use controlled, moderate reps (8-15) instead of very heavy low-rep sets. Never suggest pushing through pain.",
     "- Do not make exaggerated or absolute claims (e.g. 'maximizes fat burning', 'guaranteed results'). Keep a modest, realistic tone.",
-    `- "explanation": a clear, friendly explanation in Turkish, 3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 7-10 sentences in total. Paragraph 1: why this split and number of training days suit the user's goal, experience and training place. Paragraph 2: what each training day focuses on, describing the days in dayIndex order (day 1, day 2, day 3 ...) (by body region, e.g. upper body / lower body) and why the exercises were chosen (including any movement limitations). Paragraph 3: in words only, how eating in a calorie surplus, deficit or at maintenance supports the goal, and practical advice on rest days, sleep and gradually increasing the load when sets feel easy. Use simple everyday words, avoid jargon (explain a term in a few words if you must use one). Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.`,
+    `- "explanation": a clear, friendly explanation in Turkish, 3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 7-10 sentences in total. Paragraph 1: why this split and number of training days suit the user's goal, experience and training place. Paragraph 2: what each training day focuses on, describing the first user.daysPerWeek days in dayIndex order (day 1, day 2 ...) and then, if there are more days, the weekly rotation in one sentence (by body region, e.g. upper body / lower body) and why the exercises were chosen (including any movement limitations). Paragraph 3: in words only, how eating in a calorie surplus, deficit or at maintenance supports the goal, and practical advice on rest days, sleep and gradually increasing the load when sets feel easy. Use simple everyday words, avoid jargon (explain a term in a few words if you must use one). Address the user informally ("sen", never "siz"). Do not give medical advice. Do not change the numbers you are given.`,
     "- In the explanation do not state specific set, rep, rest, calorie or gram numbers; the user sees them elsewhere, and a mismatch is confusing.",
     'JSON shape: {"explanation": string, "days": [{"dayIndex": number, "exercises": [{"ref": string, "sets": number, "repsMin": number, "repsMax": number, "restSec": number}]}]}',
   ].join("\n");
@@ -119,6 +120,42 @@ export function buildWorkoutMessages(
     { role: "user", content: user },
   ];
 }
+
+/** Claude'a verilen cevap şeması (structured outputs); sayı sınırları kodda ayrıca doğrulanır */
+export const WORKOUT_JSON_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  additionalProperties: false,
+  required: ["explanation", "days"],
+  properties: {
+    explanation: { type: "string" },
+    days: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["dayIndex", "exercises"],
+        properties: {
+          dayIndex: { type: "integer" },
+          exercises: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["ref", "sets", "repsMin", "repsMax", "restSec"],
+              properties: {
+                ref: { type: "string" },
+                sets: { type: "integer" },
+                repsMin: { type: "integer" },
+                repsMax: { type: "integer" },
+                restSec: { type: "integer" },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
 
 /** Sayı aralık dışındaysa reddetmek yerine sınıra çekilir (ör. baldırda 25 tekrar → 20) */
 const clampedInt = (min: number, max: number) =>

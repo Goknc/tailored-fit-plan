@@ -19,6 +19,7 @@ import {
   parseWorkoutResponse,
   type PlanDayInput,
   type ValidatedPlan,
+  WORKOUT_JSON_SCHEMA,
 } from "@/ai/workout-plan";
 
 const PROGRAM_LENGTH_DAYS = 28;
@@ -83,7 +84,7 @@ export async function generateProgram(userId: string) {
 
   // 3. Hareket seçimi ve açıklama (AI), doğrulamayla birlikte
   const refs = assignRefs(days);
-  const limits = exerciseCountLimits(profile.experience, limitations.length > 0);
+  const limits = exerciseCountLimits(profile.experience, limitations.includes("GENTLE"));
   const messages = buildWorkoutMessages(
     {
       sex: profile.sex,
@@ -120,7 +121,12 @@ export async function generateProgram(userId: string) {
                 },
               ]
             : messages;
-        return parseWorkoutResponse(await provider.completeJson(attemptMessages), days, refs, limits);
+        return parseWorkoutResponse(
+          await provider.completeJson(attemptMessages, { jsonSchema: WORKOUT_JSON_SCHEMA }),
+          days,
+          refs,
+          limits,
+        );
       } catch (error) {
         if (!(error instanceof AiResponseError)) throw error;
         console.warn(`AI cevabı geçersiz (deneme ${attempt}):`, error.message);

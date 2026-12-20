@@ -57,21 +57,24 @@ describe("parseWorkoutResponse", () => {
     ).toThrow(/tekrar eden/);
   });
 
-  it("aralık dışı set sayısını reddeder", () => {
-    expect(() =>
-      parseWorkoutResponse(response([item("e1", { sets: 10 }), item("e2")]), days, refs, limits),
-    ).toThrow(AiResponseError);
+  it("aralık dışı sayıları reddetmek yerine sınıra çeker", () => {
+    const plan = parseWorkoutResponse(
+      response([item("e1", { sets: 10, repsMin: 2, repsMax: 25, restSec: 400 }), item("e2")]),
+      days,
+      refs,
+      limits,
+    );
+    expect(plan.days[0].exercises[0]).toMatchObject({ sets: 5, repsMin: 5, repsMax: 20, restSec: 180 });
   });
 
-  it("repsMin > repsMax olan cevabı reddeder", () => {
-    expect(() =>
-      parseWorkoutResponse(
-        response([item("e1", { repsMin: 12, repsMax: 8 }), item("e2")]),
-        days,
-        refs,
-        limits,
-      ),
-    ).toThrow(AiResponseError);
+  it("repsMin > repsMax ise ikisini yer değiştirir", () => {
+    const plan = parseWorkoutResponse(
+      response([item("e1", { repsMin: 12, repsMax: 8 }), item("e2")]),
+      days,
+      refs,
+      limits,
+    );
+    expect(plan.days[0].exercises[0]).toMatchObject({ repsMin: 8, repsMax: 12 });
   });
 
   it("hareket sayısı sınırların dışındaysa reddeder", () => {

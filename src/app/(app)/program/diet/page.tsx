@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { Info, Target } from "lucide-react";
+import { Info, Sparkles, Target } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { getActiveProgram } from "@/server/active-program";
 import { nutritionFor } from "@/domain/nutrition/foods";
 import { sumMacros } from "@/domain/nutrition/meal-log";
 import { MEAL_SLOTS, mealToSlot, slotToMeal, type MealSlot } from "@/domain/nutrition/meal-plan";
 import { buttonVariants } from "@/components/ui/button";
-import { KcalRing, MacroBar, PageHeader, Panel, SectionHeading, StatCard } from "@/components/dashboard/ui";
-import { Heading, TONE } from "@/components/kit/kit";
-import { DetailDialog } from "@/components/dashboard/detail-dialog";
-import { MEAL_TONES } from "@/components/meal-style";
+import { MacroBar, PageHeader, Panel, SectionHeading, StatCard } from "@/components/dashboard/ui";
+import { TONE } from "@/components/kit/kit";
 import { tr } from "@/i18n/tr";
 import { NoProgram } from "../no-program";
 import { MenuItemActions } from "./menu-item-actions";
+import { MenuTabs } from "./menu-tabs";
+import { MealPicker } from "./meal-picker";
 import { FoodThumb } from "@/components/food-thumb";
 import { normalizeExplanation } from "@/domain/explanation";
 
@@ -58,64 +58,52 @@ function amount(item: MealGroup["items"][number]) {
   return `${numberFormat.format(item.servings)} ${tr.enums.servingUnit[item.food.servingUnit]}`;
 }
 
-/** Öğün kutusunun başlığı: ikon, öğün adı ve toplam kalori */
-function MealHeader({ group }: { group: MealGroup }) {
-  const meal = slotToMeal(group.slot).meal;
-  const ink = MEAL_TONES[meal];
-  return (
-    <div className="flex items-center gap-2.5 border-b pb-2.5">
-      <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: TONE[ink] }} />
-      <p className="flex-1 font-semibold tracking-tight">{group.label}</p>
-      <p className="text-xs font-semibold tabular-nums">{m.kcal(Math.round(group.total.kcal))}</p>
-    </div>
+/** Seçili öğünün tabağı: başlık, makrolar, günlüğe ekleme ve besin kartları (değiştir / kaldır) */
+function MealPlate({ group }: { group: MealGroup }) {
+  const macro = (value: number, label: string, color: string) => (
+    <span style={{ color }}>
+      {Math.round(value)}g {label}
+    </span>
   );
-}
-
-/** Kartta öğünün besinleri: miktar, ad ve kalori; düzenleme detay penceresinde */
-function MealColumn({ group }: { group: MealGroup }) {
   return (
-    <div className="space-y-4 rounded-lg border bg-muted/50 p-5">
-      <MealHeader group={group} />
-      <ul className="space-y-4 text-sm">
+    <section className="h-full rounded-2xl border bg-card p-5 lg:p-7">
+      <div className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+            {t.items(group.items.length)} · {Math.round(group.total.kcal)} kcal
+          </p>
+          <h3 className="mt-1 text-3xl leading-tight lg:text-4xl">{group.label}</h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="flex gap-3 rounded-full bg-muted px-4 py-2 text-sm tabular-nums">
+            {macro(group.total.proteinG, tr.macros.p, TONE.blue)}
+            {macro(group.total.carbG, tr.macros.c, TONE.amber)}
+            {macro(group.total.fatG, tr.macros.f, TONE.green)}
+          </span>
+          <Link href="/log" className={buttonVariants({ className: "rounded-full px-5" })}>
+            {t.logMeal}
+          </Link>
+        </div>
+      </div>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
         {group.items.map((item) => (
-          <li key={item.id} className="flex items-center gap-3">
-            <FoodThumb foodKey={item.food.key} category={item.food.category} size={88} />
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">{item.food.nameTr}</span>
-              <span className="text-xs text-muted-foreground">{amount(item)}</span>
-            </span>
-            <span className="shrink-0 text-xs tabular-nums">{m.kcal(item.macros.kcal)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** Detay penceresinde öğün: her besinde değiştir / kaldır */
-function EditableMeal({ group }: { group: MealGroup }) {
-  return (
-    <div className="rounded-lg space-y-3 border bg-muted/50 p-4">
-      <MealHeader group={group} />
-      <ul className="divide-y divide-border">
-        {group.items.map((item) => (
-          <li key={item.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
-            <div className="flex items-center gap-3 text-sm">
-              <FoodThumb foodKey={item.food.key} category={item.food.category} size={88} />
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{item.food.nameTr}</span>
-                <span className="text-xs text-muted-foreground">
-                  {amount(item)}
-                  {item.food.source === "ESTIMATE" && ` · ${tr.log.estimated}`}
-                </span>
-              </span>
-              <span className="shrink-0 text-xs tabular-nums">{m.kcal(item.macros.kcal)}</span>
+          <li key={item.id} className="flex flex-col items-center rounded-2xl bg-muted/70 p-5 text-center">
+            <FoodThumb foodKey={item.food.key} category={item.food.category} size={128} className="rounded-full ring-4 ring-card" />
+            <p className="font-hero mt-4 text-lg leading-snug">{item.food.nameTr}</p>
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+              {amount(item)} · {Math.round(item.macros.kcal)} kcal
+            </p>
+            <div className="mt-4 w-full text-left [&>div>div:first-child]:justify-center">
+              <MenuItemActions menuItemId={item.id} name={item.food.nameTr} />
             </div>
-            <MenuItemActions menuItemId={item.id} name={item.food.nameTr} />
           </li>
         ))}
       </ul>
-    </div>
+      <p className="mt-6 flex items-start gap-3 rounded-2xl border bg-accent/40 p-4 text-sm text-accent-foreground">
+        <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {t.editHint}
+      </p>
+    </section>
   );
 }
 
@@ -132,9 +120,9 @@ export default async function DietPlanPage() {
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={Target} tone="green" label={t.target} value={`${program.targetKcal} ${t.kcalUnit}`} />
-        <StatCard tone="violet" label={tr.macros.protein} value={tr.macros.grams(program.proteinG)} />
-        <StatCard tone="blue" label={tr.macros.carb} value={tr.macros.grams(program.carbG)} />
-        <StatCard tone="amber" label={tr.macros.fat} value={tr.macros.grams(program.fatG)} />
+        <StatCard tone="blue" label={tr.macros.protein} value={tr.macros.grams(program.proteinG)} />
+        <StatCard tone="amber" label={tr.macros.carb} value={tr.macros.grams(program.carbG)} />
+        <StatCard tone="green" label={tr.macros.fat} value={tr.macros.grams(program.fatG)} />
       </section>
 
       <p role="note" className="flex items-start gap-2.5 border-y border-dashed py-3 text-xs">
@@ -157,70 +145,42 @@ export default async function DietPlanPage() {
             <p className="text-sm text-muted-foreground">{m.none}</p>
           </Panel>
         ) : (
-          <section className="space-y-8">
-            {menus.map((menu) => (
-              <article key={menu.id} className="rounded-xl grid gap-6 border bg-card p-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:p-6">
-                <div className="flex flex-col gap-5">
-                  <div className="flex items-end justify-between gap-2 border-b pb-3">
-                    <div>
-                      <Heading
-                        as="h3"
-                        className="text-3xl font-semibold tracking-tight text-muted-foreground tabular-nums"
-                      >
-                        {String(menu.index).padStart(2, "0")}
-                      </Heading>
-                      <p className="mt-1 text-xs">{m.menu(menu.index)}</p>
-                    </div>
-                    <span className="text-right text-xs text-muted-foreground">
-                      {t.meals(menu.meals.length)}
-                      <br />
-                      {t.items(menu.rows.length)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-5 lg:flex-col lg:items-stretch">
-                    <div className="lg:flex lg:justify-center">
-                      <KcalRing value={menu.total.kcal} label={t.kcalPerDay} size={120} />
+          <MenuTabs
+            tabs={menus.map((menu) => ({
+              id: menu.id,
+              label: m.menu(menu.index),
+              meta: `${Math.round(menu.total.kcal)} kcal`,
+              panel: (
+                <article className="space-y-6">
+                  {/* Üst şerit: menü numarası, günlük kalori ve makro dağılımı */}
+                  <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5 lg:flex-row lg:items-center lg:gap-8 lg:p-6">
+                    <div className="flex items-center gap-4">
+                      <span className="font-hero text-5xl leading-none text-primary">{String(menu.index).padStart(2, "0")}</span>
+                      <div>
+                        <p className="stat-value text-2xl whitespace-nowrap tabular-nums">{Math.round(menu.total.kcal)} kcal</p>
+                        <p className="text-xs text-muted-foreground">
+                          {t.meals(menu.meals.length)} · {t.items(menu.rows.length)}
+                        </p>
+                      </div>
                     </div>
                     <div className="min-w-0 flex-1">
                       <MacroBar proteinG={menu.total.proteinG} carbG={menu.total.carbG} fatG={menu.total.fatG} />
                     </div>
                   </div>
-                  <div className="mt-auto">
-                    <DetailDialog
-                      id={`menu-${menu.id}`}
-                      title={m.menu(menu.index)}
-                      closeLabel={t.close}
-                      trigger={t.detailEdit}
-                      size="wide"
-                      footer={
-                        <Link href="/log" className={buttonVariants()}>
-                          {t.logFoods}
-                        </Link>
-                      }
-                    >
-                      <div className="rounded-lg flex flex-wrap items-center gap-6 border bg-muted/50 p-4">
-                        <KcalRing value={menu.total.kcal} label={t.kcalPerDay} size={88} />
-                        <div className="min-w-60 flex-1">
-                          <MacroBar proteinG={menu.total.proteinG} carbG={menu.total.carbG} fatG={menu.total.fatG} />
-                        </div>
-                      </div>
-                      <p className="mt-4 text-xs text-muted-foreground">{t.editHint}</p>
-                      <div className="mt-4 grid gap-4 md:grid-cols-2">
-                        {menu.meals.map((g) => (
-                          <EditableMeal key={g.slot} group={g} />
-                        ))}
-                      </div>
-                    </DetailDialog>
-                  </div>
-                </div>
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-4">
-                  {menu.meals.map((g) => (
-                    <MealColumn key={g.slot} group={g} />
-                  ))}
-                </div>
-              </article>
-            ))}
-          </section>
+                  <MealPicker
+                    heading={t.dayRhythm}
+                    meals={menu.meals.map((g) => ({
+                      id: `${menu.id}-${g.slot}`,
+                      label: g.label,
+                      meta: t.items(g.items.length),
+                      kcal: Math.round(g.total.kcal),
+                      panel: <MealPlate group={g} />,
+                    }))}
+                  />
+                </article>
+              ),
+            }))}
+          />
         )}
         <p className="mt-6 text-xs text-muted-foreground">{m.note}</p>
       </div>

@@ -12,16 +12,16 @@
   --font-hero: var(--font-poppins);
   --font-condensed: var(--font-anton);
   --font-ui: var(--font-geist);
-  --color-tone-green: #10b981;
+  --color-tone-green: var(--tone-green, #10b981);
   --color-tone-green-soft: var(--tone-green-soft, #ecfdf5);
   --color-tone-green-text: var(--tone-green-text, #047857);
-  --color-tone-blue: #3b82f6;
+  --color-tone-blue: var(--tone-blue, #3b82f6);
   --color-tone-blue-soft: var(--tone-blue-soft, #eff6ff);
   --color-tone-blue-text: var(--tone-blue-text, #1d4ed8);
-  --color-tone-amber: #f59e0b;
+  --color-tone-amber: var(--tone-amber, #f59e0b);
   --color-tone-amber-soft: var(--tone-amber-soft, #fffbeb);
   --color-tone-amber-text: var(--tone-amber-text, #b45309);
-  --color-tone-violet: #8b5cf6;
+  --color-tone-violet: var(--tone-violet, #8b5cf6);
   --color-tone-violet-soft: var(--tone-violet-soft, #f5f3ff);
   --color-tone-violet-text: var(--tone-violet-text, #6d28d9);
   --color-brand: var(--brand);
@@ -266,6 +266,78 @@
   .app-theme.theme-landing dialog::backdrop { background: rgb(0 0 0 / 0.7); }
   .app-theme.theme-landing .hl { color: #fbbf24; }
 }
+
+/* ================= Kobalt paleti (.theme-cobalt) =================
+   Renkler ve yazı tipleri (Space Grotesk başlık, Instrument Sans gövde, Space Mono sayılar). Açık zemin, kobalt mavisi
+   ana renk, turuncu vurgu, teal başarı rengi. Eski koyu temaya dönmek için (app)/layout.tsx'te
+   "theme-cobalt" yerine "dark" yazmak yeterli. Katman dışında: theme-landing renklerini ezer. */
+.app-theme.theme-landing.theme-cobalt {
+  --background: #f8f9fc;
+  --foreground: #191c22;
+  --card: #ffffff;
+  --card-foreground: #191c22;
+  --popover: #ffffff;
+  --popover-foreground: #191c22;
+  --primary: #0037b0;
+  --primary-foreground: #ffffff;
+  --secondary: #edeef1;
+  --secondary-foreground: #191c22;
+  --muted: #edeef1;
+  --muted-foreground: #5b5e6b;
+  --accent: #dce1ff;
+  --accent-foreground: #0037b0;
+  --destructive: #ba1a1a;
+  --border: #d2d5de;
+  --input: #b4b8c5;
+  --ring: #1d4ed8;
+  --chart-1: #0037b0;
+  --chart-2: #ea580c;
+  --chart-3: #0f766e;
+  --chart-4: #4d5b94;
+  --chart-5: #747686;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #191c22;
+  --sidebar-primary: #0037b0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dce1ff;
+  --sidebar-accent-foreground: #0037b0;
+  --sidebar-border: #d2d5de;
+  --sidebar-ring: #1d4ed8;
+  --tone-green: #0f766e;
+  --tone-green-soft: #d3f5ee;
+  --tone-green-text: #0f766e;
+  --tone-blue: #1d4ed8;
+  --tone-blue-soft: #dce1ff;
+  --tone-blue-text: #0037b0;
+  --tone-amber: #ea580c;
+  --tone-amber-soft: #ffdbce;
+  --tone-amber-text: #c2410c;
+  --tone-violet: #4d5b94;
+  --tone-violet-soft: #e4e7f6;
+  --tone-violet-text: #4d5b94;
+  color: #191c22;
+  color-scheme: light;
+  background-color: #f8f9fc;
+  font-family: var(--font-cobalt-body), system-ui, sans-serif;
+  font-size: 1rem;
+}
+/* Başlıklar: Space Grotesk 700, sıkı harf aralığı. Boyut ölçeği: sayfa başlığı 2.5rem, bölüm 1.375rem, kart 1.125rem */
+.app-theme.theme-cobalt :is(h1, h2, h3, .font-hero, .font-condensed) {
+  font-family: var(--font-cobalt-display), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.app-theme.theme-cobalt h1 { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem); line-height: 1.05; }
+.app-theme.theme-cobalt h2 { letter-spacing: -0.015em; }
+.app-theme.theme-cobalt .text-xl:is(h2) { font-size: 1.375rem; }
+/* Sayılar (gram, kcal, set × tekrar) Space Mono */
+.app-theme.theme-cobalt :is(.tabular-nums, .font-mono) { font-family: var(--font-cobalt-mono), ui-monospace, monospace; letter-spacing: -0.02em; }
+/* Büyük istatistik değerleri başlık fontunda */
+.app-theme.theme-cobalt .stat-value { font-family: var(--font-cobalt-display), system-ui, sans-serif; font-weight: 700; letter-spacing: -0.03em; }
+.app-theme.theme-cobalt :is([data-slot="input"], textarea, select) { background-color: #ffffff; }
+.app-theme.theme-cobalt dialog::backdrop { background: rgb(46 49 51 / 0.5); }
+.app-theme.theme-cobalt .hl { color: #b45309; }
+.app-theme.theme-cobalt .eyebrow { color: #0037b0; }
 
 /* Ana sayfadaki gibi büyük harf, geniş aralıklı yeşil üst etiket. Katman dışında: utility sınıflarını ezer */
 .app-theme.theme-landing .eyebrow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #34d399; }

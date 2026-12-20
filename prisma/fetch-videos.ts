@@ -97,6 +97,13 @@ async function writeReviewList() {
   ];
   writeFileSync(join(process.cwd(), "video-review.md"), lines.join("\n") + "\n");
   console.log(`✓ video-review.md yazıldı (${withVideo.length} video)`);
+
+  // Bulunan videolar repoya da yazılır; yeni bir veritabanı seed edilince videolar kaybolmasın
+  const videos = Object.fromEntries(
+    [...withVideo].sort((a, b) => a.externalId.localeCompare(b.externalId)).map((e) => [e.externalId, e.youtubeVideoId]),
+  );
+  writeFileSync(join(process.cwd(), "prisma", "seed-data", "videos.json"), JSON.stringify(videos, null, 2) + "\n");
+  console.log(`✓ prisma/seed-data/videos.json yazıldı`);
 }
 
 if (!process.env.YOUTUBE_API_KEY) {

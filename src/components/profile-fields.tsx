@@ -56,9 +56,12 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
-      {hint && <p className="-mt-1 text-xs text-muted-foreground">{hint}</p>}
+    // Alanlar arasında ince ayraç: ilk alan hariç her alanın üstünde çizgi
+    <div className="space-y-3 border-t pt-5 first:border-t-0 first:pt-0">
+      <div className="space-y-0.5">
+        <Label className="text-[0.9375rem] font-semibold">{label}</Label>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
       {children}
       <FieldError message={error} />
     </div>
@@ -93,7 +96,7 @@ export function BodyFields({ form }: { form: ProfileForm }) {
           {...form.register("age", { valueAsNumber: true })}
         />
       </Field>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 border-t pt-5 [&>*]:border-t-0 [&>*]:pt-0">
         <Field label={t.body.height} error={errors.heightCm?.message}>
           <Input
             type="number"

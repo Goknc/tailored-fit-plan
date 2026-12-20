@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { tr } from "@/i18n/tr";
-import { dotsOnGreen } from "@/components/landing-styles";
+import { dotsOnBlue } from "@/components/landing-styles";
 
 const t = tr.landing;
 
@@ -36,7 +36,7 @@ function SectionHeading({
 }) {
   return (
     <div className={center ? "text-center" : undefined}>
-      <p className="text-xs font-semibold tracking-[0.3em] text-emerald-400 uppercase">
+      <p className="text-xs font-semibold tracking-[0.3em] text-primary uppercase">
         {index ? `${index} — ${eyebrow}` : eyebrow}
       </p>
       <h2 className="font-hero mt-3 text-3xl leading-tight font-semibold sm:text-4xl lg:text-5xl">
@@ -48,7 +48,7 @@ function SectionHeading({
 
 function IconBadge({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/25">
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#dce1ff] text-primary ring-1 ring-primary/15">
       <Icon className="size-5" aria-hidden />
     </span>
   );
@@ -56,7 +56,7 @@ function IconBadge({ icon: Icon }: { icon: LucideIcon }) {
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-white/25 bg-white/[0.04] px-3 py-1 text-xs text-white/85">
+    <span className="rounded-full border border-[#d2d5de] bg-white px-3 py-1 text-xs text-[#191c22]">
       {children}
     </span>
   );
@@ -65,7 +65,7 @@ function Chip({ children }: { children: React.ReactNode }) {
 /** Banner'ın en altındaki rakamlar şeridi (ilk ekranın parçası) */
 export function Stats() {
   return (
-    <div className="relative z-10 border-t border-white/10 bg-black/85 backdrop-blur-sm">
+    <div className="relative z-10 border-t border-white/15 bg-[#0037b0]/90 backdrop-blur-sm">
       <dl className="mx-auto grid max-w-[120rem] grid-cols-2 gap-y-6 px-4 py-6 sm:px-8 lg:grid-cols-4 lg:px-16 lg:py-8">
         {t.stats.map((s) => (
           <div key={s.label} className="text-center">
@@ -90,7 +90,7 @@ export function Stats() {
  * Siyah katman maskeyle kademeli olarak eritilir.
  */
 function GreenFades() {
-  const layer = "pointer-events-none absolute inset-x-0 h-56 bg-black lg:h-[26rem]";
+  const layer = "pointer-events-none absolute inset-x-0 h-56 bg-[#f8f9fc] lg:h-[26rem]";
   return (
     <>
       <div aria-hidden className={`${layer} top-0 [mask-image:linear-gradient(to_bottom,black_0%,rgb(0_0_0/0.85)_25%,rgb(0_0_0/0.5)_55%,rgb(0_0_0/0.2)_80%,transparent_100%)]`} />
@@ -105,10 +105,10 @@ const serviceIconsRight = [Dumbbell, CirclePlay, LineChart];
 function ServiceItem({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (
     <li className="flex flex-col items-center gap-4 text-center">
-      <span className="flex size-16 items-center justify-center rounded-full bg-black text-white shadow-lg lg:size-20">
+      <span className="flex size-16 items-center justify-center rounded-full bg-white text-primary shadow-lg lg:size-20">
         <Icon className="size-6 lg:size-7" aria-hidden />
       </span>
-      <span className="font-condensed text-sm tracking-wide text-black uppercase lg:text-base">{label}</span>
+      <span className="font-condensed text-sm tracking-wide text-white uppercase lg:text-base">{label}</span>
     </li>
   );
 }
@@ -117,12 +117,12 @@ function ServiceItem({ icon: Icon, label }: { icon: LucideIcon; label: string })
 function Services() {
   const s = t.services;
   return (
-    <section id="hizmetler" className={`${dotsOnGreen} relative bg-[oklch(0.62_0.14_155)] px-4 py-56 text-black sm:px-8 lg:px-16 lg:py-[26rem]`}>
+    <section id="hizmetler" className={`${dotsOnBlue} relative bg-[#0037b0] px-4 py-56 text-white sm:px-8 lg:px-16 lg:py-[26rem]`}>
       <GreenFades />
       <div className="relative mx-auto grid max-w-[120rem] items-center gap-14 lg:grid-cols-[1fr_auto_1fr]">
         <div className="text-center lg:order-2">
           <p className="flex items-center justify-center gap-3 text-xs font-semibold tracking-[0.25em] uppercase">
-            <span aria-hidden className="size-2.5 rounded-full bg-black" />
+            <span aria-hidden className="size-2.5 rounded-full bg-[#ea580c]" />
             {s.eyebrow}
           </p>
           <h2 className="font-condensed mt-8 text-[5.5rem] leading-[1.08] uppercase sm:text-[8rem] lg:text-[10rem]">
@@ -131,7 +131,7 @@ function Services() {
               {s.lines.map((line, i) => (
                 <span
                   key={line}
-                  className={i === 1 ? "text-outline block [-webkit-text-stroke-width:2px]" : "block text-neutral-950"}
+                  className={i === 1 ? "text-outline block [-webkit-text-stroke-width:2px]" : "block text-white"}
                 >
                   {line}
                 </span>
@@ -159,14 +159,14 @@ function HowItWorks() {
     <section id="nasil-calisir" className="scroll-mt-4 px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
       <div className="mx-auto max-w-[120rem]">
         <SectionHeading index="01" eyebrow={t.how.eyebrow} title={t.how.title} />
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-[#d2d5de] bg-[#d2d5de] sm:grid-cols-2 lg:grid-cols-4">
           {t.how.steps.map((step, i) => (
-            <li key={step.title} className="bg-black p-6 lg:p-8">
-              <span className="font-hero text-outline text-5xl font-semibold">
+            <li key={step.title} className="bg-white p-6 lg:p-8">
+              <span className="font-hero text-5xl font-semibold text-transparent [-webkit-text-stroke:1.5px_#0037b0]">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-6 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/65">{step.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#5b5e6b]">{step.body}</p>
             </li>
           ))}
         </ol>
@@ -179,7 +179,7 @@ const nutritionIcons = [Calculator, UtensilsCrossed, Soup];
 
 function Nutrition() {
   return (
-    <section id="beslenme" className="scroll-mt-4 bg-gradient-to-b from-transparent via-white/[0.025] to-transparent px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
+    <section id="beslenme" className="scroll-mt-4 bg-gradient-to-b from-transparent via-[#edeef1] to-transparent px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
       <div className="mx-auto grid max-w-[120rem] items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl sm:aspect-[4/3] lg:aspect-[4/5]">
           <Image
@@ -189,23 +189,23 @@ function Nutrition() {
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
           />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0037b0]/40 to-transparent" />
         </div>
         <div>
           <SectionHeading index="02" eyebrow={t.nutrition.eyebrow} title={t.nutrition.title} />
-          <p className="mt-4 text-white/70">{t.nutrition.intro}</p>
+          <p className="mt-4 text-[#5b5e6b]">{t.nutrition.intro}</p>
           <ul className="mt-8 space-y-6">
             {t.nutrition.points.map((p, i) => (
               <li key={p.title} className="flex gap-4">
                 <IconBadge icon={nutritionIcons[i]} />
                 <div>
                   <h3 className="font-semibold">{p.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-white/65">{p.body}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#5b5e6b]">{p.body}</p>
                 </div>
               </li>
             ))}
           </ul>
-          <p className="mt-8 text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">
+          <p className="mt-8 text-xs font-semibold tracking-[0.2em] text-[#5b5e6b] uppercase">
             {t.nutrition.prefsTitle}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -235,25 +235,25 @@ function Training() {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover saturate-[0.8]"
             />
-            <div aria-hidden className="absolute inset-0 bg-emerald-950/30 mix-blend-multiply" />
+            <div aria-hidden className="absolute inset-0 bg-[#0037b0]/25 mix-blend-multiply" />
           </div>
         </div>
         <div className="lg:order-1">
           <SectionHeading index="03" eyebrow={t.training.eyebrow} title={t.training.title} />
-          <p className="mt-4 text-white/70">{t.training.intro}</p>
+          <p className="mt-4 text-[#5b5e6b]">{t.training.intro}</p>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             {t.training.envs.map((env, i) => {
               const Icon = envIcons[i];
               return (
-                <div key={env.title} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <Icon className="size-5 text-emerald-400" aria-hidden />
+                <div key={env.title} className="rounded-xl border border-[#d2d5de] bg-white p-4">
+                  <Icon className="size-5 text-primary" aria-hidden />
                   <h3 className="mt-3 text-sm font-semibold">{env.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-white/60">{env.body}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#5b5e6b]">{env.body}</p>
                 </div>
               );
             })}
           </div>
-          <p className="mt-8 text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">
+          <p className="mt-8 text-xs font-semibold tracking-[0.2em] text-[#5b5e6b] uppercase">
             {t.training.splitsTitle}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -263,8 +263,8 @@ function Training() {
           </div>
           <ul className="mt-8 space-y-3">
             {t.training.extras.map((e) => (
-              <li key={e} className="flex items-start gap-3 text-sm text-white/80">
-                <Check className="mt-0.5 size-4 shrink-0 text-emerald-400" aria-hidden />
+              <li key={e} className="flex items-start gap-3 text-sm text-[#191c22]">
+                <Check className="mt-0.5 size-4 shrink-0 text-[#0f766e]" aria-hidden />
                 {e}
               </li>
             ))}
@@ -284,7 +284,7 @@ function TrainingDays() {
     <section id="gunler" className="pt-20 lg:pt-28">
       <div className="mx-auto grid max-w-[120rem] gap-6 px-4 sm:px-8 lg:grid-cols-2 lg:items-end lg:px-16">
         <SectionHeading eyebrow={d.eyebrow} title={d.title} />
-        <p className="max-w-xl text-white/70 lg:justify-self-end">{d.intro}</p>
+        <p className="max-w-xl text-[#5b5e6b] lg:justify-self-end">{d.intro}</p>
       </div>
       <ul className="mt-12 grid md:grid-cols-3">
         {d.items.map((day, i) => {
@@ -300,7 +300,7 @@ function TrainingDays() {
                 className="object-cover saturate-[0.75] transition-transform duration-700 group-hover:scale-105"
               />
               <div aria-hidden className="absolute inset-0 bg-black/45 transition-colors duration-500 group-hover:bg-black/25" />
-              <div aria-hidden className="absolute inset-0 bg-emerald-950/25 mix-blend-multiply" />
+              <div aria-hidden className="absolute inset-0 bg-[#0037b0]/30 mix-blend-multiply" />
 
               {/* Büyük kontur numara */}
               <span
@@ -311,9 +311,9 @@ function TrainingDays() {
               </span>
 
               {/* Dikey etiket */}
-              <div className="absolute top-0 right-0 flex gap-1 bg-black px-3 py-5 [writing-mode:vertical-rl]">
+              <div className="absolute top-0 right-0 flex gap-1 bg-[#0037b0] px-3 py-5 text-white [writing-mode:vertical-rl]">
                 <h3 className="font-condensed text-2xl tracking-wide lg:text-3xl">{day.title}</h3>
-                <p className="text-[10px] tracking-[0.2em] text-white/70 uppercase">{day.muscles}</p>
+                <p className="text-[10px] tracking-[0.2em] text-white/80 uppercase">{day.muscles}</p>
               </div>
 
               {/* Örnek hareketler */}
@@ -323,7 +323,7 @@ function TrainingDays() {
                 {day.exercises.map((ex) => (
                   <li
                     key={ex}
-                    className="rounded-full bg-black/60 px-3 py-1 text-xs text-white/90 backdrop-blur"
+                    className="rounded-full bg-[#0037b0]/70 px-3 py-1 text-xs text-white backdrop-blur"
                   >
                     {ex}
                   </li>
@@ -341,18 +341,18 @@ const trackingIcons = [UtensilsCrossed, Flame, LineChart, Scale];
 
 function Tracking() {
   return (
-    <section id="takip" className="scroll-mt-4 bg-gradient-to-b from-transparent via-white/[0.025] to-transparent px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
+    <section id="takip" className="scroll-mt-4 bg-gradient-to-b from-transparent via-[#edeef1] to-transparent px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
       <div className="mx-auto max-w-[120rem]">
         <SectionHeading index="04" eyebrow={t.tracking.eyebrow} title={t.tracking.title} />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {t.tracking.items.map((item, i) => (
             <div
               key={item.title}
-              className="group rounded-2xl border border-white/10 bg-black p-6 transition-colors hover:border-emerald-500/50"
+              className="group rounded-2xl border border-[#d2d5de] bg-white p-6 transition-colors hover:border-primary"
             >
               <IconBadge icon={trackingIcons[i]} />
               <h3 className="mt-5 font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/65">{item.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#5b5e6b]">{item.body}</p>
             </div>
           ))}
         </div>
@@ -364,11 +364,11 @@ function Tracking() {
 /** "Kişisel proje, yapay zekâ önerisi, tıbbi tavsiye değil" uyarısı */
 export function ProjectNotice({ className = "" }: { className?: string }) {
   return (
-    <div className={`flex gap-4 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-5 ${className}`}>
-      <Info className="mt-0.5 size-5 shrink-0 text-amber-300" aria-hidden />
+    <div className={`flex gap-4 rounded-xl border border-[#ea580c]/30 bg-[#ffdbce]/50 p-5 ${className}`}>
+      <Info className="mt-0.5 size-5 shrink-0 text-[#c2410c]" aria-hidden />
       <div>
-        <p className="text-sm font-semibold text-amber-100">{t.projectNotice.title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-white/75">{t.projectNotice.body}</p>
+        <p className="text-sm font-semibold text-[#c2410c]">{t.projectNotice.title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-[#5b5e6b]">{t.projectNotice.body}</p>
       </div>
     </div>
   );
@@ -385,8 +385,8 @@ function Trust() {
           <ul className="space-y-5">
             {t.trust.points.map((p) => (
               <li key={p} className="flex gap-4">
-                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-400" aria-hidden />
-                <p className="text-sm leading-relaxed text-white/75">{p}</p>
+                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <p className="text-sm leading-relaxed text-[#5b5e6b]">{p}</p>
               </li>
             ))}
           </ul>
@@ -399,16 +399,15 @@ function Trust() {
 
 function FinalCta() {
   return (
-    <section className={`${dotsOnGreen} relative overflow-hidden bg-[oklch(0.62_0.14_155)] px-4 py-56 text-center text-black sm:px-8 lg:px-16 lg:py-[26rem]`}>
-      <GreenFades />
+    <section className={`[background-image:radial-gradient(rgb(0_55_176/0.12)_1px,transparent_1px)] [background-size:22px_22px] [background-attachment:fixed] relative overflow-hidden bg-[#dce1ff] px-4 py-56 text-center text-[#191c22] sm:px-8 lg:px-16 lg:py-[26rem]`}>
       <Dumbbell
         aria-hidden
-        className="pointer-events-none absolute top-1/2 right-[8%] size-48 -translate-y-1/2 rotate-12 text-black/10 sm:size-72"
+        className="pointer-events-none absolute top-1/2 right-[8%] size-48 -translate-y-1/2 rotate-12 text-[#0037b0]/10 sm:size-72"
       />
       <div className="relative mx-auto max-w-3xl">
-        <h2 className="font-condensed text-6xl leading-[1.12] uppercase sm:text-8xl">{t.cta.title}</h2>
-        <p className="mx-auto mt-6 max-w-md font-medium text-black/75">{t.cta.body}</p>
-        <GoogleSignInButton className="mt-10 h-12 bg-black px-10 text-sm font-semibold tracking-[0.15em] text-white uppercase hover:bg-black/80" />
+        <h2 className="font-condensed text-6xl leading-[1.12] text-[#0037b0] uppercase sm:text-8xl">{t.cta.title}</h2>
+        <p className="mx-auto mt-6 max-w-md font-medium text-[#5b5e6b]">{t.cta.body}</p>
+        <GoogleSignInButton className="mt-10 h-12 bg-[#0037b0] px-10 text-sm font-semibold tracking-[0.15em] text-white uppercase hover:bg-[#1d4ed8]" />
       </div>
     </section>
   );

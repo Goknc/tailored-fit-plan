@@ -98,6 +98,36 @@ export function buildMealPlanMessages(
   ];
 }
 
+/** Claude'a verilen cevap şeması (structured outputs): öğün anahtarları öğün sayısına göre */
+export function mealJsonSchema(mealsPerDay: number): Record<string, unknown> {
+  const slots = dayPlan(mealsPerDay).map((s) => s.slot);
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: ["explanation", "menus"],
+    properties: {
+      explanation: { type: "string" },
+      menus: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["menuIndex", "meals"],
+          properties: {
+            menuIndex: { type: "integer" },
+            meals: {
+              type: "object",
+              additionalProperties: false,
+              required: slots,
+              properties: Object.fromEntries(slots.map((slot) => [slot, { type: "array", items: { type: "string" } }])),
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
 const refList = z.array(z.string());
 
 const responseSchema = z.object({

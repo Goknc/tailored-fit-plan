@@ -4,6 +4,7 @@ import { AiResponseError } from "@/ai/workout-plan";
 import {
   assignFoodRefs,
   buildMealPlanMessages,
+  mealJsonSchema,
   parseMealPlanResponse,
   type DietSummary,
 } from "@/ai/meal-plan";
@@ -88,15 +89,20 @@ export async function planMenus(
               },
             ]
           : messages;
-      const plan = parseMealPlanResponse(await provider.completeJson(attemptMessages), candidates, refs, profile.mealsPerDay);
-      // Çeşitli porsiyonda hedefe 1 porsiyonla ulaşılamayan menüde porsiyonlar gerektiği kadar büyür
+      const plan = parseMealPlanResponse(
+        await provider.completeJson(attemptMessages, { jsonSchema: mealJsonSchema(profile.mealsPerDay) }),
+        candidates,
+        refs,
+        profile.mealsPerDay,
+      );
+      // Çeşitli porsiyonda hedef tutmazsa porsiyonlar tam sayıyla (en fazla 2) büyür; yarım porsiyon hiç olmaz
       // Son denemede yalnızca güvenlik sınırları (kalori ±%10, protein) aranır; program hiç oluşmamaktansa
       const strict = attempt < MAX_ATTEMPTS;
       const issueOf = (m: ReturnType<typeof fitServings<(typeof candidates)[number]>>) =>
         menuLimitIssue(menuTotals(m), targets, strict);
       const menus = plan.menus.map((meals) => {
         const fitted = fitServings(meals, targets, profile.portionStyle);
-        return profile.portionStyle === "VARIED" && issueOf(fitted) ? fitServings(meals, targets, "LARGE") : fitted;
+        return profile.portionStyle === "VARIED" && issueOf(fitted) ? fitServings(meals, targets, "VARIED_FLEX") : fitted;
       });
       menus.forEach((m, i) => {
         const issue = issueOf(m);

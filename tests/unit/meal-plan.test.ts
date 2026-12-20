@@ -128,14 +128,19 @@ describe("fitServings", () => {
     SNACK_1: pick(...seed.filter((f) => f.category === "FRUIT").slice(0, 1).map((f) => f.name)),
   };
 
-  it.each([1500, 2000, 2400])("%i kcal hedefe oturur, porsiyonlar yarım adımlı", (kcal) => {
+  it("1500 kcal hedefe oturur", () => {
+    const kcal = 1500;
     const targets = { kcal, proteinG: kcal * 0.06, carbG: (kcal * 0.45) / 4, fatG: (kcal * 0.3) / 9 };
-    const items = fitServings(meals, targets);
-    expect(menuWithinLimits(menuTotals(items), targets)).toBe(true);
-    for (const { servings } of items) {
+    expect(menuWithinLimits(menuTotals(fitServings(meals, targets)), targets)).toBe(true);
+  });
+
+  // Az besinli menüde yüksek hedef için porsiyon şişirilmez: tavan korunur, eksik kalan menü reddedilir
+  it.each([1500, 2000, 2400])("%i kcal: porsiyonlar yarım adımlı ve besin tavanını aşmaz", (kcal) => {
+    const targets = { kcal, proteinG: kcal * 0.06, carbG: (kcal * 0.45) / 4, fatG: (kcal * 0.3) / 9 };
+    for (const { food: f, servings } of fitServings(meals, targets)) {
       expect(servings * 2).toBe(Math.round(servings * 2));
       expect(servings).toBeGreaterThanOrEqual(0.5);
-      expect(servings).toBeLessThanOrEqual(5);
+      expect(servings).toBeLessThanOrEqual(maxServingsFor(f));
     }
   });
 
@@ -184,15 +189,15 @@ describe("parseMealPlanResponse", () => {
     JSON.stringify({ explanation: "Bu menüler hedefine uygun, dengeli öğünlerden oluşuyor.", menus });
 
   it("geçerli cevabı besinlere çevirir", () => {
-    const plan = parseMealPlanResponse(raw([menu(1), menu(2), menu(3)]), candidates, refs, 4);
-    expect(plan.menus).toHaveLength(3);
+    const plan = parseMealPlanResponse(raw([menu(1), menu(2), menu(3), menu(4)]), candidates, refs, 4);
+    expect(plan.menus).toHaveLength(4);
     expect(plan.menus[0].SNACK_1?.map((f) => f.id)).toEqual(["x6"]);
   });
 
   it("5 öğünde ikinci ara öğün de istenir", () => {
     const five = (i: number) => menu(i, { SNACK_2: ["f8"] });
-    expect(() => parseMealPlanResponse(raw([menu(1), menu(2), menu(3)]), candidates, refs, 5)).toThrow(AiResponseError);
-    const plan = parseMealPlanResponse(raw([five(1), five(2), five(3)]), candidates, refs, 5);
+    expect(() => parseMealPlanResponse(raw([menu(1), menu(2), menu(3), menu(4)]), candidates, refs, 5)).toThrow(AiResponseError);
+    const plan = parseMealPlanResponse(raw([five(1), five(2), five(3), five(4)]), candidates, refs, 5);
     expect(plan.menus[0].SNACK_2?.map((f) => f.id)).toEqual(["x7"]);
   });
 
@@ -249,7 +254,7 @@ describe("replacementServings", () => {
 describe("maxServingsFor", () => {
   it.each([
     ["BOWL", 163, 1.5], // çorba
-    ["PLATE", 281, 1.5], // nohut yemeği
+    ["PLATE", 281, 1], // nohut yemeği: tabak tek porsiyon
     ["PIECE", 11, 5], // zeytin
     ["PIECE", 75, 3], // yumurta
     ["HANDFUL", 211, 1.5], // ceviz

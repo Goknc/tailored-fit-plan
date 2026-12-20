@@ -11,7 +11,7 @@ export async function getActiveProgram(userId: string) {
         include: {
           exercises: {
             orderBy: { order: "asc" },
-            include: { exercise: { select: { nameEn: true, nameTr: true, primaryMuscles: true, secondaryMuscles: true, images: true } } },
+            include: { exercise: { select: { nameEn: true, nameTr: true, primaryMuscles: true, secondaryMuscles: true, images: true, instructionsEn: true } } },
           },
         },
       },

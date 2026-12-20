@@ -215,8 +215,8 @@ export const tr = {
     photoCredit: "Fotoğraflar: Unsplash",
     nav: { how: "Nasıl çalışır", nutrition: "Beslenme", training: "Antrenman", tracking: "Takip" },
     stats: [
-      { value: "870+", label: "videolu hareket" },
-      { value: "230+", label: "yemek ve besin" },
+      { value: "560+", label: "videolu hareket" },
+      { value: "310+", label: "yemek ve besin" },
       { value: "4", label: "program tipi" },
       { value: "3", label: "çalışma ortamı" },
     ],
@@ -400,6 +400,8 @@ export const tr = {
     logFoods: "Yemek günlüğüne git",
     empty: "Bu programda örnek menü yok.",
     detailEdit: "Detay ve düzenle",
+    dayRhythm: "Günün akışı",
+    logMeal: "Günlüğe ekle",
     supplementNote:
       "Bu plan herhangi bir takviye (protein tozu, pre-workout vb.) kullanmadığın varsayılarak, yalnızca günlük besinlerle hazırlandı. Takviye kullanmayı düşünüyorsan bir uzmana danış.",
     snackN: (n: number) => `${n}. ara öğün`,
@@ -868,6 +870,7 @@ export const tr = {
       training: "Antrenman günleri",
       menus: "Örnek menüler",
       editMenus: "Menüleri düzenle",
+      tonight: "Akşam yemeği",
       seeTraining: "Antrenman planına git",
     },
     overview: {
@@ -898,6 +901,9 @@ export const tr = {
     day: (index: number) => `${index}. gün`,
     setsReps: (sets: number, reps: string) => `${sets} set × ${reps} tekrar`,
     rest: (sec: number) => `${sec} sn dinlenme`,
+    totalSets: (n: number) => `toplam ${n} set`,
+    selectedExercise: "Seçili hareket",
+    swapTitle: "Bu hareketi değiştir",
     exercise: {
       close: "Kapat",
       loading: "Yükleniyor...",

@@ -67,8 +67,12 @@ async function seedExercises() {
  * API'nin otomatik bulduğu videonun üzerine yazar; yanlış videoyu düzeltmenin yolu budur.
  */
 async function applyVideoOverrides() {
-  const file = join(process.cwd(), "prisma", "seed-data", "video-overrides.json");
-  const overrides: Record<string, string> = JSON.parse(readFileSync(file, "utf-8"));
+  // videos.json: YouTube API'nin bulduğu videolar (npm run videos:fetch yazar),
+  // video-overrides.json: elle düzeltilenler; ikincisi önceliklidir
+  const overrides: Record<string, string> = {
+    ...readSeed<Record<string, string>>("videos.json"),
+    ...readSeed<Record<string, string>>("video-overrides.json"),
+  };
 
   for (const [externalId, videoId] of Object.entries(overrides)) {
     if (!isValidVideoId(videoId)) throw new Error(`Geçersiz video id: ${externalId} → ${videoId}`);
@@ -78,7 +82,7 @@ async function applyVideoOverrides() {
     });
   }
 
-  console.log(`✓ ${Object.keys(overrides).length} video override uygulandı`);
+  console.log(`✓ ${Object.keys(overrides).length} video uygulandı`);
 
   // Görseli olmayan ama videosu olan hareketlerde video küçük resmi görsel olarak kullanılır
   const noImage = await prisma.exercise.findMany({

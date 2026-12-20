@@ -11,7 +11,13 @@ import { cn } from "@/lib/utils";
  * Sade tema: nötr zemin, tek vurgu rengi (yeşil) ve iki yardımcı ton.
  * Tonlar yalnızca veriyi ayırt etmek için kullanılır (makrolar, öğünler, günler).
  */
-export const TONE = { green: "#10b981", blue: "#3b82f6", amber: "#f59e0b", violet: "#8b5cf6" } as const;
+// Tema değişkeninden okunur (kobalt paletinde farklı tonlar); tanımlı değilse varsayılan renk
+export const TONE = {
+  green: "var(--tone-green, #10b981)",
+  blue: "var(--tone-blue, #3b82f6)",
+  amber: "var(--tone-amber, #f59e0b)",
+  violet: "var(--tone-violet, #8b5cf6)",
+} as const;
 export type Tone = keyof typeof TONE;
 export const TONE_ORDER: Tone[] = ["green", "blue", "amber"];
 /** Açık zemin (ikon kutuları, rozetler) */
@@ -143,7 +149,7 @@ export function StatTile({
           </span>
         )}
       </div>
-      <p className="mt-2 text-3xl font-semibold tracking-tight break-words tabular-nums">{value}</p>
+      <p className="stat-value mt-2 text-3xl font-semibold tracking-tight break-words tabular-nums">{value}</p>
       {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
       {progress != null && (
         <div aria-hidden className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">

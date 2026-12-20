@@ -67,9 +67,10 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
 
   return (
     <li className="py-2">
-      <div className="flex items-center justify-between gap-3">
+      {/* Dar ekranda miktar ve düzenle butonları alt satıra iner */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <FoodThumb foodKey={entry.food.key} category={entry.food.category} size={80} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[9rem] flex-1">
           <p className="text-sm font-semibold">
             {entry.food.name}
             {entry.food.estimated && (
@@ -81,7 +82,7 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
           </p>
         </div>
         {!editing && (
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
             {/* Porsiyonla girilen kayıtta miktar tek dokunuşla değişir; kalori yeniden hesaplanır */}
             {entry.grams === null && (
               <>

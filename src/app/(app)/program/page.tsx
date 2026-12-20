@@ -11,17 +11,15 @@ import { getActiveProgram } from "@/server/active-program";
 import { nutritionFor } from "@/domain/nutrition/foods";
 import { MEALS, sumMacros } from "@/domain/nutrition/meal-log";
 import { nextGenerationAt } from "@/domain/program-limit";
-import { CycleCalendar, Page, Photo, StatTile, Tag, TextLink } from "@/components/kit/kit";
-import { menuPhoto } from "@/components/menu-photos";
-import { foodImageCredit, foodImageUrl } from "@/components/food-thumb";
+import { CycleCalendar, Page, StatTile, Tag, TextLink, TONE } from "@/components/kit/kit";
+import { MEAL_TONES } from "@/components/meal-style";
 import { normalizeExplanation } from "@/domain/explanation";
 import { MuscleFigures, dayMuscles } from "@/components/muscle-map";
 import { ExerciseDialog } from "./exercise-dialog";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
-import { DisclaimerNote, PageHeader, Panel, SectionHeading } from "@/components/dashboard/ui";
+import { DisclaimerNote, MacroBar, PageHeader, Panel, SectionHeading } from "@/components/dashboard/ui";
 import { buttonVariants } from "@/components/ui/button";
 import { tr } from "@/i18n/tr";
-import { cn } from "@/lib/utils";
 import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
 
@@ -96,14 +94,16 @@ export default async function ProgramPage() {
       name: item.food.nameTr,
       macros: nutritionFor(item.food, { servings: Number(item.servings) }),
     }));
+    const total = sumMacros(rows.map((x) => x.macros));
     return {
       id: day.id,
       index: day.menuIndex,
-      total: Math.round(sumMacros(rows.map((x) => x.macros)).kcal),
-      photo: dinnerPhoto(rows) ?? menuPhoto(day.menuIndex),
+      total,
+      headline: dinnerMain(rows),
       meals: MEALS.map((meal) => {
-        const items = rows.filter((x) => x.meal === meal);
-        return { meal, names: items.map((i) => i.name), kcal: Math.round(sumMacros(items.map((i) => i.macros)).kcal) };
+        // Öğünün en kalorili besini öne çıkarılır, diğerleri sade listelenir
+        const items = rows.filter((x) => x.meal === meal).toSorted((a, b) => b.macros.kcal - a.macros.kcal);
+        return { meal, main: items[0]?.name ?? null, rest: items.slice(1).map((i) => i.name), kcal: Math.round(sumMacros(items.map((i) => i.macros)).kcal) };
       }),
     };
   });
@@ -191,7 +191,7 @@ export default async function ProgramPage() {
       <section className="space-y-4">
         <SectionHeading action={<TextLink href="/program/training">{pg.seeTraining}</TextLink>}>{pg.training}</SectionHeading>
         {rotation && <p className="text-sm text-muted-foreground">{rotation}</p>}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 min-[1800px]:grid-cols-4">
           {thisWeekDays.map((day) => (
             <article key={day.id} className="overflow-hidden rounded-xl border bg-card">
               <Link href="/program/training" className="relative block bg-muted/40 px-4 pt-10 pb-3">
@@ -239,30 +239,44 @@ export default async function ProgramPage() {
       {menus.length > 0 && (
         <section className="space-y-4">
           <SectionHeading action={<TextLink href="/program/diet">{pg.editMenus}</TextLink>}>{pg.menus}</SectionHeading>
-          {/* Kartlar alt ızgara (subgrid) kullanır: aynı öğün satırları yan yana kartlarda aynı hizada başlar */}
-          <div className="grid gap-x-4 gap-y-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {menus.map((m) => (
               <Link
                 key={m.id}
                 href="/program/diet"
-                className="group row-span-6 grid grid-rows-subgrid gap-0 overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md"
+                className="group flex flex-col rounded-xl border bg-card p-5 transition-colors hover:border-primary"
               >
-                <span title={m.photo.credit} className="block">
-                  <Photo src={m.photo.src} className="aspect-[16/9] w-full rounded-none" />
-                </span>
-                <div className="flex items-baseline justify-between px-4 pt-4 pb-2">
-                  <h3 className="font-medium group-hover:text-primary">{t.menus.menu(m.index)}</h3>
-                  <span className="text-sm font-medium tabular-nums">{m.total} kcal</span>
+                {/* Başlık: menü numarası, akşamın ana yemeği, toplam kalori ve makro dağılımı */}
+                <div className="flex items-start justify-between gap-3">
+                  <span className="font-hero text-4xl leading-none text-primary">{String(m.index).padStart(2, "0")}</span>
+                  <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground tabular-nums">
+                    {Math.round(m.total.kcal)} kcal
+                  </span>
                 </div>
-                {m.meals.map((meal, i) => (
-                  <div key={meal.meal} className={cn("mx-4 border-t py-2 text-sm", i === m.meals.length - 1 && "mb-2")}>
-                    <div className="flex justify-between gap-3">
-                      <span className="font-medium">{tr.log.meals[meal.meal]}</span>
-                      <span className="text-muted-foreground tabular-nums">{meal.names.length ? `${meal.kcal} kcal` : ""}</span>
-                    </div>
-                    <p className="text-muted-foreground">{meal.names.length ? meal.names.join(", ") : "—"}</p>
-                  </div>
-                ))}
+                <p className="mt-4 text-xs font-medium tracking-wide text-muted-foreground uppercase">{pg.tonight}</p>
+                <h3 className="mt-1 text-xl leading-tight group-hover:text-primary">{m.headline ?? t.menus.menu(m.index)}</h3>
+                <div className="mt-4">
+                  <MacroBar proteinG={m.total.proteinG} carbG={m.total.carbG} fatG={m.total.fatG} />
+                </div>
+                <dl className="mt-5 space-y-3 border-t pt-4 text-sm">
+                  {m.meals
+                    .filter((meal) => meal.main)
+                    .map((meal) => (
+                      <div key={meal.meal} className="flex gap-3">
+                        <span aria-hidden className="mt-1 w-1 shrink-0 self-stretch rounded-full" style={{ background: TONE[MEAL_TONES[meal.meal]] }} />
+                        <div className="min-w-0 flex-1">
+                          <dt className="flex justify-between gap-3 text-xs text-muted-foreground">
+                            <span className="font-medium tracking-wide uppercase">{tr.log.meals[meal.meal]}</span>
+                            <span className="tabular-nums">{meal.kcal} kcal</span>
+                          </dt>
+                          <dd className="mt-0.5 leading-snug">
+                            <span className="font-semibold">{meal.main}</span>
+                            {meal.rest.length > 0 && <span className="text-muted-foreground"> · {meal.rest.join(", ")}</span>}
+                          </dd>
+                        </div>
+                      </div>
+                    ))}
+                </dl>
               </Link>
             ))}
           </div>
@@ -295,17 +309,12 @@ export default async function ProgramPage() {
   );
 }
 
-/** Ana yemek kategorileri: menü kartının görseli akşam yemeğindeki ana yemekten seçilir */
+/** Ana yemek kategorileri: menü kartının başlığı akşam yemeğindeki ana yemektir */
 const MAIN_DISH_CATEGORIES = new Set(["MEAT", "FISH", "LEGUME"]);
 
-/**
- * Menü kartı görseli: akşam yemeğinin ana yemeğinin (et, balık, baklagil) fotoğrafı; yoksa akşamın
- * en kalorili fotoğraflı besini. Fotoğraf bulunamazsa null döner (sabit menü görseli kullanılır).
- */
-function dinnerPhoto(rows: { meal: string; key: string; category: string; macros: { kcal: number } }[]) {
-  const dinner = rows.filter((r) => r.meal === "DINNER" && foodImageUrl(r.key));
-  const pick =
-    dinner.find((r) => MAIN_DISH_CATEGORIES.has(r.category)) ?? dinner.toSorted((a, b) => b.macros.kcal - a.macros.kcal)[0];
-  if (!pick) return null;
-  return { src: foodImageUrl(pick.key, 800)!, credit: foodImageCredit(pick.key) ?? "" };
+/** Menü kartı başlığı: akşam yemeğinin ana yemeği (et, balık, baklagil); yoksa akşamın en kalorili besini */
+function dinnerMain(rows: { meal: string; name: string; category: string; macros: { kcal: number } }[]) {
+  const dinner = rows.filter((r) => r.meal === "DINNER");
+  const pick = dinner.find((r) => MAIN_DISH_CATEGORIES.has(r.category)) ?? dinner.toSorted((a, b) => b.macros.kcal - a.macros.kcal)[0];
+  return pick?.name ?? null;
 }

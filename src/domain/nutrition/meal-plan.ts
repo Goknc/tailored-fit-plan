@@ -75,6 +75,12 @@ type Portioned = { servingUnit: string; kcal: number; category?: string; tags?: 
 /** Profildeki porsiyon tercihi: VARIED her besinden en fazla 1 porsiyon (çeşit artar), LARGE büyük porsiyonlar */
 export const PORTION_STYLES = ["VARIED", "LARGE"] as const;
 export type PortionStyle = (typeof PORTION_STYLES)[number];
+/**
+ * Porsiyon hesabında kullanılan stil. VARIED_FLEX: çeşitli porsiyonla hedef tutmazsa kullanılan
+ * ara stil; yine yarım porsiyon yok, ama bir besin 2 porsiyona çıkabilir.
+ */
+export type FitStyle = PortionStyle | "VARIED_FLEX";
+const wholePortions = (style: FitStyle) => style === "VARIED" || style === "VARIED_FLEX";
 export const DEFAULT_PORTION_STYLE: PortionStyle = "VARIED";
 
 /** Tane ile sayılan birimler: yarım adet (yarım sigara böreği, yarım yumurta) önerilmez */
@@ -86,13 +92,13 @@ const MAIN_CATEGORIES = new Set(["MEAT", "FISH"]);
 const isEggDish = (food: Portioned) => food.servingUnit === "PORTION" && (food.tags?.includes("EGG") ?? false);
 
 /** Porsiyon adımı: çeşitli porsiyonda ve tane ile sayılanlarda 1, diğerlerinde yarım */
-export function servingStepFor(food: Portioned, style: PortionStyle = "LARGE"): number {
-  return style === "VARIED" || COUNTABLE_UNITS.has(food.servingUnit) ? 1 : SERVING_STEP;
+export function servingStepFor(food: Portioned, style: FitStyle = "LARGE"): number {
+  return wholePortions(style) || COUNTABLE_UNITS.has(food.servingUnit) ? 1 : SERVING_STEP;
 }
 
 /** En az porsiyon: çeşitli porsiyonda hep 1; büyük porsiyonda tane ile sayılanlar, ana ve yumurtalı yemekler 1, diğerleri yarım */
-export function minServingsFor(food: Portioned, style: PortionStyle = "LARGE"): number {
-  return style === "VARIED" || COUNTABLE_UNITS.has(food.servingUnit) || MAIN_CATEGORIES.has(food.category ?? "") || isEggDish(food)
+export function minServingsFor(food: Portioned, style: FitStyle = "LARGE"): number {
+  return wholePortions(style) || COUNTABLE_UNITS.has(food.servingUnit) || MAIN_CATEGORIES.has(food.category ?? "") || isEggDish(food)
     ? 1
     : SERVING_STEP;
 }
@@ -103,13 +109,16 @@ export function minServingsFor(food: Portioned, style: PortionStyle = "LARGE"): 
  * 2'yi geçmez; zeytin, yumurta, ekmek dilimi gibi küçük kalemler birkaç adet olabilir.
  * Yüksek kalori hedefi porsiyonu büyütmek yerine daha çok besin ve öğünle karşılanır.
  */
-export function maxServingsFor(food: Portioned, style: PortionStyle = "LARGE"): number {
+export function maxServingsFor(food: Portioned, style: FitStyle = "LARGE"): number {
+  if (style === "VARIED_FLEX") return Math.max(maxServingsFor(food, "VARIED"), Math.min(2, Math.floor(maxServingsFor(food, "LARGE"))));
   // Çeşitli porsiyon: her besinden 1 porsiyon; ekmek dilimi, yumurta ve kaşıkla ölçülenler 2'ye kadar
   if (style === "VARIED") {
     const smallItem =
       food.category === "BREAD" || food.servingUnit === "TABLESPOON" || food.servingUnit === "TEASPOON" ||
       (food.servingUnit === "PIECE" && food.tags?.includes("EGG") && food.kcal < 100);
-    return smallItem ? 2 : 1;
+    // Çok küçük dilim/adet (hindi füme dilimi, zeytin): tek dilim anlamsız, 3'e kadar
+    const tinyItem = (food.servingUnit === "SLICE" || food.servingUnit === "PIECE") && food.kcal < 40;
+    return tinyItem ? 3 : smallItem ? 2 : 1;
   }
   const raw = (() => {
     if (food.servingUnit === "CAN") return 1;
@@ -272,7 +281,7 @@ const MAX_FIT_STEPS = 200;
 export function fitServings<T extends PlanFood>(
   meals: Readonly<Partial<Record<MealSlot, readonly T[]>>>,
   targets: MenuTargets,
-  style: PortionStyle = "LARGE",
+  style: FitStyle = "LARGE",
 ): MenuItem<T>[] {
   const items: MenuItem<T>[] = MEAL_SLOTS.flatMap((slot) =>
     (meals[slot] ?? []).map((food) => ({ slot, food, servings: 1 })),
@@ -353,7 +362,7 @@ export function foodAlternatives<T extends Pick<PlanFood, "id" | "category" | "k
  * Değiştirilen besinin yerine gelenin porsiyonu: kalori yaklaşık korunur, yarım porsiyona
  * yuvarlanır ve plan sınırları içinde kalır.
  */
-export function replacementServings(previousKcal: number, newFood: Portioned, style: PortionStyle = "LARGE"): number {
+export function replacementServings(previousKcal: number, newFood: Portioned, style: FitStyle = "LARGE"): number {
   if (newFood.kcal <= 0) return 1;
   const stepSize = servingStepFor(newFood, style);
   const raw = Math.round(previousKcal / newFood.kcal / stepSize) * stepSize;

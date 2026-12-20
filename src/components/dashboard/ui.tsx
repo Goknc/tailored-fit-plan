@@ -144,7 +144,7 @@ export function KcalRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="leading-none font-semibold tracking-tight tabular-nums" style={{ fontSize: Math.max(15, size / 5.2) }}>
+        <span className="stat-value leading-none font-semibold tracking-tight tabular-nums" style={{ fontSize: Math.max(15, size / 5.2) }}>
           {Math.round(value)}
         </span>
         <span className="mt-0.5 text-[11px] text-muted-foreground">{label}</span>
@@ -154,11 +154,11 @@ export function KcalRing({
 }
 
 /** Makro tonları: protein mor, karbonhidrat mavi, yağ turuncu (tüm uygulamada aynı; yeşil kalori halkasına ayrıldı) */
-export const MACRO_TONES = { protein: "violet", carb: "blue", fat: "amber" } as const satisfies Record<string, Tone>;
+export const MACRO_TONES = { protein: "blue", carb: "amber", fat: "green" } as const satisfies Record<string, Tone>;
 export const MACRO_COLORS = {
-  protein: "bg-tone-violet",
-  carb: "bg-tone-blue",
-  fat: "bg-tone-amber",
+  protein: "bg-tone-blue",
+  carb: "bg-tone-amber",
+  fat: "bg-tone-green",
 } as const;
 
 /** Protein / karbonhidrat / yağ oranlarını tek çubukta gösterir (kaloriye göre) */
@@ -177,9 +177,9 @@ export function MacroBar({
   const kcal = { p: proteinG * 4, c: carbG * 4, f: fatG * 9 };
   const total = kcal.p + kcal.c + kcal.f || 1;
   const parts = [
-    { key: "p", label: m.p, grams: proteinG, share: kcal.p / total, color: TONE.violet },
-    { key: "c", label: m.c, grams: carbG, share: kcal.c / total, color: TONE.blue },
-    { key: "f", label: m.f, grams: fatG, share: kcal.f / total, color: TONE.amber },
+    { key: "p", label: m.p, grams: proteinG, share: kcal.p / total, color: TONE.blue },
+    { key: "c", label: m.c, grams: carbG, share: kcal.c / total, color: TONE.amber },
+    { key: "f", label: m.f, grams: fatG, share: kcal.f / total, color: TONE.green },
   ];
   return (
     <div className="w-full">
@@ -189,9 +189,9 @@ export function MacroBar({
         ))}
       </div>
       {showLabels && (
-        <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
+        <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
           {parts.map((p) => (
-            <span key={p.key} className="inline-flex items-center gap-1.5">
+            <span key={p.key} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span aria-hidden className="size-2 rounded-full" style={{ background: p.color }} />
               <span className="font-medium text-foreground">{p.label}</span> {m.grams(Math.round(p.grams))}
             </span>
@@ -222,9 +222,9 @@ export function MacroProgress({
   const excess = over ? ((value - target) / scale) * 100 : 0;
   return (
     <div>
-      <div className="flex justify-between text-sm">
+      <div className="flex flex-wrap justify-between gap-x-3 text-sm">
         <span className="font-medium">{label}</span>
-        <span className="text-muted-foreground tabular-nums">
+        <span className="whitespace-nowrap text-muted-foreground tabular-nums">
           <span className={cn("font-medium", over ? "text-red-600 dark:text-red-400" : "text-foreground")}>{Math.round(value)}</span> / {target} g
           {over && <span className="ml-1.5 text-xs text-red-600 dark:text-red-400">+{Math.round(value - target)} g</span>}
         </span>
