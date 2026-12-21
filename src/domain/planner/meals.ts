@@ -39,6 +39,11 @@ const NOT_PLANNED = new Set([
   "firin-makarna", "eriste", "ic-pilav", "kiymali-patates-yemegi", "gavurdagi-salata", "saksuka",
 ]);
 
+/** Örnek menüye girebilir mi (atıştırmalık, hazır yiyecek ve zahmetli yemekler girmez) */
+export function isPlannable(food: Pick<PlanFood, "key">): boolean {
+  return !NOT_PLANNED.has(food.key);
+}
+
 const keys = (...k: string[]) => new Set(k);
 
 const EGG_DISHES = keys("haslanmis-yumurta", "omlet-2-yumurta", "menemen", "peynirli-omlet", "sebzeli-omlet", "cirpilmis-yumurta", "sahanda-yumurta");
@@ -57,7 +62,7 @@ const LIGHT_VEG = keys(
 );
 const SNACK_NUTS = keys("ceviz", "findik", "badem", "leblebi", "antep-fistigi", "kaju", "yer-fistigi", "kabak-cekirdegi", "ay-cekirdegi-ici");
 const SNACK_DRIED = keys("kuru-kayisi", "hurma", "kuru-incir", "kuru-uzum");
-const SNACK_DAIRY = keys("suzme-yogurt", "yogurt-tam-yagli", "meyveli-yogurt", "yogurt-bal-ceviz", "kefir", "ayran", "sut-yarim-yagli", "sut-tam-yagli", "muzlu-sutlu-smoothie");
+const SNACK_DAIRY = keys("suzme-yogurt", "yogurt-tam-yagli", "meyveli-yogurt", "yogurt-bal-ceviz", "kefir", "sut-yarim-yagli", "sut-tam-yagli", "muzlu-sutlu-smoothie");
 const CURED = keys("pastirma", "hindi-fume", "sucuk");
 /** Tatlı kahvaltıya (yulaf, meyve) uyan protein kaynakları; şarküteri ve peynir olmaz */
 const SWEET_BREAKFAST_PROTEIN = keys("haslanmis-yumurta", "yumurta-aki", "suzme-yogurt", "kefir", "sut-yarim-yagli");
@@ -341,7 +346,7 @@ export function planMenusByRules<T extends PlanFood>(
   profile: MealProfile,
   rng: Rng = Math.random,
 ): MenuItem<T>[][] {
-  const foods = candidates.filter((f) => !NOT_PLANNED.has(f.key));
+  const foods = candidates.filter(isPlannable);
   const targets: MenuTargets = {
     kcal: profile.targetKcal,
     proteinG: profile.proteinG,

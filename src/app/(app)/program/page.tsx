@@ -3,14 +3,13 @@ import { CalendarRange, Dumbbell, Flame, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
-import { APP_TIME_ZONE, todayIn } from "@/domain/date";
+import { todayIn } from "@/domain/date";
 import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, PROGRAM_WEEKS, programWeek } from "@/domain/training/program-view";
 import { dayVariant, rotatesWeekly, weekDays } from "@/domain/training/week-layout";
 import { getCycleReview } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
 import { nutritionFor } from "@/domain/nutrition/foods";
 import { MEALS, sumMacros } from "@/domain/nutrition/meal-log";
-import { nextGenerationAt } from "@/domain/program-limit";
 import { CycleCalendar, Page, StatTile, Tag, TextLink, TONE } from "@/components/kit/kit";
 import { MEAL_TONES } from "@/components/meal-style";
 import { normalizeExplanation } from "@/domain/explanation";
@@ -30,14 +29,6 @@ const pg = t.page;
 // Tarihler DB'de saat dilimsiz (@db.Date) tutulduğu için UTC ile gösterilir
 const dateFormat = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 
-// Sunucunun değil, uygulamanın saat dilimi (Türkiye)
-const availableAtFormat = new Intl.DateTimeFormat("tr-TR", {
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: APP_TIME_ZONE,
-});
 
 /** Programım: hedef özeti, hesap dökümü, 28 günlük döngü, antrenman günleri ve örnek menüler */
 export default async function ProgramPage() {
@@ -80,7 +71,6 @@ export default async function ProgramPage() {
       )
     : null;
   const cycleEnded = review?.programId === program.id && review.ended;
-  const availableAt = nextGenerationAt(program.createdAt, new Date());
   const diff = program.targetKcal - program.tdee;
   const goalReason = profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : profile.goal === "MUSCLE" ? n.reasonMuscle : n.reasonMaintain;
   const totalDays = PROGRAM_WEEKS * 7;
@@ -135,7 +125,7 @@ export default async function ProgramPage() {
             <Link href="/program/history" className={buttonVariants({ variant: "ghost" })}>
               {t.historyLink}
             </Link>
-            {!cycleEnded && !availableAt && <GenerateProgramButton hasProgram inline />}
+            {!cycleEnded && <GenerateProgramButton hasProgram inline />}
           </>
         }
       />
@@ -292,14 +282,12 @@ export default async function ProgramPage() {
             <div className="space-y-1">
               <p className="font-medium">{t.regenerateTitle}</p>
               <p className="text-sm text-muted-foreground">
-                {availableAt ? t.regenerateAvailableAt(availableAtFormat.format(availableAt)) : t.regenerateHint}
+                {t.regenerateHint}
               </p>
             </div>
-            {!availableAt && (
-              <div className="sm:w-72 sm:shrink-0">
-                <GenerateProgramButton hasProgram />
-              </div>
-            )}
+            <div className="sm:w-72 sm:shrink-0">
+              <GenerateProgramButton hasProgram />
+            </div>
           </div>
         )}
       </Panel>

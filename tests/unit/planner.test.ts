@@ -189,3 +189,43 @@ describe("açıklamalar", () => {
     expect(dietExplanation({ goal: "LOSE", dietPrefs: ["VEGAN"], mealsPerDay: 5 })).toContain("vegan");
   });
 });
+
+describe("besin grupları", () => {
+  it("menü kalemlerini genel gruplara ayırır", async () => {
+    const { foodGroup } = await import("../../src/domain/nutrition/food-groups");
+    const byKey = new Map(foods.map((f) => [f.key, f]));
+    expect(foodGroup(byKey.get("mantar-corbasi")!)).toBe("SOUP");
+    expect(foodGroup(byKey.get("mercimek-corbasi")!)).toBe("SOUP");
+    expect(foodGroup(byKey.get("elma")!)).toBe("FRUIT");
+    expect(foodGroup(byKey.get("domates")!)).toBe("OLIVE_VEG");
+    expect(foodGroup(byKey.get("izgara-tavuk-gogsu")!)).toBe("MAIN");
+    expect(foodGroup(byKey.get("haslanmis-patates")!)).toBe("GRAIN");
+    expect(foodGroup(byKey.get("haslanmis-yumurta")!)).toBe("EGG");
+  });
+
+  it("alternatifler aynı gruptan, öğündekiler hariç ve kaloriye yakın sıralı gelir", async () => {
+    const { groupAlternatives, foodGroup } = await import("../../src/domain/nutrition/food-groups");
+    const soup = foods.find((f) => f.key === "mantar-corbasi")!;
+    const taken = new Set(["mercimek-corbasi"]);
+    const alts = groupAlternatives(foods, soup, taken);
+    expect(alts.length).toBeGreaterThan(3);
+    expect(alts.every((a) => foodGroup(a) === "SOUP" && !taken.has(a.id) && a.id !== soup.id)).toBe(true);
+    const diffs = alts.map((a) => Math.abs(a.kcal - soup.kcal));
+    expect(diffs).toEqual(diffs.toSorted((a, b) => a - b));
+  });
+
+  it("kahvaltıda çorba, ana yemek ya da ayran olmaz", () => {
+    const candidates = mealPlanCandidates(foods, [], []);
+    for (let n = 0; n < 10; n++) {
+      const menus = planMenusByRules(
+        candidates,
+        { goal: "MAINTAIN", targetKcal: 2300, proteinG: 120, carbG: 280, fatG: 75, mealsPerDay: 5, portionStyle: "VARIED" },
+        seeded(100 + n),
+      );
+      for (const item of menus.flat().filter((i) => i.slot === "BREAKFAST")) {
+        expect(["SOUP", "MEAT", "FISH", "LEGUME", "GRAIN"]).not.toContain(item.food.category);
+        expect(item.food.key).not.toBe("ayran");
+      }
+    }
+  });
+});

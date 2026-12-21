@@ -130,7 +130,7 @@ export function dietExplanation(p: Pick<ExplainProfile, "goal" | "dietPrefs" | "
 
   const para2 = [
     "Ara öğünler, ana öğünler arasında acıkıp aşırı yemeni önler; meyve, kuruyemiş ve yoğurt gibi pratik seçeneklerden oluşur.",
-    "Menüleri günlere göre karıştırabilir, beğenmediğin bir besini değiştir düğmesiyle benzeriyle değiştirebilirsin.",
+    "Menüleri günlere göre karıştırabilir, her kalemin altındaki seçeneklerden beğendiğini seçebilirsin.",
     "Gün içinde bol su içmeyi ve yoğun günler için yemeklerini önceden hazırlamayı unutma.",
   ].join(" ");
 

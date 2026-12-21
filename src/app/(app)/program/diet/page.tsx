@@ -10,10 +10,11 @@ import { MacroBar, PageHeader, Panel, SectionHeading, StatCard } from "@/compone
 import { TONE } from "@/components/kit/kit";
 import { tr } from "@/i18n/tr";
 import { NoProgram } from "../no-program";
-import { MenuItemActions } from "./menu-item-actions";
+import { FoodChoice } from "./food-choice";
+import { foodGroup } from "@/domain/nutrition/food-groups";
+import { getProgramAlternatives, type FoodAlternative } from "@/server/menu-swap";
 import { MenuTabs } from "./menu-tabs";
 import { MealPicker } from "./meal-picker";
-import { FoodThumb } from "@/components/food-thumb";
 import { normalizeExplanation } from "@/domain/explanation";
 
 const t = tr.dietPlan;
@@ -59,7 +60,7 @@ function amount(item: MealGroup["items"][number]) {
 }
 
 /** Seçili öğünün tabağı: başlık, makrolar, günlüğe ekleme ve besin kartları (değiştir / kaldır) */
-function MealPlate({ group }: { group: MealGroup }) {
+function MealPlate({ group, alternatives }: { group: MealGroup; alternatives: ReadonlyMap<string, FoodAlternative[]> }) {
   const macro = (value: number, label: string, color: string) => (
     <span style={{ color }}>
       {Math.round(value)}g {label}
@@ -85,18 +86,17 @@ function MealPlate({ group }: { group: MealGroup }) {
           </Link>
         </div>
       </div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+      <ul className="mt-6 grid gap-4 xl:grid-cols-2">
         {group.items.map((item) => (
-          <li key={item.id} className="flex flex-col items-center rounded-2xl bg-muted/70 p-5 text-center">
-            <FoodThumb foodKey={item.food.key} category={item.food.category} size={128} className="rounded-full ring-4 ring-card" />
-            <p className="font-hero mt-4 text-lg leading-snug">{item.food.nameTr}</p>
-            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-              {amount(item)} · {Math.round(item.macros.kcal)} kcal
-            </p>
-            <div className="mt-4 w-full text-left [&>div>div:first-child]:justify-center">
-              <MenuItemActions menuItemId={item.id} name={item.food.nameTr} />
-            </div>
-          </li>
+          <FoodChoice
+            key={item.id}
+            menuItemId={item.id}
+            group={tr.dietPlan.groups[foodGroup(item.food)]}
+            food={{ key: item.food.key, name: item.food.nameTr, category: item.food.category }}
+            amount={amount(item)}
+            kcal={Math.round(item.macros.kcal)}
+            alternatives={alternatives.get(item.id) ?? []}
+          />
         ))}
       </ul>
       <p className="mt-6 flex items-start gap-3 rounded-2xl border bg-accent/40 p-4 text-sm text-accent-foreground">
@@ -113,6 +113,7 @@ export default async function DietPlanPage() {
   if (!program) return <NoProgram title={t.title} />;
 
   const menus = buildMenus(program);
+  const alternatives = await getProgramAlternatives(user.id, program.menuDays);
 
   return (
     <main className="space-y-6">
@@ -174,7 +175,7 @@ export default async function DietPlanPage() {
                       label: g.label,
                       meta: t.items(g.items.length),
                       kcal: Math.round(g.total.kcal),
-                      panel: <MealPlate group={g} />,
+                      panel: <MealPlate group={g} alternatives={alternatives} />,
                     }))}
                   />
                 </article>

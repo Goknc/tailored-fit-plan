@@ -407,7 +407,7 @@ export const tr = {
     supplementNote:
       "Bu plan herhangi bir takviye (protein tozu, pre-workout vb.) kullanmadığın varsayılarak, yalnızca günlük besinlerle hazırlandı. Takviye kullanmayı düşünüyorsan bir uzmana danış.",
     snackN: (n: number) => `${n}. ara öğün`,
-    editHint: "İstemediğin besini aynı türden bir alternatifle değiştirebilir ya da menüden kaldırabilirsin. Değiştirirken porsiyon, kalori yaklaşık aynı kalacak şekilde ayarlanır.",
+    editHint: "Her kalemde genel bir öneri var: altındaki seçeneklerden istediğine dokunarak değiştirebilirsin. Porsiyon, kalori yaklaşık aynı kalacak şekilde ayarlanır; istediğin kadar değiştirebilirsin.",
     swap: {
       swap: "Değiştir",
       close: "Vazgeç",
@@ -421,6 +421,33 @@ export const tr = {
       exclude: "Bu besini bir daha önerme (profilindeki yemediğim besinlere eklenir)",
       loadError: "Alternatifler yüklenemedi. Lütfen tekrar dene.",
       saveError: "Kaydedilemedi. Lütfen tekrar dene.",
+      alternatives: "Yerine seçebilirsin",
+      noAlternatives: "Bu besin için başka seçenek yok.",
+      more: (n: number) => `+${n} seçenek`,
+      less: "Daha az göster",
+      chosen: "Seçili",
+    },
+    groups: {
+      SOUP: "Çorba",
+      MAIN: "Ana yemek",
+      LEGUME: "Baklagil yemeği",
+      GRAIN: "Pilav, makarna, patates",
+      BREAD: "Ekmek",
+      VEGETABLE: "Sebze yemeği",
+      SALAD: "Salata, meze",
+      YOGURT: "Yoğurt",
+      DRINK: "Süt, kefir, ayran",
+      EGG: "Yumurta",
+      CHEESE: "Peynir",
+      CURED: "Şarküteri",
+      OATS: "Yulaf, granola",
+      SANDWICH: "Sandviç, tost",
+      SPREAD: "Bal, reçel, ezme",
+      OLIVE_VEG: "Zeytin, sebze",
+      FRUIT: "Meyve",
+      DRIED_FRUIT: "Kuru meyve",
+      NUTS: "Kuruyemiş",
+      OTHER: "Diğer",
     },
   },
   trainingPlan: {
@@ -761,13 +788,10 @@ export const tr = {
     empty: "Henüz bir programın yok. Bilgilerine göre kalori hedefini hesaplayıp haftalık antrenman programını hazırlayalım.",
     generate: "Programımı oluştur",
     regenerate: "Programı yeniden oluştur",
-    regenerateAvailableAt: (when: string) =>
-      `Programını son 24 saat içinde oluşturdun. Günde bir kez oluşturulabildiği için ${when} sonra yeniden oluşturabilirsin.`,
     regenerateConfirm:
       "Mevcut programın arşive alınacak ve yenisi oluşturulacak. Devam edilsin mi?",
     generating: "Programın hazırlanıyor, birkaç saniye sürer...",
     errors: {
-      daily_limit: "Günde bir kez program oluşturabilirsin. Yarın tekrar deneyebilirsin.",
       profile_incomplete: "Profilin eksik görünüyor. Lütfen önce profil bilgilerini tamamla.",
       weight_loss_blocked:
         "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
@@ -934,7 +958,7 @@ export const tr = {
     /** Aynı türden iki gün saklıysa varyant harfi eklenir: "Push (itiş) · B" */
     variant: (v: string | null) => (v ? ` · ${v}` : ""),
     regenerateTitle: "Programı yeniden oluştur",
-    regenerateHint: "Profilinde hedef, gün sayısı ya da porsiyon tercihi gibi bir şeyi değiştirdiysen yeni program bu ayarlara göre hazırlanır.",
+    regenerateHint: "Beğenmediysen ya da profilini değiştirdiysen istediğin kadar yeniden oluşturabilirsin; her seferinde farklı hareket ve menü kombinasyonları seçilir.",
     rotation: (thisWeek: string, nextWeek: string) =>
       `Ek antrenman günü haftadan haftaya döner: bu hafta ek gün ${thisWeek}, gelecek hafta ${nextWeek}. Böylece her bölge dönem boyunca eşit çalışır.`,
     dayKeys: {
