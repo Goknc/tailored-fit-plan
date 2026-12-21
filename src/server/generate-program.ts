@@ -8,7 +8,10 @@ import { selectCandidates } from "@/domain/training/candidates";
 import type { Limitation } from "@/domain/training/suitability";
 import { LIMITATIONS } from "@/domain/profile/enums";
 import { excludedExerciseIds } from "@/server/exercise-swap";
-import { planMenus } from "@/server/meal-plan";
+import { loadMealCandidates, planMenus, type PlannedMenus } from "@/server/meal-plan";
+import { planWorkoutDays } from "@/domain/planner/workout";
+import { planMenusByRules } from "@/domain/planner/meals";
+import { dietExplanation, workoutExplanation } from "@/domain/planner/explain";
 import { slotToMeal } from "@/domain/nutrition/meal-plan";
 import { createAiProvider } from "@/ai";
 import {
@@ -25,6 +28,8 @@ import {
 const PROGRAM_LENGTH_DAYS = 28;
 /** Geçersiz cevapta yeniden deneme; ret nedeni bir sonraki denemede AI'a bildirilir */
 const MAX_ATTEMPTS = 3;
+/** Kurallı motorla üretilen programın kayıttaki sağlayıcı bilgisi */
+const RULES_ENGINE = { name: "rules", model: "tailoredfit-planner-v1" };
 
 export class ProfileIncompleteError extends Error {}
 /** VKİ 18.5 altındayken kilo verme hedefiyle program istenirse */
@@ -82,64 +87,21 @@ export async function generateProgram(userId: string) {
     candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations),
   }));
 
-  // 3. Hareket seçimi ve açıklama (AI), doğrulamayla birlikte
+  // 3. Hareket ve besin seçimi: varsayılan kurallı motor, istenirse yapay zekâ
   const refs = assignRefs(days);
   const limits = exerciseCountLimits(profile.experience, limitations.includes("GENTLE"));
-  const messages = buildWorkoutMessages(
-    {
-      sex: profile.sex,
-      age: input.age,
-      goal: profile.goal,
-      experience: profile.experience,
-      trainingEnv: profile.trainingEnv,
-      daysPerWeek: profile.daysPerWeek,
-      limitations,
-      split,
-      targetKcal: nutrition.targetKcal,
-      proteinG: nutrition.proteinG,
-      carbG: nutrition.carbG,
-      fatG: nutrition.fatG,
-      expectedWeeklyChangeKg: nutrition.expectedWeeklyChangeKg,
-    },
-    days,
-    refs,
-    limits,
-  );
-
-  const provider = createAiProvider();
-  async function planWorkout(): Promise<ValidatedPlan> {
-    let lastError: unknown = null;
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      try {
-        const attemptMessages =
-          lastError instanceof AiResponseError
-            ? [
-                ...messages,
-                {
-                  role: "user" as const,
-                  content: `Your previous answer was rejected: ${lastError.message}. Return a corrected, complete JSON that follows every rule.`,
-                },
-              ]
-            : messages;
-        return parseWorkoutResponse(
-          await provider.completeJson(attemptMessages, { jsonSchema: WORKOUT_JSON_SCHEMA }),
-          days,
-          refs,
-          limits,
-        );
-      } catch (error) {
-        if (!(error instanceof AiResponseError)) throw error;
-        console.warn(`AI cevabı geçersiz (deneme ${attempt}):`, error.message);
-        lastError = error;
-      }
-    }
-    throw lastError;
-  }
-
-  // 4. Örnek menüler (AI besin seçer, kod porsiyonlar). Sağlayıcının dakikalık token
-  // sınırı düşük olduğu için antrenmandan sonra, sırayla istenir.
-  const validPlan = await planWorkout();
-  const menus = await planMenus(provider, {
+  const explainProfile = {
+    goal: profile.goal,
+    experience: profile.experience,
+    trainingEnv: profile.trainingEnv,
+    daysPerWeek: profile.daysPerWeek,
+    split,
+    limitations,
+    dayKeys: days.map((d) => d.key),
+    dietPrefs: profile.dietPrefs,
+    mealsPerDay: profile.mealsPerDay,
+  };
+  const dietProfile = {
     sex: profile.sex,
     age: input.age,
     goal: profile.goal,
@@ -151,7 +113,84 @@ export async function generateProgram(userId: string) {
     proteinG: nutrition.proteinG,
     carbG: nutrition.carbG,
     fatG: nutrition.fatG,
-  });
+  };
+
+  /** Kurallı motor: yapay zekâ olmadan, anında ve her seferinde plan üretir */
+  async function planByRules(): Promise<{ workout: ValidatedPlan; menus: PlannedMenus }> {
+    const workoutDays = planWorkoutDays(days, { goal: profile!.goal, experience: profile!.experience, limitations }, limits);
+    const candidates = await loadMealCandidates(profile!.dietPrefs, profile!.excludedFoods);
+    return {
+      workout: { explanation: workoutExplanation(explainProfile), days: workoutDays },
+      menus: { explanation: dietExplanation(explainProfile), menus: planMenusByRules(candidates, dietProfile) },
+    };
+  }
+
+  /** Yapay zekâ ile plan (PROGRAM_ENGINE=ai); başarısız olursa kurallı motora dönülür */
+  async function planByAi(): Promise<{ workout: ValidatedPlan; menus: PlannedMenus; provider: { name: string; model: string } }> {
+    const provider = createAiProvider();
+    const messages = buildWorkoutMessages(
+      {
+        sex: profile!.sex,
+        age: input.age,
+        goal: profile!.goal,
+        experience: profile!.experience,
+        trainingEnv: profile!.trainingEnv,
+        daysPerWeek: profile!.daysPerWeek,
+        limitations,
+        split,
+        targetKcal: nutrition.targetKcal,
+        proteinG: nutrition.proteinG,
+        carbG: nutrition.carbG,
+        fatG: nutrition.fatG,
+        expectedWeeklyChangeKg: nutrition.expectedWeeklyChangeKg,
+      },
+      days,
+      refs,
+      limits,
+    );
+    let lastError: unknown = null;
+    let workout: ValidatedPlan | null = null;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS && !workout; attempt++) {
+      try {
+        const attemptMessages =
+          lastError instanceof AiResponseError
+            ? [
+                ...messages,
+                {
+                  role: "user" as const,
+                  content: `Your previous answer was rejected: ${lastError.message}. Return a corrected, complete JSON that follows every rule.`,
+                },
+              ]
+            : messages;
+        workout = parseWorkoutResponse(
+          await provider.completeJson(attemptMessages, { jsonSchema: WORKOUT_JSON_SCHEMA }),
+          days,
+          refs,
+          limits,
+        );
+      } catch (error) {
+        if (!(error instanceof AiResponseError)) throw error;
+        console.warn(`AI cevabı geçersiz (deneme ${attempt}):`, error.message);
+        lastError = error;
+      }
+    }
+    if (!workout) throw lastError;
+    const menus = await planMenus(provider, dietProfile);
+    return { workout, menus, provider: { name: provider.name, model: provider.model } };
+  }
+
+  let plan: { workout: ValidatedPlan; menus: PlannedMenus; provider: { name: string; model: string } };
+  if (process.env.PROGRAM_ENGINE === "ai") {
+    try {
+      plan = await planByAi();
+    } catch (error) {
+      console.warn("AI ile program üretilemedi, kurallı motora geçiliyor:", (error as Error).message);
+      plan = { ...(await planByRules()), provider: RULES_ENGINE };
+    }
+  } else {
+    plan = { ...(await planByRules()), provider: RULES_ENGINE };
+  }
+  const { workout: validPlan, menus } = plan;
 
   // 5. Kaydet: eski aktif program arşive, yenisi aktif
   const startDate = new Date(new Date().toISOString().slice(0, 10));
@@ -176,8 +215,8 @@ export async function generateProgram(userId: string) {
         daysPerWeek: profile.daysPerWeek,
         aiExplanation: validPlan.explanation,
         dietExplanation: menus.explanation,
-        aiProvider: provider.name,
-        aiModel: provider.model,
+        aiProvider: plan.provider.name,
+        aiModel: plan.provider.model,
         inputsSnapshot: {
           ...input,
           trainingEnv: profile.trainingEnv,

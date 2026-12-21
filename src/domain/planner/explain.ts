@@ -1,0 +1,138 @@
+/**
+ * Kurallı planlayıcının açıklama metinleri: kullanıcının hedefi, deneyimi, ortamı ve
+ * seçtiği bölüme göre şablondan kurulur. Sayı (set, kalori, gram) yazılmaz; kullanıcı
+ * onları ekranda görür.
+ */
+
+export type ExplainProfile = {
+  goal: string;
+  experience: string;
+  trainingEnv: string;
+  daysPerWeek: number;
+  split: string;
+  limitations: readonly string[];
+  /** Haftada gelen günlerin türleri, sırasıyla (ör. push, pull, legs, push) */
+  dayKeys: readonly string[];
+  dietPrefs?: readonly string[];
+  mealsPerDay?: number;
+};
+
+const SPLIT_NAME: Record<string, string> = {
+  FULL_BODY: "Full Body",
+  UPPER_LOWER: "Upper / Lower",
+  PPL: "Push / Pull / Legs",
+  BRO_SPLIT: "bölgesel (Bro Split)",
+};
+
+const SPLIT_WHY: Record<string, string> = {
+  FULL_BODY: "Her antrenmanda tüm vücudu çalıştırdığın için her kas haftada birkaç kez uyarılır; az gün ayırabilen ya da yeni başlayan biri için en verimli düzen budur.",
+  UPPER_LOWER: "Üst ve alt vücudu ayrı günlerde çalıştırdığın için her bölgeye haftada iki kez, yeterli dinlenmeyle yüklenebilirsin.",
+  PPL: "İtiş, çekiş ve bacak günlerine ayrılan bu düzende her gün birbiriyle uyumlu kaslar birlikte çalışır, böylece seans başına daha çok hacim yapabilirsin.",
+  BRO_SPLIT: "Her gün bir bölgeye odaklandığın için o bölgeye seans içinde bol çeşitle yüklenebilirsin.",
+};
+
+const DAY_DESCRIPTION: Record<string, string> = {
+  upper: "üst vücut (göğüs, sırt, omuz ve kollar)",
+  lower: "alt vücut (ön ve arka bacak, kalça, baldır)",
+  push: "itiş (göğüs, omuz ve arka kol)",
+  pull: "çekiş (sırt ve pazu)",
+  legs: "bacak (ön ve arka bacak, kalça, baldır)",
+  full_body_a: "tüm vücut, squat ve göğüs pres ağırlıklı",
+  full_body_b: "tüm vücut, kalça menteşesi ve kürek ağırlıklı",
+  chest: "göğüs ve arka kol",
+  back: "sırt",
+  shoulders: "omuz",
+  arms: "kollar (pazu ve arka kol)",
+  core: "karın ve bel",
+};
+
+const ENV_PHRASE: Record<string, string> = {
+  GYM: "spor salonundaki makine, barbell ve dambıllarla",
+  HOME: "evdeki dambıl ve direnç bandı gibi temel ekipmanla",
+  BODYWEIGHT: "yalnızca vücut ağırlığınla",
+};
+
+const EXPERIENCE_PHRASE: Record<string, string> = {
+  BEGINNER: "Yeni başladığın için hareketler öğrenmesi kolay, dengeli ve kontrollü olanlardan seçildi.",
+  INTERMEDIATE: "Orta seviyede olduğun için temel bileşik hareketlerin yanında farklı açılardan çalıştıran varyasyonlar da var.",
+  ADVANCED: "İleri seviyede olduğun için programda daha fazla hareket ve daha zorlayıcı varyasyonlar bulunuyor.",
+};
+
+const GOAL_TRAINING: Record<string, string> = {
+  LOSE: "Hedefin kilo vermek olduğu için antrenmanlar kasını korumaya odaklanıyor; yağ kaybını asıl sağlayan, beslenmedeki kalori açığı.",
+  MAINTAIN: "Hedefin kilonu korumak olduğu için program gücünü ve formunu geliştirmeye odaklanıyor.",
+  MUSCLE: "Hedefin kas kazanmak olduğu için program, kası büyütmeye uygun tekrar aralıkları ve yeterli hacimle kuruldu.",
+  GAIN: "Hedefin kilo almak olduğu için program, büyük bileşik hareketlere ve zamanla ağırlığı artırmaya odaklanıyor.",
+};
+
+const GOAL_NUTRITION: Record<string, string> = {
+  LOSE: "Günlük kalorin, harcadığından biraz az olacak şekilde ayarlandı; bu küçük açık zamanla yağ kaybını sağlar. Proteini yüksek tutmak, kilo verirken kasını korumana yardım eder.",
+  MAINTAIN: "Günlük kalorin, harcadığın kadar olacak şekilde ayarlandı; böylece kilon sabit kalırken antrenmanlarından verim alırsın.",
+  MUSCLE: "Günlük kalorin kas yapımını destekleyecek kadar, ama yağlanmayı artırmayacak ölçüde ayarlandı. Yeterli protein, antrenmanda zorlanan kasların onarılıp büyümesi için şart.",
+  GAIN: "Günlük kalorin, harcadığından biraz fazla olacak şekilde ayarlandı; bu fazla, kilo almanın temelidir. Sağlıklı ve kalorisi yoğun besinler, çok fazla yemek zorunda kalmadan hedefe ulaşmanı kolaylaştırır.",
+};
+
+const LIMITATION_PHRASE: Record<string, string> = {
+  GENTLE: "Hafif tempo seçtiğin için seanslar daha kısa, hareketler daha sade ve dinlenmeler daha uzun.",
+  BACK: "Bel hassasiyetin nedeniyle beli zorlayan hareketler çıkarıldı, destekli ve dengeli varyasyonlar tercih edildi.",
+  KNEE: "Diz hassasiyetin nedeniyle dizi zorlayan hareketler çıkarıldı, kontrollü varyasyonlar tercih edildi.",
+  SHOULDER: "Omuz hassasiyetin nedeniyle omzu zorlayan hareketler çıkarıldı, destekli varyasyonlar tercih edildi.",
+};
+
+const baseKey = (key: string) => key.replace(/_[ab]$/, "");
+
+export function workoutExplanation(p: ExplainProfile): string {
+  const splitName = SPLIT_NAME[p.split] ?? p.split;
+  const para1 = [
+    `Haftada ${p.daysPerWeek} gün antrenman yapabildiğin için programın ${splitName} düzeninde kuruldu.`,
+    SPLIT_WHY[p.split] ?? "",
+    GOAL_TRAINING[p.goal] ?? "",
+  ].filter(Boolean).join(" ");
+
+  const week = p.dayKeys.slice(0, p.daysPerWeek).map((k) => DAY_DESCRIPTION[k] ?? DAY_DESCRIPTION[baseKey(k)] ?? k);
+  const dayList = week.map((d, i) => `${i + 1}. gün ${d}`).join(", ");
+  const rotates = p.dayKeys.length > p.daysPerWeek;
+  const para2 = [
+    `Haftanın düzeni şöyle: ${dayList}.`,
+    rotates ? "Bölüm haftaya tam oturmadığı için fazladan gelen gün haftadan haftaya sırayla değişir; aynı türdeki ikinci gün farklı hareketlerle kurulur." : "",
+    `Hareketler ${ENV_PHRASE[p.trainingEnv] ?? "mevcut ekipmanınla"} yapılabilecek şekilde seçildi; her günde önce büyük bileşik hareketler, sonra izole hareketler gelir.`,
+    EXPERIENCE_PHRASE[p.experience] ?? "",
+    ...p.limitations.map((l) => LIMITATION_PHRASE[l] ?? ""),
+  ].filter(Boolean).join(" ");
+
+  const para3 = [
+    "Antrenman günlerinin arasında dinlenmek ve iyi uyumak, kasların toparlanması için antrenman kadar önemli.",
+    "Bir hareketin tüm setlerini tekrar aralığının üstüne çıkarak rahatça tamamladığında, bir sonraki seansta ağırlığı biraz artır.",
+    "Bir hareket sana uymazsa yanındaki değiştir düğmesiyle benzeriyle değiştirebilirsin. Ağrı hissedersen o hareketi bırak.",
+  ].join(" ");
+
+  return [para1, para2, para3].join("\n\n");
+}
+
+const PREF_PHRASE: Record<string, string> = {
+  VEGETARIAN: "vejetaryen",
+  VEGAN: "vegan",
+  PESCATARIAN: "pesketaryen",
+  LACTOSE_FREE: "laktozsuz",
+  GLUTEN_FREE: "glutensiz",
+  LOW_FODMAP: "düşük FODMAP",
+  LOW_CARB: "düşük karbonhidratlı",
+};
+
+export function dietExplanation(p: Pick<ExplainProfile, "goal" | "dietPrefs" | "mealsPerDay">): string {
+  const prefs = (p.dietPrefs ?? []).map((d) => PREF_PHRASE[d]).filter(Boolean);
+  const meals = p.mealsPerDay ?? 4;
+  const para1 = [
+    GOAL_NUTRITION[p.goal] ?? "",
+    prefs.length > 0 ? `Menülerde yalnızca ${prefs.join(", ")} beslenmene uygun besinler kullanıldı.` : "",
+    `Gününü ${meals} öğüne böldük: üç ana öğün ve ${meals - 3 === 1 ? "bir" : meals - 3 === 2 ? "iki" : "üç"} ara öğün. Protein kaynakları öğünlere yayıldı; böylece gün boyunca tok kalırsın ve kasların düzenli beslenir.`,
+  ].filter(Boolean).join(" ");
+
+  const para2 = [
+    "Ara öğünler, ana öğünler arasında acıkıp aşırı yemeni önler; meyve, kuruyemiş ve yoğurt gibi pratik seçeneklerden oluşur.",
+    "Menüleri günlere göre karıştırabilir, beğenmediğin bir besini değiştir düğmesiyle benzeriyle değiştirebilirsin.",
+    "Gün içinde bol su içmeyi ve yoğun günler için yemeklerini önceden hazırlamayı unutma.",
+  ].join(" ");
+
+  return [para1, para2].join("\n\n");
+}

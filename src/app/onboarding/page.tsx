@@ -1,16 +1,16 @@
 import { redirect } from "next/navigation";
 import { hasProfile, requireUser } from "@/lib/session";
+import { appFontVariables } from "@/components/app-fonts";
 import { OnboardingForm } from "./onboarding-form";
-import { tr } from "@/i18n/tr";
 
+/** İlk kurulum: uygulamayla aynı kobalt tema, geniş iki sütunlu düzen */
 export default async function OnboardingPage() {
   const user = await requireUser();
   if (await hasProfile(user.id)) redirect("/today");
 
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6">
-      <h1 className="text-2xl font-bold">{tr.onboarding.title}</h1>
+    <div className={`app-theme theme-landing theme-cobalt ${appFontVariables} min-h-svh bg-background text-foreground`}>
       <OnboardingForm />
-    </main>
+    </div>
   );
 }

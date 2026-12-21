@@ -1,6 +1,8 @@
 export const tr = {
   onboarding: {
     title: "Seni tanıyalım",
+    intro: "Birkaç soruyla kalori hedefini, antrenman programını ve örnek menülerini sana göre hazırlayalım.",
+    footnote: "Bilgilerini istediğin zaman Ayarlar'dan değiştirebilir, programını yeniden oluşturabilirsin.",
     steps: ["Onaylar", "Vücut bilgisi", "Hedef", "Antrenman", "Beslenme", "Özet"],
     back: "Geri",
     next: "Devam",
@@ -763,7 +765,7 @@ export const tr = {
       `Programını son 24 saat içinde oluşturdun. Günde bir kez oluşturulabildiği için ${when} sonra yeniden oluşturabilirsin.`,
     regenerateConfirm:
       "Mevcut programın arşive alınacak ve yenisi oluşturulacak. Devam edilsin mi?",
-    generating: "Programın hazırlanıyor, bu 1–2 dakika sürebilir...",
+    generating: "Programın hazırlanıyor, birkaç saniye sürer...",
     errors: {
       daily_limit: "Günde bir kez program oluşturabilirsin. Yarın tekrar deneyebilirsin.",
       profile_incomplete: "Profilin eksik görünüyor. Lütfen önce profil bilgilerini tamamla.",

@@ -11,7 +11,7 @@ import {
 
 import { nextGenerationAt } from "@/domain/program-limit";
 
-/** İki AI isteği ve kota beklemesiyle 20 sn – 2 dk sürebilir; Vercel'de erken kesilmesin */
+/** Kurallı motor birkaç saniyede biter; PROGRAM_ENGINE=ai açıkken AI istekleri 2 dakikayı bulabilir */
 export const maxDuration = 300;
 
 export async function POST(request: Request) {

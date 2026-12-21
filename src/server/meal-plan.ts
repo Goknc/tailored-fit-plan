@@ -21,18 +21,10 @@ import type { DIET_PREFS } from "@/domain/profile/enums";
 /** Menü cevabı antrenmandan daha sık sınıra takılıyor (kalori + protein birlikte tutmalı) */
 const MAX_ATTEMPTS = 4;
 
-export type PlannedMenus = { explanation: string; menus: MenuItem[][] };
+type DietPrefs = readonly (typeof DIET_PREFS)[number][];
 
-/**
- * Örnek menüler: adayları kod filtreler (tercihler, yemediği besinler), besinleri AI seçer,
- * porsiyonları kod hesaplar. Kalori/protein sınırına oturmayan plan kaydedilmez.
- */
-export async function planMenus(
-  provider: AiProvider,
-  profile: Omit<DietSummary, "dietPrefs"> & {    dietPrefs: readonly (typeof DIET_PREFS)[number][];
-    excludedFoods: readonly string[];
-  },
-): Promise<PlannedMenus> {
+/** Menüye girebilecek besinler: tercihlerle çelişenler ve yemediği besinler çıkarılmış */
+export async function loadMealCandidates(dietPrefs: DietPrefs, excludedFoods: readonly string[]) {
   const foods = await prisma.food.findMany({
     select: {
       id: true,
@@ -49,7 +41,23 @@ export async function planMenus(
     },
     orderBy: { category: "asc" },
   });
-  const candidates = mealPlanCandidates(foods, profile.dietPrefs, profile.excludedFoods);
+  return mealPlanCandidates(foods, dietPrefs, excludedFoods);
+}
+
+export type PlannedMenus = { explanation: string; menus: MenuItem[][] };
+
+/**
+ * Örnek menüler: adayları kod filtreler (tercihler, yemediği besinler), besinleri AI seçer,
+ * porsiyonları kod hesaplar. Kalori/protein sınırına oturmayan plan kaydedilmez.
+ */
+export async function planMenus(
+  provider: AiProvider,
+  profile: Omit<DietSummary, "dietPrefs"> & {
+    dietPrefs: DietPrefs;
+    excludedFoods: readonly string[];
+  },
+): Promise<PlannedMenus> {
+  const candidates = await loadMealCandidates(profile.dietPrefs, profile.excludedFoods);
   const refs = assignFoodRefs(candidates);
   // Yemediği besinler AI'a gitmez; adaylardan zaten çıkarıldı
   const messages = buildMealPlanMessages(

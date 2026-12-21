@@ -1,0 +1,281 @@
+import type { CatalogExercise } from "../training/candidates";
+import { dayStructureIssue, weeklyArmBalanceIssue } from "../training/day-rules";
+
+/**
+ * Kurallı antrenman planlayıcısı: yapay zekâ olmadan, günün adaylarından hareket seçer ve
+ * hedefe/deneyime göre set, tekrar ve dinlenme verir. Seçim gün türünün hareket kalıplarına
+ * göre yapılır (ör. üst gün: yatay itiş, dikey çekiş, yatay çekiş, omuz, kol); aynı gün türü
+ * haftada iki kez geliyorsa ikinci varyant farklı hareketlerle kurulur.
+ */
+
+export type PlannerDay = {
+  dayIndex: number;
+  key: string;
+  candidates: readonly CatalogExercise[];
+};
+
+export type PlannerProfile = {
+  goal: string;
+  experience: string;
+  limitations: readonly string[];
+};
+
+export type PlannedExercise = {
+  exerciseId: string;
+  sets: number;
+  repsMin: number;
+  repsMax: number;
+  restSec: number;
+};
+
+export type PlannedDay = { dayIndex: number; exercises: PlannedExercise[] };
+
+/** 0 ile 1 arasında sayı üreten rastgele kaynak; testlerde sabitlenebilir */
+export type Rng = () => number;
+
+type Slot = {
+  muscle: string;
+  /** Hareket adında aranacak kalıp (ör. dikey çekiş: pulldown, pull-up) */
+  name?: RegExp;
+  mechanic?: "compound" | "isolation";
+};
+
+const VERTICAL_PULL = /pulldown|pull-?up|chin-?up/i;
+const ROW = /row/i;
+const PRESS = /press|push-?up|dip/i;
+const INCLINE = /incline/i;
+const FLY = /fly|flye|crossover|butterfly|pec deck/i;
+const OVERHEAD = /shoulder press|military|arnold|overhead press|seated dumbbell press/i;
+const LATERAL = /lateral raise/i;
+const REAR_DELT = /face pull|reverse fly|reverse machine|rear delt/i;
+const SQUAT = /squat|leg press/i;
+const HINGE = /deadlift|good morning|glute ham|pull through/i;
+const LUNGE = /lunge|split squat|step up|leg extension/i;
+const LEG_CURL = /leg curl|hamstring curl/i;
+const SHRUG = /shrug/i;
+
+const s = (muscle: string, name?: RegExp, mechanic?: Slot["mechanic"]): Slot => ({ muscle, name, mechanic });
+
+/** Gün türüne göre hareket kalıpları, önem sırasıyla; ilk N tanesi kullanılır */
+const DAY_SLOTS: Record<string, readonly Slot[]> = {
+  upper: [
+    s("chest", PRESS, "compound"), s("lats", VERTICAL_PULL), s("middle back", ROW), s("shoulders", OVERHEAD),
+    s("shoulders", LATERAL), s("biceps"), s("triceps"), s("chest", INCLINE),
+  ],
+  lower: [
+    s("quadriceps", SQUAT), s("hamstrings", HINGE), s("quadriceps", LUNGE), s("hamstrings", LEG_CURL),
+    s("calves"), s("abdominals"), s("glutes"), s("quadriceps"),
+  ],
+  push: [
+    s("chest", PRESS, "compound"), s("chest", INCLINE), s("shoulders", OVERHEAD), s("shoulders", LATERAL),
+    s("triceps"), s("chest", FLY), s("triceps"), s("shoulders"),
+  ],
+  pull: [
+    s("lats", VERTICAL_PULL), s("middle back", ROW), s("biceps"), s("middle back"), s("shoulders", REAR_DELT),
+    s("biceps"), s("traps", SHRUG), s("lats"),
+  ],
+  legs: [
+    s("quadriceps", SQUAT), s("hamstrings", HINGE), s("quadriceps", LUNGE), s("hamstrings", LEG_CURL),
+    s("calves"), s("glutes"), s("quadriceps"), s("abdominals"),
+  ],
+  full_body_a: [
+    s("quadriceps", SQUAT), s("chest", PRESS, "compound"), s("lats", VERTICAL_PULL), s("shoulders", OVERHEAD),
+    s("abdominals"), s("biceps"), s("triceps"), s("calves"),
+  ],
+  full_body_b: [
+    s("hamstrings", HINGE), s("middle back", ROW), s("chest", INCLINE), s("quadriceps", LUNGE),
+    s("triceps"), s("biceps"), s("shoulders", LATERAL), s("abdominals"),
+  ],
+  chest: [
+    s("chest", PRESS, "compound"), s("chest", INCLINE), s("chest", FLY), s("triceps"), s("chest"), s("triceps"), s("chest"),
+  ],
+  back: [
+    s("lats", VERTICAL_PULL), s("middle back", ROW), s("lats"), s("middle back"), s("lower back"), s("lats"), s("middle back"),
+  ],
+  shoulders: [
+    s("shoulders", OVERHEAD), s("shoulders", LATERAL), s("shoulders", REAR_DELT), s("traps", SHRUG), s("shoulders"),
+    s("shoulders"), s("traps"),
+  ],
+  arms: [s("biceps"), s("triceps"), s("biceps"), s("triceps"), s("biceps"), s("triceps"), s("forearms")],
+  core: [s("abdominals"), s("abdominals"), s("lower back"), s("abdominals"), s("abdominals"), s("lower back")],
+};
+
+const baseKey = (key: string) => key.replace(/_[ab]$/, "");
+
+function slotsFor(key: string): readonly Slot[] {
+  return DAY_SLOTS[key] ?? DAY_SLOTS[baseKey(key)] ?? [];
+}
+
+/** Günlük hareket sayısı: deneyime göre, hafif tempoda daha kısa */
+export function targetExerciseCount(experience: string, limits: { min: number; max: number }, gentle: boolean): number {
+  const wanted = gentle ? 4 : experience === "BEGINNER" ? 5 : experience === "INTERMEDIATE" ? 6 : 7;
+  return Math.min(limits.max, Math.max(limits.min, wanted));
+}
+
+function matches(e: CatalogExercise, slot: Slot): boolean {
+  return (
+    e.primaryMuscles.includes(slot.muscle) &&
+    (!slot.name || slot.name.test(e.nameEn)) &&
+    (!slot.mechanic || e.mechanic === slot.mechanic)
+  );
+}
+
+/**
+ * Sıralı listeden seçim: adaylar en iyi hareket önde gelecek şekilde sıralıdır. Çoğunlukla
+ * ilk uygun hareket, bazen ikinci ya da üçüncüsü seçilir; böylece programlar hep aynı olmaz.
+ */
+function pickRanked<T>(list: readonly T[], rng: Rng): T | undefined {
+  if (list.length === 0) return undefined;
+  const r = rng();
+  const index = r < 0.6 ? 0 : r < 0.88 ? 1 : 2;
+  return list[Math.min(index, list.length - 1)];
+}
+
+/** Hedef, deneyim ve kısıtlara göre set/tekrar/dinlenme */
+export function prescription(
+  exercise: Pick<CatalogExercise, "mechanic" | "primaryMuscles">,
+  profile: PlannerProfile,
+): Omit<PlannedExercise, "exerciseId"> {
+  const compound = exercise.mechanic === "compound";
+  const muscle = exercise.primaryMuscles[0] ?? "";
+  const beginner = profile.experience === "BEGINNER";
+  const gentle = profile.limitations.includes("GENTLE");
+  const sensitive = profile.limitations.some((l) => l === "BACK" || l === "KNEE" || l === "SHOULDER");
+
+  let p: Omit<PlannedExercise, "exerciseId">;
+  if (muscle === "abdominals") p = { sets: 3, repsMin: 12, repsMax: 20, restSec: 45 };
+  else if (muscle === "calves") p = { sets: 3, repsMin: 12, repsMax: 20, restSec: 60 };
+  else if (gentle) p = { sets: compound ? 3 : 2, repsMin: 10, repsMax: 15, restSec: compound ? 90 : 75 };
+  else if (profile.goal === "MUSCLE") {
+    p = compound
+      ? { sets: beginner ? 3 : 4, repsMin: 6, repsMax: 10, restSec: 120 }
+      : { sets: 3, repsMin: 10, repsMax: 15, restSec: 75 };
+  } else if (profile.goal === "GAIN") {
+    p = compound
+      ? { sets: beginner ? 3 : 4, repsMin: 6, repsMax: 10, restSec: 150 }
+      : { sets: 3, repsMin: 8, repsMax: 12, restSec: 90 };
+  } else if (profile.goal === "LOSE") {
+    p = compound ? { sets: 3, repsMin: 8, repsMax: 12, restSec: 75 } : { sets: 3, repsMin: 12, repsMax: 15, restSec: 60 };
+  } else {
+    p = compound ? { sets: 3, repsMin: 8, repsMax: 12, restSec: 90 } : { sets: 3, repsMin: 10, repsMax: 12, restSec: 60 };
+  }
+  // Bel/diz/omuz hassasiyeti: çok ağır, düşük tekrarlı set yok
+  if (sensitive && p.repsMin < 8) p = { ...p, repsMin: 8, repsMax: Math.max(p.repsMax, 12) };
+  return p;
+}
+
+/** Bir günün hareketlerini kalıplara göre seçer; `avoid` önceki varyantta kullanılanlardır */
+function pickDay(
+  day: PlannerDay,
+  count: number,
+  avoid: ReadonlySet<string>,
+  rng: Rng,
+): CatalogExercise[] {
+  const chosen: CatalogExercise[] = [];
+  const used = new Set<string>();
+  const take = (list: readonly CatalogExercise[]) => {
+    const fresh = list.filter((e) => !used.has(e.id));
+    // Önceki varyantta olmayanlar önce; yoksa aynı hareket tekrar edebilir
+    const preferred = fresh.filter((e) => !avoid.has(e.id));
+    const e = pickRanked(preferred.length > 0 ? preferred : fresh, rng);
+    if (e) {
+      chosen.push(e);
+      used.add(e.id);
+    }
+    return e;
+  };
+
+  for (const slot of slotsFor(day.key)) {
+    if (chosen.length >= count) break;
+    if (!take(day.candidates.filter((e) => matches(e, slot)))) {
+      // Kalıba uyan yoksa aynı kastan herhangi bir hareket
+      take(day.candidates.filter((e) => e.primaryMuscles.includes(slot.muscle)));
+    }
+  }
+  // Eksik kalırsa (ör. ekipmansız ortamda az aday) kalan adaylardan tamamlanır
+  while (chosen.length < count) {
+    const rest = day.candidates.filter((e) => !used.has(e.id) && !e.primaryMuscles.includes("abdominals"));
+    if (!take(rest)) break;
+  }
+  // Bileşik hareketler önce, izole hareketler sonra
+  return chosen.toSorted((a, b) => (a.mechanic === "compound" ? 0 : 1) - (b.mechanic === "compound" ? 0 : 1));
+}
+
+/**
+ * Bir günün yapı kurallarına uymasını sağlar: zorunlu kası eksikse sondaki hareketin yerine
+ * o kastan bir hareket konur, fazla karın/kol hareketi çıkarılır.
+ */
+function repairDay(day: PlannerDay, chosen: CatalogExercise[], minCount: number): CatalogExercise[] {
+  let result = [...chosen];
+  const available = new Set(day.candidates.flatMap((c) => c.primaryMuscles));
+  for (let i = 0; i < 6; i++) {
+    const issue = dayStructureIssue(day.key, result, available, minCount);
+    if (!issue) break;
+    const missing = /no exercise for: (.+?) \(/.exec(issue)?.[1]?.split(", ")[0];
+    if (missing) {
+      const add = day.candidates.find((c) => c.primaryMuscles.includes(missing) && !result.some((r) => r.id === c.id));
+      if (!add) break;
+      result = result.length >= minCount ? [...result.slice(0, -1), add] : [...result, add];
+      continue;
+    }
+    // Fazla karın ya da kol hareketi: o kastan sondaki hareket çıkarılır
+    const count = (m: string) => result.filter((e) => e.primaryMuscles.includes(m)).length;
+    const muscle = /core/.test(issue) ? "abdominals" : count("biceps") >= count("triceps") ? "biceps" : "triceps";
+    const index = result.findLastIndex((e) => e.primaryMuscles.includes(muscle));
+    if (index < 0) break;
+    result.splice(index, 1);
+  }
+  // Alt sınırın altında kaldıysa kuralları bozmayan adaylarla tamamlanır
+  for (const c of day.candidates) {
+    if (result.length >= minCount) break;
+    if (result.some((r) => r.id === c.id)) continue;
+    const trial = [...result, c];
+    if (!dayStructureIssue(day.key, trial, available, minCount)) result = trial;
+  }
+  return result;
+}
+
+export function planWorkoutDays(
+  days: readonly PlannerDay[],
+  profile: PlannerProfile,
+  limits: { min: number; max: number },
+  rng: Rng = Math.random,
+): PlannedDay[] {
+  const count = targetExerciseCount(profile.experience, limits, profile.limitations.includes("GENTLE"));
+  // Aynı gün türünün önceki varyantlarında seçilen hareketler: B günü A'dan farklı olsun
+  const usedByKey = new Map<string, Set<string>>();
+
+  const chosenDays = days.map((day) => {
+    const avoid = usedByKey.get(day.key) ?? new Set<string>();
+    const chosen = repairDay(day, pickDay(day, count, avoid, rng), limits.min);
+    usedByKey.set(day.key, new Set([...avoid, ...chosen.map((e) => e.id)]));
+    return { day, chosen };
+  });
+
+  // Haftalık pazu/arka kol dengesi bozulduysa fazla olan taraftan izole hareket çıkarılır
+  for (let i = 0; i < 10 && weeklyArmBalanceIssue(chosenDays.map((d) => d.chosen)); i++) {
+    const all = chosenDays.flatMap((d) => d.chosen);
+    const biceps = all.filter((e) => e.primaryMuscles.includes("biceps")).length;
+    const triceps = all.filter((e) => e.primaryMuscles.includes("triceps")).length;
+    const extra = biceps > triceps ? "biceps" : "triceps";
+    // Günün yapı kuralını bozmayan ilk çıkarma yapılır (ör. göğüs gününün tek arka kol hareketi kalır)
+    let removed = false;
+    for (const d of chosenDays) {
+      if (d.chosen.length <= limits.min) continue;
+      const index = d.chosen.findLastIndex((e) => e.primaryMuscles.includes(extra));
+      if (index < 0) continue;
+      const trial = d.chosen.filter((_, i) => i !== index);
+      const available = new Set(d.day.candidates.flatMap((c) => c.primaryMuscles));
+      if (dayStructureIssue(d.day.key, trial, available, limits.min)) continue;
+      d.chosen = trial;
+      removed = true;
+      break;
+    }
+    if (!removed) break;
+  }
+
+  return chosenDays.map(({ day, chosen }) => ({
+    dayIndex: day.dayIndex,
+    exercises: chosen.map((e) => ({ exerciseId: e.id, ...prescription(e, profile) })),
+  }));
+}
