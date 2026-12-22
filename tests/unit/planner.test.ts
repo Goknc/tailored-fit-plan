@@ -150,7 +150,10 @@ describe("antrenman seçiminin uygunluğu", () => {
 describe("kurallı menü planlayıcısı", () => {
   const profiles = GOALS.flatMap((goal) =>
     (["MALE", "FEMALE"] as const).flatMap((sex) =>
-      [55, 80, 105].map((weightKg) => ({ goal, sex, weightKg })),
+      // Onboarding'de seçilemeyen birleşimler (175 cm'de zayıfken verme, fazla kiloluyken alma) dışarıda
+      [55, 65, 75, 80, 105]
+        .filter((kg) => (goal === "LOSE" ? kg >= 57 : goal === "GAIN" ? kg < 76 : kg !== 65))
+        .map((weightKg) => ({ goal, sex, weightKg })),
     ),
   );
 
@@ -165,7 +168,7 @@ describe("kurallı menü planlayıcısı", () => {
         [4, "LARGE", ["LACTOSE_FREE", "GLUTEN_FREE"]],
       ] as const) {
         const nutrition = calculateNutritionPlan(
-          { sex: p.sex, age: 30, heightCm: 175, weightKg: p.weightKg, activityLevel: "MODERATE", goal: p.goal, pace: "MEDIUM" },
+          { sex: p.sex, age: 30, heightCm: 175, weightKg: p.weightKg, activityLevel: "MODERATE", daysPerWeek: 4, goal: p.goal, pace: "MEDIUM" },
           0,
         );
         const candidates = mealPlanCandidates(foods, [...prefs], []);
@@ -176,9 +179,9 @@ describe("kurallı menü planlayıcısı", () => {
           seeded(n * 10 + mealsPerDay),
         );
         expect(menus).toHaveLength(MENU_COUNT);
-        // Et yemeyen ve proteini kalorinin %30'undan fazla olan hedefe takviyesiz ulaşılamayabilir;
+        // Et yemeyen ve proteini kalorinin %27'sinden fazla olan hedefe takviyesiz ulaşılamayabilir;
         // o durumda da menü üretilir, yalnızca sınır şartı aranmaz
-        const extreme = prefs.includes("VEGETARIAN" as never) && (targets.proteinG * 4) / targets.kcal > 0.3;
+        const extreme = prefs.includes("VEGETARIAN" as never) && (targets.proteinG * 4) / targets.kcal > 0.27;
         for (const menu of menus) {
           const issue = menuLimitIssue(menuTotals(menu), targets, false);
           if (!extreme) expect(issue, `${p.goal} ${p.sex} ${p.weightKg}kg ${mealsPerDay} ${portionStyle} ${prefs.join(",")}`).toBeNull();

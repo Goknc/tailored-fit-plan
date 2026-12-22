@@ -2,16 +2,20 @@ import type { ACTIVITY_LEVELS, GOALS, PACES, SEXES } from "../profile/enums";
 import { calculateBmi, OBESE_BMI, OVERWEIGHT_BMI } from "../profile/bmi";
 import {
   ACTIVITY_FACTORS,
+  EXCESS_WEIGHT_SHARE,
   FAT_MIN_SHARE,
   GAIN_RATE,
   KCAL_PER_GRAM,
   KCAL_PER_KG,
   LOSS_RATE,
+  MAX_DEFICIT_SHARE,
   MAX_WEEKLY_LOSS_KG,
   MIN_KCAL,
   MUSCLE_RATE,
   PROTEIN_G_PER_KG,
   PROTEIN_MAX_SHARE,
+  TRAINING_HOURS,
+  TRAINING_MET,
 } from "./constants";
 
 type Sex = (typeof SEXES)[number];
@@ -24,7 +28,10 @@ export type NutritionInput = {
   age: number;
   heightCm: number;
   weightKg: number;
+  /** Antrenman dışındaki günlük hareket */
   activityLevel: ActivityLevel;
+  /** Haftalık antrenman günü */
+  daysPerWeek: number;
   goal: Goal;
   pace: Pace;
 };
@@ -53,9 +60,20 @@ export function calculateBmr({
   return sex === "MALE" ? base + 5 : base - 161;
 }
 
-/** Günlük toplam enerji harcaması (kcal/gün) */
-export function calculateTdee(bmr: number, activityLevel: ActivityLevel): number {
-  return bmr * ACTIVITY_FACTORS[activityLevel];
+/** Haftalık antrenmanların güne düşen net yakımı (dinlenme harcaması çarpanda zaten var) */
+export function trainingKcalPerDay(bmr: number, daysPerWeek: number): number {
+  return ((TRAINING_MET - 1) * (bmr / 24) * TRAINING_HOURS * daysPerWeek) / 7;
+}
+
+/** Günlük toplam enerji harcaması (kcal/gün): günlük yaşam + antrenman */
+export function calculateTdee(bmr: number, activityLevel: ActivityLevel, daysPerWeek: number): number {
+  return bmr * ACTIVITY_FACTORS[activityLevel] + trainingKcalPerDay(bmr, daysPerWeek);
+}
+
+/** Protein hesabında kullanılan kilo; VKİ 25'e kadar gerçek kilo, üstünde düzeltilmiş kilo */
+export function proteinWeightKg(weightKg: number, heightCm: number): number {
+  const reference = OVERWEIGHT_BMI * (heightCm / 100) ** 2;
+  return weightKg <= reference ? weightKg : reference + EXCESS_WEIGHT_SHARE * (weightKg - reference);
 }
 
 /** Kas kazanmada VKİ'ye göre haftalık değişim oranı */
@@ -73,7 +91,7 @@ export function muscleRate(weightKg: number, heightCm: number): number {
 export function plannedWeeklyChangeKg(goal: Goal, pace: Pace, weightKg: number, heightCm?: number): number {
   switch (goal) {
     case "LOSE":
-      return -Math.min(weightKg * LOSS_RATE[pace], MAX_WEEKLY_LOSS_KG);
+      return -Math.min(weightKg * LOSS_RATE[pace], MAX_WEEKLY_LOSS_KG[pace]);
     case "GAIN":
       return weightKg * GAIN_RATE[pace];
     case "MUSCLE":
@@ -89,7 +107,10 @@ export function applyCalorieFloor(kcal: number, sex: Sex): { kcal: number; clamp
   return kcal < floor ? { kcal: floor, clamped: true } : { kcal, clamped: false };
 }
 
-/** Kalori hedefinden protein, yağ ve karbonhidrat gramlarını hesaplar. */
+/**
+ * Kalori hedefinden protein, yağ ve karbonhidrat gramlarını hesaplar. `weightKg` protein için
+ * kullanılacak kilodur (bkz. proteinWeightKg).
+ */
 export function calculateMacros(
   kcal: number,
   weightKg: number,
@@ -115,20 +136,22 @@ export function calculateMacros(
  */
 export function calculateNutritionPlan(input: NutritionInput, kcalAdjustment = 0): NutritionPlan {
   const bmr = calculateBmr(input);
-  const tdee = calculateTdee(bmr, input.activityLevel);
+  const tdee = calculateTdee(bmr, input.activityLevel, input.daysPerWeek);
   const adjustedTdee = tdee + kcalAdjustment;
   const planned = plannedWeeklyChangeKg(input.goal, input.pace, input.weightKg, input.heightCm);
-  const rawTarget = adjustedTdee + (planned * KCAL_PER_KG) / 7;
+  // Açık, harcamanın güvenli oranını aşmaz (kas kazanmada hafif açık olduğundan orta hızın sınırı geçerli)
+  const maxDeficit = adjustedTdee * MAX_DEFICIT_SHARE[input.goal === "LOSE" ? input.pace : "MEDIUM"];
+  const rawTarget = adjustedTdee + Math.max((planned * KCAL_PER_KG) / 7, -maxDeficit);
   const { kcal, clamped } = applyCalorieFloor(rawTarget, input.sex);
 
-  // Alt sınıra çekildiyse beklenen değişim de buna göre yeniden hesaplanır
+  // Alt sınıra ya da açık sınırına çekildiyse beklenen değişim de buna göre yeniden hesaplanır
   const expected = ((kcal - adjustedTdee) * 7) / KCAL_PER_KG;
 
   return {
     bmr: Math.round(bmr),
     tdee: Math.round(tdee),
     targetKcal: Math.round(kcal),
-    ...calculateMacros(kcal, input.weightKg, input.goal),
+    ...calculateMacros(kcal, proteinWeightKg(input.weightKg, input.heightCm), input.goal),
     expectedWeeklyChangeKg: Math.round(expected * 100) / 100,
     clampedToFloor: clamped,
   };

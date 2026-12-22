@@ -35,8 +35,8 @@ export const tr = {
     goal: {
       goal: "Hedefin ne?",
       pace: "Ne kadar hızlı?",
-      activity: "Haftalık aktivite seviyen",
-      activityHint: "Antrenman dışında bir haftada ne kadar hareket ettiğini düşün",
+      activity: "Günlük aktivite seviyen",
+      activityHint: "Yalnızca antrenman dışındaki günlük hareketini düşün; haftalık antrenmanlarını ayrıca hesaba katıyoruz",
       gainBlocked:
         "Vücut kitle indeksin 25 veya üstünde; kilo almak yerine kas kazanmayı seçebilirsin.",
       muscleNote: {
@@ -868,8 +868,8 @@ export const tr = {
       macroNote: "Protein ve karbonhidratın gramı 4, yağın gramı 9 kcal; üçünün toplamı günlük hedefe eşittir.",
       floor: (kcal: number) => `Güvenlik alt sınırı: ${kcal} kcal`,
       floorHint: "Hedef kalorin hiçbir zaman bu değerin altına inmez.",
-      clamped: (kcal: number) =>
-        `Hesaplanan hedefin ${kcal} kcal'lik güvenlik alt sınırının altında kaldığı için hedefin bu sınıra yükseltildi. Bu yüzden kilo kaybın seçtiğin hızdan biraz yavaş olabilir.`,
+      clamped: (kcal: number, losing: boolean) =>
+        `Hesaplanan hedefin ${kcal} kcal'lik güvenlik alt sınırının altında kaldığı için hedefin bu sınıra yükseltildi. ${losing ? "Bu yüzden kilo kaybın seçtiğin hızdan yavaş olur." : "Bu kaloriyle kilo kaybı beklenmez; daha düşüğünü bir uzmana danışmadan önermiyoruz."}`,
       tdee: (bmr: number, tdee: number) => `Bazal metabolizma ${bmr} kcal · Günlük harcama ${tdee} kcal`,
       adjustment: (kcal: string) =>
         `Önceki döngülerdeki kilo değişimine göre günlük harcama tahminine ${kcal} kcal ayar uygulandı.`,
@@ -881,7 +881,8 @@ export const tr = {
       target: "Günlük hedef",
       calc: "Hedefin nasıl hesaplandı",
       formula: {
-        tdee: "Günlük harcama",
+        bmr: "Bazal metabolizma",
+        tdee: "Günlük harcama (hareket ve antrenmanla)",
         goal: "Hedefe göre ayar",
         adjustment: "Döngü ayarı",
         result: "Günlük hedef",
@@ -997,7 +998,7 @@ export const tr = {
     paceHint: {
       SLOW: "Haftada kilonun yaklaşık %0.5'i, önerilen",
       MEDIUM: "Haftada kilonun yaklaşık %0.75'i",
-      FAST: "Haftada kilonun yaklaşık %1'i",
+      FAST: "Haftada kilonun yaklaşık %1'i, en fazla 1 kg",
     },
     gainPaceHint: {
       SLOW: "Haftada kilonun yaklaşık %0.25'i, en az yağlanma, önerilen",
@@ -1006,10 +1007,10 @@ export const tr = {
     },
     activityLevel: {
       SEDENTARY: "Hareketsiz (masa başı)",
-      LIGHT: "Hafif (haftada 1–3 gün hareket)",
-      MODERATE: "Orta (haftada 3–5 gün)",
-      HIGH: "Yüksek (haftada 6–7 gün)",
-      VERY_HIGH: "Çok yüksek (fiziksel iş + antrenman)",
+      LIGHT: "Hafif (gün içinde biraz yürüyüş)",
+      MODERATE: "Orta (gün boyu ayakta ya da bol yürüyüş)",
+      HIGH: "Yüksek (hareketli iş)",
+      VERY_HIGH: "Çok yüksek (ağır fiziksel iş)",
     },
     trainingEnv: {
       GYM: "Spor salonu",

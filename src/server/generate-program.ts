@@ -55,6 +55,7 @@ export async function generateProgram(userId: string) {
     heightCm: profile.heightCm,
     weightKg: Number(weight.weightKg),
     activityLevel: profile.activityLevel,
+    daysPerWeek: profile.daysPerWeek,
     goal: profile.goal,
     pace: profile.pace,
   };

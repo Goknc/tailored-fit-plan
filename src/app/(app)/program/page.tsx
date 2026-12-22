@@ -71,7 +71,8 @@ export default async function ProgramPage() {
       )
     : null;
   const cycleEnded = review?.programId === program.id && review.ended;
-  const diff = program.targetKcal - program.tdee;
+  // Döngü ayarı ayrı satırda gösterilir
+  const diff = program.targetKcal - program.tdee - program.kcalAdjustment;
   const goalReason = profile.goal === "LOSE" ? n.reasonLose : profile.goal === "GAIN" ? n.reasonGain : profile.goal === "MUSCLE" ? n.reasonMuscle : n.reasonMaintain;
   const totalDays = PROGRAM_WEEKS * 7;
   const dayNumber = Math.min(totalDays, Math.max(1, Math.round((Date.parse(`${today}T00:00:00Z`) - program.startDate.getTime()) / 86_400_000) + 1));
@@ -99,6 +100,7 @@ export default async function ProgramPage() {
   });
 
   const calcRows: [string, string, boolean?][] = [
+    [pg.formula.bmr, `${program.bmr} kcal`],
     [pg.formula.tdee, `${program.tdee} kcal`],
     [`${pg.formula.goal} (${goalReason})`, `${diff >= 0 ? "+" : "−"}${Math.abs(diff)} kcal`],
     ...(program.kcalAdjustment !== 0 ? ([[pg.formula.adjustment, `${formatSignedKcal(program.kcalAdjustment)} kcal`]] as [string, string][]) : []),
@@ -169,7 +171,7 @@ export default async function ProgramPage() {
               </div>
             ))}
           </dl>
-          {program.clampedToFloor && <p className="mt-3 text-sm text-tone-amber-text">{n.clamped(floorKcal)}</p>}
+          {program.clampedToFloor && <p className="mt-3 text-sm text-tone-amber-text">{n.clamped(floorKcal, Number(program.expectedWeeklyChangeKg) < 0)}</p>}
         </Panel>
         <Panel title={pg.cycle} id="cycle-title" className="flex flex-col">
           <CycleCalendar day={dayNumber} total={totalDays} weekLabel={pg.weekLabel} className="flex-1" />
