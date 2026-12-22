@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { exerciseImageUrl, youtubeSearchUrl } from "@/domain/training/exercise-media";
+import { SOFT_CATEGORY } from "@/domain/training/soft-exercises";
 import { isYoutubeConfigured, searchExerciseVideo, YoutubeUnavailableError } from "./youtube";
 
 /**
@@ -43,6 +44,7 @@ export async function getExerciseDetail(exerciseId: string) {
     searchUrl: youtubeSearchUrl(exercise.nameEn),
     images: exercise.images.map(exerciseImageUrl),
     instructions: exercise.instructionsEn,
+    instructionsInEnglish: exercise.category !== SOFT_CATEGORY,
     equipment: exercise.equipment,
     primaryMuscles: exercise.primaryMuscles,
     secondaryMuscles: exercise.secondaryMuscles,

@@ -1,5 +1,5 @@
 /** Onay metinleri değiştiğinde artırılır; kullanıcılar yeni metni yeniden onaylar */
-export const CONSENT_VERSION = "2026-11-v3";
+export const CONSENT_VERSION = "2026-12-v4";
 
 export const CONSENT_TYPES = ["KVKK", "DISCLAIMER", "CROSS_BORDER"] as const;
 type ConsentType = (typeof CONSENT_TYPES)[number];

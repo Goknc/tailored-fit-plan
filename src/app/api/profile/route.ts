@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { softStyle } from "@/domain/training/soft-exercises";
 import { profileSchema, toProfileData } from "@/domain/profile/onboarding-schema";
 
 export async function PUT(request: Request) {
@@ -18,7 +19,7 @@ export async function PUT(request: Request) {
 
   const userId = session.user.id;
   const [existing, lastWeight] = await Promise.all([
-    prisma.profile.findUnique({ where: { userId }, select: { activityLevel: true, daysPerWeek: true } }),
+    prisma.profile.findUnique({ where: { userId }, select: { activityLevel: true, daysPerWeek: true, limitations: true } }),
     prisma.weightEntry.findFirst({ where: { userId }, orderBy: { date: "desc" } }),
   ]);
   if (!existing) {
@@ -29,8 +30,9 @@ export async function PUT(request: Request) {
   const today = new Date(new Date().toISOString().slice(0, 10));
   // Kilo değişmediyse her kayıtta yeni tartı girişi oluşturma; değiştiyse bugünün tartısı olur
   const weightChanged = !lastWeight || Number(lastWeight.weightKg) !== d.weightKg;
-  // Kalori ayarı eski harcama tahmininin farkını düzeltiyordu; aktivite ya da antrenman günü değişince geçersiz
-  const resetAdjustment = existing.activityLevel !== d.activityLevel || existing.daysPerWeek !== d.daysPerWeek;
+  // Kalori ayarı eski harcama tahmininin farkını düzeltiyordu; aktivite, antrenman günü ya da program tarzı değişince geçersiz
+  const resetAdjustment = existing.activityLevel !== d.activityLevel || existing.daysPerWeek !== d.daysPerWeek ||
+    (softStyle(existing.limitations) === null) !== (softStyle(d.limitations) === null);
 
   await prisma.$transaction([
     prisma.profile.update({

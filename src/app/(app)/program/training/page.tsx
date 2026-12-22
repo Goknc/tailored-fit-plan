@@ -1,6 +1,7 @@
 import { requireOnboardedUser } from "@/lib/session";
 import { getActiveProgram } from "@/server/active-program";
-import { estimateDayMinutes, formatReps, programWeek } from "@/domain/training/program-view";
+import { estimateDayMinutes, formatReps, programTypeLabel, programWeek } from "@/domain/training/program-view";
+import { SOFT_CATEGORY } from "@/domain/training/soft-exercises";
 import { dayVariant, rotatesWeekly, weekDays } from "@/domain/training/week-layout";
 import { todayIn } from "@/domain/date";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
@@ -21,10 +22,10 @@ export default async function TrainingPlanPage() {
   const week = programWeek(program.startDate, new Date(`${todayIn()}T00:00:00Z`));
   const days = weekDays(program.workoutDays, program.daysPerWeek, week).map((day) => ({
     ...day,
-    minutes: estimateDayMinutes(day.exercises),
+    minutes: estimateDayMinutes(day.exercises, day.key),
     sets: day.exercises.reduce((sum, e) => sum + e.sets, 0),
   }));
-  const split = tr.enums.splitType[program.splitType];
+  const split = programTypeLabel(program, tr.enums.splitType, tr.program.softType);
 
   return (
     <main className="space-y-6">
@@ -59,6 +60,7 @@ export default async function TrainingPlanPage() {
             primary: we.exercise.primaryMuscles,
             secondary: we.exercise.secondaryMuscles,
             instructions: we.exercise.instructionsEn,
+            instructionsInEnglish: we.exercise.category !== SOFT_CATEGORY,
           })),
         }))}
       />

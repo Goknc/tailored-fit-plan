@@ -249,7 +249,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                     kind="planned"
                     label={t.planned}
                     title={tr.program.dayKeys[planned.key] ?? planned.key}
-                    meta={t.plannedMeta(planned.exercises.length, estimateDayMinutes(planned.exercises))}
+                    meta={t.plannedMeta(planned.exercises.length, estimateDayMinutes(planned.exercises, planned.key))}
                   />
                 )}
                 {missed ? (

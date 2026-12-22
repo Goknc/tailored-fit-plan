@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isSoftDay } from "@/domain/training/soft-exercises";
 import { programWeek } from "@/domain/training/program-view";
 import { weekDays } from "@/domain/training/week-layout";
 import { fromDbDate, toDbDate } from "@/domain/date";
@@ -136,6 +137,7 @@ export async function saveWorkoutLog(userId: string, input: WorkoutLogInput) {
     where: { id: input.workoutDayId, program: { userId, status: "ACTIVE" } },
     select: {
       id: true,
+      key: true,
       exercises: { select: { id: true, exerciseId: true, order: true, sets: true } },
     },
   });
@@ -156,7 +158,7 @@ export async function saveWorkoutLog(userId: string, input: WorkoutLogInput) {
   const values = {
     durationMin: input.durationMin,
     weightKg,
-    kcalBurned: estimateKcalBurned(weightKg, input.durationMin),
+    kcalBurned: estimateKcalBurned(weightKg, input.durationMin, isSoftDay(day.key)),
   };
   return prisma.workoutLog.upsert({
     where: { userId_date_workoutDayId: { userId, date, workoutDayId: day.id } },

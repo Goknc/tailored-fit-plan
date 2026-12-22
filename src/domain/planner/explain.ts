@@ -4,6 +4,8 @@
  * onları ekranda görür.
  */
 
+import { SOFT_CONDITIONS, softStyle, type SoftCondition, type SoftStyle } from "../training/soft-exercises";
+
 export type ExplainProfile = {
   goal: string;
   experience: string;
@@ -106,6 +108,36 @@ export function workoutExplanation(p: ExplainProfile): string {
     "Bir hareket sana uymazsa yanındaki değiştir düğmesiyle benzeriyle değiştirebilirsin. Ağrı hissedersen o hareketi bırak.",
   ].join(" ");
 
+  return [para1, para2, para3].join("\n\n");
+}
+
+const SOFT_INTRO: Record<SoftStyle, string> = {
+  SOFT_HOME: "Spor salonu hareketi istemediğin için programın evde, günlük işlerinin arasında yapabileceğin hafif hareketlerden kuruldu.",
+  SOFT_SENIOR: "Programın ileri yaşa uygun kuruldu: hareketler sandalyeye ya da tezgâha tutunarak yapılır, yere yatman gerekmez. Amaç bacak gücünü ve dengeni koruyup günlük hareketlerini kolaylaştırmak.",
+  SOFT_CARE: "Programın belirttiğin durumlara göre kuruldu; o bölgeyi zorlayabilecek hareketler listeye hiç girmedi.",
+};
+
+const SOFT_CONDITION_PHRASE: Record<SoftCondition, string> = {
+  LUMBAR_DISC: "Belin için öne eğilme ve bükülme isteyen hareketler çıkarıldı.",
+  NECK_DISC: "Boynun için baş üstü hareketler ve boyun esnetmeleri çıkarıldı.",
+  KNEE: "Dizlerin için çömelme, sandalyeden kalkma ve diz üstünde durma çıkarıldı.",
+  HIP: "Kalçan için derin bükülme ve yana açma isteyen yer hareketleri çıkarıldı.",
+  SHOULDER: "Omzun için kola yük bindiren hareketler çıkarıldı.",
+  BALANCE: "Dengen için tek ayak üstünde durulan ve yürünen hareketler çıkarıldı, çoğu hareket oturarak yapılıyor.",
+  OSTEOPOROSIS: "Kemik erimesi nedeniyle omurgayı öne büken hareketler ve düşme riski olanlar çıkarıldı.",
+  NO_FLOOR: "Yere yatılan hareket yok.",
+};
+
+/** Hafif ev programının açıklaması */
+export function softWorkoutExplanation(p: Pick<ExplainProfile, "limitations" | "daysPerWeek">): string {
+  const style = softStyle(p.limitations) ?? "SOFT_HOME";
+  const para1 = [
+    SOFT_INTRO[style],
+    `Haftada ${p.daysPerWeek} gün, ağırlık ya da alet kullanmadan; sandalye, duvar ve tezgâh yeterli.`,
+    ...SOFT_CONDITIONS.filter((c) => p.limitations.includes(c)).map((c) => SOFT_CONDITION_PHRASE[c]),
+  ].join(" ");
+  const para2 = "İki tür gün sırayla gelir: güç ve denge günü ile duruş ve karın günü. Her gün oturarak ya da ayakta kısa bir ısınmayla başlar, esneme ya da nefesle biter. Tutman gereken süreler hareketin adımlarında yazar; nefesini hiçbir harekette tutma.";
+  const para3 = "Hareketler kolay geldiğinde önce tekrarı artır. Ağrı, uyuşma, baş dönmesi, göğüs ağrısı ya da nefes darlığı olursa hemen bırak ve doktoruna başvur. Bu program tedavi ya da fizik tedavi yerine geçmez; fıtık gibi bir tanın varsa ya da yakın zamanda ameliyat olduysan başlamadan önce doktoruna ya da fizyoterapistine göster.";
   return [para1, para2, para3].join("\n\n");
 }
 

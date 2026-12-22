@@ -14,7 +14,7 @@ export const tr = {
       intro:
         "Sana özel program oluşturabilmemiz için boy, kilo, yaş gibi bilgilerini işlememiz gerekiyor. Devam etmeden önce üç onayına ihtiyacımız var.",
       kvkk:
-        "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, isteğe bağlı vücut ölçüleri, hedef, yemek ve antrenman kayıtları) programımı oluşturmak ve ilerlememi göstermek amacıyla işlenmesine açık rıza veriyorum.",
+        "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, isteğe bağlı vücut ölçüleri, belirttiğim bel, boyun, diz gibi rahatsızlıklar, hedef, yemek ve antrenman kayıtları) programımı oluşturmak ve ilerlememi göstermek amacıyla işlenmesine açık rıza veriyorum.",
       disclaimer:
         "TailoredFit'in tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını; önerilerin yapay zekâ destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
       crossBorder:
@@ -49,6 +49,12 @@ export const tr = {
         "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme hedefini sunmuyoruz.",
     },
     training: {
+      style: "Nasıl bir program istersin?",
+      softConditions: "Hangi durumlar sende var?",
+      softConditionsOptional: "Eklemek istediğin bir durum var mı? (isteğe bağlı)",
+      softHint:
+        "Seçtiğin durumları zorlayabilecek hareketler programa ve alternatiflere girmez. Bu bir tedavi programı değildir; tanın varsa ya da yakın zamanda ameliyat olduysan başlamadan önce doktoruna ya da fizyoterapistine danış.",
+      classicHint: "Fıtığın ya da ağrılı bir rahatsızlığın varsa yukarıdan “Fıtık ya da rahatsızlık” programını seçmen daha doğru olur.",
       env: "Nerede çalışacaksın?",
       days: "Haftada kaç gün?",
       daysOption: (d: string) => `${d} gün`,
@@ -81,6 +87,7 @@ export const tr = {
     summary: {
       intro: "Bilgilerini kontrol et. Sonradan profil ayarlarından değiştirebilirsin.",
       none: "Yok",
+      conditions: "Dikkat edilecekler",
     },
   },
   common: {
@@ -157,7 +164,7 @@ export const tr = {
         title: "İşlenen veriler",
         body: [
           "Kimlik ve iletişim: Google hesabından gelen adın ve e-posta adresin.",
-          "Sağlık verisi niteliğindeki veriler: cinsiyet, doğum tarihi, boy, kilo ve tartı geçmişi, isteğe bağlı vücut ölçüleri (bel, kalça vb.), hedef, aktivite seviyesi, beslenme tercihleri, yemediğin besinler, yemek ve antrenman kayıtların.",
+          "Sağlık verisi niteliğindeki veriler: cinsiyet, doğum tarihi, boy, kilo ve tartı geçmişi, isteğe bağlı vücut ölçüleri (bel, kalça vb.), isteğe bağlı olarak belirttiğin rahatsızlıklar (fıtık, diz, omuz sorunu vb.), hedef, aktivite seviyesi, beslenme tercihleri, yemediğin besinler, yemek ve antrenman kayıtların.",
           "Uygulama kayıtları: oluşturulan programlar, onay kayıtların (hangi metin sürümünü ne zaman onayladığın).",
         ],
       },
@@ -1005,7 +1012,10 @@ export const tr = {
     regenerateHint: "Beğenmediysen ya da profilini değiştirdiysen istediğin kadar yeniden oluşturabilirsin; her seferinde farklı hareket ve menü kombinasyonları seçilir.",
     rotation: (thisWeek: string, nextWeek: string) =>
       `Ek antrenman günü haftadan haftaya döner: bu hafta ek gün ${thisWeek}, gelecek hafta ${nextWeek}. Böylece her bölge dönem boyunca eşit çalışır.`,
+    softType: "Evde hafif program",
     dayKeys: {
+      soft_strength: "Güç ve denge",
+      soft_posture: "Duruş ve karın",
       full_body_a: "Full Body A",
       full_body_b: "Full Body B",
       upper: "Üst vücut",
@@ -1048,16 +1058,40 @@ export const tr = {
       FAST: "Haftada kilonun yaklaşık %0.5'i, biraz yağlanma olabilir",
     },
     activityLevel: {
-      SEDENTARY: "Hareketsiz (masa başı)",
-      LIGHT: "Hafif (gün içinde biraz yürüyüş)",
-      MODERATE: "Orta (gün boyu ayakta ya da bol yürüyüş)",
-      HIGH: "Yüksek (hareketli iş)",
-      VERY_HIGH: "Çok yüksek (ağır fiziksel iş)",
+      SEDENTARY: "Hareketsiz",
+      LIGHT: "Hafif",
+      MODERATE: "Orta",
+      HIGH: "Yüksek",
+      VERY_HIGH: "Çok yüksek",
+    },
+    activityLevelHint: {
+      SEDENTARY: "Masa başı iş, gün içinde az hareket",
+      LIGHT: "Gün içinde biraz yürüyüş",
+      MODERATE: "Gün boyu ayakta ya da bol yürüyüş",
+      HIGH: "Hareketli iş",
+      VERY_HIGH: "Ağır fiziksel iş",
     },
     trainingEnv: {
       GYM: "Spor salonu",
-      HOME: "Evde (dambıl gibi temel ekipman)",
+      HOME: "Evde",
       BODYWEIGHT: "Ekipmansız",
+    },
+    trainingEnvHint: {
+      GYM: "Makine, barbell ve dambıllar",
+      HOME: "Dambıl ve direnç bandı gibi temel ekipman",
+      BODYWEIGHT: "Yalnızca vücut ağırlığın",
+    },
+    programStyle: {
+      CLASSIC: "Klasik antrenman",
+      SOFT_HOME: "Evde hafif hareketler",
+      SOFT_SENIOR: "İleri yaş",
+      SOFT_CARE: "Fıtık ya da rahatsızlık",
+    },
+    programStyleHint: {
+      CLASSIC: "Salonda ya da evde ağırlık, makine ve vücut ağırlığı hareketleri",
+      SOFT_HOME: "Ev hanımları ve spor salonu hareketi istemeyenler için; sandalye, duvar ve mat yeterli",
+      SOFT_SENIOR: "Sandalyeye tutunarak yapılan güç ve denge hareketleri; yere yatmak gerekmez",
+      SOFT_CARE: "Fıtık, diz, kalça, omuz gibi bir sorunun varsa; o bölgeyi zorlayan hareketler çıkar",
     },
     experience: { BEGINNER: "Yeni başlıyorum", INTERMEDIATE: "Orta", ADVANCED: "İleri" },
     splitType: {
@@ -1142,7 +1176,13 @@ export const tr = {
       HONEY: "bal",
     },
     limitation: {
-      GENTLE: "Hafif tempo (ileri yaş ya da uzun süredir hareketsizim)",
+      GENTLE: "Hafif tempo",
+      LUMBAR_DISC: "Bel fıtığı / bel ağrısı",
+      NECK_DISC: "Boyun fıtığı",
+      HIP: "Kalça sorunu",
+      BALANCE: "Denge sorunu",
+      OSTEOPOROSIS: "Kemik erimesi",
+      NO_FLOOR: "Yere yatıp kalkamıyorum",
       BACK: "Bel / sırt hassasiyeti",
       KNEE: "Diz hassasiyeti",
       SHOULDER: "Omuz hassasiyeti",

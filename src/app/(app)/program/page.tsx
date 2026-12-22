@@ -4,7 +4,7 @@ import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
 import { todayIn } from "@/domain/date";
-import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, PROGRAM_WEEKS, programWeek } from "@/domain/training/program-view";
+import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, PROGRAM_WEEKS, programTypeLabel, programWeek } from "@/domain/training/program-view";
 import { dayVariant, rotatesWeekly, weekDays } from "@/domain/training/week-layout";
 import { getCycleReview } from "@/server/weight-cycle";
 import { getActiveProgram } from "@/server/active-program";
@@ -59,6 +59,7 @@ export default async function ProgramPage() {
     );
   }
 
+  const programType = programTypeLabel(program, tr.enums.splitType, t.softType);
   const week = programWeek(program.startDate, new Date(`${today}T00:00:00Z`));
   // Bu haftanın antrenman günleri (ek gün haftadan haftaya dönebilir)
   const thisWeekDays = weekDays(program.workoutDays, program.daysPerWeek, week);
@@ -117,7 +118,7 @@ export default async function ProgramPage() {
       <PageHeader
         eyebrow={`${pg.week(week, PROGRAM_WEEKS)} · ${dateFormat.format(program.startDate)} – ${dateFormat.format(program.endDate)}`}
         title={t.title}
-        subtitle={pg.lead(perWeek, program.menuDays.length, tr.enums.splitType[program.splitType])}
+        subtitle={pg.lead(perWeek, program.menuDays.length, programType)}
         actions={
           <>
             <Link href="/program/diet" className={buttonVariants({ variant: "outline" })}>
@@ -154,7 +155,7 @@ export default async function ProgramPage() {
           value={`${formatSignedKg(Number(program.expectedWeeklyChangeKg))} kg`}
           note={goalReason}
         />
-        <StatTile tone="amber" icon={Dumbbell} label={t.overview.training} value={t.overview.daysPerWeek(perWeek)} note={tr.enums.splitType[program.splitType]} />
+        <StatTile tone="amber" icon={Dumbbell} label={t.overview.training} value={t.overview.daysPerWeek(perWeek)} note={programType} />
         <StatTile
           tone="green"
           icon={CalendarRange}
@@ -201,7 +202,7 @@ export default async function ProgramPage() {
                   {t.dayKeys[day.key] ?? day.key}
                   {t.variant(dayVariant(program.workoutDays, day))}
                 </h3>
-                <p className="text-sm text-muted-foreground">{tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises))}</p>
+                <p className="text-sm text-muted-foreground">{tr.workout.dayMeta(day.exercises.length, estimateDayMinutes(day.exercises, day.key))}</p>
                 <ol className="mt-3 divide-y border-t text-sm sm:text-[0.9375rem]">
                   {day.exercises.map((e) => (
                     <li key={e.id} className="flex items-center gap-3 py-2.5">

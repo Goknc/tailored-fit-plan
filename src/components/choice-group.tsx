@@ -9,20 +9,18 @@ export type ChoiceOption<T extends string> = {
 };
 
 /**
- * Seçenekler kutucuk olarak gösterilir. Kısa ve açıklamasız seçenekler (gün sayısı, cinsiyet...)
- * yan yana küçük kutucuklar; diğerleri alt alta (geniş ekranda iki sütun) tam genişlik kutucuklar.
- * Tekli seçimde radyo, çoklu seçimde onay kutusu.
+ * Onboarding'de seçenekler kutucuktur: kısa ve açıklamasız olanlar yan yana küçük, diğerleri
+ * tam genişlik. Ayarlar sayfasında (.settings-soft) bütün gruplar tek parça seçici görünür;
+ * açıklama kutunun içinde değil, seçili olan için seçicinin altında yazar.
  */
 function layout(options: ChoiceOption<string>[]) {
   const compact = options.every((o) => !o.description && o.label.length <= 15);
   return {
     compact,
-    className: compact
-      ? "flex flex-wrap gap-2 in-[.settings-soft]:w-fit in-[.settings-soft]:gap-1 in-[.settings-soft]:rounded-xl in-[.settings-soft]:bg-muted in-[.settings-soft]:p-1"
-      : cn(
-          "grid max-w-3xl gap-2 sm:grid-cols-2 in-[.settings-soft]:max-w-none in-[.settings-soft]:2xl:grid-cols-3",
-          options.length === 3 && "in-[.settings-soft]:xl:grid-cols-3",
-        ),
+    className: cn(
+      compact ? "flex flex-wrap gap-2" : "grid max-w-3xl gap-2 sm:grid-cols-2",
+      "in-[.settings-soft]:flex in-[.settings-soft]:w-fit in-[.settings-soft]:max-w-full in-[.settings-soft]:flex-wrap in-[.settings-soft]:gap-1 in-[.settings-soft]:rounded-xl in-[.settings-soft]:bg-muted in-[.settings-soft]:p-1",
+    ),
   };
 }
 
@@ -51,10 +49,8 @@ function OptionButton({
         "group flex items-start gap-2.5 rounded-lg border text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         compact ? "min-w-20 px-3.5 py-2" : "px-3.5 py-3",
         selected ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-foreground/30",
-        "in-[.settings-soft]:rounded-xl",
-        // Ayarlar sayfasında kısa seçenekler tek parça bir seçici gibi görünür
-        compact && "in-[.settings-soft]:items-center in-[.settings-soft]:justify-center in-[.settings-soft]:rounded-lg in-[.settings-soft]:border-transparent",
-        compact && (selected ? "in-[.settings-soft]:bg-card in-[.settings-soft]:shadow-sm" : "in-[.settings-soft]:bg-transparent in-[.settings-soft]:text-muted-foreground in-[.settings-soft]:hover:text-foreground"),
+        "in-[.settings-soft]:min-w-20 in-[.settings-soft]:items-center in-[.settings-soft]:justify-center in-[.settings-soft]:gap-1.5 in-[.settings-soft]:border-transparent in-[.settings-soft]:py-2",
+        selected ? "in-[.settings-soft]:bg-card in-[.settings-soft]:shadow-sm" : "in-[.settings-soft]:bg-transparent in-[.settings-soft]:text-muted-foreground in-[.settings-soft]:hover:text-foreground",
       )}
     >
       {/* Görsel gösterge: radyo (daire) ya da onay kutusu (kare) */}
@@ -63,7 +59,8 @@ function OptionButton({
         className={cn(
           "mt-0.5 flex size-[18px] shrink-0 items-center justify-center border-2 transition-colors",
           role === "radio" ? "rounded-full" : "rounded-[5px]",
-          compact && role === "radio" && "in-[.settings-soft]:hidden",
+          // Seçicide radyo dairesi yok; çoklu seçimde yalnızca seçilenlerde küçük onay işareti var
+          role === "radio" || !selected ? "in-[.settings-soft]:hidden" : "in-[.settings-soft]:mt-0 in-[.settings-soft]:size-4",
           selected ? "border-primary bg-primary" : "border-input bg-card group-hover:border-foreground/40",
         )}
       >
@@ -78,7 +75,7 @@ function OptionButton({
       </span>
       <span>
         <span className={cn("text-sm", selected ? "font-medium" : "")}>{label}</span>
-        {description && <span className={cn("mt-0.5 block text-xs", selected ? "text-accent-foreground/80" : "text-muted-foreground")}>{description}</span>}
+        {description && <span className={cn("mt-0.5 block text-xs in-[.settings-soft]:hidden", selected ? "text-accent-foreground/80" : "text-muted-foreground")}>{description}</span>}
       </span>
     </button>
   );
@@ -95,20 +92,24 @@ export function SingleChoice<T extends string>({
   onChange: (value: T) => void;
   columns?: 1 | 2 | 3;
 }) {
+  const description = options.find((o) => o.value === value)?.description;
   return (
-    <div role="radiogroup" className={layout(options).className} data-columns={columns}>
-      {options.map((o) => (
-        <OptionButton
-          key={o.value}
-          role="radio"
-          compact={layout(options).compact}
-          selected={o.value === value}
-          label={o.label}
-          description={o.description}
-          onClick={() => onChange(o.value)}
-        />
-      ))}
-    </div>
+    <>
+      <div role="radiogroup" className={layout(options).className} data-columns={columns}>
+        {options.map((o) => (
+          <OptionButton
+            key={o.value}
+            role="radio"
+            compact={layout(options).compact}
+            selected={o.value === value}
+            label={o.label}
+            description={o.description}
+            onClick={() => onChange(o.value)}
+          />
+        ))}
+      </div>
+      {description && <p className="hidden text-sm text-muted-foreground in-[.settings-soft]:block">{description}</p>}
+    </>
   );
 }
 

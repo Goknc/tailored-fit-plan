@@ -164,7 +164,7 @@ export default async function DashboardPage() {
                     {tr.program.variant(dayVariant(program.workoutDays, day))}
                   </p>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {d.exercisesCount(day.exercises.length)} · {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises))}
+                    {d.exercisesCount(day.exercises.length)} · {tr.trainingPlan.durationValue(estimateDayMinutes(day.exercises, day.key))}
                   </p>
                 </div>
               </Link>

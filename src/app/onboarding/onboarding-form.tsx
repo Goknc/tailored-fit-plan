@@ -18,6 +18,7 @@ import {
   type OnboardingValues,
   type ProfileValues,
 } from "@/domain/profile/onboarding-schema";
+import { softStyle } from "@/domain/training/soft-exercises";
 import { tr } from "@/i18n/tr";
 
 const t = tr.onboarding;
@@ -91,6 +92,8 @@ export function OnboardingForm() {
   }
 
   const values = form.getValues();
+  const style = softStyle(values.limitations);
+  const conditions = values.limitations.filter((l) => l !== style);
 
   const progress = ((step + 1) / STEP_FIELDS.length) * 100;
   const consentLabel = "flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-4 transition-colors hover:border-primary/60 has-[:checked]:border-primary has-[:checked]:bg-accent";
@@ -101,10 +104,16 @@ export function OnboardingForm() {
     [t.body.weight, values.weightKg ? `${values.weightKg} kg` : ""],
     [t.goal.goal, `${e.goal[values.goal] ?? ""}${values.goal === "LOSE" || values.goal === "GAIN" ? ` · ${e.pace[values.pace]}` : ""}`],
     [t.goal.activity, e.activityLevel[values.activityLevel]],
-    [t.training.env, e.trainingEnv[values.trainingEnv]],
+    [t.training.style, e.programStyle[style ?? "CLASSIC"]],
     [t.training.days, t.training.daysOption(String(values.daysPerWeek))],
-    [t.training.experience, e.experience[values.experience]],
-    [t.training.split, e.splitType[values.splitType]],
+    ...(style
+      ? []
+      : ([
+          [t.training.env, e.trainingEnv[values.trainingEnv]],
+          [t.training.experience, e.experience[values.experience]],
+          [t.training.split, e.splitType[values.splitType]],
+        ] as [string, string][])),
+    [t.summary.conditions, conditions.length ? conditions.map((l) => e.limitation[l]).join(", ") : t.summary.none],
     [t.diet.mealsPerDay, t.diet.mealsOption(values.mealsPerDay)],
     [t.diet.prefs, values.dietPrefs.length ? values.dietPrefs.map((p) => e.dietPref[p]).join(", ") : t.summary.none],
     [t.diet.excluded, values.excludedFoods || t.summary.none],
@@ -213,12 +222,13 @@ export function OnboardingForm() {
                 </Button>
               )}
               {step < LAST_STEP ? (
-                <Button type="button" size="lg" className="h-12 flex-1 text-base" onClick={() => void next()}>
+                // Ayrı key: aynı düğme tıklama sırasında "submit"e dönüşürse özet görülmeden form gönderilir
+                <Button key="next" type="button" size="lg" className="h-12 flex-1 text-base" onClick={() => void next()}>
                   {t.next}
                   <ArrowRight className="size-4" aria-hidden />
                 </Button>
               ) : (
-                <Button type="submit" size="lg" className="h-12 flex-1 text-base" disabled={isSubmitting}>
+                <Button key="submit" type="submit" size="lg" className="h-12 flex-1 text-base" disabled={isSubmitting}>
                   {isSubmitting ? t.submitting : t.submit}
                 </Button>
               )}

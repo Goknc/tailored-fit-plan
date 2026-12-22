@@ -3,6 +3,8 @@ import { isValidDate } from "../date";
 
 /** Compendium of Physical Activities: direnç antrenmanı, çok hareket, 8–15 tekrar */
 export const STRENGTH_MET = 3.5;
+/** Compendium: evde hafif egzersiz */
+export const SOFT_MET = 2.8;
 export const DEFAULT_DURATION_MIN = 45;
 export const MIN_DURATION_MIN = 1;
 export const MAX_DURATION_MIN = 300;
@@ -13,8 +15,8 @@ export const MAX_REPS = 100;
 export const DEFAULT_EXTRA_REPS = 10;
 
 /** Tahmini yakım: MET × kilo × saat */
-export function estimateKcalBurned(weightKg: number, durationMin: number): number {
-  return Math.round(STRENGTH_MET * weightKg * (durationMin / 60));
+export function estimateKcalBurned(weightKg: number, durationMin: number, soft = false): number {
+  return Math.round((soft ? SOFT_MET : STRENGTH_MET) * weightKg * (durationMin / 60));
 }
 
 export const durationSchema = z.number().int().min(MIN_DURATION_MIN).max(MAX_DURATION_MIN);

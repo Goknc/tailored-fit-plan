@@ -11,7 +11,9 @@ import { excludedExerciseIds } from "@/server/exercise-swap";
 import { loadMealCandidates, planMenus, type PlannedMenus } from "@/server/meal-plan";
 import { planWorkoutDays } from "@/domain/planner/workout";
 import { planMenusByRules } from "@/domain/planner/meals";
-import { dietExplanation, workoutExplanation } from "@/domain/planner/explain";
+import { planSoftDays } from "@/domain/planner/soft-workout";
+import { SOFT_CATEGORY, softStyle } from "@/domain/training/soft-exercises";
+import { dietExplanation, softWorkoutExplanation, workoutExplanation } from "@/domain/planner/explain";
 import { slotToMeal } from "@/domain/nutrition/meal-plan";
 import { createAiProvider } from "@/ai";
 import {
@@ -53,6 +55,9 @@ export async function generateProgram(userId: string) {
     throw new WeightGainBlockedError();
   }
 
+  // Ev tipi hafif program seçildiyse antrenman ayrı bir hareket havuzundan kurulur
+  const soft = softStyle(profile.limitations) !== null;
+
   // 1. Hesaplamalar (kod)
   const input = {
     sex: profile.sex,
@@ -63,21 +68,20 @@ export async function generateProgram(userId: string) {
     daysPerWeek: profile.daysPerWeek,
     goal: profile.goal,
     pace: profile.pace,
+    softTraining: soft,
   };
   const nutrition = calculateNutritionPlan(input, profile.kcalAdjustment);
-  const { split, adjusted } = resolveSplit(
-    profile.splitType,
-    profile.daysPerWeek,
-    profile.experience,
-    profile.trainingEnv,
-  );
+  const { split, adjusted } = soft
+    ? { split: "FULL_BODY" as const, adjusted: false }
+    : resolveSplit(profile.splitType, profile.daysPerWeek, profile.experience, profile.trainingEnv);
 
   // 2. İskelet ve adaylar (kod); kullanıcının "bir daha önerme" dedikleri aday olmaz
   const excludedIds = await excludedExerciseIds(userId);
   const catalog = await prisma.exercise.findMany({
-    where: { category: "strength" },
+    where: { category: soft ? SOFT_CATEGORY : "strength" },
     select: {
       id: true,
+      externalId: true,
       nameEn: true,
       level: true,
       mechanic: true,
@@ -87,7 +91,9 @@ export async function generateProgram(userId: string) {
   });
   const limitations = profile.limitations.filter((l): l is Limitation => (LIMITATIONS as readonly string[]).includes(l));
   // Bölüm haftaya oturmuyorsa ek gün haftadan haftaya döner; ikinci kez gelen türler için B varyantı da üretilir
-  const days: PlanDayInput[] = buildProgramDays(split, profile.daysPerWeek).map((t, i) => ({
+  const softDays = soft ? planSoftDays(catalog, limitations, profile.daysPerWeek, excludedIds) : null;
+  if (softDays?.some((d) => d.exercises.length === 0)) throw new Error("Hafif program için hareket bulunamadı; hareketler veritabanına yüklenmemiş olabilir");
+  const days: PlanDayInput[] = soft ? [] : buildProgramDays(split, profile.daysPerWeek).map((t, i) => ({
     dayIndex: i + 1,
     key: t.key,
     focus: t.focus,
@@ -124,10 +130,10 @@ export async function generateProgram(userId: string) {
 
   /** Kurallı motor: yapay zekâ olmadan, anında ve her seferinde plan üretir */
   async function planByRules(): Promise<{ workout: ValidatedPlan; menus: PlannedMenus }> {
-    const workoutDays = planWorkoutDays(days, { goal: profile!.goal, experience: profile!.experience, limitations }, limits);
+    const workoutDays = softDays ?? planWorkoutDays(days, { goal: profile!.goal, experience: profile!.experience, limitations }, limits);
     const candidates = await loadMealCandidates(profile!.dietPrefs, profile!.excludedFoods);
     return {
-      workout: { explanation: workoutExplanation(explainProfile), days: workoutDays },
+      workout: { explanation: soft ? softWorkoutExplanation(explainProfile) : workoutExplanation(explainProfile), days: workoutDays },
       menus: { explanation: dietExplanation(explainProfile), menus: planMenusByRules(candidates, dietProfile) },
     };
   }
@@ -187,7 +193,7 @@ export async function generateProgram(userId: string) {
   }
 
   let plan: { workout: ValidatedPlan; menus: PlannedMenus; provider: { name: string; model: string } };
-  if (process.env.PROGRAM_ENGINE === "ai") {
+  if (process.env.PROGRAM_ENGINE === "ai" && !soft) {
     try {
       plan = await planByAi();
     } catch (error) {
@@ -236,7 +242,7 @@ export async function generateProgram(userId: string) {
         workoutDays: {
           create: validPlan.days.map((d) => ({
             dayIndex: d.dayIndex,
-            key: days[d.dayIndex - 1].key,
+            key: (softDays ?? days)[d.dayIndex - 1].key,
             exercises: {
               create: d.exercises.map((e, i) => ({ ...e, order: i + 1 })),
             },

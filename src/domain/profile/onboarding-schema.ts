@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SOFT_CONDITIONS, SOFT_STYLES } from "../training/soft-exercises";
 import { PORTION_STYLES } from "../nutrition/meal-plan";
 import { canChooseWeightGain, canChooseWeightLoss } from "./bmi";
 import {
@@ -103,7 +104,16 @@ function checkWeightLossAllowed(
   }
 }
 
-export const profileSchema = z.object(profileFields).superRefine(checkWeightLossAllowed);
+/** Tek program tarzı seçilir; "fiziksel rahatsızlık" tarzında rahatsızlığın kendisi de gerekir */
+function checkSoftProgram({ limitations }: { limitations: readonly string[] }, ctx: z.RefinementCtx) {
+  const styles = SOFT_STYLES.filter((s) => limitations.includes(s));
+  if (styles.length > 1) ctx.addIssue({ code: "custom", path: ["limitations"], message: "Tek bir program tarzı seç" });
+  if (styles.includes("SOFT_CARE") && !SOFT_CONDITIONS.some((c) => limitations.includes(c))) {
+    ctx.addIssue({ code: "custom", path: ["limitations"], message: "Sana uygun hareketleri seçebilmemiz için en az bir durum işaretle" });
+  }
+}
+
+export const profileSchema = z.object(profileFields).superRefine(checkWeightLossAllowed).superRefine(checkSoftProgram);
 
 export const onboardingSchema = z
   .object({
@@ -114,7 +124,8 @@ export const onboardingSchema = z
       .refine((v) => v, "Program oluşturabilmemiz için yurt dışı aktarım onayı gerekiyor"),
     ...profileFields,
   })
-  .superRefine(checkWeightLossAllowed);
+  .superRefine(checkWeightLossAllowed)
+  .superRefine(checkSoftProgram);
 
 export type ProfileValues = z.infer<typeof profileSchema>;
 

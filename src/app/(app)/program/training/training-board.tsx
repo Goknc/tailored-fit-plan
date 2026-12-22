@@ -25,6 +25,7 @@ export type BoardExercise = {
   primary: string[];
   secondary: string[];
   instructions: string[];
+  instructionsInEnglish: boolean;
 };
 
 export type BoardDay = { id: string; tag: string; name: string; meta: string; sets: number; exercises: BoardExercise[] };
@@ -174,7 +175,7 @@ export function TrainingBoard({ days }: { days: BoardDay[] }) {
                     <li key={i}>{step}</li>
                   ))}
                 </ol>
-                <p className="text-xs text-muted-foreground">{p.exercise.instructionsNote}</p>
+                {exercise.instructionsInEnglish && <p className="text-xs text-muted-foreground">{p.exercise.instructionsNote}</p>}
               </div>
             )}
             <div className="border-t pt-4">

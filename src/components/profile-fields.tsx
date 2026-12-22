@@ -13,7 +13,7 @@ import {
   DIET_PREFS,
   EXPERIENCES,
   GOALS,
-  LIMITATIONS,
+  CLASSIC_LIMITATIONS,
   PACES,
   SEXES,
   SPLIT_TYPES,
@@ -21,6 +21,7 @@ import {
 } from "@/domain/profile/enums";
 import { calculateBmi, canChooseWeightGain, canChooseWeightLoss, goalLimit, OBESE_BMI, OVERWEIGHT_BMI } from "@/domain/profile/bmi";
 import { SPLIT_DAYS, splitFitsDays, splitFitsEnv } from "@/domain/training/split";
+import { SOFT_CONDITIONS, SOFT_STYLES, softStyle, type SoftCondition } from "@/domain/training/soft-exercises";
 import { MAX_AGE, MIN_AGE, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 
@@ -28,6 +29,10 @@ import { tr } from "@/i18n/tr";
 
 const t = tr.onboarding;
 const e = tr.enums;
+
+const PROGRAM_STYLES = ["CLASSIC", ...SOFT_STYLES] as const;
+type ProgramStyle = (typeof PROGRAM_STYLES)[number];
+type ClassicLimitation = (typeof CLASSIC_LIMITATIONS)[number];
 
 type ProfileForm = UseFormReturn<ProfileValues>;
 
@@ -213,7 +218,7 @@ export function GoalFields({ form }: { form: ProfileForm }) {
           name="activityLevel"
           render={({ field }) => (
             <SingleChoice
-              options={toOptions(ACTIVITY_LEVELS, e.activityLevel)}
+              options={toOptions(ACTIVITY_LEVELS, e.activityLevel, e.activityLevelHint)}
               value={field.value}
               onChange={field.onChange}
             />
@@ -227,38 +232,88 @@ export function GoalFields({ form }: { form: ProfileForm }) {
 export function TrainingFields({ form }: { form: ProfileForm }) {
   const { errors } = form.formState;
   const [days, split, env] = useWatch({ control: form.control, name: ["daysPerWeek", "splitType", "trainingEnv"] });
+  const limitations = useWatch({ control: form.control, name: "limitations" }) ?? [];
+  const style = softStyle(limitations);
+
+  /** Tarz değişince yalnızca yeni tarzda sorulan durumlar kalır; bel ve omuz bilgisi karşılığıyla taşınır */
+  function chooseStyle(next: ProgramStyle) {
+    const kept = limitations.map((l) => (next === "CLASSIC" ? (l === "LUMBAR_DISC" ? "BACK" : l) : l === "BACK" ? "LUMBAR_DISC" : l));
+    const allowed: readonly string[] = next === "CLASSIC" ? CLASSIC_LIMITATIONS : SOFT_CONDITIONS;
+    const conditions = kept.filter((l) => allowed.includes(l));
+    form.setValue("limitations", next === "CLASSIC" ? conditions : [next, ...conditions], { shouldDirty: true });
+    form.clearErrors("limitations");
+    if (next === "CLASSIC") return;
+    // Hafif programda sorulmayan zorunlu alanlar
+    if (!env) form.setValue("trainingEnv", "BODYWEIGHT");
+    if (!form.getValues("experience")) form.setValue("experience", "BEGINNER");
+  }
+
   // Uyumsuz seçimde program oluşturulurken önerilen tipe geçilir; kullanıcı önceden bilsin
   const splitMismatch = split && split !== "AUTO" && days ? !splitFitsDays(split, days) : false;
   const envMismatch = split && env ? !splitFitsEnv(split, env) : false;
+  const daysField = (
+    <Field label={t.training.days} error={errors.daysPerWeek?.message}>
+      <Controller
+        control={form.control}
+        name="daysPerWeek"
+        render={({ field }) => (
+          <SingleChoice
+            columns={3}
+            options={DAYS_PER_WEEK.map((d) => ({ value: d, label: t.training.daysOption(d) }))}
+            value={field.value ? String(field.value) : undefined}
+            onChange={(v) => field.onChange(Number(v))}
+          />
+        )}
+      />
+    </Field>
+  );
+  const styleField = (
+    <Field label={t.training.style}>
+      <SingleChoice
+        options={toOptions(PROGRAM_STYLES, e.programStyle, e.programStyleHint)}
+        value={style ?? "CLASSIC"}
+        onChange={chooseStyle}
+      />
+    </Field>
+  );
+
+  if (style) {
+    return (
+      <div className="space-y-5">
+        {styleField}
+        <Field
+          label={style === "SOFT_CARE" ? t.training.softConditions : t.training.softConditionsOptional}
+          error={errors.limitations?.message}
+        >
+          <MultiChoice
+            options={toOptions(SOFT_CONDITIONS, e.limitation as Record<SoftCondition, string>)}
+            value={SOFT_CONDITIONS.filter((c) => limitations.includes(c))}
+            onChange={(v) => form.setValue("limitations", [style, ...v], { shouldDirty: true, shouldValidate: true })}
+          />
+          <p className="text-xs text-muted-foreground">{t.training.softHint}</p>
+        </Field>
+        {daysField}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
+      {styleField}
       <Field label={t.training.env} error={errors.trainingEnv?.message}>
         <Controller
           control={form.control}
           name="trainingEnv"
           render={({ field }) => (
             <SingleChoice
-              options={toOptions(TRAINING_ENVS, e.trainingEnv)}
+              options={toOptions(TRAINING_ENVS, e.trainingEnv, e.trainingEnvHint)}
               value={field.value}
               onChange={field.onChange}
             />
           )}
         />
       </Field>
-      <Field label={t.training.days} error={errors.daysPerWeek?.message}>
-        <Controller
-          control={form.control}
-          name="daysPerWeek"
-          render={({ field }) => (
-            <SingleChoice
-              columns={3}
-              options={DAYS_PER_WEEK.map((d) => ({ value: d, label: t.training.daysOption(d) }))}
-              value={field.value ? String(field.value) : undefined}
-              onChange={(v) => field.onChange(Number(v))}
-            />
-          )}
-        />
-      </Field>
+      {daysField}
       <Field label={t.training.experience} error={errors.experience?.message}>
         <Controller
           control={form.control}
@@ -304,13 +359,13 @@ export function TrainingFields({ form }: { form: ProfileForm }) {
           render={({ field }) => (
             <MultiChoice
               columns={2}
-              options={toOptions(LIMITATIONS, e.limitation)}
-              value={field.value ?? []}
+              options={toOptions(CLASSIC_LIMITATIONS, e.limitation as Record<ClassicLimitation, string>)}
+              value={(field.value ?? []).filter((l): l is ClassicLimitation => (CLASSIC_LIMITATIONS as readonly string[]).includes(l))}
               onChange={field.onChange}
             />
           )}
         />
-        <p className="text-xs text-muted-foreground">{t.training.limitationsHint}</p>
+        <p className="text-xs text-muted-foreground">{t.training.limitationsHint} {t.training.classicHint}</p>
       </Field>
     </div>
   );

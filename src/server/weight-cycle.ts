@@ -156,6 +156,7 @@ export async function getProgramHistory(userId: string) {
         expectedWeeklyChangeKg: true,
         kcalAdjustment: true,
         splitType: true,
+        workoutDays: { select: { key: true } },
       },
     }),
     sortedWeights(userId),

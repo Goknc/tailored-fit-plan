@@ -16,7 +16,7 @@ const NEEDS_GYM_FIXTURE =
 const NEEDS_GEAR = /dumbbell|barbell|kettlebell|\bball\b|weighted/i;
 
 /** Her kısıtta programdan çıkarılan hareketler (ada göre). Liste temkinlidir: şüpheli olan çıkar. */
-const AVOID: Record<Limitation, RegExp> = {
+const AVOID: Partial<Record<Limitation, RegExp>> = {
   // Hafif tempo: sıçrama, patlayıcı ve denge/teknik isteyen hareketler yok
   GENTLE:
     /jump|plyo|burpee|explosive|clap|sprint|handstand|pistol|one[- ]arm (push|pull|chin)|muscle.?up|snatch|\bclean\b|jerk|swing|kipping|depth|bound|\bhop|mountain climber|box|sled|tire|log |atlas|farmer|yoke|headstand|dragon|human flag|planche|wipers|v-?up|jackknife|feet elevated|spider|crawl|side plank|pirate|halo|deadlift/i,
@@ -36,5 +36,5 @@ export function isSuitable(exercise: Exercise, env: TrainingEnv, limitations: re
   if (env === "HOME" && /prone lat pull|sliding floor lat/i.test(exercise.nameEn)) return false;
   if (env === "BODYWEIGHT" && NEEDS_GEAR.test(exercise.nameEn)) return false;
   if (limitations.includes("GENTLE") && (exercise.level !== "beginner" || exercise.equipment === "barbell")) return false;
-  return !limitations.some((l) => AVOID[l].test(exercise.nameEn));
+  return !limitations.some((l) => AVOID[l]?.test(exercise.nameEn));
 }

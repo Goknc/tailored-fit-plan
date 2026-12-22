@@ -1,4 +1,15 @@
+import { isSoftDay } from "./soft-exercises";
+
 export const PROGRAM_WEEKS = 4;
+
+/** Programın düzen adı; hafif ev programının bölüm tipi (Full Body vb.) yoktur */
+export function programTypeLabel<T extends string>(
+  program: { splitType: T; workoutDays: readonly { key: string }[] },
+  labels: Record<T, string>,
+  softLabel: string,
+): string {
+  return program.workoutDays.some((d) => isSoftDay(d.key)) ? softLabel : labels[program.splitType];
+}
 
 /** "8–12" veya aralık yoksa "10" */
 export function formatReps(repsMin: number, repsMax: number): string {
@@ -29,6 +40,8 @@ export function formatSignedKcal(kcal: number): string {
 export const WORK_SEC_PER_SET = 45;
 /** Hareket başına hazırlık: ağırlık/aleti ayarlama, ısınma seti, yer değiştirme (saniye) */
 export const SETUP_SEC_PER_EXERCISE = 150;
+/** Hafif programda hareketler arası geçiş (saniye) */
+const SOFT_SETUP_SEC = 45;
 /** Antrenman başı ısınma (dakika) */
 export const WARMUP_MIN = 8;
 
@@ -36,13 +49,15 @@ export const WARMUP_MIN = 8;
  * Bir antrenman gününün yaklaşık süresi (dakika): ısınma + her hareketin hazırlığı +
  * her set için çalışma ve dinlenme. Son setten sonraki dinlenme sayılmaz.
  */
-export function estimateDayMinutes(exercises: readonly { sets: number; restSec: number }[]): number {
+export function estimateDayMinutes(exercises: readonly { sets: number; restSec: number }[], dayKey = ""): number {
   if (exercises.length === 0) return 0;
+  // Hafif programda ısınma hareketlerin içindedir ve ekipman hazırlığı yoktur
+  const soft = isSoftDay(dayKey);
   const seconds = exercises.reduce(
-    (sum, e) => sum + SETUP_SEC_PER_EXERCISE + e.sets * WORK_SEC_PER_SET + Math.max(0, e.sets - 1) * e.restSec,
+    (sum, e) => sum + (soft ? SOFT_SETUP_SEC : SETUP_SEC_PER_EXERCISE) + e.sets * WORK_SEC_PER_SET + Math.max(0, e.sets - 1) * e.restSec,
     0,
   );
-  return Math.round(WARMUP_MIN + seconds / 60);
+  return Math.round((soft ? 0 : WARMUP_MIN) + seconds / 60);
 }
 
 /** Haftanın kaçıncı günü (Pazartesi 0 … Pazar 6); tarih "YYYY-MM-DD" */

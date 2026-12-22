@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { isValidVideoId, youtubeThumbnailUrl } from "../src/domain/training/exercise-media";
+import { SOFT_EXERCISES } from "../src/domain/training/soft-exercises";
+import { softExerciseUpsert } from "./soft-exercise-row";
 import { foodSeedSchema } from "../src/domain/nutrition/foods";
 import { foldForSearch } from "../src/domain/nutrition/meal-log";
 
@@ -60,6 +62,12 @@ async function seedExercises() {
   }
 
   console.log(`✓ ${exercises.length} hareket yüklendi`);
+}
+
+/** Hafif ev programının hareketleri (sandalye, duvar, yer); adları ve adımları Türkçe */
+async function seedSoftExercises() {
+  for (const ex of SOFT_EXERCISES) await prisma.exercise.upsert(softExerciseUpsert(ex));
+  console.log(`✓ ${SOFT_EXERCISES.length} hafif ev hareketi yüklendi`);
 }
 
 /**
@@ -132,6 +140,7 @@ async function seedFoods() {
 }
 
 seedExercises()
+  .then(seedSoftExercises)
   .then(applyVideoOverrides)
   .then(seedFoods)
   .catch((error) => {

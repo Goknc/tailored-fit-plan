@@ -368,6 +368,7 @@ export function WorkoutDayCard({
   date,
   workoutDayId,
   dayIndex,
+  softMinutes,
   title,
   meta,
   exercises,
@@ -380,6 +381,8 @@ export function WorkoutDayCard({
   date: string;
   workoutDayId: string;
   dayIndex: number;
+  /** Hafif ev programı günüyse tahmini süresi (dakika); klasik günde null */
+  softMinutes: number | null;
   title: string;
   meta: string;
   exercises: FormExercise[];
@@ -415,7 +418,7 @@ export function WorkoutDayCard({
 
   // Form her açılışta kaydın güncel halinden başlar
   function openForm() {
-    setDuration(String(loggedDuration ?? DEFAULT_DURATION_MIN));
+    setDuration(String(loggedDuration ?? softMinutes ?? DEFAULT_DURATION_MIN));
     setSets(
       Object.fromEntries(
         exercises.map((e) => [e.id, e.logged?.completedSets ?? e.plannedSets]),
@@ -542,7 +545,7 @@ export function WorkoutDayCard({
   ].every((id) => loadSchema.safeParse(parseLoad(loads[id])).success);
   const totalKcal =
     open && weightKg !== null && durationValid
-      ? estimateKcalBurned(weightKg, durationMin)
+      ? estimateKcalBurned(weightKg, durationMin, softMinutes !== null)
       : null;
   const kcalParts =
     totalKcal === null

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, CalendarRange, Flame, History, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
-import { formatSignedKcal, formatSignedKg } from "@/domain/training/program-view";
+import { formatSignedKcal, formatSignedKg, programTypeLabel } from "@/domain/training/program-view";
 import { getProgramHistory } from "@/server/weight-cycle";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
@@ -100,7 +100,7 @@ export default async function ProgramHistoryPage() {
                   </div>
                   <dl className="divide-y divide-border border-t pt-2">
                     <Row label={t.labels.target} value={`${p.targetKcal} kcal`} />
-                    <Row label={t.labels.split} value={tr.enums.splitType[p.splitType]} />
+                    <Row label={t.labels.split} value={programTypeLabel(p, tr.enums.splitType, tr.program.softType)} />
                     <Row label={t.labels.expected} value={`${formatSignedKg(p.expectedWeeklyChangeKg)} kg/hafta`} />
                     {p.observedWeeklyChangeKg !== null && (
                       <Row label={t.labels.observed} value={`${formatSignedKg(p.observedWeeklyChangeKg)} kg/hafta`} />

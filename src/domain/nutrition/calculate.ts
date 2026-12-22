@@ -14,6 +14,8 @@ import {
   MUSCLE_RATE,
   PROTEIN_G_PER_KG,
   PROTEIN_MAX_SHARE,
+  SOFT_TRAINING_HOURS,
+  SOFT_TRAINING_MET,
   TRAINING_HOURS,
   TRAINING_MET,
 } from "./constants";
@@ -32,6 +34,8 @@ export type NutritionInput = {
   activityLevel: ActivityLevel;
   /** Haftalık antrenman günü */
   daysPerWeek: number;
+  /** Hafif ev programı: seanslar daha kısa ve daha az yakar */
+  softTraining?: boolean;
   goal: Goal;
   pace: Pace;
 };
@@ -61,13 +65,14 @@ export function calculateBmr({
 }
 
 /** Haftalık antrenmanların güne düşen net yakımı (dinlenme harcaması çarpanda zaten var) */
-export function trainingKcalPerDay(bmr: number, daysPerWeek: number): number {
-  return ((TRAINING_MET - 1) * (bmr / 24) * TRAINING_HOURS * daysPerWeek) / 7;
+export function trainingKcalPerDay(bmr: number, daysPerWeek: number, soft = false): number {
+  const [met, hours] = soft ? [SOFT_TRAINING_MET, SOFT_TRAINING_HOURS] : [TRAINING_MET, TRAINING_HOURS];
+  return ((met - 1) * (bmr / 24) * hours * daysPerWeek) / 7;
 }
 
 /** Günlük toplam enerji harcaması (kcal/gün): günlük yaşam + antrenman */
-export function calculateTdee(bmr: number, activityLevel: ActivityLevel, daysPerWeek: number): number {
-  return bmr * ACTIVITY_FACTORS[activityLevel] + trainingKcalPerDay(bmr, daysPerWeek);
+export function calculateTdee(bmr: number, activityLevel: ActivityLevel, daysPerWeek: number, soft = false): number {
+  return bmr * ACTIVITY_FACTORS[activityLevel] + trainingKcalPerDay(bmr, daysPerWeek, soft);
 }
 
 /** Protein hesabında kullanılan kilo; VKİ 25'e kadar gerçek kilo, üstünde düzeltilmiş kilo */
@@ -136,7 +141,7 @@ export function calculateMacros(
  */
 export function calculateNutritionPlan(input: NutritionInput, kcalAdjustment = 0): NutritionPlan {
   const bmr = calculateBmr(input);
-  const tdee = calculateTdee(bmr, input.activityLevel, input.daysPerWeek);
+  const tdee = calculateTdee(bmr, input.activityLevel, input.daysPerWeek, input.softTraining);
   const adjustedTdee = tdee + kcalAdjustment;
   const planned = plannedWeeklyChangeKg(input.goal, input.pace, input.weightKg, input.heightCm);
   // Açık, harcamanın güvenli oranını aşmaz (kas kazanmada hafif açık olduğundan orta hızın sınırı geçerli)

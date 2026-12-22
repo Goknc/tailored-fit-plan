@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { findAlternatives } from "@/domain/training/alternatives";
+import { softAlternativeIds } from "@/domain/planner/soft-workout";
+import { SOFT_CATEGORY, softExercise } from "@/domain/training/soft-exercises";
 import type { Limitation } from "@/domain/training/suitability";
 
 const catalogSelect = {
   id: true,
+  externalId: true,
   nameEn: true,
   nameTr: true,
   level: true,
@@ -43,14 +46,26 @@ async function loadAlternatives(userId: string, workoutExerciseId: string) {
   });
   if (!workoutExercise) throw new SwapNotFoundError();
 
+  // Hafif ev hareketinin yerine yalnızca hafif ev hareketleri önerilir
+  const isSoft = softExercise(workoutExercise.exercise.externalId) !== undefined;
   const [profile, catalog, excludedIds] = await Promise.all([
     prisma.profile.findUniqueOrThrow({
       where: { userId },
       select: { trainingEnv: true, experience: true, limitations: true },
     }),
-    prisma.exercise.findMany({ where: { category: "strength" }, select: catalogSelect }),
+    prisma.exercise.findMany({ where: { category: isSoft ? SOFT_CATEGORY : "strength" }, select: catalogSelect }),
     excludedExerciseIds(userId),
   ]);
+
+  if (isSoft) {
+    const inDay = new Set(workoutExercise.workoutDay.exercises.map((e) => e.exerciseId));
+    const byExternalId = new Map(catalog.map((e) => [e.externalId, e]));
+    const alternatives = softAlternativeIds(workoutExercise.exercise.externalId, profile.limitations)
+      .map((id) => byExternalId.get(id))
+      .filter((e) => e !== undefined)
+      .filter((e) => !excludedIds.has(e.id) && !inDay.has(e.id));
+    return { workoutExercise, alternatives };
+  }
 
   const alternatives = findAlternatives(catalog, workoutExercise.exercise, {
     env: profile.trainingEnv,

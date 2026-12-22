@@ -158,7 +158,7 @@ function ExerciseDialogInner({
                       <li key={i}>{step}</li>
                     ))}
                   </ol>
-                  <p className="text-xs text-muted-foreground">{t.instructionsNote}</p>
+                  {detail.instructionsInEnglish && <p className="text-xs text-muted-foreground">{t.instructionsNote}</p>}
                 </div>
               )}
             </>

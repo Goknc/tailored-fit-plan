@@ -15,6 +15,9 @@ export const ACTIVITY_FACTORS = {
 /** Ağırlık antrenmanının MET değeri (Compendium of Physical Activities: 3.5–6) ve ortalama süresi (saat) */
 export const TRAINING_MET = 5;
 export const TRAINING_HOURS = 1;
+/** Hafif ev programı: evde hafif egzersiz (Compendium: 2,8), yaklaşık yarım saat */
+export const SOFT_TRAINING_MET = 2.8;
+export const SOFT_TRAINING_HOURS = 0.5;
 
 /** 1 kg vücut ağırlığı değişimi için yaklaşık enerji (yaygın kullanılan yaklaşık değer) */
 export const KCAL_PER_KG = 7700;
