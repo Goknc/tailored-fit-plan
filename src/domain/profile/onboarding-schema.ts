@@ -14,7 +14,8 @@ import {
 } from "./enums";
 
 export const MIN_AGE = 18;
-const MAX_AGE = 100;
+/** Kalori formülü (Mifflin-St Jeor) yaklaşık 78 yaşa kadar sınandı; daha ileri yaşta genel program önerilmez */
+export const MAX_AGE = 75;
 
 /** "YYYY-MM-DD" biçimindeki doğum tarihinden bugünkü yaşı hesaplar. */
 export function ageOn(birthDate: string, today: Date = new Date()): number {
@@ -49,7 +50,7 @@ const profileFields = {
     .number({ message: "Yaşını gir" })
     .int("Tam sayı gir")
     .min(MIN_AGE, "TailoredFit'i kullanmak için en az 18 yaşında olmalısın")
-    .max(MAX_AGE, "Geçerli bir yaş gir"),
+    .max(MAX_AGE, `TailoredFit ${MAX_AGE} yaşa kadar program hazırlıyor; daha ileri yaşta doktorunla ya da bir diyetisyenle plan yapmanı öneririz`),
   heightCm: z
     .number({ message: "Boyunu gir" })
     .int("Tam sayı gir")

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDayMonth } from "@/domain/date";
 import { weightInputSchema } from "@/domain/weight";
+import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
 
 const t = tr.today.weighIn;
@@ -47,6 +48,9 @@ function WeightForm() {
       else setError(t.error);
       return;
     }
+    const { limit } = (await res.json()) as { limit: "near" | "crossed" | null };
+    if (limit) toast(tr.goalLimit.toast[limit], "warning");
+    else toast(t.saved);
     setValue("");
     setSaved(true);
     router.refresh();

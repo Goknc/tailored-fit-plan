@@ -24,6 +24,7 @@ export const tr = {
     body: {
       sex: "Cinsiyet",
       age: "Yaşın",
+      ageHint: (min: number, max: number) => `${min}–${max} yaş arası için program hazırlıyoruz`,
       height: "Boy (cm)",
       weight: "Kilo (kg)",
       track: "Vücut ölçülerini haftalık takip etmek ister misin?",
@@ -410,6 +411,8 @@ export const tr = {
     snackN: (n: number) => `${n}. ara öğün`,
     editHint: "Her başlıkta listeden birini ye; işaretli olan menünün kalorisine sayılır. Başka bir seçeneğe dokunursan porsiyonu kalorisi yaklaşık aynı kalacak şekilde ayarlanır; istediğin kadar değiştirebilirsin.",
     swap: {
+      changedToast: "Menün değiştirildi!",
+      removedToast: "Besin menüden kaldırıldı.",
       swap: "Değiştir",
       close: "Vazgeç",
       remove: "Kaldır",
@@ -771,6 +774,7 @@ export const tr = {
       days: "Haftalık antrenman",
     },
     saved: "Bilgilerin kaydedildi.",
+    savedToast: "Kaydedildi! Yeni bilgilerin için programını yeniden oluştur.",
     goToProgram: "Programını yeniden oluşturmak için programına git",
     invalid: "Bazı alanlar eksik veya hatalı. Kırmızıyla işaretli alanları kontrol et.",
     saveError: "Kaydedilemedi. Lütfen tekrar dene.",
@@ -783,12 +787,37 @@ export const tr = {
       error: "Kaldırılamadı. Lütfen tekrar dene.",
     },
   },
+  goalLimit: {
+    LOSE: {
+      near: (limit: string, weight: string) =>
+        `Sınır değere çok yakınsın: şu an ${weight} kg'sın, boyuna göre sağlıklı alt sınır ${limit} kg. Bunun altında kilo vermeye devam etmen tavsiye edilmez.`,
+      crossed: (limit: string, weight: string) =>
+        `${weight} kg ile boyuna göre sağlıklı alt sınırın (${limit} kg) altındasın. Kilo vermeye devam etmen tavsiye edilmez; mevcut programın hâlâ kilo vermeye göre ayarlı.`,
+      action: "Kilomu korumaya geç ve programı yenile",
+    },
+    GAIN: {
+      near: (limit: string, weight: string) =>
+        `Sınır değere çok yakınsın: şu an ${weight} kg'sın, boyuna göre fazla kilo sınırı ${limit} kg. Bu noktadan sonra kilo almaya devam etmen tavsiye edilmez.`,
+      crossed: (limit: string, weight: string) =>
+        `${weight} kg ile boyuna göre fazla kilo sınırına (${limit} kg) ulaştın. Kilo almaya devam etmen tavsiye edilmez; mevcut programın hâlâ kilo almaya göre ayarlı.`,
+      action: "Kas kazanmaya geç ve programı yenile",
+    },
+    toast: {
+      near: "Tartın kaydedildi. Sağlıklı sınır değere çok yakınsın, sayfanın üstündeki uyarıya bak.",
+      crossed: "Tartın kaydedildi. Sağlıklı sınırı geçtin, sayfanın üstünden hedefini değiştirebilirsin.",
+    },
+    busy: "Programın yenileniyor...",
+    done: "Hedefin değişti, programın yenilendi!",
+    error: "Tamamlanamadı. Lütfen tekrar dene.",
+  },
   program: {
     title: "Programım",
     editProfile: "Profili düzenle",
     empty: "Henüz bir programın yok. Bilgilerine göre kalori hedefini hesaplayıp haftalık antrenman programını hazırlayalım.",
     generate: "Programımı oluştur",
     regenerate: "Programı yeniden oluştur",
+    generated: "Programın hazır!",
+    regenerated: "Programın yenilendi!",
     regenerateConfirm:
       "Mevcut programın arşive alınacak ve yenisi oluşturulacak. Devam edilsin mi?",
     generating: "Programın hazırlanıyor, birkaç saniye sürer...",
@@ -796,6 +825,8 @@ export const tr = {
       profile_incomplete: "Profilin eksik görünüyor. Lütfen önce profil bilgilerini tamamla.",
       weight_loss_blocked:
         "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
+      weight_gain_blocked:
+        "Vücut kitle indeksin 25 veya üstünde; bu yüzden kilo alma programı oluşturmuyoruz. Hedefini \"kas kazanmak\" veya \"kilomu korumak\" olarak değiştirebilirsin.",
       ai_busy: "Yapay zekâ servisi şu an yoğun. Birkaç dakika sonra tekrar dene.",
       generation_failed: "Program oluşturulamadı. Lütfen tekrar dene.",
       consent_required: "Onay metinlerimiz güncellendi. Devam etmek için sayfayı yenileyip yeni metni onayla.",
@@ -946,6 +977,7 @@ export const tr = {
       instructionsNote: "Anlatım şimdilik İngilizce; Türkçe çevirisi eklenecek.",
     },
     swap: {
+      changedToast: "Hareket değiştirildi!",
       open: "Değiştir",
       close: "Vazgeç",
       loading: "Alternatifler yükleniyor...",

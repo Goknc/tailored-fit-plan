@@ -15,6 +15,7 @@ import {
   TrainingFields,
 } from "@/components/profile-fields";
 import { profileSchema, type ProfileValues } from "@/domain/profile/onboarding-schema";
+import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
 
 const t = tr.settings;
@@ -58,6 +59,7 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
     // Kaydedilen değerler yeni varsayılan olur; "kaydedilmemiş değişiklik" durumu sıfırlanır
     form.reset(values);
     setStatus("saved");
+    toast(t.savedToast);
     router.refresh();
   }, () => {
     // Hatalı alan sayfanın yukarısında kalabilir; butonun yanında da haber ver

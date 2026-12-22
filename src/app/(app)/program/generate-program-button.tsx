@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
 
 const t = tr.program;
@@ -13,7 +14,7 @@ type ErrorCode = keyof typeof t.errors;
 type GenerateError = { message: string; fixInProfile: boolean };
 
 /** Bu hatalar profil düzenlenerek giderilir; mesajın yanına profil linki konur */
-const PROFILE_FIXABLE: readonly string[] = ["weight_loss_blocked", "profile_incomplete"];
+const PROFILE_FIXABLE: readonly string[] = ["weight_loss_blocked", "weight_gain_blocked", "profile_incomplete"];
 
 function toError(code: unknown): GenerateError {
   if (typeof code !== "string" || !(code in t.errors)) {
@@ -35,6 +36,7 @@ export function GenerateProgramButton({ hasProgram, inline = false }: { hasProgr
     try {
       const res = await fetch("/api/program/generate", { method: "POST" });
       if (res.ok) {
+        toast(hasProgram ? t.regenerated : t.generated);
         router.refresh();
         return;
       }

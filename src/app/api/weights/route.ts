@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { todayIn } from "@/domain/date";
 import { weightInputSchema } from "@/domain/weight";
+import { getGoalLimit } from "@/server/goal-limit";
 import { saveTodayWeight, UnusualWeightChangeError } from "@/server/weight-cycle";
 
 export async function POST(request: Request) {
@@ -17,7 +18,9 @@ export async function POST(request: Request) {
 
   try {
     await saveTodayWeight(session.user.id, todayIn(), parsed.data);
-    return NextResponse.json({ ok: true });
+    // Yeni tartı hedefi VKİ sınırına yaklaştırdıysa ya da geçirdiyse istemci hemen uyarır
+    const limit = await getGoalLimit(session.user.id);
+    return NextResponse.json({ ok: true, limit: limit?.status ?? null });
   } catch (error) {
     if (error instanceof UnusualWeightChangeError) {
       return NextResponse.json(

@@ -6,6 +6,7 @@ import { Check, Loader2, Trash2 } from "lucide-react";
 import { FoodThumb } from "@/components/food-thumb";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
 import type { FoodAlternative } from "@/server/menu-swap";
 
@@ -48,6 +49,7 @@ export function FoodChoice({ menuItemId, group, food, position, alternatives }: 
     setBusy(null);
     if (!res?.ok) return setError(t.saveError);
     setConfirmRemove(false);
+    toast(method === "DELETE" ? t.removedToast : t.changedToast);
     router.refresh();
   }
 

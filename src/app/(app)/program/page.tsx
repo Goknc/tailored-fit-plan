@@ -16,6 +16,7 @@ import { normalizeExplanation } from "@/domain/explanation";
 import { MuscleFigures, dayMuscles } from "@/components/muscle-map";
 import { ExerciseDialog } from "./exercise-dialog";
 import { ExerciseThumb } from "@/components/dashboard/exercise-thumb";
+import { GoalLimitNotice } from "@/components/goal-limit-notice";
 import { DisclaimerNote, MacroBar, PageHeader, Panel, SectionHeading } from "@/components/dashboard/ui";
 import { buttonVariants } from "@/components/ui/button";
 import { tr } from "@/i18n/tr";
@@ -46,6 +47,7 @@ export default async function ProgramPage() {
     return (
       <Page>
         <PageHeader title={t.title} subtitle={t.empty} />
+        <GoalLimitNotice userId={user.id} />
         <Panel className="max-w-xl space-y-4">
           <p className="text-sm text-muted-foreground">{n.floor(floorKcal)}</p>
           <div className="flex flex-wrap items-center gap-4">
@@ -131,6 +133,8 @@ export default async function ProgramPage() {
           </>
         }
       />
+
+      <GoalLimitNotice userId={user.id} />
 
       {cycleEnded && review && (
         <CycleReview

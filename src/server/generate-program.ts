@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ageOn } from "@/domain/profile/onboarding-schema";
-import { canChooseWeightLoss } from "@/domain/profile/bmi";
+import { canChooseWeightGain, canChooseWeightLoss } from "@/domain/profile/bmi";
 import { calculateNutritionPlan } from "@/domain/nutrition/calculate";
 import { resolveSplit } from "@/domain/training/split";
 import { buildProgramDays } from "@/domain/training/week-layout";
@@ -34,6 +34,8 @@ const RULES_ENGINE = { name: "rules", model: "tailoredfit-planner-v1" };
 export class ProfileIncompleteError extends Error {}
 /** VKİ 18.5 altındayken kilo verme hedefiyle program istenirse */
 export class WeightLossBlockedError extends Error {}
+/** VKİ 25 ve üzerindeyken kilo alma hedefiyle program istenirse */
+export class WeightGainBlockedError extends Error {}
 
 export async function generateProgram(userId: string) {
   const profile = await prisma.profile.findUnique({ where: { userId } });
@@ -46,6 +48,9 @@ export async function generateProgram(userId: string) {
   // profiller ve sonradan değişen kilo da bu kapıdan geçer.
   if (profile.goal === "LOSE" && !canChooseWeightLoss(Number(weight.weightKg), profile.heightCm)) {
     throw new WeightLossBlockedError();
+  }
+  if (profile.goal === "GAIN" && !canChooseWeightGain(Number(weight.weightKg), profile.heightCm)) {
+    throw new WeightGainBlockedError();
   }
 
   // 1. Hesaplamalar (kod)

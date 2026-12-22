@@ -189,7 +189,7 @@ describe("calculateNutritionPlan", () => {
     const problems: string[] = [];
     let checked = 0;
     for (const sex of ["MALE", "FEMALE"] as const)
-      for (const age of [18, 30, 50, 70, 100])
+      for (const age of [18, 30, 45, 60, 75])
         for (const heightCm of [120, 150, 165, 180, 195, 230])
           for (let weightKg = 35; weightKg <= 250; weightKg += 10)
             for (const goal of goals) {

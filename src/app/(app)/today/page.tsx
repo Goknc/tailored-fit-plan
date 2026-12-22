@@ -17,6 +17,7 @@ import { MuscleFigures, dayMuscles } from "@/components/muscle-map";
 import { KcalRing, MACRO_COLORS, MacroProgress, Notice, PageHeader, Panel, SectionHeading } from "@/components/dashboard/ui";
 import { buttonVariants } from "@/components/ui/button";
 import { WeightTrendChart } from "@/components/dashboard/weight-trend-chart";
+import { GoalLimitNotice } from "@/components/goal-limit-notice";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
 import { MeasurementReminder } from "./measurement-reminder";
@@ -70,6 +71,8 @@ export default async function DashboardPage() {
           </>
         }
       />
+
+      <GoalLimitNotice userId={user.id} />
 
       {measure.due && <MeasurementReminder hasPrevious={measure.hasPrevious} />}
 

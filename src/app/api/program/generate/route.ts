@@ -5,6 +5,7 @@ import { hasCurrentConsents } from "@/server/consent";
 import {
   generateProgram,
   ProfileIncompleteError,
+  WeightGainBlockedError,
   WeightLossBlockedError,
 } from "@/server/generate-program";
 
@@ -32,6 +33,9 @@ export async function POST(request: Request) {
     }
     if (error instanceof WeightLossBlockedError) {
       return NextResponse.json({ error: "weight_loss_blocked" }, { status: 409 });
+    }
+    if (error instanceof WeightGainBlockedError) {
+      return NextResponse.json({ error: "weight_gain_blocked" }, { status: 409 });
     }
     if (error instanceof AiRateLimitError) {
       return NextResponse.json({ error: "ai_busy" }, { status: 503 });

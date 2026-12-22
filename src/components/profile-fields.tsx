@@ -19,9 +19,9 @@ import {
   SPLIT_TYPES,
   TRAINING_ENVS,
 } from "@/domain/profile/enums";
-import { calculateBmi, canChooseWeightGain, canChooseWeightLoss, OBESE_BMI, OVERWEIGHT_BMI } from "@/domain/profile/bmi";
+import { calculateBmi, canChooseWeightGain, canChooseWeightLoss, goalLimit, OBESE_BMI, OVERWEIGHT_BMI } from "@/domain/profile/bmi";
 import { SPLIT_DAYS, splitFitsDays } from "@/domain/training/split";
-import type { ProfileValues } from "@/domain/profile/onboarding-schema";
+import { MAX_AGE, MIN_AGE, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 
 // Onboarding sihirbazı ve profil düzenleme sayfası bu bölümleri ortak kullanır.
@@ -86,12 +86,12 @@ export function BodyFields({ form }: { form: ProfileForm }) {
           )}
         />
       </Field>
-      <Field label={t.body.age} error={errors.age?.message}>
+      <Field label={t.body.age} hint={t.body.ageHint(MIN_AGE, MAX_AGE)} error={errors.age?.message}>
         <Input
           type="number"
           inputMode="numeric"
-          min={18}
-          max={100}
+          min={MIN_AGE}
+          max={MAX_AGE}
           className="max-w-32"
           {...form.register("age", { valueAsNumber: true })}
         />
@@ -149,6 +149,7 @@ export function GoalFields({ form }: { form: ProfileForm }) {
   const bodyKnown = Number.isFinite(weightKg) && Number.isFinite(heightCm) && heightCm > 0;
   const gainAllowed = !bodyKnown || canChooseWeightGain(weightKg, heightCm);
   const bmi = bodyKnown ? calculateBmi(weightKg, heightCm) : 0;
+  const limit = bodyKnown ? goalLimit(goal, weightKg, heightCm) : null;
   const muscleBand = bmi >= OBESE_BMI ? "OBESE" : bmi >= OVERWEIGHT_BMI ? "OVERWEIGHT" : "NORMAL";
 
   // "Kilo vermek" seçiliyken kilo/boy VKİ'yi sınırın altına düşürürse seçimi temizle.
@@ -177,6 +178,11 @@ export function GoalFields({ form }: { form: ProfileForm }) {
         />
         {!lossAllowed && <p className="text-xs text-muted-foreground">{t.goal.lossBlocked}</p>}
         {!gainAllowed && <p className="text-xs text-muted-foreground">{t.goal.gainBlocked}</p>}
+        {limit?.status === "near" && (
+          <p role="status" className="rounded-md bg-tone-amber-soft p-2.5 text-xs text-tone-amber-text">
+            {tr.goalLimit[limit.goal].near(limit.limitKg.toFixed(1), weightKg.toFixed(1))}
+          </p>
+        )}
         {goal === "MUSCLE" && bodyKnown && (
           <p className="rounded-md bg-muted/50 p-2.5 text-xs text-muted-foreground">{t.goal.muscleNote[muscleBand]}</p>
         )}

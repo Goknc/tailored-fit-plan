@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AlternativesDialog, type Alternative } from "@/components/alternatives-dialog";
+import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
 
 const t = tr.program.swap;
@@ -50,6 +51,7 @@ export function SwapExercise({ workoutExerciseId, name }: { workoutExerciseId: s
     setOpen(false);
     setAlternatives(null);
     setExclude(false);
+    toast(t.changedToast);
     router.refresh();
   }
 
