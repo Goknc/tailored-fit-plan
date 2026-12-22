@@ -29,6 +29,7 @@ export async function getActiveProgram(userId: string) {
                   category: true,
                   servingUnit: true,
                   servingGrams: true,
+                  tags: true,
                   kcal: true,
                   proteinG: true,
                   carbG: true,

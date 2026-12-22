@@ -1,80 +1,149 @@
-import type { PlanFood } from "./meal-plan";
+import type { Meal, PlanFood } from "./meal-plan";
 
 /**
- * Menüde gösterilen genel besin grupları: kullanıcı "Mantar çorbası" yerine "Çorba" görür,
- * altında aynı gruptan alternatifler (mercimek, ezogelin, şehriye...) sunulur. Grup,
- * birbirinin yerine geçebilecek besinleri bir araya getirir.
+ * Menüdeki genel besin grupları: kullanıcı "Çorba" başlığını ve altında liste olarak
+ * mercimek, ezogelin, şehriye... seçeneklerini görür. Gruplar elle hazırlanmıştır:
+ * - `staples`: diyet listelerinde sık önerilen standart besinler; planlayıcı bunlardan seçer
+ * - `more`: planlayıcının kendiliğinden önermediği, kullanıcının listeden seçebileceği besinler
+ * Listelerin sırası ekrandaki sıradır; en yaygın olan başta gelir.
  */
-export const FOOD_GROUPS = [
-  "SOUP", "MAIN", "LEGUME", "GRAIN", "BREAD", "VEGETABLE", "SALAD", "YOGURT", "DRINK", "EGG", "CHEESE",
-  "CURED", "OATS", "SANDWICH", "SPREAD", "OLIVE_VEG", "FRUIT", "DRIED_FRUIT", "NUTS", "OTHER",
-] as const;
-export type FoodGroup = (typeof FOOD_GROUPS)[number];
+type GroupFoods = { staples: readonly string[]; more?: readonly string[] };
 
-const keys = (...k: string[]) => new Set(k);
+export const GROUP_FOODS = {
+  EGG: {
+    staples: ["haslanmis-yumurta", "menemen", "omlet-2-yumurta", "peynirli-omlet", "sebzeli-omlet"],
+    more: ["sahanda-yumurta", "cirpilmis-yumurta"],
+  },
+  CHEESE: {
+    staples: ["beyaz-peynir", "az-yagli-beyaz-peynir", "lor-peyniri", "kasar-peyniri"],
+    more: ["labne", "tulum-peyniri", "krem-peynir-light", "hellim"],
+  },
+  OLIVE: { staples: ["siyah-zeytin", "yesil-zeytin"] },
+  GREENS: { staples: ["domates", "salatalik"] },
+  BREAD: { staples: ["tam-bugday-ekmegi", "kepekli-ekmek", "cavdar-ekmegi"], more: ["beyaz-ekmek", "lavas"] },
+  SPREAD: { staples: ["bal", "pekmez", "tahin"], more: ["recel", "fistik-ezmesi", "tereyagi"] },
+  OATS: { staples: ["sutlu-yulaf-lapasi", "yogurtlu-granola"], more: ["yulaf-ezmesi", "yulafli-muzlu-pankek", "chia-puding", "granola"] },
+  SANDWICH: { staples: ["peynirli-tam-bugday-sandvic", "avokadolu-yumurtali-tost"], more: ["fistik-ezmeli-ekmek"] },
+  SOUP: {
+    staples: ["mercimek-corbasi", "ezogelin-corbasi", "tarhana-corbasi", "yayla-corbasi", "sehriye-corbasi", "tavuk-suyu-corbasi", "domates-corbasi", "sebze-corbasi"],
+    more: ["brokoli-corbasi", "mantar-corbasi", "balkabagi-corbasi", "balik-corbasi"],
+  },
+  CHICKEN: {
+    staples: ["izgara-tavuk-gogsu", "tavuk-sote", "tavuk-sis", "firinda-tavuk-but", "firinda-sebzeli-tavuk"],
+    more: ["izgara-hindi-gogsu", "izgara-tavuk-but"],
+  },
+  RED_MEAT: { staples: ["izgara-kofte", "izmir-kofte", "eksili-sulu-kofte", "izgara-biftek"], more: ["kuzu-sis", "tas-kebabi"] },
+  FISH: { staples: ["izgara-levrek", "izgara-somon", "izgara-cupra", "firinda-somon"], more: ["izgara-karides"] },
+  LEGUME: {
+    staples: ["kuru-fasulye", "nohut-yemegi", "yesil-mercimek-yemegi", "etli-kuru-fasulye", "etli-nohut"],
+    more: ["haslanmis-nohut", "haslanmis-mercimek", "mercimek-koftesi", "firinda-falafel"],
+  },
+  GRAIN: {
+    staples: ["bulgur-pilavi", "pirinc-pilavi", "makarna-sade", "tam-bugday-makarna"],
+    more: ["haslanmis-bulgur", "haslanmis-pirinc", "esmer-pirinc", "domates-soslu-makarna", "nohutlu-pilav", "kuskus", "kinoa", "haslanmis-patates", "firinda-patates"],
+  },
+  VEGETABLE: {
+    staples: ["zeytinyagli-taze-fasulye", "ispanak-yemegi", "kabak-yemegi", "zeytinyagli-pirasa", "turlu", "bezelye-yemegi"],
+    more: ["bamya-yemegi", "zeytinyagli-kereviz", "zeytinyagli-barbunya", "izgara-sebze", "buharda-sebze", "haslanmis-brokoli", "mantar-sote"],
+  },
+  SALAD: {
+    staples: ["mevsim-salata", "coban-salata", "yesil-salata"],
+    more: ["roka-salatasi", "semizotu-salatasi", "yunan-salatasi", "patlican-salatasi"],
+  },
+  /** Ana öğünde yemeğin yanında */
+  SIDE_DAIRY: { staples: ["yogurt-tam-yagli", "cacik", "ayran"], more: ["suzme-yogurt"] },
+  /** Ara öğünde ya da kahvaltıda */
+  YOGURT: { staples: ["yogurt-tam-yagli", "suzme-yogurt"], more: ["meyveli-yogurt"] },
+  MILK: { staples: ["sut-yarim-yagli", "kefir"], more: ["sut-tam-yagli", "ayran", "badem-sutu"] },
+  FRUIT: {
+    staples: ["elma", "muz", "portakal", "mandalina", "armut", "kivi"],
+    more: ["cilek", "seftali", "uzum", "kiraz", "karpuz", "kavun", "nar", "taze-incir", "erik", "ananas", "yaban-mersini"],
+  },
+  NUTS: { staples: ["ceviz", "badem", "findik"], more: ["leblebi", "kaju", "antep-fistigi", "yer-fistigi", "kabak-cekirdegi", "ay-cekirdegi-ici"] },
+  DRIED_FRUIT: { staples: ["kuru-kayisi", "hurma"], more: ["kuru-incir", "kuru-uzum"] },
+  AVOCADO: { staples: ["avokado"] },
+} as const satisfies Record<string, GroupFoods>;
 
-const EGGS = keys(
-  "haslanmis-yumurta", "omlet-2-yumurta", "menemen", "peynirli-omlet", "sebzeli-omlet", "cirpilmis-yumurta",
-  "sahanda-yumurta", "yumurta-aki",
-);
-const CHEESES = keys("beyaz-peynir", "az-yagli-beyaz-peynir", "kasar-peyniri", "lor-peyniri", "labne", "tulum-peyniri", "krem-peynir-light", "hellim");
-const CURED = keys("pastirma", "hindi-fume", "sucuk");
-const OATS = keys("yulaf-ezmesi", "sutlu-yulaf-lapasi", "yogurtlu-granola", "chia-puding", "yulafli-muzlu-pankek", "granola");
-const SANDWICHES = keys("avokadolu-yumurtali-tost", "peynirli-tam-bugday-sandvic", "fistik-ezmeli-ekmek");
-const SPREADS = keys("bal", "recel", "pekmez", "tahin", "fistik-ezmesi", "tereyagi");
-const OLIVE_VEG = keys("domates", "salatalik", "siyah-zeytin", "yesil-zeytin", "avokado");
-const YOGURTS = keys("yogurt-tam-yagli", "suzme-yogurt", "meyveli-yogurt", "yogurt-bal-ceviz", "cacik");
-const DRINKS = keys("ayran", "kefir", "sut-tam-yagli", "sut-yarim-yagli", "muzlu-sutlu-smoothie", "badem-sutu");
-const DRIED = keys("kuru-kayisi", "hurma", "kuru-incir", "kuru-uzum");
-const POTATOES = keys("haslanmis-patates", "firinda-patates", "patates-puresi");
+/** Planlayıcının kullandığı ayrıntılı grup (ana yemekler tavuk, kırmızı et ve balık diye ayrılır) */
+export type Course = keyof typeof GROUP_FOODS;
 
-/** Besinin genel grubu */
-export function foodGroup(food: Pick<PlanFood, "key" | "category">): FoodGroup {
-  const { key, category } = food;
-  if (EGGS.has(key)) return "EGG";
-  if (CHEESES.has(key)) return "CHEESE";
-  if (CURED.has(key)) return "CURED";
-  if (OATS.has(key)) return "OATS";
-  if (SANDWICHES.has(key)) return "SANDWICH";
-  if (SPREADS.has(key)) return "SPREAD";
-  if (OLIVE_VEG.has(key)) return "OLIVE_VEG";
-  if (YOGURTS.has(key)) return "YOGURT";
-  if (DRINKS.has(key)) return "DRINK";
-  if (DRIED.has(key)) return "DRIED_FRUIT";
-  if (POTATOES.has(key)) return "GRAIN";
-  switch (category) {
-    case "SOUP": return "SOUP";
+/** Ekranda gösterilen grup: tavuk, et ve balık tek "Ana yemek" başlığında birbirinin alternatifidir */
+export type FoodGroup = Exclude<Course, "CHICKEN" | "RED_MEAT" | "FISH"> | "MAIN" | "OTHER";
+
+const MAIN_COURSES: readonly Course[] = ["CHICKEN", "RED_MEAT", "FISH"];
+const GROUP_COURSES = Object.keys(GROUP_FOODS) as Course[];
+
+export const courseKeys = (course: Course): readonly string[] => {
+  const g: GroupFoods = GROUP_FOODS[course];
+  return [...g.staples, ...(g.more ?? [])];
+};
+
+const groupKeys = (group: FoodGroup): readonly string[] =>
+  group === "OTHER" ? [] : group === "MAIN" ? MAIN_COURSES.flatMap(courseKeys) : courseKeys(group);
+
+const isMainMeal = (meal: Meal) => meal === "LUNCH" || meal === "DINNER";
+
+/** Besinin genel grubu; yoğurt ve ayran ana öğünde "yanında", ara öğünde tek başına sayılır */
+export function foodGroup(food: Pick<PlanFood, "key" | "category">, meal: Meal): FoodGroup {
+  const order = isMainMeal(meal) ? GROUP_COURSES : GROUP_COURSES.filter((c) => c !== "SIDE_DAIRY");
+  const course = order.find((c) => courseKeys(c).includes(food.key));
+  if (course) return MAIN_COURSES.includes(course) ? "MAIN" : (course as FoodGroup);
+  // Listede olmayan besinler (eski menüler): kategorisine göre
+  switch (food.category) {
     case "MEAT":
     case "FISH": return "MAIN";
-    case "LEGUME": return "LEGUME";
-    case "GRAIN": return "GRAIN";
-    case "BREAD": return "BREAD";
-    case "VEGETABLE": return "VEGETABLE";
-    case "SALAD": return "SALAD";
-    case "FRUIT": return "FRUIT";
     case "SNACK": return "NUTS";
     case "DAIRY": return "YOGURT";
-    case "DRINK": return "DRINK";
+    case "DRINK": return "MILK";
+    case "SOUP":
+    case "LEGUME":
+    case "GRAIN":
+    case "BREAD":
+    case "VEGETABLE":
+    case "SALAD":
+    case "FRUIT": return food.category;
     default: return "OTHER";
   }
 }
 
-/** Bir öğünde aynı gruptan seçenekler arasında gösterilecek en fazla alternatif */
-export const MAX_GROUP_ALTERNATIVES = 8;
+const LENTIL_SOUPS = new Set(["mercimek-corbasi", "ezogelin-corbasi"]);
 
 /**
- * Aynı gruptan alternatifler: kullanıcıya uygun adaylar (tercihler ve yemediği besinler önceden
- * süzülmüş), o öğünde zaten olanlar hariç; kalorisi en yakın olanlar önce.
+ * Aynı öğünde birlikte önerilmeyenler: balıkla yoğurt/ayran, baklagil yemeğiyle mercimekli
+ * çorba, sulu yemekle çorba, ekmekle pilav/makarna. Uygunsa true.
  */
-export function groupAlternatives<T extends Pick<PlanFood, "id" | "key" | "category" | "kcal">>(
+export function goesTogether(foods: readonly Pick<PlanFood, "key" | "category" | "tags">[]): boolean {
+  const has = (test: (f: (typeof foods)[number]) => boolean) => foods.some(test);
+  if (has((f) => f.category === "FISH") && has((f) => f.category !== "FISH" && f.tags.includes("DAIRY") && ["DAIRY", "DRINK", "SALAD", "SOUP"].includes(f.category))) return false;
+  if (has((f) => f.category === "LEGUME") && has((f) => LENTIL_SOUPS.has(f.key))) return false;
+  if (has((f) => f.key === "eksili-sulu-kofte") && has((f) => f.category === "SOUP")) return false;
+  return !(has((f) => f.category === "GRAIN") && has((f) => f.category === "BREAD"));
+}
+
+/**
+ * Bir kalemin aynı gruptan alternatifleri, gruptaki sırayla. Adaylar kullanıcının tercihlerine
+ * göre süzülmüş olmalı; öğündeki diğer besinlerle uyuşmayanlar ve zaten öğünde olanlar çıkarılır.
+ */
+export function groupAlternatives<T extends Pick<PlanFood, "id" | "key" | "category" | "tags">>(
   candidates: readonly T[],
-  current: Pick<PlanFood, "id" | "key" | "category" | "kcal">,
-  takenIds: ReadonlySet<string>,
-  limit = MAX_GROUP_ALTERNATIVES,
+  current: Pick<PlanFood, "id" | "key" | "category">,
+  meal: Meal,
+  others: readonly Pick<PlanFood, "id" | "key" | "category" | "tags">[],
 ): T[] {
-  const group = foodGroup(current);
-  return candidates
-    .filter((f) => f.id !== current.id && !takenIds.has(f.id) && foodGroup(f) === group)
-    .toSorted((a, b) => Math.abs(a.kcal - current.kcal) - Math.abs(b.kcal - current.kcal))
-    .slice(0, limit);
+  const byKey = new Map(candidates.map((f) => [f.key, f]));
+  const taken = new Set([current.id, ...others.map((f) => f.id)]);
+  return groupKeys(foodGroup(current, meal))
+    .map((key) => byKey.get(key))
+    .filter((f): f is T => f !== undefined && !taken.has(f.id) && (!isMainMeal(meal) || goesTogether([...others, f])));
+}
+
+/** Seçili besinin, alternatifleriyle birlikte gösterilen listedeki sırası; seçim değişince liste yerinde kalır */
+export function optionIndex(
+  current: Pick<PlanFood, "key" | "category">,
+  meal: Meal,
+  alternatives: readonly { key: string }[],
+): number {
+  const keys = groupKeys(foodGroup(current, meal));
+  const own = keys.indexOf(current.key);
+  return own < 0 ? 0 : alternatives.filter((a) => keys.indexOf(a.key) < own).length;
 }

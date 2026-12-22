@@ -1,7 +1,6 @@
 import {
   dayPlan,
   fitServings,
-  mealCombinationIssue,
   MENU_COUNT,
   menuLimitIssue,
   menuTotals,
@@ -11,13 +10,17 @@ import {
   type PlanFood,
   type PortionStyle,
 } from "../nutrition/meal-plan";
+import { courseKeys, goesTogether, GROUP_FOODS, type Course } from "../nutrition/food-groups";
 import type { Rng } from "./workout";
 
 /**
- * Kurallı menü planlayıcısı: yapay zekâ olmadan örnek günlük menüler kurar. Her öğün gerçek
- * hayatta birlikte yenen bir şablondan (ör. yumurta + peynir + ekmek + domates; ızgara tavuk +
- * pilav + salata + yoğurt; meyve + kuruyemiş) rastgele kurulur, porsiyonlar mevcut hesapla
- * verilir ve hedef kalori/protein/karbonhidrat/yağ sınırlarına en iyi uyan kombinasyon seçilir.
+ * Kurallı menü planlayıcısı. Öğünler rastgele besinlerden değil, diyet listelerindeki standart
+ * kalıplardan kurulur. Kalıplar Türkiye Beslenme Rehberi (TÜBER) Ek 5'teki yetişkin örnek
+ * menüleri ve yaygın diyetisyen listeleri karşılaştırılarak seçildi:
+ * - Kahvaltı: yumurta + peynir + zeytin + söğüş + ekmek; ya da yulaf + meyve + kuruyemiş; ya da tost
+ * - Öğle/akşam: et, tavuk, balık ya da baklagil + pilav veya ekmek + salata + yoğurt; çorbalı ya da sebzeli
+ * - Ara öğün: meyve + kuruyemiş, yoğurt + ceviz, süt/kefir + meyve
+ * Yumurta yalnızca kahvaltıda önerilir; bir günde öğle ve akşam yemeği farklı türden olur.
  */
 
 export type MealProfile = {
@@ -30,359 +33,335 @@ export type MealProfile = {
   portionStyle: PortionStyle;
 };
 
-/** Örnek menüde önerilmeyen atıştırmalık ve hazır yiyecekler (günlükte kaydedilebilirler) */
-const NOT_PLANNED = new Set([
-  "patates-cipsi", "cikolatali-gofret", "sutlu-cikolata", "kraker", "enerji-icecegi", "soguk-cay", "hamburger",
-  "tavuk-burger", "tavuk-nugget", "kofte-ekmek", "kalamar-tava", "katmer", "mihlama", "pankek", "cilbir",
-  "sushi", "icli-kofte", "maden-suyu", "americano", "filtre-kahve", "yesil-cay", "latte", "cappuccino",
-  "inegol-kofte", "izgara-uskumru", "tavuk-kanat", "kuzu-pirzola", "orman-kebabi", "kuzu-guvec", "tas-kebabi",
-  "firin-makarna", "eriste", "ic-pilav", "kiymali-patates-yemegi", "gavurdagi-salata", "saksuka",
-]);
-
-/** Örnek menüye girebilir mi (atıştırmalık, hazır yiyecek ve zahmetli yemekler girmez) */
-export function isPlannable(food: Pick<PlanFood, "key">): boolean {
-  return !NOT_PLANNED.has(food.key);
-}
-
-const keys = (...k: string[]) => new Set(k);
-
-const EGG_DISHES = keys("haslanmis-yumurta", "omlet-2-yumurta", "menemen", "peynirli-omlet", "sebzeli-omlet", "cirpilmis-yumurta", "sahanda-yumurta");
-const CHEESES = keys("beyaz-peynir", "az-yagli-beyaz-peynir", "kasar-peyniri", "lor-peyniri", "labne", "tulum-peyniri", "krem-peynir-light", "hellim");
-const OAT_DISHES = keys("yulaf-ezmesi", "sutlu-yulaf-lapasi", "yogurtlu-granola", "chia-puding", "yulafli-muzlu-pankek", "granola");
-const SANDWICHES = keys("avokadolu-yumurtali-tost", "peynirli-tam-bugday-sandvic", "fistik-ezmeli-ekmek");
-const FRESH = keys("domates", "salatalik", "siyah-zeytin", "yesil-zeytin");
-const SWEET_SPREADS = keys("bal", "recel", "pekmez", "tahin", "fistik-ezmesi");
-const BREAKFAST_PROTEIN = keys("haslanmis-yumurta", "yumurta-aki", "hindi-fume", "pastirma", "suzme-yogurt");
-const DAIRY_DRINKS = keys("ayran", "kefir", "sut-tam-yagli", "sut-yarim-yagli", "muzlu-sutlu-smoothie", "badem-sutu");
-const MAIN_SIDE_DAIRY = keys("cacik", "yogurt-tam-yagli", "suzme-yogurt", "ayran");
-const POTATO_SIDES = keys("haslanmis-patates", "firinda-patates", "patates-puresi");
-const LIGHT_VEG = keys(
-  "coban-salata", "mevsim-salata", "yesil-salata", "roka-salatasi", "semizotu-salatasi", "yunan-salatasi",
-  "buharda-sebze", "izgara-sebze", "haslanmis-brokoli", "patlican-salatasi", "mantar-sote",
-);
-const SNACK_NUTS = keys("ceviz", "findik", "badem", "leblebi", "antep-fistigi", "kaju", "yer-fistigi", "kabak-cekirdegi", "ay-cekirdegi-ici");
-const SNACK_DRIED = keys("kuru-kayisi", "hurma", "kuru-incir", "kuru-uzum");
-const SNACK_DAIRY = keys("suzme-yogurt", "yogurt-tam-yagli", "meyveli-yogurt", "yogurt-bal-ceviz", "kefir", "sut-yarim-yagli", "sut-tam-yagli", "muzlu-sutlu-smoothie");
-const CURED = keys("pastirma", "hindi-fume", "sucuk");
-/** Tatlı kahvaltıya (yulaf, meyve) uyan protein kaynakları; şarküteri ve peynir olmaz */
-const SWEET_BREAKFAST_PROTEIN = keys("haslanmis-yumurta", "yumurta-aki", "suzme-yogurt", "kefir", "sut-yarim-yagli");
-const SNACK_PROTEIN = keys("suzme-yogurt", "lor-peyniri", "yumurta-aki", "haslanmis-yumurta", "kefir");
-const FRUIT_EXCLUDE = keys("domates", "salatalik", "avokado");
-
-type Pool<T> = (foods: readonly T[]) => T[];
-
-const byKeys = <T extends PlanFood>(set: ReadonlySet<string>): Pool<T> => (foods) => foods.filter((f) => set.has(f.key));
-const byCategory = <T extends PlanFood>(...categories: string[]): Pool<T> => (foods) => foods.filter((f) => categories.includes(f.category));
-const fruits = <T extends PlanFood>(foods: readonly T[]) => foods.filter((f) => f.category === "FRUIT" && !FRUIT_EXCLUDE.has(f.key));
-const breads = <T extends PlanFood>(foods: readonly T[]) => foods.filter((f) => f.category === "BREAD" && f.servingUnit === "SLICE");
-
-/** Bir öğünün parçası: havuz ve isteğe bağlı mı (yoksa öğün kurulmaz) */
-type Role<T> = { pool: Pool<T>; optional?: boolean; weight?: "protein" | "light" };
-/** Kahvaltının türü: tatlı (yulaf, meyve) ya da tuzlu (yumurta, peynir, ekmek); ekler buna göre seçilir */
-type Template<T> = { roles: readonly Role<T>[]; kind?: "sweet" | "savory" };
-
-const savory = <T>(...roles: Role<T>[]): Template<T> => ({ roles, kind: "savory" });
-const sweet = <T>(...roles: Role<T>[]): Template<T> => ({ roles, kind: "sweet" });
-const plain = <T>(...roles: Role<T>[]): Template<T> => ({ roles });
-
-function templates<T extends PlanFood>(slot: MealSlot): readonly Template<T>[] {
-  if (slot === "BREAKFAST") {
-    return [
-      savory({ pool: byKeys(EGG_DISHES), weight: "protein" }, { pool: byKeys(CHEESES) }, { pool: breads }, { pool: byKeys(FRESH), optional: true }),
-      sweet({ pool: byKeys(OAT_DISHES) }, { pool: fruits, optional: true }, { pool: byKeys(SWEET_BREAKFAST_PROTEIN), weight: "protein" }),
-      savory({ pool: byKeys(SANDWICHES) }, { pool: byKeys(DAIRY_DRINKS), optional: true }, { pool: byKeys(FRESH), optional: true }),
-      savory({ pool: byKeys(CHEESES) }, { pool: byKeys(BREAKFAST_PROTEIN), weight: "protein" }, { pool: breads }, { pool: byKeys(FRESH) }),
-      // Süt ürünü ve ekmek içermeyen kahvaltı (laktozsuz + glutensiz gibi tercihler için)
-      savory({ pool: byKeys(EGG_DISHES), weight: "protein" }, { pool: byKeys(FRESH) }, { pool: byKeys(keys("avokado")), optional: true }),
-      sweet({ pool: fruits }, { pool: byKeys(keys("haslanmis-yumurta", "yumurta-aki")), weight: "protein" }, { pool: byKeys(SNACK_NUTS), optional: true }),
-    ];
-  }
-  if (slot.startsWith("SNACK_")) {
-    return [
-      plain({ pool: fruits }, { pool: byKeys(SNACK_NUTS) }),
-      plain({ pool: byKeys(SNACK_DAIRY), weight: "protein" }, { pool: fruits }),
-      plain({ pool: byKeys(SNACK_DAIRY), weight: "protein" }, { pool: byKeys(SNACK_NUTS), optional: true }),
-      plain({ pool: byKeys(SNACK_DRIED) }, { pool: byKeys(SNACK_NUTS) }),
-      plain({ pool: fruits }, { pool: byKeys(keys("haslanmis-yumurta", "beyaz-peynir", "az-yagli-beyaz-peynir")), weight: "protein" }),
-      plain({ pool: byKeys(SNACK_PROTEIN), weight: "protein" }, { pool: fruits, optional: true }),
-    ];
-  }
-  // Öğle ve akşam: tek ana yemek + (gerekirse) karbonhidrat + sebze/salata + yoğurt/ayran
-  return [
-    plain(
-      { pool: byCategory("MEAT", "FISH"), weight: "protein" },
-      { pool: (f) => [...byCategory<T>("GRAIN")(f), ...byKeys<T>(POTATO_SIDES)(f), ...breads(f)] },
-      { pool: byKeys(LIGHT_VEG), weight: "light" },
-      { pool: byKeys(MAIN_SIDE_DAIRY), optional: true },
-    ),
-    plain(
-      { pool: byCategory("LEGUME"), weight: "protein" },
-      { pool: (f) => [...byCategory<T>("GRAIN")(f), ...breads(f)] },
-      { pool: byKeys(MAIN_SIDE_DAIRY), optional: true },
-      { pool: byKeys(LIGHT_VEG), optional: true, weight: "light" },
-    ),
-    plain(
-      { pool: byCategory("SOUP") },
-      { pool: byCategory("MEAT", "FISH"), weight: "protein" },
-      { pool: (f) => [...byCategory<T>("GRAIN")(f), ...breads(f)], optional: true },
-      { pool: byKeys(LIGHT_VEG), optional: true, weight: "light" },
-    ),
-  ];
-}
-
-/** Öğünün kalorisi düşük kalırsa eklenebilecekler; kahvaltıda türüne uygun olanlar */
-function extras<T extends PlanFood>(slot: MealSlot, kind: Template<T>["kind"], foods: readonly T[]): T[] {
-  if (slot === "BREAKFAST" && kind === "sweet") {
-    return [...fruits(foods), ...byKeys<T>(SNACK_NUTS)(foods), ...byKeys<T>(SWEET_BREAKFAST_PROTEIN)(foods),
-      ...byKeys<T>(DAIRY_DRINKS)(foods), ...byKeys<T>(keys("bal"))(foods)];
-  }
-  if (slot === "BREAKFAST") {
-    return [...breads(foods), ...byKeys<T>(FRESH)(foods), ...byKeys<T>(CHEESES)(foods),
-      ...byKeys<T>(BREAKFAST_PROTEIN)(foods), ...byKeys<T>(keys("tereyagi", "bal", "recel", "pekmez", "tahin"))(foods),
-      ...byKeys<T>(DAIRY_DRINKS)(foods)];
-  }
-  if (slot.startsWith("SNACK_")) {
-    return [...fruits(foods), ...byKeys<T>(SNACK_NUTS)(foods), ...byKeys<T>(SNACK_DAIRY)(foods)];
-  }
-  return [...breads(foods), ...byKeys<T>(MAIN_SIDE_DAIRY)(foods), ...byKeys<T>(LIGHT_VEG)(foods),
-    ...byCategory<T>("GRAIN")(foods), ...byCategory<T>("SOUP")(foods), ...fruits(foods)];
-}
-
 /**
- * Bir öğünde en fazla bir tane olabilecek besin grupları: iki farklı ekmek, iki peynir, iki
- * şarküteri, iki tatlı sürülecek, iki kuruyemiş ya da iki içecek aynı öğünde olmaz.
+ * Kalıbın bir parçası. CORE: uygun besin yoksa kalıp kullanılmaz. USUAL: varsa hep eklenir.
+ * EXTRA: günlük kalori hedefi yükseldikçe daha sık eklenir.
  */
-const SINGLE_GROUPS: readonly ((f: PlanFood) => boolean)[] = [
-  (f) => f.category === "BREAD" || SANDWICHES.has(f.key),
-  (f) => CHEESES.has(f.key),
-  (f) => CURED.has(f.key),
-  (f) => SWEET_SPREADS.has(f.key) || f.key === "tereyagi",
-  (f) => SNACK_NUTS.has(f.key),
-  (f) => DAIRY_DRINKS.has(f.key) || f.key === "ayran",
-  (f) => f.category === "FRUIT" && !FRESH.has(f.key),
-  (f) => f.key === "cacik" || f.key.startsWith("yogurt") || f.key === "suzme-yogurt",
+type Part = { course: Course; need: "CORE" | "USUAL" | "EXTRA"; only?: readonly string[] };
+type Template = { weight: number; parts: readonly Part[] };
+
+const core = (course: Course, only?: readonly string[]): Part => ({ course, need: "CORE", only });
+const usual = (course: Course): Part => ({ course, need: "USUAL" });
+const extra = (course: Course): Part => ({ course, need: "EXTRA" });
+const template = (weight: number, ...parts: Part[]): Template => ({ weight, parts });
+
+const BREAKFASTS: readonly Template[] = [
+  template(6, core("EGG"), usual("CHEESE"), usual("OLIVE"), usual("GREENS"), usual("BREAD"), extra("SPREAD"), extra("MILK")),
+  template(2, core("OATS"), core("FRUIT"), usual("NUTS"), { course: "EGG", need: "EXTRA", only: ["haslanmis-yumurta"] }),
+  template(1, core("SANDWICH"), usual("GREENS"), usual("OLIVE"), extra("MILK")),
+];
+/** Ekmek yenmiyorsa (glutensiz, düşük karbonhidrat): ekmeğin yerini avokado ve meyve alır */
+const BREAKFASTS_WITHOUT_BREAD: readonly Template[] = [
+  template(3, core("EGG"), usual("CHEESE"), usual("OLIVE"), usual("GREENS"), extra("AVOCADO"), extra("FRUIT"), extra("NUTS")),
+];
+/** Yumurta yenmiyorsa (vegan, yumurta istemeyen) */
+const BREAKFASTS_WITHOUT_EGG: readonly Template[] = [
+  template(3, core("CHEESE"), usual("OLIVE"), usual("GREENS"), usual("BREAD"), extra("SPREAD"), extra("MILK")),
+  template(2, core("BREAD"), core("SPREAD"), usual("OLIVE"), usual("GREENS"), usual("AVOCADO"), extra("FRUIT")),
+  template(2, core("OATS"), core("FRUIT"), usual("NUTS")),
+  template(0.2, core("FRUIT"), core("NUTS"), usual("AVOCADO")),
+  template(0.2, core("AVOCADO"), core("OLIVE"), usual("GREENS"), usual("NUTS")),
 ];
 
-/** Öğün kuralları: mevcut birlikte yenebilirlik kontrolü + öğün başına tek grup + besin sayısı sınırı */
-export function mealRuleIssue(slot: MealSlot, foods: readonly PlanFood[]): string | null {
-  const base = mealCombinationIssue(slot, foods);
-  if (base) return base;
-  if (SINGLE_GROUPS.some((inGroup) => foods.filter(inGroup).length > 1)) return "two items of the same kind";
-  if (foods.length > (slot.startsWith("SNACK_") ? MAX_SNACK_ITEMS : MAX_MEAL_ITEMS)) return "too many items";
-  if (foods.some((f) => f.category === "BREAD") && foods.some((f) => f.category === "GRAIN")) return "bread with rice/pasta";
-  return null;
+/** Öğle ve akşam yemeğinin türü */
+const DISHES = ["CHICKEN", "RED_MEAT", "FISH", "LEGUME", "VEGETABLE"] as const;
+type Dish = (typeof DISHES)[number];
+
+function mainTemplates(dish: Dish): readonly Template[] {
+  switch (dish) {
+    case "CHICKEN":
+    case "RED_MEAT":
+      return [
+        template(3, core(dish), usual("GRAIN"), usual("SALAD"), usual("SIDE_DAIRY"), extra("SOUP")),
+        template(3, usual("SOUP"), core(dish), usual("SALAD"), usual("BREAD"), extra("SIDE_DAIRY")),
+        template(2, core(dish), usual("VEGETABLE"), usual("BREAD"), usual("SIDE_DAIRY"), extra("SOUP")),
+      ];
+    case "FISH":
+      return [
+        template(3, core("FISH"), usual("SALAD"), usual("BREAD"), extra("SOUP")),
+        template(1, core("FISH"), usual("SALAD"), usual("GRAIN"), extra("SOUP")),
+      ];
+    case "LEGUME":
+      return [
+        template(4, core("LEGUME"), usual("GRAIN"), usual("SIDE_DAIRY"), usual("SALAD"), extra("SOUP")),
+        template(1, core("LEGUME"), usual("BREAD"), usual("SALAD"), usual("SIDE_DAIRY")),
+      ];
+    case "VEGETABLE":
+      return [template(1, usual("SOUP"), core("VEGETABLE"), usual("SIDE_DAIRY"), usual("BREAD"), extra("SALAD"))];
+  }
+}
+/** Tercihler çok daraldığında (ör. vegan + düşük karbonhidrat) son çare */
+const LAST_RESORT_MAINS: readonly Template[] = [
+  template(1, core("SALAD"), usual("AVOCADO"), usual("NUTS")),
+  template(1, core("GRAIN"), usual("SALAD"), usual("AVOCADO")),
+];
+
+const SNACKS: readonly Template[] = [
+  template(4, core("FRUIT"), core("NUTS")),
+  template(3, core("YOGURT"), core("NUTS")),
+  template(3, core("YOGURT"), core("FRUIT")),
+  template(2, core("MILK"), core("FRUIT")),
+  template(1, core("DRIED_FRUIT"), core("NUTS")),
+  template(1, core("FRUIT")),
+  template(1, core("YOGURT")),
+];
+/** Yüksek kalorili planda ara öğün için (TÜBER ikindi örneği: peynirli tost) */
+const BIG_SNACKS: readonly Template[] = [
+  template(3, core("SANDWICH", ["peynirli-tam-bugday-sandvic"]), core("MILK")),
+  template(3, core("FRUIT"), core("NUTS"), core("DRIED_FRUIT")),
+  template(3, core("YOGURT"), core("FRUIT"), core("NUTS")),
+];
+const BIG_SNACK_KCAL = 260;
+const LAST_RESORT_SNACKS: readonly Template[] = [template(1, core("NUTS")), template(1, core("AVOCADO")), template(1, core("MILK"))];
+
+/**
+ * Dört menünün öğle ve akşam yemekleri. Rehberin haftalık önerisine uygun: balık ve baklagil
+ * düzenli gelir, kırmızı et her gün olmaz, öğle ve akşam aynı tür tekrarlanmaz.
+ */
+const DAY_DISHES: readonly (readonly [Dish, Dish])[] = [
+  ["CHICKEN", "FISH"],
+  ["LEGUME", "RED_MEAT"],
+  ["RED_MEAT", "CHICKEN"],
+  ["LEGUME", "CHICKEN"],
+];
+
+/** Bir günde grup başına en fazla kaç kez (yumurta yalnızca kahvaltıda) */
+const DAILY_LIMIT: Partial<Record<Course, number>> = { SOUP: 1, NUTS: 1, YOGURT: 1, MILK: 1, DRIED_FRUIT: 1, SANDWICH: 1 };
+/** Yüksek kalori hedefinde çorba, kuruyemiş ve süt günde iki kez olabilir */
+const HIGH_KCAL = 2700;
+
+const planned = new Set((Object.keys(GROUP_FOODS) as Course[]).flatMap(courseKeys));
+/** Örnek menüde önerilebilir mi: elle hazırlanmış besin gruplarından birinde olmalı */
+export function isPlannable(food: Pick<PlanFood, "key">): boolean {
+  return planned.has(food.key);
 }
 
-/** Öğün başına en fazla besin: ana öğün 5, ara öğün 2 (kalori payı yüksekse porsiyon büyür) */
-const MAX_MEAL_ITEMS = 5;
-const MAX_SNACK_ITEMS = 2;
+type Pick_<T> = { course: Course; food: T };
+type Meals<T> = Partial<Record<MealSlot, Pick_<T>[]>>;
 
-/** Hedefe göre ağırlıklı rastgele seçim: kilo vermede/kas kazanmada protein yoğun, kilo almada kalori yoğun besin öne çıkar */
-function weightedPick<T extends PlanFood>(list: readonly T[], goal: string, kind: Role<T>["weight"], rng: Rng): T | undefined {
-  if (list.length === 0) return undefined;
-  const weight = (f: T) => {
-    const proteinDensity = f.kcal > 0 ? (f.proteinG * 4) / f.kcal : 0;
-    if (kind === "protein") return goal === "GAIN" ? 0.5 + proteinDensity + f.kcal / 600 : 0.05 + 8 * proteinDensity ** 2;
-    if (kind === "light") return goal === "GAIN" ? 1 : 1 + 100 / Math.max(50, f.kcal);
-    return 1;
-  };
+function weighted<T>(list: readonly T[], weight: (item: T, index: number) => number, rng: Rng): T | undefined {
   const weights = list.map(weight);
   let r = rng() * weights.reduce((a, b) => a + b, 0);
   for (let i = 0; i < list.length; i++) {
     r -= weights[i];
     if (r <= 0) return list[i];
   }
-  return list[list.length - 1];
+  return list.at(-1);
 }
 
+/** Kullanıcıya uygun besinleri gruplara ayırır */
+class Pantry<T extends PlanFood> {
+  private readonly byKey: Map<string, T>;
+  constructor(foods: readonly T[]) {
+    this.byKey = new Map(foods.map((f) => [f.key, f]));
+  }
+  private get(keys: readonly string[]): T[] {
+    return keys.flatMap((k) => this.byKey.get(k) ?? []);
+  }
+  /** Standart besinler; kullanıcıya uygun standart besin yoksa grubun diğerleri */
+  options(course: Course, only?: readonly string[]): T[] {
+    if (only) return this.get(only);
+    const staples = this.get(GROUP_FOODS[course].staples);
+    return staples.length > 0 ? staples : this.get(courseKeys(course));
+  }
+  all(course: Course): T[] {
+    return this.get(courseKeys(course));
+  }
+  has(course: Course): boolean {
+    return this.options(course).length > 0;
+  }
+}
+
+type DayState = { used: Set<string>; counts: Map<Course, number>; extraChance: number; limitBonus: number };
+
 function buildMeal<T extends PlanFood>(
-  slot: MealSlot,
-  plan: { share: number; min: number; max: number },
-  profile: MealProfile,
-  foods: readonly T[],
-  usedInMenu: Set<string>,
+  templates: readonly Template[],
+  minItems: number,
+  pantry: Pantry<T>,
+  day: DayState,
   usedBefore: ReadonlyMap<string, number>,
   rng: Rng,
-): T[] | null {
-  const options = templates<T>(slot);
-  const template = options[Math.floor(rng() * options.length)];
-  // Önceki menülerde çok kullanılan besinler daha az seçilir; çeşit artar
-  const fresh = (list: readonly T[]) => {
-    const unused = list.filter((f) => !usedInMenu.has(f.id));
-    const rarely = unused.filter((f) => (usedBefore.get(f.id) ?? 0) === 0);
-    return rarely.length > 0 && rng() < 0.85 ? rarely : unused;
-  };
-
-  const wanted = plan.share * profile.targetKcal;
-  const mealKcal = (list: readonly T[]) => list.reduce((sum, f) => sum + f.kcal, 0);
-  const meal: T[] = [];
-  for (const role of template.roles) {
-    if (role.optional && rng() < 0.4) continue;
-    const pool = fresh(role.pool(foods));
-    // Öğünün kalori payını aşmayacak besinler; payı dolduysa öğün yeterince doluysa bu parça atlanır
-    const remaining = wanted - mealKcal(meal);
-    const fitting = pool.filter((f) => f.kcal <= Math.max(remaining * 1.25, 50));
-    if (fitting.length === 0 && (role.optional || meal.length >= plan.min)) continue;
-    const choices = fitting.length > 0 ? fitting : pool.toSorted((a, b) => a.kcal - b.kcal).slice(0, 3);
-    const pick = weightedPick(choices, profile.goal, role.weight, rng);
-    if (!pick) {
-      if (role.optional) continue;
-      return null;
+): Pick_<T>[] | null {
+  const chosen = weighted(templates, (t) => t.weight, rng);
+  if (!chosen) return null;
+  const meal: Pick_<T>[] = [];
+  const fits = (f: T) => !day.used.has(f.id) && goesTogether([...meal.map((m) => m.food), f]);
+  for (const { course, need, only } of chosen.parts) {
+    if (need === "EXTRA" && rng() > day.extraChance) continue;
+    const limit = DAILY_LIMIT[course];
+    const full = limit !== undefined && (day.counts.get(course) ?? 0) >= limit + day.limitBonus;
+    const standard = full ? [] : pantry.options(course, only).filter(fits);
+    // Zorunlu parçada standart besinler tükendiyse grubun diğerleri
+    const options = standard.length > 0 || full || only || need !== "CORE" ? standard : pantry.all(course).filter(fits);
+    // Listenin başındaki daha yaygın besinler ve önceki menülerde geçmeyenler öne çıkar
+    const food = weighted(options, (f, i) => 1 / (1 + 0.25 * i) / (1 + 2 * (usedBefore.get(f.id) ?? 0)), rng);
+    if (!food) {
+      if (need === "CORE") return null;
+      continue;
     }
-    // Ana yemek zaten karbonhidrat içeriyorsa (makarna, pilavlı) ayrı pilav eklenmez
-    if (meal.some((f) => f.carbG >= 30) && (pick.category === "GRAIN" || pick.category === "BREAD") && rng() < 0.8) continue;
-    if (mealRuleIssue(slot, [...meal, pick])) continue;
-    meal.push(pick);
-    usedInMenu.add(pick.id);
+    meal.push({ course, food });
   }
-
-  // Kalori payına yaklaşana kadar uygun ekler
-  for (let i = 0; i < 4 && meal.length < plan.max; i++) {
-    const kcal = mealKcal(meal);
-    if (kcal >= wanted * 0.85) break;
-    const candidates = fresh(extras(slot, template.kind, foods)).filter(
-      (f) => f.kcal <= Math.max((wanted - kcal) * 1.3, 50) && mealRuleIssue(slot, [...meal, f]) === null,
-    );
-    // Protein hedefi yüksek olan hedeflerde (kilo verme, kas kazanma) ekler de protein yoğun seçilir
-    const pick = weightedPick(candidates, profile.goal, profile.goal === "GAIN" ? undefined : "protein", rng);
-    if (!pick) break;
-    meal.push(pick);
-    usedInMenu.add(pick.id);
+  if (meal.length < minItems) return null;
+  for (const { course, food } of meal) {
+    day.used.add(food.id);
+    day.counts.set(course, (day.counts.get(course) ?? 0) + 1);
   }
-
-  if (meal.length < plan.min || mealRuleIssue(slot, meal)) return null;
   return meal;
 }
 
-type Scored<T extends PlanFood> = { items: MenuItem<T>[]; strict: boolean; loose: boolean; score: number };
+type Scored<T extends PlanFood> = { meals: Meals<T>; items: MenuItem<T>[]; strict: boolean; loose: boolean; score: number };
 
-function scoreMenu<T extends PlanFood>(
-  items: MenuItem<T>[],
+/** Ana yemeğin iki porsiyona çıkması (300 g tavuk) ancak hedef başka türlü tutmuyorsa kabul edilir */
+const DOUBLE_MAIN_PENALTY = 0.12;
+
+function evaluate<T extends PlanFood>(
+  meals: Meals<T>,
   targets: MenuTargets,
+  style: PortionStyle,
   usedBefore: ReadonlyMap<string, number>,
 ): Scored<T> {
+  const foods = Object.fromEntries(Object.entries(meals).map(([slot, picks]) => [slot, picks.map((p) => p.food)])) as Partial<Record<MealSlot, T[]>>;
+  let items = fitServings(foods, targets, style);
+  // Çeşitli porsiyonda hedef tutmazsa bir besin 2 porsiyona çıkabilir
+  if (style === "VARIED" && menuLimitIssue(menuTotals(items), targets, true)) items = fitServings(foods, targets, "VARIED_FLEX");
+
   const totals = menuTotals(items);
   const rel = (v: number, t: number) => (t > 0 ? (v - t) / t : 0);
   const protein = rel(totals.proteinG, targets.proteinG);
   const repeats = items.reduce((sum, i) => sum + (usedBefore.get(i.food.id) ?? 0), 0);
-  const score =
-    3 * rel(totals.kcal, targets.kcal) ** 2 +
-    (protein < 0 ? 4 : 0.3) * protein ** 2 +
-    rel(totals.carbG, targets.carbG) ** 2 +
-    rel(totals.fatG, targets.fatG) ** 2 +
-    0.01 * repeats;
+  const doubled = items.filter((i) => (i.food.category === "MEAT" || i.food.category === "FISH") && i.servings >= 2).length;
   return {
+    meals,
     items,
     strict: menuLimitIssue(totals, targets, true) === null,
     loose: menuLimitIssue(totals, targets, false) === null,
-    score,
+    score:
+      3 * rel(totals.kcal, targets.kcal) ** 2 +
+      (protein < 0 ? 4 : 0.3) * protein ** 2 +
+      rel(totals.carbG, targets.carbG) ** 2 +
+      rel(totals.fatG, targets.fatG) ** 2 +
+      DOUBLE_MAIN_PENALTY * doubled +
+      0.004 * repeats,
   };
 }
 
 const better = <T extends PlanFood>(a: Scored<T>, b: Scored<T> | null) =>
   !b || (a.strict !== b.strict ? a.strict : a.loose !== b.loose ? a.loose : a.score < b.score);
 
-/** Porsiyonları hesaplar; çeşitli porsiyonda hedef tutmazsa bir besin 2 porsiyona çıkabilir */
-function fitMeals<T extends PlanFood>(
-  meals: Partial<Record<MealSlot, readonly T[]>>,
-  targets: MenuTargets,
-  style: PortionStyle,
-): MenuItem<T>[] {
-  const items = fitServings(meals, targets, style);
-  return style === "VARIED" && menuLimitIssue(menuTotals(items), targets, true)
-    ? fitServings(meals, targets, "VARIED_FLEX")
-    : items;
-}
-
-/** Bir besinin yerine geçebilecekler: aynı kategoriden, menüde olmayan, kalorisi yakın olanlar */
-const SWAP_OPTIONS = 10;
 const SWAP_PASSES = 3;
 
-/**
- * Sınırlara uymayan menüyü iyileştirir: her besin, aynı kategoriden alternatifleriyle tek tek
- * denenir; öğün kuralını bozmayan ve menüyü hedefe yaklaştıran değişiklik kalır.
- */
+/** Sınırlara uymayan menüde her besini aynı gruptan alternatifleriyle dener; iyileştiren değişiklik kalır */
 function improveBySwaps<T extends PlanFood>(
   start: Scored<T>,
-  foods: readonly T[],
+  pantry: Pantry<T>,
   targets: MenuTargets,
   style: PortionStyle,
   usedBefore: ReadonlyMap<string, number>,
 ): Scored<T> {
   let best = start;
   for (let pass = 0; pass < SWAP_PASSES && !best.strict; pass++) {
-    let improved = false;
-    for (let i = 0; i < best.items.length; i++) {
-      const current = best.items[i];
-      const inMenu = new Set(best.items.map((it) => it.food.id));
-      const options = foods
-        .filter((f) => f.category === current.food.category && !inMenu.has(f.id))
-        .toSorted((a, b) => Math.abs(a.kcal - current.food.kcal) - Math.abs(b.kcal - current.food.kcal))
-        .slice(0, SWAP_OPTIONS);
-      for (const option of options) {
-        const meals: Partial<Record<MealSlot, T[]>> = {};
-        best.items.forEach((it, j) => (meals[it.slot] ??= []).push(j === i ? option : it.food));
-        if (mealRuleIssue(current.slot, meals[current.slot]!)) continue;
-        const trial = scoreMenu(fitMeals(meals, targets, style), targets, usedBefore);
-        if (better(trial, best)) {
-          best = trial;
-          improved = true;
-          break;
+    const before = best;
+    for (const slot of Object.keys(best.meals) as MealSlot[]) {
+      for (let i = 0; i < best.meals[slot]!.length && !best.strict; i++) {
+        const { course } = best.meals[slot]![i];
+        // Önce standart besinler; onlarla olmazsa grubun tamamı
+        for (const food of pass === 0 ? pantry.options(course) : pantry.all(course)) {
+          if (best.items.some((it) => it.food.id === food.id)) continue;
+          const meal = best.meals[slot]!.map((p, j) => (j === i ? { course, food } : p));
+          if (!goesTogether(meal.map((p) => p.food))) continue;
+          const trial = evaluate({ ...best.meals, [slot]: meal }, targets, style, usedBefore);
+          if (better(trial, best)) best = trial;
         }
       }
-      if (best.strict) break;
     }
-    if (!improved) break;
+    if (best === before && pass > 0) break;
   }
   return best;
 }
 
 /** Menü başına deneme sayısı; sıkı sınırlara uyan bulunursa birkaç deneme daha yapılıp durulur */
-const MAX_TRIES = 220;
+const MAX_TRIES = 240;
+/** Bu denemeden sonra yemek türleri serbest kalır (hedef, planlanan türlerle tutmuyorsa) */
+const THEMED_TRIES = 160;
 const EXTRA_TRIES_AFTER_FIT = 25;
+/** Seçilen kalıp kurulamazsa öğün için kaç kez başka kalıp denenir */
+const TEMPLATE_TRIES = 6;
+/** Bu kadar denemede hiç menü kurulamadıysa son çare kalıpları kullanılır */
+const LAST_RESORT_AFTER = 20;
+
+function shuffled<T>(list: readonly T[], rng: Rng): T[] {
+  return list
+    .map((item) => ({ item, order: rng() }))
+    .toSorted((a, b) => a.order - b.order)
+    .map(({ item }) => item);
+}
 
 export function planMenusByRules<T extends PlanFood>(
   candidates: readonly T[],
   profile: MealProfile,
   rng: Rng = Math.random,
 ): MenuItem<T>[][] {
-  const foods = candidates.filter(isPlannable);
-  const targets: MenuTargets = {
-    kcal: profile.targetKcal,
-    proteinG: profile.proteinG,
-    carbG: profile.carbG,
-    fatG: profile.fatG,
-  };
+  const pantry = new Pantry(candidates);
+  const targets: MenuTargets = { kcal: profile.targetKcal, proteinG: profile.proteinG, carbG: profile.carbG, fatG: profile.fatG };
   const slots = dayPlan(profile.mealsPerDay);
+  const dishes = DISHES.filter((d) => pantry.has(d));
+  const breakfasts = !pantry.has("EGG") ? BREAKFASTS_WITHOUT_EGG : pantry.has("BREAD") ? BREAKFASTS : BREAKFASTS_WITHOUT_BREAD;
+  // 1500 kcal'de ekler nadiren, 2700 kcal ve üzerinde neredeyse her zaman gelir
+  const extraChance = Math.min(0.95, Math.max(0.1, (profile.targetKcal - 1500) / 1200));
   const usedBefore = new Map<string, number>();
   const menus: MenuItem<T>[][] = [];
 
-  for (let m = 0; m < MENU_COUNT; m++) {
-    let best: Scored<T> | null = null;
-    let sinceFit = -1;
-    for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
-      const usedInMenu = new Set<string>();
-      const meals: Partial<Record<MealSlot, T[]>> = {};
-      let ok = true;
-      for (const plan of slots) {
-        const meal = buildMeal(plan.slot, plan, profile, foods, usedInMenu, usedBefore, rng);
-        if (!meal) {
-          ok = false;
-          break;
-        }
-        meals[plan.slot] = meal;
-      }
-      if (!ok) continue;
+  /** Uygun olmayan türün yerine (ör. balık yemeyen) diğer öğünden farklı bir tür */
+  const resolveDish = (wanted: Dish | null, other: Dish | null): Dish | null => {
+    if (wanted && dishes.includes(wanted) && wanted !== other) return wanted;
+    const rest = dishes.filter((d) => d !== other);
+    // Sebze yemeği tek başına az proteinlidir; başka seçenek varken öne çıkmaz
+    return weighted(rest.length > 0 ? rest : dishes, (d) => (d === "VEGETABLE" ? 0.4 : 1), rng) ?? null;
+  };
 
-      const scored = scoreMenu(fitMeals(meals, targets, profile.portionStyle), targets, usedBefore);
-      if (better(scored, best)) best = scored;
-      if (best?.strict) {
-        sinceFit++;
-        if (sinceFit >= EXTRA_TRIES_AFTER_FIT) break;
+  for (const theme of shuffled(DAY_DISHES, rng).slice(0, MENU_COUNT)) {
+    let best: Scored<T> | null = null;
+    let sinceFit = 0;
+    for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
+      const themed = attempt < THEMED_TRIES;
+      const lunch = resolveDish(themed ? theme[0] : null, null);
+      const dinner = resolveDish(themed ? theme[1] : null, lunch);
+      const day: DayState = { used: new Set(), counts: new Map(), extraChance, limitBonus: profile.targetKcal >= HIGH_KCAL ? 1 : 0 };
+      const meals: Meals<T> = {};
+      for (const { slot, share } of slots) {
+        const build = (list: readonly Template[], min: number) => {
+          for (let i = 0; i < TEMPLATE_TRIES; i++) {
+            const meal = buildMeal(list, min, pantry, day, usedBefore, rng);
+            if (meal) return meal;
+          }
+          return null;
+        };
+        // Son çare kalıplarında günlük sınırlar aranmaz
+        const buildAny = (list: readonly Template[], min: number) => {
+          if (best || attempt < LAST_RESORT_AFTER) return null;
+          day.limitBonus = 3;
+          return build(list, min);
+        };
+        let meal: Pick_<T>[] | null;
+        if (slot === "BREAKFAST") meal = build(breakfasts, 2);
+        else if (slot.startsWith("SNACK_")) {
+          const big = share * profile.targetKcal >= BIG_SNACK_KCAL;
+          meal = build(big ? [...SNACKS, ...BIG_SNACKS] : SNACKS, 1) ?? buildAny([...LAST_RESORT_SNACKS, ...SNACKS], 1);
+        } else {
+          const dish = slot === "LUNCH" ? lunch : dinner;
+          meal = (dish && build(mainTemplates(dish), 2)) ?? buildAny(LAST_RESORT_MAINS, 1);
+        }
+        if (!meal) break;
+        meals[slot] = meal;
       }
+      if (Object.keys(meals).length < slots.length) continue;
+
+      const scored = evaluate(meals, targets, profile.portionStyle, usedBefore);
+      if (better(scored, best)) best = scored;
+      if (best?.strict && ++sinceFit > EXTRA_TRIES_AFTER_FIT) break;
     }
     if (!best) throw new Error("Menü kurulamadı: uygun besin bulunamadı");
-    if (!best.strict) best = improveBySwaps(best, foods, targets, profile.portionStyle, usedBefore);
+    if (!best.strict) best = improveBySwaps(best, pantry, targets, profile.portionStyle, usedBefore);
     for (const item of best.items) usedBefore.set(item.food.id, (usedBefore.get(item.food.id) ?? 0) + 1);
     menus.push(best.items);
   }

@@ -9,7 +9,7 @@ export type DayTemplate = {
 
 const FULL_A: DayTemplate = {
   key: "full_body_a",
-  focus: ["quadriceps", "chest", "lats", "shoulders", "abdominals"],
+  focus: ["quadriceps", "chest", "lats", "middle back", "shoulders", "abdominals"],
 };
 const FULL_B: DayTemplate = {
   key: "full_body_b",

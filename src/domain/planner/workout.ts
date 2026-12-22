@@ -43,6 +43,7 @@ type Slot = {
 const VERTICAL_PULL = /pulldown|pull-?up|chin-?up/i;
 const ROW = /row/i;
 const PRESS = /press|push-?up|dip/i;
+const FLAT_PRESS = /^(?!.*(incline|decline)).*(bench press|chest press|push-?up)/i;
 const INCLINE = /incline/i;
 const FLY = /fly|flye|crossover|butterfly|pec deck/i;
 const OVERHEAD = /shoulder press|military|arnold|overhead press|seated dumbbell press/i;
@@ -60,14 +61,14 @@ const s = (muscle: string, name?: RegExp, mechanic?: Slot["mechanic"]): Slot => 
 const DAY_SLOTS: Record<string, readonly Slot[]> = {
   upper: [
     s("chest", PRESS, "compound"), s("lats", VERTICAL_PULL), s("middle back", ROW), s("shoulders", OVERHEAD),
-    s("shoulders", LATERAL), s("biceps"), s("triceps"), s("chest", INCLINE),
+    s("triceps"), s("biceps"), s("shoulders", LATERAL), s("chest", INCLINE),
   ],
   lower: [
     s("quadriceps", SQUAT), s("hamstrings", HINGE), s("quadriceps", LUNGE), s("hamstrings", LEG_CURL),
     s("calves"), s("abdominals"), s("glutes"), s("quadriceps"),
   ],
   push: [
-    s("chest", PRESS, "compound"), s("chest", INCLINE), s("shoulders", OVERHEAD), s("shoulders", LATERAL),
+    s("chest", FLAT_PRESS, "compound"), s("chest", INCLINE), s("shoulders", OVERHEAD), s("shoulders", LATERAL),
     s("triceps"), s("chest", FLY), s("triceps"), s("shoulders"),
   ],
   pull: [
@@ -76,7 +77,7 @@ const DAY_SLOTS: Record<string, readonly Slot[]> = {
   ],
   legs: [
     s("quadriceps", SQUAT), s("hamstrings", HINGE), s("quadriceps", LUNGE), s("hamstrings", LEG_CURL),
-    s("calves"), s("glutes"), s("quadriceps"), s("abdominals"),
+    s("calves"), s("abdominals"), s("glutes"), s("quadriceps"),
   ],
   full_body_a: [
     s("quadriceps", SQUAT), s("chest", PRESS, "compound"), s("lats", VERTICAL_PULL), s("shoulders", OVERHEAD),
@@ -87,7 +88,7 @@ const DAY_SLOTS: Record<string, readonly Slot[]> = {
     s("triceps"), s("biceps"), s("shoulders", LATERAL), s("abdominals"),
   ],
   chest: [
-    s("chest", PRESS, "compound"), s("chest", INCLINE), s("chest", FLY), s("triceps"), s("chest"), s("triceps"), s("chest"),
+    s("chest", FLAT_PRESS, "compound"), s("chest", INCLINE), s("chest", FLY), s("triceps"), s("chest"), s("triceps"), s("chest"),
   ],
   back: [
     s("lats", VERTICAL_PULL), s("middle back", ROW), s("lats"), s("middle back"), s("lower back"), s("lats"), s("middle back"),
@@ -133,7 +134,7 @@ function pickRanked<T>(list: readonly T[], rng: Rng): T | undefined {
 
 /** Hedef, deneyim ve kısıtlara göre set/tekrar/dinlenme */
 export function prescription(
-  exercise: Pick<CatalogExercise, "mechanic" | "primaryMuscles">,
+  exercise: Pick<CatalogExercise, "mechanic" | "primaryMuscles"> & Partial<Pick<CatalogExercise, "nameEn" | "equipment">>,
   profile: PlannerProfile,
 ): Omit<PlannedExercise, "exerciseId"> {
   const compound = exercise.mechanic === "compound";
@@ -148,7 +149,7 @@ export function prescription(
   else if (gentle) p = { sets: compound ? 3 : 2, repsMin: 10, repsMax: 15, restSec: compound ? 90 : 75 };
   else if (profile.goal === "MUSCLE") {
     p = compound
-      ? { sets: beginner ? 3 : 4, repsMin: 6, repsMax: 10, restSec: 120 }
+      ? { sets: beginner ? 3 : 4, repsMin: beginner ? 8 : 6, repsMax: beginner ? 12 : 10, restSec: 120 }
       : { sets: 3, repsMin: 10, repsMax: 15, restSec: 75 };
   } else if (profile.goal === "GAIN") {
     p = compound
@@ -161,7 +162,25 @@ export function prescription(
   }
   // Bel/diz/omuz hassasiyeti: çok ağır, düşük tekrarlı set yok
   if (sensitive && p.repsMin < 8) p = { ...p, repsMin: 8, repsMax: Math.max(p.repsMax, 12) };
+  // Ağırlıksız hareketlerde (şınav, vücut ağırlığıyla squat) yük artmaz, tekrar artar; barfiks ve dips zaten ağırdır
+  if (exercise.equipment === "body only" && !HARD_BODYWEIGHT.test(exercise.nameEn ?? "") && p.repsMax < 20) {
+    p = { ...p, repsMin: 10, repsMax: 20 };
+  }
   return p;
+}
+
+/** Tekrarla değil süreyle yapılan hareketler; program set × tekrar gösterdiği için önerilmez */
+const HOLD = /plank|wall sit|side bridge|\bhold\b/i;
+/** Yeni başlayanın çoğunlukla tek tekrar bile yapamadığı vücut ağırlığı hareketleri */
+const HARD_BODYWEIGHT = /^(?!.*(assisted|bench)).*(pull-?ups?|chin-?ups?|\bdips?\b)/i;
+
+/** Aynı kas için başka aday varken süreli ve (yeni başlayana) çok zor hareketleri çıkarır; aday azsa dokunmaz */
+function suitableCandidates(candidates: readonly CatalogExercise[], profile: PlannerProfile, minCount: number): readonly CatalogExercise[] {
+  const easy = profile.experience === "BEGINNER" || profile.limitations.includes("GENTLE");
+  const avoid = (e: CatalogExercise) => HOLD.test(e.nameEn) || (easy && HARD_BODYWEIGHT.test(e.nameEn));
+  const covered = new Set(candidates.filter((e) => !avoid(e)).flatMap((e) => e.primaryMuscles));
+  const result = candidates.filter((e) => !avoid(e) || !e.primaryMuscles.every((m) => covered.has(m)));
+  return result.filter((e) => !e.primaryMuscles.includes("abdominals")).length >= minCount ? result : candidates;
 }
 
 /** Bir günün hareketlerini kalıplara göre seçer; `avoid` önceki varyantta kullanılanlardır */
@@ -189,7 +208,9 @@ function pickDay(
     if (chosen.length >= count) break;
     if (!take(day.candidates.filter((e) => matches(e, slot)))) {
       // Kalıba uyan yoksa aynı kastan herhangi bir hareket
-      take(day.candidates.filter((e) => e.primaryMuscles.includes(slot.muscle)));
+      const same = take(day.candidates.filter((e) => e.primaryMuscles.includes(slot.muscle)));
+      // Evde kanat hareketi yoksa (barfiks demiri, makine yok) sırt, kürek çekişiyle çalışır
+      if (!same && slot.muscle === "lats") take(day.candidates.filter((e) => e.primaryMuscles.includes("middle back")));
     }
   }
   // Eksik kalırsa (ör. ekipmansız ortamda az aday) kalan adaylardan tamamlanır
@@ -245,7 +266,8 @@ export function planWorkoutDays(
   // Aynı gün türünün önceki varyantlarında seçilen hareketler: B günü A'dan farklı olsun
   const usedByKey = new Map<string, Set<string>>();
 
-  const chosenDays = days.map((day) => {
+  const chosenDays = days.map((d) => {
+    const day = { ...d, candidates: suitableCandidates(d.candidates, profile, limits.min) };
     const avoid = usedByKey.get(day.key) ?? new Set<string>();
     const chosen = repairDay(day, pickDay(day, count, avoid, rng), limits.min);
     usedByKey.set(day.key, new Set([...avoid, ...chosen.map((e) => e.id)]));

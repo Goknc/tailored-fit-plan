@@ -15,8 +15,13 @@ import {
   MENU_COUNT,
   menuLimitIssue,
   menuTotals,
+  slotToMeal,
+  type MealSlot,
   type PlanFood,
 } from "../../src/domain/nutrition/meal-plan";
+import {
+  courseKeys, foodGroup, goesTogether, GROUP_FOODS, groupAlternatives, optionIndex, type Course,
+} from "../../src/domain/nutrition/food-groups";
 import { foldForSearch } from "../../src/domain/nutrition/meal-log";
 import { calculateNutritionPlan } from "../../src/domain/nutrition/calculate";
 import type { FoodSeed } from "../../src/domain/nutrition/foods";
@@ -53,6 +58,8 @@ function seeded(n: number): Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+const mealOf = (slot: MealSlot) => slotToMeal(slot).meal;
 
 const GOALS = ["LOSE", "MAINTAIN", "MUSCLE", "GAIN"] as const;
 const ENVS = ["GYM", "HOME", "BODYWEIGHT"] as const;
@@ -103,6 +110,40 @@ describe("kurallı antrenman planlayıcısı", () => {
     expect(prescription(compound, { goal: "LOSE", experience: "BEGINNER", limitations: [] })).toMatchObject({ sets: 3, repsMin: 8 });
     expect(prescription(compound, { goal: "MUSCLE", experience: "ADVANCED", limitations: ["KNEE"] }).repsMin).toBeGreaterThanOrEqual(8);
     expect(prescription(compound, { goal: "GAIN", experience: "BEGINNER", limitations: ["GENTLE"] }).repsMin).toBe(10);
+  });
+});
+
+describe("antrenman seçiminin uygunluğu", () => {
+  const plan = (env: (typeof ENVS)[number], experience: (typeof EXPERIENCES)[number], daysPerWeek: number, n: number) => {
+    const { split } = resolveSplit("AUTO", daysPerWeek, experience);
+    const days = buildProgramDays(split, daysPerWeek).map((t, i) => ({
+      dayIndex: i + 1,
+      key: t.key,
+      candidates: selectCandidates(catalog, t, env, experience, new Set(), []),
+    }));
+    const byId = new Map(catalog.map((e) => [e.id, e]));
+    return planWorkoutDays(days, { goal: "MUSCLE", experience, limitations: [] }, exerciseCountLimits(experience, false), seeded(n))
+      .flatMap((d) => d.exercises.map((e) => ({ ...e, exercise: byId.get(e.exerciseId)! })));
+  };
+
+  it("süreli hareket önermez, yeni başlayana barfiks vermez", () => {
+    for (let n = 0; n < 20; n++) {
+      const names = plan("GYM", "BEGINNER", 3, n).map((e) => e.exercise.nameEn);
+      expect(names.filter((x) => /^plank$|wall sit|^pullups$|^chin-up$/i.test(x))).toEqual([]);
+    }
+  });
+
+  it("dört günlük üst/alt programda arka kol ve pazu da çalışır", () => {
+    for (let n = 0; n < 10; n++) {
+      const muscles = plan("GYM", "INTERMEDIATE", 4, n).flatMap((e) => e.exercise.primaryMuscles);
+      expect(muscles).toContain("triceps");
+      expect(muscles).toContain("biceps");
+    }
+  });
+
+  it("ağırlıksız squat ve şınav yüksek tekrarlıdır", () => {
+    const squat = { mechanic: "compound", primaryMuscles: ["quadriceps"], nameEn: "Bodyweight Squat", equipment: "body only" };
+    expect(prescription(squat, { goal: "MUSCLE", experience: "INTERMEDIATE", limitations: [] })).toMatchObject({ repsMin: 10, repsMax: 20 });
   });
 });
 
@@ -191,41 +232,80 @@ describe("açıklamalar", () => {
 });
 
 describe("besin grupları", () => {
-  it("menü kalemlerini genel gruplara ayırır", async () => {
-    const { foodGroup } = await import("../../src/domain/nutrition/food-groups");
-    const byKey = new Map(foods.map((f) => [f.key, f]));
-    expect(foodGroup(byKey.get("mantar-corbasi")!)).toBe("SOUP");
-    expect(foodGroup(byKey.get("mercimek-corbasi")!)).toBe("SOUP");
-    expect(foodGroup(byKey.get("elma")!)).toBe("FRUIT");
-    expect(foodGroup(byKey.get("domates")!)).toBe("OLIVE_VEG");
-    expect(foodGroup(byKey.get("izgara-tavuk-gogsu")!)).toBe("MAIN");
-    expect(foodGroup(byKey.get("haslanmis-patates")!)).toBe("GRAIN");
-    expect(foodGroup(byKey.get("haslanmis-yumurta")!)).toBe("EGG");
+  const byKey = new Map(foods.map((f) => [f.key, f]));
+  const food = (key: string) => byKey.get(key)!;
+
+  it("gruplardaki her anahtar besin listesinde vardır", () => {
+    for (const course of Object.keys(GROUP_FOODS) as Course[])
+      for (const key of courseKeys(course)) expect(byKey.has(key), `${course}: ${key}`).toBe(true);
   });
 
-  it("alternatifler aynı gruptan, öğündekiler hariç ve kaloriye yakın sıralı gelir", async () => {
-    const { groupAlternatives, foodGroup } = await import("../../src/domain/nutrition/food-groups");
-    const soup = foods.find((f) => f.key === "mantar-corbasi")!;
-    const taken = new Set(["mercimek-corbasi"]);
-    const alts = groupAlternatives(foods, soup, taken);
-    expect(alts.length).toBeGreaterThan(3);
-    expect(alts.every((a) => foodGroup(a) === "SOUP" && !taken.has(a.id) && a.id !== soup.id)).toBe(true);
-    const diffs = alts.map((a) => Math.abs(a.kcal - soup.kcal));
-    expect(diffs).toEqual(diffs.toSorted((a, b) => a - b));
+  it("menü kalemlerini genel gruplara ayırır", () => {
+    expect(foodGroup(food("mantar-corbasi"), "LUNCH")).toBe("SOUP");
+    expect(foodGroup(food("elma"), "SNACK")).toBe("FRUIT");
+    expect(foodGroup(food("domates"), "BREAKFAST")).toBe("GREENS");
+    expect(foodGroup(food("izgara-tavuk-gogsu"), "LUNCH")).toBe("MAIN");
+    expect(foodGroup(food("izgara-levrek"), "DINNER")).toBe("MAIN");
+    expect(foodGroup(food("haslanmis-patates"), "DINNER")).toBe("GRAIN");
+    expect(foodGroup(food("yogurt-tam-yagli"), "LUNCH")).toBe("SIDE_DAIRY");
+    expect(foodGroup(food("yogurt-tam-yagli"), "SNACK")).toBe("YOGURT");
   });
 
-  it("kahvaltıda çorba, ana yemek ya da ayran olmaz", () => {
+  it("alternatifler aynı gruptan gelir, öğündekilerle uyuşmayanlar çıkar", () => {
+    const soups = groupAlternatives(foods, food("tarhana-corbasi"), "LUNCH", [food("kuru-fasulye")]).map((f) => f.key);
+    expect(soups.length).toBeGreaterThan(5);
+    expect(soups).not.toContain("tarhana-corbasi");
+    expect(soups).not.toContain("mercimek-corbasi");
+    const mains = groupAlternatives(foods, food("izgara-kofte"), "DINNER", [food("cacik")]).map((f) => f.key);
+    expect(mains).toContain("tavuk-sote");
+    expect(mains).not.toContain("izgara-levrek");
+  });
+
+  it("seçili besin listede yerini korur", () => {
+    const alternatives = groupAlternatives(foods, food("tarhana-corbasi"), "LUNCH", []);
+    expect(optionIndex(food("tarhana-corbasi"), "LUNCH", alternatives)).toBe(2);
+    expect(optionIndex(food("simit"), "BREAKFAST", [])).toBe(0);
+  });
+});
+
+describe("menüler standart diyet listesi kalıbındadır", () => {
+  const base = { goal: "MUSCLE", targetKcal: 2200, proteinG: 150, carbG: 230, fatG: 65, portionStyle: "VARIED" as const };
+
+  it("kahvaltı, ana öğün ve ara öğünde yalnızca o öğünün besinleri vardır; gün içinde tekrar olmaz", () => {
     const candidates = mealPlanCandidates(foods, [], []);
-    for (let n = 0; n < 10; n++) {
-      const menus = planMenusByRules(
-        candidates,
-        { goal: "MAINTAIN", targetKcal: 2300, proteinG: 120, carbG: 280, fatG: 75, mealsPerDay: 5, portionStyle: "VARIED" },
-        seeded(100 + n),
-      );
-      for (const item of menus.flat().filter((i) => i.slot === "BREAKFAST")) {
-        expect(["SOUP", "MEAT", "FISH", "LEGUME", "GRAIN"]).not.toContain(item.food.category);
-        expect(item.food.key).not.toBe("ayran");
+    for (let n = 0; n < 30; n++) {
+      for (const menu of planMenusByRules(candidates, { ...base, mealsPerDay: 4 + (n % 3) }, seeded(500 + n))) {
+        const groups = (slot: string) => menu.filter((i) => i.slot.startsWith(slot)).map((i) => foodGroup(i.food, mealOf(i.slot)));
+        for (const g of groups("BREAKFAST"))
+          expect(["EGG", "CHEESE", "OLIVE", "GREENS", "BREAD", "SPREAD", "MILK", "OATS", "SANDWICH", "FRUIT", "NUTS"]).toContain(g);
+        // Kuruyemiş ve meyve kahvaltıda yalnızca yulafla gelir
+        if (groups("BREAKFAST").includes("NUTS") || groups("BREAKFAST").includes("FRUIT")) expect(groups("BREAKFAST")).toContain("OATS");
+        for (const g of groups("SNACK")) expect(["FRUIT", "NUTS", "YOGURT", "MILK", "DRIED_FRUIT", "SANDWICH"]).toContain(g);
+        for (const g of [...groups("LUNCH"), ...groups("DINNER"), ...groups("SNACK")]) expect(g).not.toBe("EGG");
+        for (const slot of ["LUNCH", "DINNER"]) {
+          const meal = menu.filter((i) => i.slot === slot).map((i) => i.food);
+          expect(groups(slot)).not.toContain("FRUIT");
+          expect(new Set(groups(slot)).size).toBe(meal.length);
+          expect(goesTogether(meal)).toBe(true);
+        }
+        // "1 adet zeytin" gibi anlamsız miktarlar olmaz
+        for (const i of menu.filter((x) => x.food.key.endsWith("zeytin"))) expect(i.servings).toBeGreaterThanOrEqual(4);
       }
     }
   });
+
+  it("dört menüde balık ve baklagil de yer alır", () => {
+    const menus = planMenusByRules(mealPlanCandidates(foods, [], []), { ...base, mealsPerDay: 4 }, seeded(3));
+    const categories = menus.flat().map((i) => i.food.category);
+    expect(categories).toContain("FISH");
+    expect(categories).toContain("LEGUME");
+  });
+
+  it("dar beslenme tercihlerinde de menü kurulur", () => {
+    for (const prefs of [["VEGAN"], ["VEGAN", "GLUTEN_FREE"], ["LOW_CARB"], ["LOW_FODMAP"], ["VEGETARIAN", "LOW_CARB"], ["VEGAN", "LOW_FODMAP"], ["PESCATARIAN"], ["LACTOSE_FREE"]] as const)
+      for (const mealsPerDay of [4, 6]) {
+        const menus = planMenusByRules(mealPlanCandidates(foods, [...prefs], []), { ...base, mealsPerDay }, seeded(11));
+        expect(menus, prefs.join(",")).toHaveLength(MENU_COUNT);
+      }
+  }, 60_000);
 });

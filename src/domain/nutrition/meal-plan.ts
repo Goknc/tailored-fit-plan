@@ -70,7 +70,37 @@ export function mealToSlot(meal: Meal, slot: number): MealSlot {
   return meal === "SNACK" ? (`SNACK_${Math.min(3, Math.max(1, slot))}` as MealSlot) : meal;
 }
 
-type Portioned = { servingUnit: string; kcal: number; category?: string; tags?: readonly string[] };
+type Portioned = { key?: string; servingUnit: string; kcal: number; category?: string; tags?: readonly string[] };
+
+/**
+ * Diyet listelerindeki alışılmış miktarlar: [en az, olağan, en fazla]. "1 zeytin" ya da "1 kuru
+ * kayısı" önerilmez; burada olmayan besinlerde olağan miktar 1 porsiyondur.
+ */
+const USUAL_PORTIONS: Record<string, readonly [number, number, number]> = {
+  "siyah-zeytin": [4, 5, 8],
+  "yesil-zeytin": [5, 5, 10],
+  "lor-peyniri": [2, 3, 5],
+  "az-yagli-beyaz-peynir": [1, 2, 3],
+  "beyaz-peynir": [1, 1, 2],
+  "kasar-peyniri": [1, 1, 2],
+  "haslanmis-yumurta": [1, 1, 2],
+  menemen: [1, 1, 1],
+  domates: [1, 1, 2],
+  salatalik: [1, 1, 2],
+  bal: [1, 1, 1],
+  recel: [1, 1, 1],
+  pekmez: [1, 1, 1],
+  tahin: [1, 1, 2],
+  "kuru-kayisi": [3, 4, 5],
+  hurma: [2, 3, 4],
+  "kuru-incir": [1, 2, 2],
+  mandalina: [1, 2, 3],
+  kivi: [1, 2, 2],
+  erik: [3, 4, 6],
+  "taze-incir": [1, 2, 3],
+  ananas: [1, 2, 3],
+};
+const usualPortion = (food: Portioned) => (food.key ? USUAL_PORTIONS[food.key] : undefined);
 
 /** Profildeki porsiyon tercihi: VARIED her besinden en fazla 1 porsiyon (çeşit artar), LARGE büyük porsiyonlar */
 export const PORTION_STYLES = ["VARIED", "LARGE"] as const;
@@ -98,6 +128,8 @@ export function servingStepFor(food: Portioned, style: FitStyle = "LARGE"): numb
 
 /** En az porsiyon: çeşitli porsiyonda hep 1; büyük porsiyonda tane ile sayılanlar, ana ve yumurtalı yemekler 1, diğerleri yarım */
 export function minServingsFor(food: Portioned, style: FitStyle = "LARGE"): number {
+  const usual = usualPortion(food);
+  if (usual) return usual[0];
   return wholePortions(style) || COUNTABLE_UNITS.has(food.servingUnit) || MAIN_CATEGORIES.has(food.category ?? "") || isEggDish(food)
     ? 1
     : SERVING_STEP;
@@ -110,6 +142,8 @@ export function minServingsFor(food: Portioned, style: FitStyle = "LARGE"): numb
  * Yüksek kalori hedefi porsiyonu büyütmek yerine daha çok besin ve öğünle karşılanır.
  */
 export function maxServingsFor(food: Portioned, style: FitStyle = "LARGE"): number {
+  const usual = usualPortion(food);
+  if (usual) return usual[2];
   if (style === "VARIED_FLEX") return Math.max(maxServingsFor(food, "VARIED"), Math.min(2, Math.floor(maxServingsFor(food, "LARGE"))));
   // Çeşitli porsiyon: her besinden 1 porsiyon; ekmek dilimi, yumurta ve kaşıkla ölçülenler 2'ye kadar
   if (style === "VARIED") {
@@ -228,10 +262,10 @@ export function menuTotals(items: readonly MenuItem[]): MenuTargets {
 }
 
 /**
- * Porsiyonun 1'den her uzaklaşması için ceza: hesap, hedefe ulaşmak için ana yemeği yarım
+ * Porsiyonun olağan miktardan her uzaklaşması için ceza: hesap, hedefe ulaşmak için ana yemeği yarım
  * porsiyona indirip ekmeği dört dilime çıkarmak yerine porsiyonları gerçekçi tutar.
  */
-const SERVING_REALISM_WEIGHT = 0.0015;
+const SERVING_REALISM_WEIGHT = 0.004;
 
 /** Bir öğünde en fazla bir tane olabilecek yemek türleri */
 const SINGLE_PER_MEAL: readonly { categories: readonly string[]; label: string }[] = [
@@ -262,7 +296,10 @@ function cost(items: readonly MenuItem[], targets: MenuTargets): number {
   const totals = menuTotals(items);
   const rel = (value: number, target: number) => (target > 0 ? (value - target) / target : 0);
   const protein = rel(totals.proteinG, targets.proteinG);
-  const realism = items.reduce((sum, { servings }) => sum + (servings - 1) ** 2, 0);
+  const realism = items.reduce((sum, { food, servings }) => {
+    const usual = usualPortion(food)?.[1] ?? 1;
+    return sum + ((servings - usual) / usual) ** 2;
+  }, 0);
   return (
     3 * rel(totals.kcal, targets.kcal) ** 2 +
     (protein < 0 ? 4 : 0.5) * protein ** 2 +
@@ -275,7 +312,7 @@ function cost(items: readonly MenuItem[], targets: MenuTargets): number {
 const MAX_FIT_STEPS = 200;
 
 /**
- * AI'ın seçtiği besinlere porsiyon verir. Her besin 1 porsiyonla başlar; hedefe en çok
+ * AI'ın seçtiği besinlere porsiyon verir. Her besin olağan miktarıyla (çoğunda 1 porsiyon) başlar; hedefe en çok
  * yaklaştıran yarım porsiyonluk değişiklikler, iyileşme kalmayana kadar tek tek uygulanır.
  */
 export function fitServings<T extends PlanFood>(
@@ -284,7 +321,7 @@ export function fitServings<T extends PlanFood>(
   style: FitStyle = "LARGE",
 ): MenuItem<T>[] {
   const items: MenuItem<T>[] = MEAL_SLOTS.flatMap((slot) =>
-    (meals[slot] ?? []).map((food) => ({ slot, food, servings: 1 })),
+    (meals[slot] ?? []).map((food) => ({ slot, food, servings: usualPortion(food)?.[1] ?? 1 })),
   );
 
   let current = cost(items, targets);

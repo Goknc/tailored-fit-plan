@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { EXCLUDED_FOODS_LIMITS } from "@/domain/profile/onboarding-schema";
-import { addExcludedFood, mealPlanCandidates, replacementServings, type FitStyle } from "@/domain/nutrition/meal-plan";
+import { addExcludedFood, mealPlanCandidates, replacementServings, type FitStyle, type Meal, type PlanFood } from "@/domain/nutrition/meal-plan";
 import { groupAlternatives } from "@/domain/nutrition/food-groups";
 import { isPlannable } from "@/domain/planner/meals";
 
@@ -30,14 +30,14 @@ async function loadMenuItem(userId: string, menuItemId: string) {
     where: { id: menuItemId, menuDay: { program: { userId, status: "ACTIVE" } } },
     include: {
       food: { select: foodSelect },
-      menuDay: { select: { items: { select: { meal: true, foodId: true } } } },
+      menuDay: { select: { items: { select: { id: true, meal: true, slot: true, food: { select: foodSelect } } } } },
     },
   });
   if (!item) throw new MenuItemNotFoundError();
   return item;
 }
 
-type MenuFood = { id: string; key: string; nameTr: string; category: string; servingUnit: string; kcal: number };
+type MenuFood = Omit<PlanFood, "searchName" | "proteinG" | "carbG" | "fatG">;
 
 export type FoodAlternative = { id: string; key: string; name: string; category: string; servingUnit: string; servings: number; kcal: number };
 
@@ -50,16 +50,21 @@ async function userCandidates(userId: string) {
   return { profile, candidates: mealPlanCandidates(foods, profile.dietPrefs, profile.excludedFoods).filter(isPlannable) };
 }
 
-/** Bir besinin aynı gruptan alternatifleri; porsiyon kalori yaklaşık korunacak şekilde */
-function alternativesFor<T extends MenuFood & { tags: readonly string[]; proteinG: number; carbG: number; fatG: number; searchName: string }>(
+type MenuRow = { id: string; meal: Meal; slot: number; food: MenuFood };
+
+/**
+ * Bir kalemin aynı gruptan alternatifleri; porsiyon kalori yaklaşık korunacak şekilde. Aynı
+ * öğündeki (öğün + ara öğün sırası) diğer besinlerle uyuşmayanlar çıkarılır.
+ */
+function alternativesFor<T extends PlanFood>(
   candidates: readonly T[],
-  food: MenuFood,
-  servings: number,
-  takenIds: ReadonlySet<string>,
+  item: MenuRow & { servings: unknown },
+  dayItems: readonly MenuRow[],
   style: FitStyle,
 ) {
-  const previousKcal = food.kcal * servings;
-  return groupAlternatives(candidates, food, takenIds).map((alt) => ({
+  const others = dayItems.filter((i) => i.id !== item.id && i.meal === item.meal && i.slot === item.slot).map((i) => i.food);
+  const previousKcal = item.food.kcal * Number(item.servings);
+  return groupAlternatives(candidates, item.food, item.meal, others).map((alt) => ({
     food: alt,
     servings: replacementServings(previousKcal, alt, style),
   }));
@@ -68,9 +73,7 @@ function alternativesFor<T extends MenuFood & { tags: readonly string[]; protein
 async function loadAlternatives(userId: string, menuItemId: string) {
   const item = await loadMenuItem(userId, menuItemId);
   const { profile, candidates } = await userCandidates(userId);
-  const takenIds = new Set(item.menuDay.items.filter((i) => i.meal === item.meal).map((i) => i.foodId));
-  const alternatives = alternativesFor(candidates, item.food, Number(item.servings), takenIds, profile.portionStyle);
-  return { item, profile, alternatives };
+  return { item, profile, alternatives: alternativesFor(candidates, item, item.menuDay.items, profile.portionStyle) };
 }
 
 const toDto = ({ food, servings }: { food: MenuFood; servings: number }): FoodAlternative => ({
@@ -83,23 +86,17 @@ const toDto = ({ food, servings }: { food: MenuFood; servings: number }): FoodAl
   kcal: Math.round(food.kcal * servings),
 });
 
-/**
- * Diyet sayfası için: aktif programdaki her menü kaleminin alternatifleri tek seferde.
- * Aynı öğündeki (menü + öğün + ara öğün sırası) besinler alternatif olarak önerilmez.
- */
+/** Diyet sayfası için: aktif programdaki her menü kaleminin alternatifleri tek seferde */
 export async function getProgramAlternatives(
   userId: string,
-  menuDays: readonly { items: readonly { id: string; meal: string; slot: number; servings: unknown; food: MenuFood }[] }[],
+  menuDays: readonly { items: readonly (MenuRow & { servings: unknown })[] }[],
 ): Promise<Map<string, FoodAlternative[]>> {
   const { profile, candidates } = await userCandidates(userId);
-  const result = new Map<string, FoodAlternative[]>();
-  for (const day of menuDays) {
-    for (const item of day.items) {
-      const takenIds = new Set(day.items.filter((i) => i.meal === item.meal && i.slot === item.slot).map((i) => i.food.id));
-      result.set(item.id, alternativesFor(candidates, item.food, Number(item.servings), takenIds, profile.portionStyle).map(toDto));
-    }
-  }
-  return result;
+  return new Map(
+    menuDays.flatMap((day) =>
+      day.items.map((item) => [item.id, alternativesFor(candidates, item, day.items, profile.portionStyle).map(toDto)] as const),
+    ),
+  );
 }
 
 export async function getFoodAlternatives(userId: string, menuItemId: string) {

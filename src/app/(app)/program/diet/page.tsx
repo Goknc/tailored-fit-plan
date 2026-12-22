@@ -11,7 +11,7 @@ import { TONE } from "@/components/kit/kit";
 import { tr } from "@/i18n/tr";
 import { NoProgram } from "../no-program";
 import { FoodChoice } from "./food-choice";
-import { foodGroup } from "@/domain/nutrition/food-groups";
+import { foodGroup, optionIndex } from "@/domain/nutrition/food-groups";
 import { getProgramAlternatives, type FoodAlternative } from "@/server/menu-swap";
 import { MenuTabs } from "./menu-tabs";
 import { MealPicker } from "./meal-picker";
@@ -19,9 +19,6 @@ import { normalizeExplanation } from "@/domain/explanation";
 
 const t = tr.dietPlan;
 const m = tr.program.menus;
-const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
-
-
 
 type Menu = ReturnType<typeof buildMenus>[number];
 type MealGroup = Menu["meals"][number];
@@ -53,10 +50,6 @@ function slotLabel(slot: MealSlot, snackCount: number): string {
   const { meal, slot: index } = slotToMeal(slot);
   if (meal !== "SNACK") return tr.log.meals[meal];
   return snackCount > 1 ? t.snackN(index) : tr.log.meals.SNACK;
-}
-
-function amount(item: MealGroup["items"][number]) {
-  return `${numberFormat.format(item.servings)} ${tr.enums.servingUnit[item.food.servingUnit]}`;
 }
 
 /** Seçili öğünün tabağı: başlık, makrolar, günlüğe ekleme ve besin kartları (değiştir / kaldır) */
@@ -91,10 +84,17 @@ function MealPlate({ group, alternatives }: { group: MealGroup; alternatives: Re
           <FoodChoice
             key={item.id}
             menuItemId={item.id}
-            group={tr.dietPlan.groups[foodGroup(item.food)]}
-            food={{ key: item.food.key, name: item.food.nameTr, category: item.food.category }}
-            amount={amount(item)}
-            kcal={Math.round(item.macros.kcal)}
+            group={tr.dietPlan.groups[foodGroup(item.food, item.meal)]}
+            food={{
+              id: item.food.id,
+              key: item.food.key,
+              name: item.food.nameTr,
+              category: item.food.category,
+              servingUnit: item.food.servingUnit,
+              servings: item.servings,
+              kcal: Math.round(item.macros.kcal),
+            }}
+            position={optionIndex(item.food, item.meal, alternatives.get(item.id) ?? [])}
             alternatives={alternatives.get(item.id) ?? []}
           />
         ))}

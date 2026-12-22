@@ -45,8 +45,8 @@ export function isProgramWorthy(e: Pick<CatalogExercise, "nameEn">): boolean {
 const STAPLES: readonly string[] = [
   // göğüs
   "Barbell Bench Press - Medium Grip", "Dumbbell Bench Press", "Incline Dumbbell Press",
-  "Barbell Incline Bench Press - Medium Grip", "Machine Bench Press", "Leverage Chest Press", "Pushups",
-  "Dips - Chest Version", "Cable Crossover", "Dumbbell Flyes", "Butterfly", "Incline Push-Up",
+  "Barbell Incline Bench Press - Medium Grip", "Cable Crossover", "Dumbbell Flyes", "Machine Bench Press",
+  "Leverage Chest Press", "Pushups", "Dips - Chest Version", "Butterfly", "Incline Push-Up",
   // kanat (dikey çekiş)
   "Pullups", "Wide-Grip Lat Pulldown", "Chin-Up", "Close-Grip Front Lat Pulldown", "V-Bar Pulldown",
   "Underhand Cable Pulldowns", "Band Assisted Pull-Up", "One Arm Lat Pulldown", "Straight-Arm Pulldown",
@@ -56,8 +56,8 @@ const STAPLES: readonly string[] = [
   "Seated One-arm Cable Pulley Rows", "Leverage High Row",
   // omuz
   "Dumbbell Shoulder Press", "Seated Dumbbell Press", "Standing Military Press", "Machine Shoulder (Military) Press",
-  "Arnold Dumbbell Press", "Side Lateral Raise", "Seated Side Lateral Raise", "Cable Seated Lateral Raise",
-  "Face Pull", "Reverse Flyes", "Reverse Machine Flyes", "Lateral Raise - With Bands", "Shoulder Press - With Bands",
+  "Side Lateral Raise", "Seated Side Lateral Raise", "Face Pull", "Reverse Flyes", "Arnold Dumbbell Press",
+  "Cable Seated Lateral Raise", "Reverse Machine Flyes", "Lateral Raise - With Bands", "Shoulder Press - With Bands",
   // ön bacak
   "Barbell Squat", "Leg Press", "Goblet Squat", "Hack Squat", "Front Barbell Squat", "Bulgarian Split Squat",
   "Dumbbell Lunges", "Leg Extensions", "Dumbbell Squat", "Split Squat with Dumbbells", "Dumbbell Step Ups",
