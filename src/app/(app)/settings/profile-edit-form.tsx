@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Apple, Dumbbell, Ruler, Target, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   BodyFields,
@@ -17,22 +16,9 @@ import {
 import { profileSchema, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
+import { SettingsSection } from "./settings-section";
 
 const t = tr.settings;
-
-function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
-  return (
-    <section className="space-y-5 rounded-xl border bg-card p-5 lg:p-6">
-      <h2 className="-mx-5 flex items-center gap-3 border-b px-5 pb-4 text-lg font-semibold tracking-tight lg:-mx-6 lg:px-6">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-          <Icon className="size-4" aria-hidden />
-        </span>
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<ProfileValues> }) {
   const router = useRouter();
@@ -68,30 +54,46 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      {/* Yeni kullanıcı formu gibi: bölümler ve alanlar tek sütunda, sırayla */}
-      <Section title={t.sections.body} icon={Ruler}>
+      <SettingsSection id="body" title={t.sections.body} hint={t.sectionHints.body}>
         <BodyFields form={form} />
-      </Section>
-      <Section title={t.sections.goal} icon={Target}>
+      </SettingsSection>
+      <SettingsSection id="goal" title={t.sections.goal} hint={t.sectionHints.goal}>
         <GoalFields form={form} />
-      </Section>
-      <Section title={t.sections.training} icon={Dumbbell}>
+      </SettingsSection>
+      <SettingsSection id="training" title={t.sections.training} hint={t.sectionHints.training}>
         <TrainingFields form={form} />
-      </Section>
-      <Section title={t.sections.diet} icon={Apple}>
+      </SettingsSection>
+      <SettingsSection id="diet" title={t.sections.diet} hint={t.sectionHints.diet}>
         <DietFields form={form} />
-      </Section>
+      </SettingsSection>
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 shadow-lg">
-        <p className="flex-1 text-sm">{isDirty ? <span className="hl">{t.unsaved}</span> : <span className="text-muted-foreground">{t.intro}</span>}</p>
-        <Button type="submit" disabled={isSubmitting || !isDirty}>
-          {isSubmitting ? t.saving : t.save}
-        </Button>
-      </div>
+      {/* Yalnızca değişiklik varken görünen kaydetme çubuğu */}
+      {(isDirty || isSubmitting) && (
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-2xl border bg-card/95 p-3 pl-5 shadow-lg shadow-primary/10 backdrop-blur motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
+          <p className="flex flex-1 items-center gap-2.5 text-sm font-medium">
+            <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden />
+            {t.unsaved}
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={isSubmitting}
+            onClick={() => {
+              form.reset();
+              setStatus("idle");
+            }}
+          >
+            {t.discard}
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? t.saving : t.save}
+          </Button>
+        </div>
+      )}
 
       <div aria-live="polite" className="space-y-2 text-sm">
         {status === "saved" && (
-          <p className="rounded-lg bg-tone-green-soft p-3 text-tone-green-text">
+          <p className="rounded-xl bg-tone-green-soft p-3 text-tone-green-text">
             {t.saved}{" "}
             <Link href="/program" className="underline">
               {t.goToProgram}

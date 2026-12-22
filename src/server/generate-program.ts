@@ -69,6 +69,7 @@ export async function generateProgram(userId: string) {
     profile.splitType,
     profile.daysPerWeek,
     profile.experience,
+    profile.trainingEnv,
   );
 
   // 2. İskelet ve adaylar (kod); kullanıcının "bir daha önerme" dedikleri aday olmaz

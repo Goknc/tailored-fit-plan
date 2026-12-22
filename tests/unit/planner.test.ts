@@ -74,7 +74,7 @@ describe("kurallı antrenman planlayıcısı", () => {
         for (const splitType of SPLITS)
           for (const daysPerWeek of [2, 3, 4, 5, 6])
             for (const limitations of [[], ["GENTLE"], ["KNEE", "BACK"]] as const) {
-              const { split } = resolveSplit(splitType, daysPerWeek, experience);
+              const { split } = resolveSplit(splitType, daysPerWeek, experience, env);
               const days = buildProgramDays(split, daysPerWeek).map((t, i) => ({
                 dayIndex: i + 1,
                 key: t.key,
@@ -115,7 +115,7 @@ describe("kurallı antrenman planlayıcısı", () => {
 
 describe("antrenman seçiminin uygunluğu", () => {
   const plan = (env: (typeof ENVS)[number], experience: (typeof EXPERIENCES)[number], daysPerWeek: number, n: number) => {
-    const { split } = resolveSplit("AUTO", daysPerWeek, experience);
+    const { split } = resolveSplit("AUTO", daysPerWeek, experience, env);
     const days = buildProgramDays(split, daysPerWeek).map((t, i) => ({
       dayIndex: i + 1,
       key: t.key,
@@ -131,6 +131,46 @@ describe("antrenman seçiminin uygunluğu", () => {
       const names = plan("GYM", "BEGINNER", 3, n).map((e) => e.exercise.nameEn);
       expect(names.filter((x) => /^plank$|wall sit|^pullups$|^chin-up$/i.test(x))).toEqual([]);
     }
+  });
+
+  it("otomatik bölümde her ortamda ana kasların hepsi çalışır, gün başına en az 4 hareket olur", () => {
+    const main = ["chest", "lats", "middle back", "shoulders", "quadriceps", "hamstrings", "triceps", "abdominals"];
+    for (const env of ENVS)
+      for (const experience of EXPERIENCES)
+        for (const days of [2, 3, 4, 5, 6]) {
+          const { split } = resolveSplit("AUTO", days, experience, env);
+          const exercises = plan(env, experience, days, days);
+          const muscles = new Set(exercises.flatMap((e) => e.exercise.primaryMuscles));
+          const label = `${env} ${experience} ${days} gün`;
+          // Evde kanat, dambılla kürek çekişinde (orta sırt) çalışır.
+          // Yeni başlayanın kısa alt gününde karın yer bulamaz; ekipmansızda pazu izole çalışılamaz
+          const wanted = main.filter((m) => (m !== "abdominals" || !(experience === "BEGINNER" && split === "UPPER_LOWER")) && (m !== "lats" || env !== "HOME"));
+          expect([...wanted, ...(env === "BODYWEIGHT" ? [] : ["biceps"])].filter((m) => !muscles.has(m)), label).toEqual([]);
+          expect(exercises.length / buildProgramDays(split, days).length, label).toBeGreaterThanOrEqual(4);
+          if (experience === "BEGINNER") expect(exercises.filter((e) => e.exercise.level !== "beginner").map((e) => e.exercise.nameEn), label).toEqual([]);
+        }
+  });
+
+  it("çekiş gününde omuz presi olmaz, ekipmansızda bara asılma ve dambıl olmaz", () => {
+    const { split } = resolveSplit("PPL", 6, "ADVANCED", "GYM");
+    const byId = new Map(catalog.map((e) => [e.id, e]));
+    const days = buildProgramDays(split, 6).map((t, i) => ({ dayIndex: i + 1, key: t.key, candidates: selectCandidates(catalog, t, "GYM", "ADVANCED") }));
+    for (let n = 0; n < 20; n++) {
+      const pull = planWorkoutDays(days, { goal: "MUSCLE", experience: "ADVANCED", limitations: [] }, exerciseCountLimits("ADVANCED"), seeded(n))
+        .filter((d) => days[d.dayIndex - 1].key === "pull")
+        .flatMap((d) => d.exercises.map((e) => byId.get(e.exerciseId)!.nameEn));
+      expect(pull.filter((x) => /shoulder press|military|lateral raise/i.test(x))).toEqual([]);
+      expect(plan("BODYWEIGHT", "ADVANCED", 4, n).filter((e) => /hanging|dumbbell|pull-?up/i.test(e.exercise.nameEn))).toEqual([]);
+    }
+  });
+
+  it("karın hareketi günün sonunda, face pull hafif ve yüksek tekrarlı", () => {
+    for (let n = 0; n < 10; n++) {
+      const day = plan("GYM", "INTERMEDIATE", 4, n).slice(7, 13);
+      const core = day.findIndex((e) => e.exercise.primaryMuscles.includes("abdominals"));
+      expect(core).toBe(day.length - 1);
+    }
+    expect(prescription({ mechanic: "compound", primaryMuscles: ["shoulders"], nameEn: "Face Pull" }, { goal: "MUSCLE", experience: "ADVANCED", limitations: [] }).repsMin).toBe(10);
   });
 
   it("dört günlük üst/alt programda arka kol ve pazu da çalışır", () => {

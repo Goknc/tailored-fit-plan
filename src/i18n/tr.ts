@@ -57,6 +57,8 @@ export const tr = {
       limitations: "Dikkat etmemiz gereken bir durum var mı? (isteğe bağlı)",
       limitationsHint:
         "Seçtiklerine göre zorlayabilecek hareketler programına ve alternatiflere girmez. Bu bir tıbbi değerlendirme değildir; ağrın, tanın ya da engelin varsa başlamadan önce doktoruna ya da fizyoterapistine danış.",
+      splitEnvMismatch: (split: string) =>
+        `${split} ekipmansız çalışmaya uygun değil: ekipmansız sırt ve pazu hareketi az olduğundan çekiş ya da kol günü dolmuyor. Böyle kaydedersen sana uygun tipe geçilir.`,
       splitMismatch: (split: string, days: number, allowed: string) =>
         `${split} haftada ${days} günle uyumlu değil (uygun gün sayıları: ${allowed}). Böyle kaydedersen program oluşturulurken gün sayına uygun tipe geçilir.`,
     },
@@ -761,6 +763,14 @@ export const tr = {
       training: "Antrenman",
       diet: "Beslenme",
     },
+    sectionHints: {
+      body: "Kalori hesabının temeli. Kilonu Panel'deki haftalık tartıdan da güncelleyebilirsin.",
+      goal: "Günlük kalori ve makro hedefin buna göre belirlenir.",
+      training: "Antrenman günlerin, hareketlerin ve set sayıların buna göre seçilir.",
+      diet: "Örnek menülerin bu tercihlere göre hazırlanır.",
+    },
+    navLabel: "Ayar bölümleri",
+    discard: "Vazgeç",
     goalBlocked:
       "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kayıtlı \"kilo vermek\" hedefin artık kullanılamıyor. Lütfen yeni bir hedef seç.",
     save: "Kaydet",
@@ -946,7 +956,7 @@ export const tr = {
       seeAll: "Tümünü gör",
     },
     splitAdjusted: (split: string) =>
-      `Seçtiğin program tipi haftalık gün sayınla uyumlu olmadığı için ${split} programına geçildi.`,
+      `Seçtiğin program tipi haftalık gün sayınla ya da antrenman ortamınla uyumlu olmadığı için ${split} programına geçildi.`,
     menus: {
       title: "Örnek menüler",
       menu: (index: number) => `${index}. menü`,

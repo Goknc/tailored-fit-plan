@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { tr } from "@/i18n/tr";
+import { SettingsSection } from "./settings-section";
 
 const t = tr.settings.excluded;
 
@@ -29,16 +30,12 @@ export function ExcludedExercises({ items }: { items: ExcludedItem[] }) {
   }
 
   return (
-    <section className="rounded-xl space-y-3 border bg-card p-5">
-      <h2 className="relative inline-block text-lg font-semibold tracking-tight">
-        <span className="relative">{t.title}</span>
-      </h2>
-      <p className="text-xs text-muted-foreground">{items.length ? t.intro : t.empty}</p>
+    <SettingsSection id="excluded" title={t.title} hint={items.length ? t.intro : t.empty}>
       {items.length > 0 && (
         <ul className="divide-y divide-border">
           {items.map((item) => (
             <li key={item.exerciseId} className="flex items-center justify-between gap-2 py-2">
-              <span className="text-sm font-semibold">{item.name}</span>
+              <span className="text-sm font-medium">{item.name}</span>
               <Button
                 type="button"
                 variant="outline"
@@ -55,6 +52,6 @@ export function ExcludedExercises({ items }: { items: ExcludedItem[] }) {
       <div aria-live="polite">
         {error && <p className="text-sm text-destructive">{t.error}</p>}
       </div>
-    </section>
+    </SettingsSection>
   );
 }

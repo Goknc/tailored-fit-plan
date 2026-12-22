@@ -14,10 +14,15 @@ export type ChoiceOption<T extends string> = {
  * Tekli seçimde radyo, çoklu seçimde onay kutusu.
  */
 function layout(options: ChoiceOption<string>[]) {
-  const compact = options.every((o) => !o.description && o.label.length <= 14);
+  const compact = options.every((o) => !o.description && o.label.length <= 15);
   return {
     compact,
-    className: compact ? "flex flex-wrap gap-2" : "grid max-w-3xl gap-2 sm:grid-cols-2",
+    className: compact
+      ? "flex flex-wrap gap-2 in-[.settings-soft]:w-fit in-[.settings-soft]:gap-1 in-[.settings-soft]:rounded-xl in-[.settings-soft]:bg-muted in-[.settings-soft]:p-1"
+      : cn(
+          "grid max-w-3xl gap-2 sm:grid-cols-2 in-[.settings-soft]:max-w-none in-[.settings-soft]:2xl:grid-cols-3",
+          options.length === 3 && "in-[.settings-soft]:xl:grid-cols-3",
+        ),
   };
 }
 
@@ -46,6 +51,10 @@ function OptionButton({
         "group flex items-start gap-2.5 rounded-lg border text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         compact ? "min-w-20 px-3.5 py-2" : "px-3.5 py-3",
         selected ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-foreground/30",
+        "in-[.settings-soft]:rounded-xl",
+        // Ayarlar sayfasında kısa seçenekler tek parça bir seçici gibi görünür
+        compact && "in-[.settings-soft]:items-center in-[.settings-soft]:justify-center in-[.settings-soft]:rounded-lg in-[.settings-soft]:border-transparent",
+        compact && (selected ? "in-[.settings-soft]:bg-card in-[.settings-soft]:shadow-sm" : "in-[.settings-soft]:bg-transparent in-[.settings-soft]:text-muted-foreground in-[.settings-soft]:hover:text-foreground"),
       )}
     >
       {/* Görsel gösterge: radyo (daire) ya da onay kutusu (kare) */}
@@ -54,6 +63,7 @@ function OptionButton({
         className={cn(
           "mt-0.5 flex size-[18px] shrink-0 items-center justify-center border-2 transition-colors",
           role === "radio" ? "rounded-full" : "rounded-[5px]",
+          compact && role === "radio" && "in-[.settings-soft]:hidden",
           selected ? "border-primary bg-primary" : "border-input bg-card group-hover:border-foreground/40",
         )}
       >

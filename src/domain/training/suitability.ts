@@ -11,7 +11,9 @@ type Exercise = { nameEn: string; level: string; equipment: string | null };
  * ada bakılır. Sandalyeyle yapılabilenler (bench dips, incline push-up) serbesttir.
  */
 const NEEDS_GYM_FIXTURE =
-  /pull-?ups?\b|pullups?\b|chin-?ups?\b|muscle.?up|\bdips? -|ring dips|parallel bar|handstand|glute.?ham|inverted row|rope climb|\bdecline\b|bench press|incline dumbbell|incline .*(curl|row|press|fl[yi])|preacher|hyperextension|\bbench\b(?! dips)/i;
+  /pull-?ups?\b|pullups?\b|chin-?ups?\b|muscle.?up|\bdips? -|ring dips|parallel bar|handstand|glute.?ham|inverted row|rope climb|\bdecline\b|bench press|incline dumbbell|incline .*(curl|row|press|fl[yi])|preacher|hyperextension|\bbench\b(?! dips)|\bhanging\b/i;
+/** Ekipmanı "body only" görünen ama ağırlık ya da top isteyen hareketler: ekipmansız ortamda olmaz */
+const NEEDS_GEAR = /dumbbell|barbell|kettlebell|\bball\b|weighted/i;
 
 /** Her kısıtta programdan çıkarılan hareketler (ada göre). Liste temkinlidir: şüpheli olan çıkar. */
 const AVOID: Record<Limitation, RegExp> = {
@@ -30,6 +32,9 @@ const AVOID: Record<Limitation, RegExp> = {
 /** Hareket kullanıcının ortamına ve belirttiği kısıtlara uygun mu? */
 export function isSuitable(exercise: Exercise, env: TrainingEnv, limitations: readonly Limitation[]): boolean {
   if (env !== "GYM" && NEEDS_GYM_FIXTURE.test(exercise.nameEn)) return false;
+  // Dambılla kürek çekişi kanadı yerdeki çekişten çok daha iyi çalıştırır
+  if (env === "HOME" && /prone lat pull|sliding floor lat/i.test(exercise.nameEn)) return false;
+  if (env === "BODYWEIGHT" && NEEDS_GEAR.test(exercise.nameEn)) return false;
   if (limitations.includes("GENTLE") && (exercise.level !== "beginner" || exercise.equipment === "barbell")) return false;
   return !limitations.some((l) => AVOID[l].test(exercise.nameEn));
 }

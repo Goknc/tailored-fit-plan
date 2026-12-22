@@ -341,3 +341,18 @@
 
 /* Ana sayfadaki gibi büyük harf, geniş aralıklı yeşil üst etiket. Katman dışında: utility sınıflarını ezer */
 .app-theme.theme-landing .eyebrow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #34d399; }
+
+/* ================= Ayarlar sayfası (.settings-soft) =================
+   Kobalt paletinin daha yumuşak tonu: açık mavi vurgular, belli belirsiz çerçeveler, yuvarlak köşeler */
+.app-theme.theme-cobalt .settings-soft {
+  --primary: #3658e0;
+  --ring: #6d8bff;
+  --accent: #e9eeff;
+  --accent-foreground: #2743b8;
+  --muted: #eff2fa;
+  --muted-foreground: #5c6479;
+  --border: #e4e8f3;
+  --input: #cfd6e8;
+}
+.app-theme.theme-cobalt .settings-soft [data-slot="input"] { height: 2.5rem; border-radius: 0.75rem; }
+.app-theme.theme-cobalt .settings-soft textarea { border-radius: 0.75rem; }

@@ -9,11 +9,11 @@ export type DayTemplate = {
 
 const FULL_A: DayTemplate = {
   key: "full_body_a",
-  focus: ["quadriceps", "chest", "lats", "middle back", "shoulders", "abdominals"],
+  focus: ["quadriceps", "chest", "lats", "middle back", "hamstrings", "shoulders", "abdominals", "biceps", "calves"],
 };
 const FULL_B: DayTemplate = {
   key: "full_body_b",
-  focus: ["hamstrings", "glutes", "middle back", "chest", "triceps", "biceps"],
+  focus: ["hamstrings", "glutes", "middle back", "chest", "quadriceps", "triceps", "biceps", "shoulders", "calves"],
 };
 const UPPER: DayTemplate = {
   key: "upper",
@@ -24,15 +24,15 @@ const LOWER: DayTemplate = {
   focus: ["quadriceps", "hamstrings", "glutes", "calves", "abdominals"],
 };
 const PUSH: DayTemplate = { key: "push", focus: ["chest", "shoulders", "triceps"] };
-const PULL: DayTemplate = { key: "pull", focus: ["lats", "middle back", "biceps", "traps"] };
+const PULL: DayTemplate = { key: "pull", focus: ["lats", "middle back", "biceps", "shoulders", "traps"] };
 const LEGS: DayTemplate = {
   key: "legs",
-  focus: ["quadriceps", "hamstrings", "glutes", "calves"],
+  focus: ["quadriceps", "hamstrings", "glutes", "calves", "abdominals"],
 };
 const BRO_DAYS: DayTemplate[] = [
   { key: "chest", focus: ["chest", "triceps"] },
   { key: "back", focus: ["lats", "middle back", "lower back"] },
-  { key: "legs", focus: ["quadriceps", "hamstrings", "glutes", "calves"] },
+  LEGS,
   { key: "shoulders", focus: ["shoulders", "traps"] },
   { key: "arms", focus: ["biceps", "triceps", "forearms"] },
   { key: "core", focus: ["abdominals", "lower back"] },

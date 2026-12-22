@@ -363,5 +363,228 @@
     ],
     "category": "plyometrics",
     "images": []
+  },
+  {
+    "id": "Custom_Doorway_Towel_Row",
+    "name": "Doorway Towel Row",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "middle back"
+    ],
+    "secondaryMuscles": [
+      "lats",
+      "biceps"
+    ],
+    "instructions": [
+      "Loop a strong towel around both handles of a sturdy, closed or fixed door frame so that it cannot slip. Test it with part of your weight first.",
+      "Hold one end in each hand, place your feet close to the door and lean back with straight arms and a straight body.",
+      "Pull your chest toward the door by driving your elbows back and squeezing your shoulder blades together.",
+      "Lower yourself slowly until your arms are straight and repeat. Walk your feet further forward to make it harder."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Reverse_Snow_Angel",
+    "name": "Reverse Snow Angel",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "middle back"
+    ],
+    "secondaryMuscles": [
+      "shoulders",
+      "lower back"
+    ],
+    "instructions": [
+      "Lie face down with your arms by your sides, palms down, forehead just off the floor.",
+      "Lift your hands and chest slightly and keep them off the floor.",
+      "Sweep your straight arms out and forward until they are above your head.",
+      "Sweep them back to your sides with control, squeezing your shoulder blades, and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Prone_Lat_Pull",
+    "name": "Prone Lat Pull",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "middle back",
+      "lower back"
+    ],
+    "instructions": [
+      "Lie face down with your arms stretched out in front of you and your chest slightly raised.",
+      "Bend your elbows and pull them down toward your ribs as if doing a lat pulldown.",
+      "Squeeze your back for a second.",
+      "Reach forward again slowly and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Sliding_Floor_Lat_Pull",
+    "name": "Sliding Floor Lat Pull",
+    "force": "pull",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "middle back",
+      "triceps"
+    ],
+    "instructions": [
+      "Lie face down on a smooth floor with a towel under your hips and legs and your arms stretched out in front, palms on the floor.",
+      "Press your palms down and pull your body forward until your hands are next to your chest.",
+      "Keep your neck long and your hips on the towel.",
+      "Push yourself back slowly to the starting position and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Pike_Push_Up",
+    "name": "Pike Push-Up",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "chest"
+    ],
+    "instructions": [
+      "Start in a push-up position and walk your feet in until your hips are high and your body forms an upside-down V.",
+      "Bend your elbows and lower the top of your head toward the floor between your hands.",
+      "Push back up until your arms are straight.",
+      "Keep your hips high and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Prone_Y_Raise",
+    "name": "Prone Y Raise",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "middle back",
+      "traps"
+    ],
+    "instructions": [
+      "Lie face down with your arms stretched overhead in a Y shape, thumbs pointing up.",
+      "Lift your arms as high as you comfortably can while keeping your forehead near the floor.",
+      "Pause for a second at the top.",
+      "Lower with control and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Hamstring_Walkout",
+    "name": "Hamstring Walkout",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Lie on your back with your knees bent and lift your hips into a bridge.",
+      "Keeping your hips up, walk your heels away from you in small steps until your legs are almost straight.",
+      "Walk your heels back in to the starting position.",
+      "Keep your hips level throughout and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Sliding_Leg_Curl",
+    "name": "Sliding Leg Curl",
+    "force": "pull",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "calves"
+    ],
+    "instructions": [
+      "Lie on your back on a smooth floor with your heels on a towel and your knees bent.",
+      "Lift your hips into a bridge.",
+      "Slide your heels away until your legs are almost straight, keeping your hips off the floor.",
+      "Pull your heels back under your knees and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Bodyweight_Calf_Raise",
+    "name": "Bodyweight Calf Raise",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Stand tall with your feet hip-width apart, holding a wall lightly for support.",
+      "Rise onto the balls of your feet as high as you can.",
+      "Pause for a second at the top.",
+      "Lower your heels slowly and repeat."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Single_Leg_Calf_Raise",
+    "name": "Single-Leg Calf Raise",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Stand on one foot on the edge of a step, holding a wall or rail for support.",
+      "Lower your heel below the step until you feel a stretch.",
+      "Rise onto the ball of your foot as high as you can.",
+      "Lower slowly, complete all repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
   }
 ]

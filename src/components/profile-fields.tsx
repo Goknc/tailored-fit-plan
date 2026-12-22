@@ -20,7 +20,7 @@ import {
   TRAINING_ENVS,
 } from "@/domain/profile/enums";
 import { calculateBmi, canChooseWeightGain, canChooseWeightLoss, goalLimit, OBESE_BMI, OVERWEIGHT_BMI } from "@/domain/profile/bmi";
-import { SPLIT_DAYS, splitFitsDays } from "@/domain/training/split";
+import { SPLIT_DAYS, splitFitsDays, splitFitsEnv } from "@/domain/training/split";
 import { MAX_AGE, MIN_AGE, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 
@@ -57,13 +57,16 @@ function Field({
 }) {
   return (
     // Alanlar arasında ince ayraç: ilk alan hariç her alanın üstünde çizgi
-    <div className="space-y-3 border-t pt-5 first:border-t-0 first:pt-0">
-      <div className="space-y-0.5">
+    // Ayarlar sayfasında (.settings-soft) etiket solda, kontroller sağda; onboarding'de alt alta
+    <div className="space-y-3 border-t pt-5 first:border-t-0 first:pt-0 in-[.settings-soft]:xl:grid in-[.settings-soft]:xl:grid-cols-[13rem_minmax(0,1fr)] in-[.settings-soft]:xl:gap-8 in-[.settings-soft]:xl:space-y-0">
+      <div className="space-y-1">
         <Label className="text-[0.9375rem] font-semibold">{label}</Label>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </div>
-      {children}
-      <FieldError message={error} />
+      <div className="min-w-0 space-y-3">
+        {children}
+        <FieldError message={error} />
+      </div>
     </div>
   );
 }
@@ -96,11 +99,12 @@ export function BodyFields({ form }: { form: ProfileForm }) {
           {...form.register("age", { valueAsNumber: true })}
         />
       </Field>
-      <div className="grid grid-cols-2 gap-4 border-t pt-5 [&>*]:border-t-0 [&>*]:pt-0">
+      <div className="grid grid-cols-2 gap-4 border-t pt-5 in-[.settings-soft]:xl:block in-[.settings-soft]:xl:space-y-5 [&>*]:border-t-0 [&>*]:pt-0">
         <Field label={t.body.height} error={errors.heightCm?.message}>
           <Input
             type="number"
             inputMode="numeric"
+            className="max-w-32"
             {...form.register("heightCm", { valueAsNumber: true })}
           />
         </Field>
@@ -109,6 +113,7 @@ export function BodyFields({ form }: { form: ProfileForm }) {
             type="number"
             inputMode="decimal"
             step="0.1"
+            className="max-w-32"
             {...form.register("weightKg", { valueAsNumber: true })}
           />
         </Field>
@@ -221,9 +226,10 @@ export function GoalFields({ form }: { form: ProfileForm }) {
 
 export function TrainingFields({ form }: { form: ProfileForm }) {
   const { errors } = form.formState;
-  const [days, split] = useWatch({ control: form.control, name: ["daysPerWeek", "splitType"] });
+  const [days, split, env] = useWatch({ control: form.control, name: ["daysPerWeek", "splitType", "trainingEnv"] });
   // Uyumsuz seçimde program oluşturulurken önerilen tipe geçilir; kullanıcı önceden bilsin
   const splitMismatch = split && split !== "AUTO" && days ? !splitFitsDays(split, days) : false;
+  const envMismatch = split && env ? !splitFitsEnv(split, env) : false;
   return (
     <div className="space-y-5">
       <Field label={t.training.env} error={errors.trainingEnv?.message}>
@@ -280,7 +286,12 @@ export function TrainingFields({ form }: { form: ProfileForm }) {
             />
           )}
         />
-        {splitMismatch && split && split !== "AUTO" && (
+        {envMismatch && split && split !== "AUTO" && (
+          <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+            {t.training.splitEnvMismatch(e.splitType[split])}
+          </p>
+        )}
+        {!envMismatch && splitMismatch && split && split !== "AUTO" && (
           <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
             {t.training.splitMismatch(e.splitType[split], days, SPLIT_DAYS[split].join(", "))}
           </p>

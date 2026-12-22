@@ -6,6 +6,7 @@ import { calculateBmi, canChooseWeightGain, canChooseWeightLoss } from "@/domain
 import { ageOn, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
 import { ProfileEditForm } from "./profile-edit-form";
+import { SectionNav } from "./section-nav";
 import { ExcludedExercises } from "./excluded-exercises";
 
 const t = tr.settings;
@@ -58,44 +59,46 @@ export default async function SettingsPage() {
   ];
 
   return (
-    <main className="space-y-6">
+    <main className="settings-soft space-y-8">
       <PageHeader title={t.title} subtitle={t.intro} />
       {goalBlocked && (
         <Notice role="alert">{t.goalBlocked}</Notice>
       )}
 
-      {/* Her şey alt alta, tam genişlikte: önce özet, sonra profil formu, en sonda liste ve hesap işlemleri */}
-      <section className="rounded-xl border bg-card p-5 sm:p-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 items-center gap-3 lg:w-72 lg:shrink-0">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tone-green-soft text-xl font-semibold text-tone-green-text">
-              {(user.name || user.email).charAt(0).toLocaleUpperCase("tr")}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-lg font-semibold tracking-tight">{user.name}</p>
-              <p className="truncate text-sm text-muted-foreground">{user.email}</p>
-            </div>
+      {/* Kimlik ve özet: tek yumuşak şerit */}
+      <section className="flex flex-col gap-6 rounded-2xl border bg-linear-to-r from-accent to-card p-5 sm:p-7 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-xl font-semibold text-primary-foreground">
+            {(user.name || user.email).charAt(0).toLocaleUpperCase("tr")}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold tracking-tight">{user.name}</p>
+            <p className="truncate text-sm text-muted-foreground">{user.email}</p>
           </div>
-          <dl className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
-            {summary.map((row) => (
-              <div key={row.label} className="rounded-lg bg-muted/60 p-3">
-                <dt className="text-xs text-muted-foreground">{row.label}</dt>
-                <dd className="mt-1 text-lg font-semibold tracking-tight tabular-nums">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4 xl:gap-x-12">
+          {summary.map((row) => (
+            <div key={row.label}>
+              <dt className="text-xs text-muted-foreground">{row.label}</dt>
+              <dd className="stat-value mt-1 text-xl">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <ProfileEditForm defaultValues={defaultValues} />
-
-      <ExcludedExercises
-        items={excluded.map((e) => ({
-          exerciseId: e.exerciseId,
-          name: e.exercise.nameTr ?? e.exercise.nameEn,
-        }))}
-      />
-      <AccountData />
+      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+        <SectionNav />
+        <div className="min-w-0 space-y-6">
+          <ProfileEditForm defaultValues={defaultValues} />
+          <ExcludedExercises
+            items={excluded.map((e) => ({
+              exerciseId: e.exerciseId,
+              name: e.exercise.nameTr ?? e.exercise.nameEn,
+            }))}
+          />
+          <AccountData />
+        </div>
+      </div>
     </main>
   );
 }

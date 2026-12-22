@@ -8,7 +8,7 @@ describe("recommendSplit", () => {
     [3, "ADVANCED", "FULL_BODY"],
     [4, "BEGINNER", "UPPER_LOWER"],
     [5, "INTERMEDIATE", "UPPER_LOWER"],
-    [5, "ADVANCED", "BRO_SPLIT"],
+    [5, "ADVANCED", "PPL"],
     [6, "BEGINNER", "UPPER_LOWER"],
     [6, "INTERMEDIATE", "PPL"],
   ] as const)("%d gün, %s → %s", (days, experience, expected) => {
@@ -23,6 +23,12 @@ describe("resolveSplit", () => {
 
   it("uyumsuz seçimde önerilene geçer ve bildirir (2 günlük PPL)", () => {
     expect(resolveSplit("PPL", 2, "BEGINNER")).toEqual({ split: "FULL_BODY", adjusted: true });
+  });
+
+  it("ekipmansız ortamda PPL ve Bro Split yerine uygun bölüme geçer", () => {
+    expect(resolveSplit("PPL", 6, "ADVANCED", "BODYWEIGHT")).toEqual({ split: "UPPER_LOWER", adjusted: true });
+    expect(resolveSplit("BRO_SPLIT", 5, "BEGINNER", "BODYWEIGHT")).toEqual({ split: "UPPER_LOWER", adjusted: true });
+    expect(resolveSplit("AUTO", 6, "INTERMEDIATE", "BODYWEIGHT")).toEqual({ split: "UPPER_LOWER", adjusted: false });
   });
 
   it("AUTO seçiminde öneri kullanılır, bu bir düzeltme sayılmaz", () => {

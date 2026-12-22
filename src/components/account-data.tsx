@@ -6,6 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DELETE_CONFIRM_WORD } from "@/domain/consent";
 import { tr } from "@/i18n/tr";
+import { SettingsSection } from "@/app/(app)/settings/settings-section";
 
 const t = tr.account;
 
@@ -36,21 +37,23 @@ export function AccountData() {
   }
 
   return (
-    <section aria-labelledby="account-title" className="rounded-xl space-y-3 border bg-card p-5">
-      <h2 id="account-title" className="relative inline-block text-lg font-semibold tracking-tight">
-        <span className="relative">{t.title}</span>
-      </h2>
-      <p className="text-xs text-muted-foreground">
-        {t.intro}{" "}
-        <a href="/privacy" target="_blank" className="underline">
-          {t.privacyLink}
-        </a>
-      </p>
+    <SettingsSection
+      id="account"
+      title={t.title}
+      hint={
+        <>
+          {t.intro}{" "}
+          <a href="/privacy" target="_blank" className="underline">
+            {t.privacyLink}
+          </a>
+        </>
+      }
+    >
       <a href="/api/account/export" download className={buttonVariants({ variant: "outline" })}>
         {t.export}
       </a>
 
-      <div className="space-y-2 border-t border-dashed pt-3">
+      <div className="mt-6 max-w-2xl space-y-3 border-t pt-6">
         <h3 className="text-sm font-semibold">{t.deleteTitle}</h3>
         <p className="text-xs text-muted-foreground">{t.deleteWarning}</p>
         {!open ? (
@@ -86,6 +89,6 @@ export function AccountData() {
           </div>
         )}
       </div>
-    </section>
+    </SettingsSection>
   );
 }
