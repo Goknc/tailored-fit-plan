@@ -279,6 +279,37 @@ function improveBySwaps<T extends PlanFood>(
   return best;
 }
 
+/**
+ * Sınırlara uyan menüde standart olmayan besinlerin (ör. çökelek, poşe yumurta) yerine, menü yine uyuyorsa
+ * standart olanı koyar: seyrek besinler menüde yalnızca hedef onlarsız tutmuyorsa kalır.
+ */
+function preferStaples<T extends PlanFood>(
+  start: Scored<T>,
+  pantry: Pantry<T>,
+  targets: MenuTargets,
+  style: PortionStyle,
+  usedBefore: ReadonlyMap<string, number>,
+): Scored<T> {
+  let best = start;
+  for (const slot of Object.keys(best.meals) as MealSlot[]) {
+    for (let i = 0; i < best.meals[slot]!.length; i++) {
+      const { course, food: current } = best.meals[slot]![i];
+      const options = pantry.options(course);
+      if (options.some((f) => f.id === current.id)) continue;
+      let replacement: Scored<T> | null = null;
+      for (const food of options) {
+        if (best.items.some((it) => it.food.id === food.id)) continue;
+        const meal = best.meals[slot]!.map((p, j) => (j === i ? { course, food } : p));
+        if (!goesTogether(meal.map((p) => p.food))) continue;
+        const trial = evaluate({ ...best.meals, [slot]: meal }, targets, style, usedBefore);
+        if (trial.strict && better(trial, replacement)) replacement = trial;
+      }
+      if (replacement) best = replacement;
+    }
+  }
+  return best;
+}
+
 /** Menü başına deneme sayısı; sıkı sınırlara uyan bulunursa birkaç deneme daha yapılıp durulur */
 const MAX_TRIES = 240;
 /** Bu denemeden sonra yemek türleri serbest kalır (hedef, planlanan türlerle tutmuyorsa) */
@@ -362,6 +393,7 @@ export function planMenusByRules<T extends PlanFood>(
     }
     if (!best) throw new Error("Menü kurulamadı: uygun besin bulunamadı");
     if (!best.strict) best = improveBySwaps(best, pantry, targets, profile.portionStyle, usedBefore);
+    if (best.strict) best = preferStaples(best, pantry, targets, profile.portionStyle, usedBefore);
     for (const item of best.items) usedBefore.set(item.food.id, (usedBefore.get(item.food.id) ?? 0) + 1);
     menus.push(best.items);
   }

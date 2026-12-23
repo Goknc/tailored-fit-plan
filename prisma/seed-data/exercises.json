@@ -939,7 +939,7 @@
       "Keeping your legs straight, extend through the hips to come to a near vertical position.",
       "Ensure that you do not round your back as you go down back to the starting position."
     ],
-    "category": "powerlifting",
+    "category": "strength",
     "images": [
       "Band_Good_Morning/0.jpg",
       "Band_Good_Morning/1.jpg"
@@ -1253,7 +1253,7 @@
       "Begin the movement by driving through with your heels, extending your hips vertically through the bar. Your weight should be supported by your upper back and the heels of your feet.",
       "Extend as far as possible, then reverse the motion to return to the starting position."
     ],
-    "category": "powerlifting",
+    "category": "strength",
     "images": [
       "Barbell_Glute_Bridge/0.jpg",
       "Barbell_Glute_Bridge/1.jpg"
@@ -1332,7 +1332,7 @@
       "Roll the bar so that it is directly above your hips, and lean back against the bench so that your shoulder blades are near the top of it.",
       "Begin the movement by driving through your feet, extending your hips vertically through the bar. Your weight should be supported by your shoulder blades and your feet. Extend as far as possible, then reverse the motion to return to the starting position."
     ],
-    "category": "powerlifting",
+    "category": "strength",
     "images": [
       "Barbell_Hip_Thrust/0.jpg",
       "Barbell_Hip_Thrust/1.jpg"
@@ -5896,10 +5896,10 @@
     "mechanic": "compound",
     "equipment": "dumbbell",
     "primaryMuscles": [
-      "triceps"
+      "chest"
     ],
     "secondaryMuscles": [
-      "chest",
+      "triceps",
       "shoulders"
     ],
     "instructions": [
@@ -5907,7 +5907,7 @@
       "Lower the weights until your upper arm comes in contact with the floor. You can tuck your elbows to emphasize triceps size and strength, or to focus on your chest angle your arms to the side.",
       "Pause at the bottom, and then bring the weight together at the top by extending through the elbows."
     ],
-    "category": "powerlifting",
+    "category": "strength",
     "images": [
       "Dumbbell_Floor_Press/0.jpg",
       "Dumbbell_Floor_Press/1.jpg"
@@ -20765,7 +20765,7 @@
       "As the bar passes through the knees, lean back and drive the hips into the bar, pulling your shoulder blades together.",
       "Return the weight to the ground by bending at the hips and controlling the weight on the way down."
     ],
-    "category": "powerlifting",
+    "category": "strength",
     "images": [
       "Sumo_Deadlift/0.jpg",
       "Sumo_Deadlift/1.jpg"
@@ -20856,7 +20856,7 @@
       "Slowly begin to lower your arms, legs and chest back down to the starting position while inhaling.",
       "Repeat for the recommended amount of repetitions prescribed in your program."
     ],
-    "category": "stretching",
+    "category": "strength",
     "images": [
       "Superman/0.jpg",
       "Superman/1.jpg"

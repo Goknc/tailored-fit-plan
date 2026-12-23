@@ -54,15 +54,19 @@ async function search(query: string): Promise<CommonsCandidate[]> {
     iiprop: "url|mime|size|extmetadata",
     iiurlwidth: "1200",
   }).toString();
-  let res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
-  // Çok istek (429): artan sürelerle bekleyip yeniden dene
-  for (let wait = 30_000; res.status === 429 && wait <= 240_000; wait *= 2) {
-    console.log(`… Commons sınırı, ${wait / 1000} sn bekleniyor`);
+  type Body = { error?: { code: string }; query?: { pages?: Record<string, ApiPage & { index: number }> } };
+  let body: Body = {};
+  // Çok istek (429) ya da arama yoğun (200 yanıtın içinde "error"): artan sürelerle bekleyip yeniden dene
+  for (let wait = 30_000; ; wait *= 2) {
+    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    if (!res.ok && res.status !== 429) throw new Error(`Commons ${res.status} (${query})`);
+    if (res.ok) body = (await res.json()) as Body;
+    if (res.ok && !body.error) break;
+    const reason = res.ok ? body.error!.code : "429";
+    if (wait > 240_000) throw new Error(`Commons ${reason} (${query})`);
+    console.log(`… Commons: ${reason}, ${wait / 1000} sn bekleniyor`);
     await sleep(wait);
-    res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
   }
-  if (!res.ok) throw new Error(`Commons ${res.status} (${query})`);
-  const body = (await res.json()) as { query?: { pages?: Record<string, ApiPage & { index: number }> } };
   return Object.values(body.query?.pages ?? {})
     .sort((a, b) => a.index - b.index)
     .flatMap((p) => {
@@ -94,7 +98,7 @@ async function main() {
     const found = new Map<string, CommonsCandidate>();
     for (const q of [food.name, QUERIES[key]].filter(Boolean)) {
       for (const c of await search(q)) if (found.size < PER_FOOD) found.set(c.id, c);
-      await sleep(2000);
+      await sleep(1200);
     }
     candidates[key] = [...found.values()];
     console.log(`${key}: ${candidates[key].length}`);

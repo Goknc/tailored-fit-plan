@@ -21,12 +21,12 @@ const AVOID: Partial<Record<Limitation, RegExp>> = {
   GENTLE:
     /jump|plyo|burpee|explosive|clap|sprint|handstand|pistol|one[- ]arm (push|pull|chin)|muscle.?up|snatch|\bclean\b|jerk|swing|kipping|depth|bound|\bhop|mountain climber|box|sled|tire|log |atlas|farmer|yoke|headstand|dragon|human flag|planche|wipers|v-?up|jackknife|feet elevated|spider|crawl|side plank|pirate|halo|deadlift/i,
   // Bel: omurgaya yük bindiren öne eğilme, bükülme, ağır kaldırış ve bacak kaldırışları yok
-  BACK: /deadlift|good morning|bent[- ]over|sit-?up|hyperextension|back extension|\bclean\b|snatch|jerk|swing|twist|toe touch|leg raise|leg lift|v-?up|jackknife|superman|t-bar|windmill|roll-?out|ab roller|wipers|flutter|butt-ups|bottoms up|side bend|barbell squat|front squat|overhead squat|barbell row|rack pull|hang(ing)? |crunch|cocoon|pull-in|elbow to knee|air bike|hip raise|knee raise|spider|feet elevated/i,
+  BACK: /deadlift|good morning|bent[- ]over|sit-?up|hyperextension|back extension|\bclean\b|snatch|jerk|swing|twist|toe touch|leg raise|leg lift|v-?up|jackknife|superman|t-bar|windmill|roll-?out|ab roller|wipers|flutter|butt-ups|bottoms up|side bend|barbell squat|front squat|overhead squat|barbell row|rack pull|hang(ing)? |crunch|cocoon|pull-in|elbow to knee|air bike|hip raise|knee raise|spider|feet elevated|hip thrust|barbell glute bridge|meadows|landmine squat|pendulum|shoulder taps/i,
   // Diz: derin bükülme, hamle ve sıçrama yok
-  KNEE: /lunge|jump|pistol|squat|step[- ]?ups?|box|leg extension|sissy|skater|burpee|mountain climber|leg press|hack|bound|\bhop|duck walk|kneeling/i,
+  KNEE: /lunge|jump|pistol|squat|step[- ]?ups?|box|leg extension|sissy|skater|burpee|mountain climber|leg press|hack|bound|\bhop|duck walk|kneeling|knee push-up|fire hydrant/i,
   // Omuz: baş üstü itiş, dips, dik çekiş ve asılma yok
   SHOULDER:
-    /overhead|shoulder press|military|arnold|upright row|\bdips?\b|handstand|behind the neck|snatch|jerk|push press|pull-?up|pullup|chin-?up|kipping|pike|bradford|cuban|see-?saw press|standing .*press|seated .*press|dumbbell press|kettlebell .*press|halo|windmill|turkish|\bclean\b|pullover|guillotine|around the world|anti-gravity|shoulder raise|chins\b|battling|feet elevated|side plank/i,
+    /overhead|shoulder press|military|arnold|upright row|\bdips?\b|handstand|behind the neck|snatch|jerk|push press|pull-?up|pullup|chin-?up|kipping|pike|bradford|cuban|see-?saw press|standing .*press|seated .*press|dumbbell press|kettlebell .*press|halo|windmill|turkish|\bclean\b|pullover|guillotine|around the world|anti-gravity|shoulder raise|chins\b|battling|feet elevated|side plank|landmine press|archer|deficit push|shoulder taps/i,
 };
 
 /** Hareket kullanıcının ortamına ve belirttiği kısıtlara uygun mu? */

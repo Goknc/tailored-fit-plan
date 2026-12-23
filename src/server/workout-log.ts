@@ -44,7 +44,7 @@ export async function getWorkoutDay(userId: string, date: string) {
         workoutDay: { select: { key: true, dayIndex: true } },
         exercises: {
           orderBy: { order: "asc" },
-          include: { exercise: { select: { nameEn: true, nameTr: true, images: true, equipment: true } } },
+          include: { exercise: { select: { nameEn: true, nameTr: true, images: true, equipment: true, externalId: true } } },
         },
       },
     }),
@@ -64,7 +64,7 @@ export async function getWorkoutDay(userId: string, date: string) {
           include: {
             exercises: {
               orderBy: { order: "asc" },
-              include: { exercise: { select: { nameEn: true, nameTr: true, images: true, equipment: true } } },
+              include: { exercise: { select: { nameEn: true, nameTr: true, images: true, equipment: true, externalId: true } } },
             },
           },
         },

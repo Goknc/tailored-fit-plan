@@ -4,6 +4,7 @@ import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { MIN_KCAL } from "@/domain/nutrition/constants";
 import { todayIn } from "@/domain/date";
+import { repsNote, repsText } from "@/domain/training/soft-exercises";
 import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, PROGRAM_WEEKS, programTypeLabel, programWeek } from "@/domain/training/program-view";
 import { dayVariant, rotatesWeekly, weekDays } from "@/domain/training/week-layout";
 import { getCycleReview } from "@/server/weight-cycle";
@@ -220,8 +221,9 @@ export default async function ProgramPage() {
                           </>
                         }
                       />
-                      <span className="shrink-0 text-muted-foreground tabular-nums">
-                        {e.sets}×{formatReps(e.repsMin, e.repsMax)}
+                      <span className="max-w-[45%] shrink-0 text-right text-muted-foreground tabular-nums">
+                        {repsText(e.sets, formatReps(e.repsMin, e.repsMax), e.exercise.externalId)}
+                        {repsNote(e.exercise.externalId) && <span className="block text-xs">{repsNote(e.exercise.externalId)}</span>}
                       </span>
                     </li>
                   ))}

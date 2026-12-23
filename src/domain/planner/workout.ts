@@ -1,4 +1,4 @@
-import type { CatalogExercise } from "../training/candidates";
+import { isStaple, type CatalogExercise } from "../training/candidates";
 import { dayStructureIssue, weeklyArmBalanceIssue } from "../training/day-rules";
 
 /**
@@ -129,14 +129,15 @@ function matches(e: CatalogExercise, slot: Slot): boolean {
 
 /**
  * Sıralı listeden seçim: adaylar en iyi hareket önde gelecek şekilde sıralıdır. Çoğunlukla
- * ilk uygun hareket, bazen ikinci ya da üçüncüsü seçilir; böylece programlar hep aynı olmaz.
+ * ilk üç uygun hareketten biri, daha seyrek olarak sıradaki temel hareketler seçilir; böylece
+ * programlar hep aynı olmaz. Temel listede olmayan hareket ilk üçün dışından gelmez.
  */
-function pickRanked<T>(list: readonly T[], rng: Rng): T | undefined {
-  if (list.length === 0) return undefined;
-  const r = rng();
-  const index = r < 0.6 ? 0 : r < 0.88 ? 1 : 2;
-  return list[Math.min(index, list.length - 1)];
+function pickRanked(list: readonly CatalogExercise[], rng: Rng): CatalogExercise | undefined {
+  const options = list.filter((e, i) => i < 3 || isStaple(e)).slice(0, PICK_WEIGHTS.length);
+  let r = rng() * PICK_WEIGHTS.slice(0, options.length).reduce((a, b) => a + b, 0);
+  return options.find((_, i) => (r -= PICK_WEIGHTS[i]) < 0) ?? options.at(-1);
 }
+const PICK_WEIGHTS = [40, 22, 13, 8, 6, 5, 3, 3];
 
 const isHeavy = (e: Pick<CatalogExercise, "mechanic" | "nameEn">) => e.mechanic === "compound" && !REAR_DELT.test(e.nameEn);
 
@@ -184,7 +185,8 @@ const HARD_BODYWEIGHT = /^(?!.*(assisted|bench)).*(pull-?ups?|chin-?ups?|\bdips?
 /** Aynı kas için başka aday varken yeni başlayana çok zor hareketleri çıkarır; aday azsa dokunmaz */
 function suitableCandidates(candidates: readonly CatalogExercise[], profile: PlannerProfile, minCount: number, key: string): readonly CatalogExercise[] {
   const easy = profile.experience === "BEGINNER" || profile.limitations.includes("GENTLE");
-  if (!easy) return candidates;
+  // Diz üstü şınav yeni başlayanlar içindir; deneyimliye çok hafif gelir
+  if (!easy) return candidates.filter((e) => e.nameEn !== "Knee Push-Up");
   const avoid = (e: CatalogExercise) => HARD_BODYWEIGHT.test(e.nameEn);
   const covered = new Set(candidates.filter((e) => !avoid(e)).flatMap((e) => e.primaryMuscles));
   const result = candidates.filter((e) => !avoid(e) || !e.primaryMuscles.every((m) => covered.has(m)));

@@ -6,7 +6,7 @@ import { requireOnboardedUser } from "@/lib/session";
 import { todayIn } from "@/domain/date";
 import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import type { ActivityKey } from "@/domain/training/activity";
-import { isSoftDay } from "@/domain/training/soft-exercises";
+import { isSoftDay, repsNote } from "@/domain/training/soft-exercises";
 import { estimateDayMinutes, formatReps } from "@/domain/training/program-view";
 import { DEFAULT_EXTRA_REPS, splitKcalBySets, suggestLoad, usesLoad } from "@/domain/training/workout-log";
 import { getWorkoutDay } from "@/server/workout-log";
@@ -161,7 +161,7 @@ export default async function WorkoutPage({ searchParams }: PageProps<"/workout"
           name: we.exercise.nameTr ?? we.exercise.nameEn,
           image: we.exercise.images[0] ?? null,
           plannedSets: we.sets,
-          plannedReps: formatReps(we.repsMin, we.repsMax),
+          plannedReps: [formatReps(we.repsMin, we.repsMax), repsNote(we.exercise.externalId)].filter(Boolean).join(" · "),
           defaultReps: we.repsMin,
           logged: loggedRow(log, we.exerciseId),
           usesLoad: usesLoad(we.exercise.equipment),

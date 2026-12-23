@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { planWorkoutDays, prescription, type Rng } from "../../src/domain/planner/workout";
 import { planMenusByRules } from "../../src/domain/planner/meals";
 import { dietExplanation, workoutExplanation } from "../../src/domain/planner/explain";
-import { selectCandidates, type CatalogExercise } from "../../src/domain/training/candidates";
+import { MAX_PER_MUSCLE_RULES, selectCandidates, type CatalogExercise } from "../../src/domain/training/candidates";
 import { buildProgramDays } from "../../src/domain/training/week-layout";
 import { resolveSplit } from "../../src/domain/training/split";
 import { dayStructureIssue, weeklyArmBalanceIssue } from "../../src/domain/training/day-rules";
@@ -78,7 +78,7 @@ describe("kurallı antrenman planlayıcısı", () => {
               const days = buildProgramDays(split, daysPerWeek).map((t, i) => ({
                 dayIndex: i + 1,
                 key: t.key,
-                candidates: selectCandidates(catalog, t, env, experience, new Set(), [...limitations]),
+                candidates: selectCandidates(catalog, t, env, experience, new Set(), [...limitations], MAX_PER_MUSCLE_RULES),
               }));
               const limits = exerciseCountLimits(experience, limitations.includes("GENTLE" as never));
               const plan = planWorkoutDays(days, { goal: "MUSCLE", experience, limitations }, limits, seeded(combos));
@@ -119,7 +119,7 @@ describe("antrenman seçiminin uygunluğu", () => {
     const days = buildProgramDays(split, daysPerWeek).map((t, i) => ({
       dayIndex: i + 1,
       key: t.key,
-      candidates: selectCandidates(catalog, t, env, experience, new Set(), []),
+      candidates: selectCandidates(catalog, t, env, experience, new Set(), [], MAX_PER_MUSCLE_RULES),
     }));
     const byId = new Map(catalog.map((e) => [e.id, e]));
     return planWorkoutDays(days, { goal: "MUSCLE", experience, limitations: [] }, exerciseCountLimits(experience, false), seeded(n))
@@ -154,7 +154,7 @@ describe("antrenman seçiminin uygunluğu", () => {
   it("çekiş gününde omuz presi olmaz, ekipmansızda bara asılma ve dambıl olmaz", () => {
     const { split } = resolveSplit("PPL", 6, "ADVANCED", "GYM");
     const byId = new Map(catalog.map((e) => [e.id, e]));
-    const days = buildProgramDays(split, 6).map((t, i) => ({ dayIndex: i + 1, key: t.key, candidates: selectCandidates(catalog, t, "GYM", "ADVANCED") }));
+    const days = buildProgramDays(split, 6).map((t, i) => ({ dayIndex: i + 1, key: t.key, candidates: selectCandidates(catalog, t, "GYM", "ADVANCED", new Set(), [], MAX_PER_MUSCLE_RULES) }));
     for (let n = 0; n < 20; n++) {
       const pull = planWorkoutDays(days, { goal: "MUSCLE", experience: "ADVANCED", limitations: [] }, exerciseCountLimits("ADVANCED"), seeded(n))
         .filter((d) => days[d.dayIndex - 1].key === "pull")
@@ -335,6 +335,13 @@ describe("menüler standart diyet listesi kalıbındadır", () => {
         for (const i of menu.filter((x) => x.food.key.endsWith("zeytin"))) expect(i.servings).toBeGreaterThanOrEqual(4);
       }
     }
+  });
+
+  it("poşe yumurta ve çökelek gibi seyrek besinler menülere nadiren kendiliğinden girer", () => {
+    const candidates = mealPlanCandidates(foods, ["VEGETARIAN"], []);
+    const menus = [1, 2, 3, 4, 5, 6].flatMap((n) => planMenusByRules(candidates, { ...base, mealsPerDay: 4 }, seeded(900 + n)));
+    const rare = menus.filter((m) => m.some((i) => i.food.key === "poset-yumurta" || i.food.key === "cokelek"));
+    expect(rare.length / menus.length).toBeLessThan(0.25);
   });
 
   it("dört menüde balık ve baklagil de yer alır", () => {

@@ -4,7 +4,7 @@ import { canChooseWeightGain, canChooseWeightLoss } from "@/domain/profile/bmi";
 import { calculateNutritionPlan } from "@/domain/nutrition/calculate";
 import { resolveSplit } from "@/domain/training/split";
 import { buildProgramDays } from "@/domain/training/week-layout";
-import { selectCandidates } from "@/domain/training/candidates";
+import { MAX_PER_MUSCLE, MAX_PER_MUSCLE_RULES, selectCandidates } from "@/domain/training/candidates";
 import type { Limitation } from "@/domain/training/suitability";
 import { LIMITATIONS } from "@/domain/profile/enums";
 import { excludedExerciseIds } from "@/server/exercise-swap";
@@ -97,7 +97,7 @@ export async function generateProgram(userId: string) {
     dayIndex: i + 1,
     key: t.key,
     focus: t.focus,
-    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations),
+    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations, process.env.PROGRAM_ENGINE === "ai" ? MAX_PER_MUSCLE : MAX_PER_MUSCLE_RULES),
   }));
 
   // 3. Hareket ve besin seçimi: varsayılan kurallı motor, istenirse yapay zekâ

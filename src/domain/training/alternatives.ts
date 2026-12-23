@@ -1,6 +1,6 @@
 import type { EXPERIENCES, TRAINING_ENVS } from "../profile/enums";
 import type { CatalogExercise } from "./candidates";
-import { LEVELS_BY_EXPERIENCE } from "./candidates";
+import { bestFirst, LEVELS_BY_EXPERIENCE } from "./candidates";
 import { isEquipmentAvailable } from "./equipment";
 import { isSuitable, type Limitation } from "./suitability";
 
@@ -8,7 +8,7 @@ type Experience = (typeof EXPERIENCES)[number];
 type TrainingEnv = (typeof TRAINING_ENVS)[number];
 
 /** Kullanıcıya gösterilecek en fazla alternatif sayısı */
-export const MAX_ALTERNATIVES = 8;
+export const MAX_ALTERNATIVES = 12;
 /** Seviyeye uygun alternatif bu sayıdan azsa seviye filtresi gevşetilir */
 const MIN_ALTERNATIVES = 3;
 
@@ -26,7 +26,7 @@ type AlternativeOptions = {
 /**
  * Bir hareketin yerine geçebilecek hareketleri bulur (AI kullanmaz):
  * aynı ana kas, kullanıcının ortamındaki ekipman, deneyime uygun seviye.
- * Değiştirilen hareketle aynı mekanikteki (compound → compound) hareketler önce gelir.
+ * Değiştirilen hareketle aynı mekanikteki (compound → compound) hareketler önce, aralarında en yaygın olanlar başta gelir.
  */
 export function findAlternatives<T extends CatalogExercise>(
   catalog: T[],
@@ -52,6 +52,6 @@ export function findAlternatives<T extends CatalogExercise>(
 
   const mechanicScore = (e: CatalogExercise) => (e.mechanic === current.mechanic ? 0 : 1);
   return [...matching]
-    .sort((a, b) => mechanicScore(a) - mechanicScore(b) || a.nameEn.localeCompare(b.nameEn))
+    .sort((a, b) => mechanicScore(a) - mechanicScore(b) || bestFirst(a, b))
     .slice(0, MAX_ALTERNATIVES);
 }

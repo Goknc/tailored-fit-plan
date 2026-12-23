@@ -19,8 +19,10 @@ export type BoardExercise = {
   exerciseId: string;
   name: string;
   image: string | null;
-  sets: number;
+  /** Set × tekrar, hazır yazı (ör. "3 × 8–12", "2–3 kez") */
   reps: string;
+  /** Hafif hareketlerde süre ve taraf bilgisi (ör. "5 sn tut · her bacak") */
+  repsNote: string | null;
   restSec: number;
   primary: string[];
   secondary: string[];
@@ -115,12 +117,14 @@ export function TrainingBoard({ days }: { days: BoardDay[] }) {
                         )}
                         <span className="text-muted-foreground tabular-nums">{p.rest(e.restSec)}</span>
                         <span className={cn("font-semibold tabular-nums sm:hidden", active && "text-primary")}>
-                          {e.sets} × {e.reps}
+                          {e.reps}
+                          {e.repsNote && <span className="font-normal text-muted-foreground"> · {e.repsNote}</span>}
                         </span>
                       </span>
                     </span>
-                    <span className={cn("hidden shrink-0 font-semibold tabular-nums sm:block sm:text-lg", active && "text-primary")}>
-                      {e.sets} × {e.reps}
+                    <span className={cn("hidden shrink-0 font-semibold tabular-nums text-right sm:block sm:text-lg", active && "text-primary")}>
+                      {e.reps}
+                      {e.repsNote && <span className="block text-xs font-normal text-muted-foreground">{e.repsNote}</span>}
                     </span>
                   </button>
                 </li>
@@ -147,7 +151,7 @@ export function TrainingBoard({ days }: { days: BoardDay[] }) {
               <p className="text-xs font-semibold tracking-wider text-primary uppercase">{p.selectedExercise}</p>
               <h3 className="mt-1 text-2xl leading-tight">{exercise.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-                {p.setsReps(exercise.sets, exercise.reps)} · {p.rest(exercise.restSec)}
+                {[exercise.reps, exercise.repsNote].filter(Boolean).join(" · ")} · {p.rest(exercise.restSec)}
               </p>
             </div>
             {exercise.primary.length > 0 && (

@@ -586,5 +586,1393 @@
     ],
     "category": "strength",
     "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Romanian_Deadlift",
+    "name": "Dumbbell Romanian Deadlift",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "lower back"
+    ],
+    "instructions": [
+      "Stand tall holding a dumbbell in each hand in front of your thighs.",
+      "Keep a soft bend in your knees and push your hips straight back, sliding the dumbbells down your legs.",
+      "Stop when you feel a stretch in your hamstrings, with your back flat.",
+      "Drive your hips forward to stand up."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_B_Stance_Dumbbell_Romanian_Deadlift",
+    "name": "B-Stance Dumbbell Romanian Deadlift",
+    "force": "pull",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Hold dumbbells and place one foot slightly behind the other, resting on its toes.",
+      "Keep most of your weight on the front leg and push your hips back.",
+      "Lower until you feel a stretch in the front hamstring, back flat.",
+      "Return to standing, finish the repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Kettlebell_Deadlift",
+    "name": "Kettlebell Deadlift",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "kettlebells",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "lower back"
+    ],
+    "instructions": [
+      "Stand with the kettlebell between your feet, feet hip-width apart.",
+      "Push your hips back, bend your knees slightly and grip the handle with a flat back.",
+      "Press the floor away and stand up tall.",
+      "Lower the kettlebell with control by pushing your hips back."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Cable_Romanian_Deadlift",
+    "name": "Cable Romanian Deadlift",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "cable",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Attach a straight bar to a low pulley and take a step back.",
+      "With soft knees, push your hips back and let the bar travel toward the pulley.",
+      "Keep your back flat and feel the stretch in your hamstrings.",
+      "Squeeze your glutes to return to standing."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Leg_Curl",
+    "name": "Dumbbell Leg Curl",
+    "force": "pull",
+    "level": "intermediate",
+    "mechanic": "isolation",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "calves"
+    ],
+    "instructions": [
+      "Lie face down on the floor and hold one light dumbbell between your feet.",
+      "Curl your heels toward your glutes with control.",
+      "Pause briefly at the top.",
+      "Lower slowly without dropping the weight."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Single_Leg_Hamstring_Bridge",
+    "name": "Single-Leg Hamstring Bridge",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Lie on your back with one heel on the floor, knee only slightly bent.",
+      "Lift the other leg off the floor.",
+      "Press through the heel and raise your hips.",
+      "Lower slowly, finish the repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Hamstring_Bridge",
+    "name": "Hamstring Bridge",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "hamstrings"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Lie on your back and place your heels farther away than in a normal glute bridge.",
+      "Lift your toes and press through your heels.",
+      "Raise your hips until your body forms a straight line.",
+      "Lower slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Barbell_Bulgarian_Split_Squat",
+    "name": "Barbell Bulgarian Split Squat",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "barbell",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "instructions": [
+      "Stand in front of a bench with a barbell across your upper back.",
+      "Place the top of one foot on the bench behind you.",
+      "Lower until your front thigh is about parallel to the floor.",
+      "Press through the front foot to stand up. Switch legs after the set."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Heel_Elevated_Goblet_Squat",
+    "name": "Heel-Elevated Goblet Squat",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Place your heels on a small plate or wedge and hold a dumbbell against your chest.",
+      "Sit straight down, keeping your torso upright.",
+      "Go as low as you can with control.",
+      "Press through your whole foot to stand up."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Front_Squat",
+    "name": "Dumbbell Front Squat",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "abdominals"
+    ],
+    "instructions": [
+      "Hold two dumbbells at your shoulders with your elbows pointing forward.",
+      "Sit down between your hips, keeping your chest up.",
+      "Lower until your thighs are about parallel to the floor.",
+      "Press the floor away to stand up."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Walking_Lunge",
+    "name": "Dumbbell Walking Lunge",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "instructions": [
+      "Hold a dumbbell in each hand and stand tall.",
+      "Step forward and lower until both knees are bent about 90 degrees.",
+      "Press through the front foot and bring the back leg forward into the next step.",
+      "Continue walking, alternating legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Lateral_Lunge",
+    "name": "Dumbbell Lateral Lunge",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "adductors",
+      "glutes"
+    ],
+    "instructions": [
+      "Hold one dumbbell against your chest.",
+      "Take a wide step to one side and sit your hips back over that leg, keeping the other leg straight.",
+      "Press through the bent leg to return to the start.",
+      "Finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Bodyweight_Reverse_Lunge",
+    "name": "Bodyweight Reverse Lunge",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "instructions": [
+      "Stand tall with your feet hip-width apart.",
+      "Step back with one foot and lower your back knee toward the floor.",
+      "Keep your front heel down and your torso upright.",
+      "Press through the front foot to return and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Bodyweight_Split_Squat",
+    "name": "Bodyweight Split Squat",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Take a long step forward and stay in that split stance.",
+      "Lower straight down until your back knee is just above the floor.",
+      "Press through the front foot to rise.",
+      "Finish the repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Bodyweight_Step_Up",
+    "name": "Bodyweight Step-Up",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Stand in front of a sturdy step or low bench.",
+      "Place one whole foot on it and press up to stand on top.",
+      "Lower slowly with the same leg.",
+      "Finish the repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Bodyweight_Lateral_Lunge",
+    "name": "Bodyweight Lateral Lunge",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "adductors",
+      "glutes"
+    ],
+    "instructions": [
+      "Stand with your feet together.",
+      "Take a wide step to the side and sit your hips back over that leg.",
+      "Keep the other leg straight and both feet flat.",
+      "Push back to the start and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Sumo_Bodyweight_Squat",
+    "name": "Sumo Bodyweight Squat",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "adductors",
+      "glutes"
+    ],
+    "instructions": [
+      "Stand with your feet wider than your shoulders and your toes turned out.",
+      "Lower straight down, keeping your knees in line with your toes.",
+      "Stop when your thighs are about parallel to the floor.",
+      "Press through your heels and squeeze your glutes to stand."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Belt_Squat_Machine",
+    "name": "Belt Squat Machine",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Attach the belt around your hips and stand on the platform with your feet shoulder-width apart.",
+      "Release the safety and sit down between your hips.",
+      "Lower until your thighs are about parallel to the platform.",
+      "Press through your whole foot to stand up."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Pendulum_Squat",
+    "name": "Pendulum Squat",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Place your shoulders under the pads and your feet in the middle of the platform.",
+      "Release the safety and lower slowly, keeping your back against the pad.",
+      "Go as deep as you can with control.",
+      "Press the platform away without locking your knees hard."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Smith_Machine_Reverse_Lunge",
+    "name": "Smith Machine Reverse Lunge",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "instructions": [
+      "Stand under the bar with it resting across your upper back.",
+      "Unrack the bar and step back with one leg.",
+      "Lower until your front thigh is about parallel to the floor.",
+      "Press through the front foot to return. Switch legs after the set."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Landmine_Squat",
+    "name": "Landmine Squat",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "barbell",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "abdominals"
+    ],
+    "instructions": [
+      "Hold the end of a landmine barbell with both hands at your chest.",
+      "Stand with your feet shoulder-width apart.",
+      "Sit down, keeping your chest up and elbows inside your knees.",
+      "Press the floor away to stand up."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Banded_Leg_Extension",
+    "name": "Banded Leg Extension",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Sit on a sturdy chair and loop a band around one ankle, anchored to the back leg of the chair.",
+      "Straighten your knee slowly against the band.",
+      "Pause for a second at the top.",
+      "Return with control, finish the repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Hip_Thrust",
+    "name": "Dumbbell Hip Thrust",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "instructions": [
+      "Rest your upper back on the edge of a bench or sofa and hold a dumbbell across your hips.",
+      "Place your feet flat, about hip-width apart.",
+      "Drive your hips up until your body is straight from shoulders to knees.",
+      "Squeeze your glutes, then lower slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Machine_Hip_Thrust",
+    "name": "Machine Hip Thrust",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "instructions": [
+      "Sit in the machine with your back on the pad and fasten the belt over your hips.",
+      "Place your feet flat on the platform.",
+      "Drive your hips up until they are fully extended.",
+      "Pause, then lower with control."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Banded_Glute_Bridge",
+    "name": "Banded Glute Bridge",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "abductors",
+      "hamstrings"
+    ],
+    "instructions": [
+      "Place a loop band just above your knees and lie on your back with your knees bent.",
+      "Press your knees slightly out against the band.",
+      "Raise your hips until your body is straight from shoulders to knees.",
+      "Squeeze your glutes and lower slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Frog_Pump",
+    "name": "Frog Pump",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "adductors"
+    ],
+    "instructions": [
+      "Lie on your back, put the soles of your feet together and let your knees fall out.",
+      "Bring your heels close to your hips.",
+      "Press the edges of your feet together and lift your hips.",
+      "Squeeze at the top and lower with control."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Sumo_Deadlift",
+    "name": "Dumbbell Sumo Deadlift",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "adductors",
+      "hamstrings",
+      "quadriceps"
+    ],
+    "instructions": [
+      "Stand with a wide stance, toes turned out, holding one dumbbell with both hands.",
+      "Push your hips back and bend your knees to lower the dumbbell between your feet.",
+      "Keep your chest up and back flat.",
+      "Press through your heels to stand and squeeze your glutes."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Smith_Machine_Hip_Thrust",
+    "name": "Smith Machine Hip Thrust",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "instructions": [
+      "Set a bench behind the Smith machine and pad the bar.",
+      "Rest your upper back on the bench with the bar across your hips.",
+      "Drive your hips up until your body is straight.",
+      "Pause, then lower with control."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Cable_Hip_Abduction",
+    "name": "Cable Hip Abduction",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "cable",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Attach an ankle cuff to a low pulley and stand sideways to the machine.",
+      "Hold the frame for support with the cuff on your outer leg.",
+      "Move that leg out to the side without leaning.",
+      "Return slowly, finish the repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Banded_Clamshell",
+    "name": "Banded Clamshell",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Place a loop band above your knees and lie on your side with your knees bent.",
+      "Keep your feet together and open the top knee against the band.",
+      "Do not roll your hips back.",
+      "Close slowly, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Fire_Hydrant",
+    "name": "Fire Hydrant",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Start on your hands and knees with a flat back.",
+      "Lift one bent knee out to the side as far as you can without twisting.",
+      "Pause for a second.",
+      "Lower slowly, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Side_Lying_Hip_Abduction",
+    "name": "Side-Lying Hip Abduction",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "abductors"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Lie on your side with your legs straight and your head supported.",
+      "Lift the top leg with your toes pointing forward.",
+      "Pause without rolling back.",
+      "Lower slowly, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Side_Lying_Hip_Adduction",
+    "name": "Side-Lying Hip Adduction",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "adductors"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Lie on your side and place the foot of the top leg on the floor in front of you.",
+      "Keep the bottom leg straight and lift it off the floor.",
+      "Pause for a second at the top.",
+      "Lower slowly, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Cossack_Squat",
+    "name": "Cossack Squat",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "adductors"
+    ],
+    "secondaryMuscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "instructions": [
+      "Stand with a very wide stance.",
+      "Shift your weight to one side and sit down over that leg while the other leg stays straight.",
+      "Keep the heel of the bent leg down.",
+      "Rise and move to the other side."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Knee_Push_Up",
+    "name": "Knee Push-Up",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "instructions": [
+      "Start on your knees with your hands a little wider than your shoulders.",
+      "Keep a straight line from your head to your knees.",
+      "Lower your chest toward the floor.",
+      "Press back up without letting your hips sag."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Deficit_Push_Up",
+    "name": "Deficit Push-Up",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "instructions": [
+      "Place your hands on two sturdy low blocks or push-up handles.",
+      "Hold your body in a straight line.",
+      "Lower your chest below the level of your hands as far as is comfortable.",
+      "Press back up."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Archer_Push_Up",
+    "name": "Archer Push-Up",
+    "force": "push",
+    "level": "expert",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "instructions": [
+      "Start in a push-up position with your hands very wide.",
+      "Lower toward one hand while the other arm straightens.",
+      "Keep your hips level.",
+      "Press back to the middle and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Dumbbell_Floor_Fly",
+    "name": "Dumbbell Floor Fly",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "instructions": [
+      "Lie on the floor holding dumbbells above your chest with your elbows slightly bent.",
+      "Open your arms until your upper arms touch the floor.",
+      "Keep the bend in your elbows the same.",
+      "Squeeze your chest to bring the dumbbells together."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Standing_Band_Chest_Press",
+    "name": "Standing Band Chest Press",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "instructions": [
+      "Anchor a band behind you at chest height and hold both ends.",
+      "Take a split stance with your hands beside your chest.",
+      "Press forward until your arms are straight.",
+      "Return slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Band_Lat_Pulldown",
+    "name": "Band Lat Pulldown",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "middle back"
+    ],
+    "instructions": [
+      "Anchor a band above you, for example at the top of a closed door.",
+      "Kneel or sit and hold the ends with your arms extended overhead.",
+      "Pull your elbows down toward your ribs.",
+      "Return slowly until your arms are straight."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Band_Straight_Arm_Pulldown",
+    "name": "Band Straight-Arm Pulldown",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Anchor a band high in front of you and hold it with straight arms.",
+      "Lean forward slightly with a flat back.",
+      "Pull the band down to your thighs without bending your elbows.",
+      "Return slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Neutral_Grip_Lat_Pulldown",
+    "name": "Neutral-Grip Lat Pulldown",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "cable",
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "middle back"
+    ],
+    "instructions": [
+      "Sit at the pulldown station with a neutral-grip bar, palms facing each other.",
+      "Pull the bar toward your upper chest, driving your elbows down.",
+      "Squeeze your back briefly.",
+      "Let the bar rise until your arms are straight."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Assisted_Pull_Up_Machine",
+    "name": "Assisted Pull-Up Machine",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "middle back"
+    ],
+    "instructions": [
+      "Set the assistance weight and kneel or stand on the platform.",
+      "Grip the bar slightly wider than your shoulders.",
+      "Pull your chest toward the bar, elbows down.",
+      "Lower slowly until your arms are straight."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Seated_Band_Row",
+    "name": "Seated Band Row",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "middle back"
+    ],
+    "secondaryMuscles": [
+      "lats",
+      "biceps"
+    ],
+    "instructions": [
+      "Sit on the floor with your legs extended and loop the band around your feet.",
+      "Sit tall and hold the ends with straight arms.",
+      "Pull your elbows back beside your ribs and squeeze your shoulder blades.",
+      "Return slowly without rounding your back."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Chest_Supported_Machine_Row",
+    "name": "Chest-Supported Machine Row",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "middle back"
+    ],
+    "secondaryMuscles": [
+      "lats",
+      "biceps"
+    ],
+    "instructions": [
+      "Adjust the pad so your chest rests on it and you can just reach the handles.",
+      "Pull the handles back, driving your elbows behind you.",
+      "Squeeze your shoulder blades together.",
+      "Return slowly without leaving the pad."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Meadows_Row",
+    "name": "Meadows Row",
+    "force": "pull",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "barbell",
+    "primaryMuscles": [
+      "middle back"
+    ],
+    "secondaryMuscles": [
+      "lats",
+      "biceps"
+    ],
+    "instructions": [
+      "Stand beside a landmine barbell in a split stance and grip the end of the bar.",
+      "Rest your other forearm on your front thigh and keep your back flat.",
+      "Pull the bar toward your hip.",
+      "Lower until you feel a stretch, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Machine_Lateral_Raise",
+    "name": "Machine Lateral Raise",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "machine",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Sit in the machine with your upper arms against the pads.",
+      "Raise your arms out to the side until they reach shoulder height.",
+      "Pause briefly.",
+      "Lower slowly without letting the weights touch."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Standing_Cable_Lateral_Raise",
+    "name": "Standing Cable Lateral Raise",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "cable",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Stand sideways to a low pulley and hold the handle with your outer hand.",
+      "Raise your arm out to the side to shoulder height with a slight bend in your elbow.",
+      "Pause briefly.",
+      "Lower slowly, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Band_Face_Pull",
+    "name": "Band Face Pull",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "middle back",
+      "traps"
+    ],
+    "instructions": [
+      "Anchor a band at face height and hold both ends.",
+      "Pull the band toward your face, leading with your elbows.",
+      "Finish with your hands beside your ears.",
+      "Return slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Landmine_Press",
+    "name": "Landmine Press",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "barbell",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "chest",
+      "triceps"
+    ],
+    "instructions": [
+      "Hold the end of a landmine barbell at one shoulder.",
+      "Stand in a split stance and brace your trunk.",
+      "Press the bar up and forward until your arm is straight.",
+      "Lower with control, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Band_Biceps_Curl",
+    "name": "Band Biceps Curl",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "instructions": [
+      "Stand on the middle of a band and hold the ends with your palms forward.",
+      "Keep your elbows beside your body and curl your hands toward your shoulders.",
+      "Squeeze at the top.",
+      "Lower slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Kettlebell_Biceps_Curl",
+    "name": "Kettlebell Biceps Curl",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "kettlebells",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "instructions": [
+      "Hold a kettlebell by the sides of the handle with both hands.",
+      "Keep your elbows beside your body.",
+      "Curl the kettlebell toward your chest.",
+      "Lower slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Bayesian_Cable_Curl",
+    "name": "Bayesian Cable Curl",
+    "force": "pull",
+    "level": "intermediate",
+    "mechanic": "isolation",
+    "equipment": "cable",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Stand facing away from a low pulley and hold the handle with one hand.",
+      "Step forward so your arm is slightly behind your body.",
+      "Curl without moving your elbow.",
+      "Lower slowly to a full stretch, finish the repetitions and switch arms."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Self_Resisted_Towel_Curl",
+    "name": "Self-Resisted Towel Curl",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "instructions": [
+      "Lie on your back or sit against a wall, loop a towel around one foot and hold both ends.",
+      "Curl your hands up while your leg gives resistance.",
+      "Keep your elbows beside your body.",
+      "Lower slowly against the resistance, finish the repetitions and switch legs."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Underhand_Doorway_Row",
+    "name": "Underhand Doorway Row",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "middle back",
+      "lats"
+    ],
+    "instructions": [
+      "Loop a towel around a solid, closed door handle pair or a sturdy post and hold it with your palms up.",
+      "Place your feet close to the anchor and lean back with straight arms.",
+      "Pull your chest toward the anchor, keeping your elbows close to your body.",
+      "Lower yourself slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Band_Triceps_Pushdown",
+    "name": "Band Triceps Pushdown",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Anchor a band above you and hold the ends with your elbows beside your body.",
+      "Straighten your arms down.",
+      "Squeeze your triceps for a second.",
+      "Return slowly without moving your elbows."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Cross_Body_Cable_Triceps_Extension",
+    "name": "Cross-Body Cable Triceps Extension",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "cable",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Stand between two high pulleys and hold the opposite cable in each hand.",
+      "Start with your arms crossed in front of your chest.",
+      "Straighten your elbows down and out.",
+      "Return slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Shoulder_Taps",
+    "name": "Shoulder Taps",
+    "force": "push",
+    "level": "intermediate",
+    "mechanic": "compound",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "instructions": [
+      "Start in a high push-up position with your feet wide.",
+      "Lift one hand and tap the opposite shoulder.",
+      "Keep your hips as still as possible.",
+      "Switch hands and continue."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Lying_Leg_Raise",
+    "name": "Lying Leg Raise",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Lie on your back with your legs straight and your hands beside your hips.",
+      "Press your lower back into the floor.",
+      "Raise your legs until they point up.",
+      "Lower slowly and stop before your back lifts off the floor."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Banded_Pallof_Press",
+    "name": "Banded Pallof Press",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Anchor a band at chest height and stand sideways to it.",
+      "Hold the band with both hands at your chest.",
+      "Press your hands straight forward and resist the rotation for two seconds.",
+      "Return, finish the repetitions and switch sides."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Toe_Touch_Crunch",
+    "name": "Toe Touch Crunch",
+    "force": "pull",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Lie on your back with your legs pointing up.",
+      "Reach your hands toward your toes, lifting your shoulder blades off the floor.",
+      "Exhale at the top.",
+      "Lower slowly."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Captains_Chair_Leg_Raise",
+    "name": "Captain's Chair Leg Raise",
+    "force": "pull",
+    "level": "intermediate",
+    "mechanic": "isolation",
+    "equipment": "other",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Support yourself on the forearm pads with your back against the rest.",
+      "Brace and raise your legs in front of you, knees bent or straight.",
+      "Curl your pelvis slightly at the top.",
+      "Lower slowly without swinging."
+    ],
+    "category": "strength",
+    "images": []
+  },
+  {
+    "id": "Custom_Seated_Dumbbell_Calf_Raise",
+    "name": "Seated Dumbbell Calf Raise",
+    "force": "push",
+    "level": "beginner",
+    "mechanic": "isolation",
+    "equipment": "dumbbell",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Sit on a chair with the balls of your feet on a low step and dumbbells on your knees.",
+      "Lower your heels until you feel a stretch.",
+      "Rise as high as you can.",
+      "Pause and lower slowly."
+    ],
+    "category": "strength",
+    "images": []
   }
 ]

@@ -3,7 +3,7 @@ import { buildSoftDayKeys, planSoftDays, softAlternativeIds } from "../../src/do
 import { softWorkoutExplanation } from "../../src/domain/planner/explain";
 import { isValidVideoId } from "../../src/domain/training/exercise-media";
 import { estimateDayMinutes } from "../../src/domain/training/program-view";
-import { isSoftSuitable, SOFT_CONDITIONS, SOFT_EXERCISES, SOFT_STYLES, softExercise } from "../../src/domain/training/soft-exercises";
+import { isSoftSuitable, repsNote, repsText, SOFT_CONDITIONS, SOFT_EXERCISES, SOFT_STYLES, softExercise } from "../../src/domain/training/soft-exercises";
 import { weekDays } from "../../src/domain/training/week-layout";
 import { calculateNutritionPlan } from "../../src/domain/nutrition/calculate";
 import { profileSchema } from "../../src/domain/profile/onboarding-schema";
@@ -81,8 +81,21 @@ describe("planSoftDays", () => {
 describe("hafif programın çevresi", () => {
   it("alternatifler aynı amaca hizmet eder ve kısıtlara uyar", () => {
     const ids = softAlternativeIds("Soft_Sit_To_Stand", ["SOFT_CARE", "KNEE", "LUMBAR_DISC"]);
-    expect(ids).toEqual(["Soft_Seated_Quad_Set"]);
+    expect(ids).toEqual(["Soft_Seated_Quad_Set", "Soft_Short_Arc_Quad", "Soft_Heel_Dig"]);
     expect(softAlternativeIds("Barbell_Squat", [])).toEqual([]);
+  });
+
+  it("listede sayının ne olduğu ve süre yazar", () => {
+    expect(repsText(1, "2–3", "Soft_Wall_Calf_Stretch")).toBe("2–3 kez");
+    expect(repsText(1, "20–30", "Soft_Supported_March")).toBe("20–30 adım");
+    expect(repsText(3, "8–12", "Barbell_Squat")).toBe("3 × 8–12");
+    expect(repsNote("Soft_Seated_Quad_Set")).toBe("5 sn tut · her bacak");
+    expect(repsNote("Barbell_Squat")).toBeNull();
+    // "Tut" ya da "bekle" denen her harekette süre, "diğer bacağa geç" denende taraf bilgisi var
+    for (const e of SOFT_EXERCISES) {
+      if (/(\d+) saniye/.test(e.steps.join(" ")) && !/nefes al/.test(e.steps[0])) expect(e.hold, e.id).toBeTruthy();
+      if (/Tekrarları tamamla, sonra diğer/.test(e.steps.join(" "))) expect(e.each, e.id).toBeTruthy();
+    }
   });
 
   it("açıklama seçilen durumları ve doktor uyarısını içerir", () => {
