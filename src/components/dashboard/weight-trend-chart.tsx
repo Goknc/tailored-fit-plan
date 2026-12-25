@@ -2,6 +2,7 @@
 
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatDayMonth } from "@/domain/date";
+import { formatDecimal } from "@/domain/format";
 
 const tick = { fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "inherit" };
 const PADDING = 1;
@@ -23,7 +24,7 @@ function TrendTooltip({
     <div className="rounded-lg border bg-card px-2.5 py-1.5 text-xs text-popover-foreground">
       <p className="text-muted-foreground">{formatDayMonth(point.date)}</p>
       <p className="font-semibold">
-        {point.value.toFixed(1)} {unit}
+        {formatDecimal(point.value)} {unit}
       </p>
     </div>
   );

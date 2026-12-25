@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, CalendarRange, Flame, History, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
@@ -8,6 +9,9 @@ import { PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
 import { Heading, StatusPill } from "@/components/kit/kit";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
+import { formatDecimal } from "@/domain/format";
+
+export const metadata: Metadata = { title: tr.program.historyLink };
 
 const t = tr.program.history;
 
@@ -110,8 +114,8 @@ export default async function ProgramHistoryPage() {
                         label={t.labels.weights}
                         value={
                           p.endWeightKg !== null
-                            ? `${p.startWeightKg.toFixed(1)} → ${p.endWeightKg.toFixed(1)} kg`
-                            : `${p.startWeightKg.toFixed(1)} kg`
+                            ? `${formatDecimal(p.startWeightKg)} → ${formatDecimal(p.endWeightKg)} kg`
+                            : `${formatDecimal(p.startWeightKg)} kg`
                         }
                       />
                     )}

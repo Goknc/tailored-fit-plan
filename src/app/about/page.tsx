@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FOOD_IMAGES } from "@/components/food-thumb";
 import { tr } from "@/i18n/tr";
+
+export const metadata: Metadata = {
+  title: tr.about.title,
+  description: tr.meta.aboutDescription,
+  alternates: { canonical: "/about" },
+};
 
 const t = tr.about;
 

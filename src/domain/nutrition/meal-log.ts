@@ -41,7 +41,7 @@ export const amountSchema = z.union([
       .number()
       .min(SERVING_STEP)
       .max(MAX_SERVINGS)
-      .refine((v) => Number.isInteger(v / SERVING_STEP), "0.5'lik adımlarla gir"),
+      .refine((v) => Number.isInteger(v / SERVING_STEP), "0,5'lik adımlarla gir"),
   }),
   z.object({ grams: z.number().int().min(1).max(MAX_GRAMS) }),
 ]);

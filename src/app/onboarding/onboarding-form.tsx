@@ -101,7 +101,7 @@ export function OnboardingForm() {
     [t.body.sex, e.sex[values.sex]],
     [t.body.age, String(values.age ?? "")],
     [t.body.height, values.heightCm ? `${values.heightCm} cm` : ""],
-    [t.body.weight, values.weightKg ? `${values.weightKg} kg` : ""],
+    [t.body.weight, values.weightKg ? `${values.weightKg.toLocaleString("tr-TR")} kg` : ""],
     [t.goal.goal, `${e.goal[values.goal] ?? ""}${values.goal === "LOSE" || values.goal === "GAIN" ? ` · ${e.pace[values.pace]}` : ""}`],
     [t.goal.activity, e.activityLevel[values.activityLevel]],
     [t.training.style, e.programStyle[style ?? "CLASSIC"]],

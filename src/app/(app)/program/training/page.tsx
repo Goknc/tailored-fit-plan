@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { requireOnboardedUser } from "@/lib/session";
 import { getActiveProgram } from "@/server/active-program";
 import { estimateDayMinutes, formatReps, programTypeLabel, programWeek } from "@/domain/training/program-view";
@@ -9,6 +10,8 @@ import { tr } from "@/i18n/tr";
 import { NoProgram } from "../no-program";
 import { TrainingBoard } from "./training-board";
 import { normalizeExplanation } from "@/domain/explanation";
+
+export const metadata: Metadata = { title: tr.nav.training };
 
 const t = tr.trainingPlan;
 const p = tr.program;

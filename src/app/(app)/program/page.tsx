@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarRange, Dumbbell, Flame, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
@@ -23,6 +24,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { tr } from "@/i18n/tr";
 import { CycleReview } from "./cycle-review";
 import { GenerateProgramButton } from "./generate-program-button";
+
+export const metadata: Metadata = { title: tr.nav.overview };
 
 const t = tr.program;
 const n = t.nutrition;

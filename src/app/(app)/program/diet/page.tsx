@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Info, Sparkles, Target } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
@@ -16,6 +17,8 @@ import { getProgramAlternatives, type FoodAlternative } from "@/server/menu-swap
 import { MenuTabs } from "./menu-tabs";
 import { MealPicker } from "./meal-picker";
 import { normalizeExplanation } from "@/domain/explanation";
+
+export const metadata: Metadata = { title: tr.nav.diet };
 
 const t = tr.dietPlan;
 const m = tr.program.menus;

@@ -26,6 +26,7 @@ import {
   type ValidatedPlan,
   WORKOUT_JSON_SCHEMA,
 } from "@/ai/workout-plan";
+import { toDbDate, todayIn } from "@/domain/date";
 
 const PROGRAM_LENGTH_DAYS = 28;
 /** Geçersiz cevapta yeniden deneme; ret nedeni bir sonraki denemede AI'a bildirilir */
@@ -34,12 +35,35 @@ const MAX_ATTEMPTS = 3;
 const RULES_ENGINE = { name: "rules", model: "tailoredfit-planner-v1" };
 
 export class ProfileIncompleteError extends Error {}
+/** Son 24 saatte bir kullanıcının oluşturabileceği program sayısı */
+export const DAILY_PROGRAM_LIMIT = 10;
+export class ProgramLimitError extends Error {}
+/** Aynı kullanıcının önceki isteği bu sunucuda hâlâ sürüyor */
+export class AlreadyGeneratingError extends Error {}
+
+const recentPrograms = (db: Pick<typeof prisma, "program">, userId: string) =>
+  db.program.count({ where: { userId, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
+
+const generating = new Set<string>();
+
+/** Programı günlük sınır içinde ve kullanıcı başına tek seferde üretir */
+export async function generateProgram(userId: string) {
+  if (generating.has(userId)) throw new AlreadyGeneratingError();
+  generating.add(userId);
+  try {
+    if ((await recentPrograms(prisma, userId)) >= DAILY_PROGRAM_LIMIT) throw new ProgramLimitError();
+    return await createProgram(userId);
+  } finally {
+    generating.delete(userId);
+  }
+}
+
 /** VKİ 18.5 altındayken kilo verme hedefiyle program istenirse */
 export class WeightLossBlockedError extends Error {}
 /** VKİ 25 ve üzerindeyken kilo alma hedefiyle program istenirse */
 export class WeightGainBlockedError extends Error {}
 
-export async function generateProgram(userId: string) {
+async function createProgram(userId: string) {
   const profile = await prisma.profile.findUnique({ where: { userId } });
   const weight = await prisma.weightEntry.findFirst({
     where: { userId },
@@ -206,11 +230,14 @@ export async function generateProgram(userId: string) {
   const { workout: validPlan, menus } = plan;
 
   // 5. Kaydet: eski aktif program arşive, yenisi aktif
-  const startDate = new Date(new Date().toISOString().slice(0, 10));
+  const startDate = toDbDate(todayIn());
   const endDate = new Date(startDate);
   endDate.setUTCDate(endDate.getUTCDate() + PROGRAM_LENGTH_DAYS - 1);
 
   return prisma.$transaction(async (tx) => {
+    // Başka sunucuda eş zamanlı istek varsa sırayla kaydedilir; sınır aşılmaz, iki aktif program kalmaz
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+    if ((await recentPrograms(tx, userId)) >= DAILY_PROGRAM_LIMIT) throw new ProgramLimitError();
     await tx.program.updateMany({
       where: { userId, status: "ACTIVE" },
       data: { status: "ARCHIVED" },

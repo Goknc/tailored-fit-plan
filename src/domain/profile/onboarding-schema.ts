@@ -92,7 +92,7 @@ function checkWeightLossAllowed(
       code: "custom",
       path: ["goal"],
       message:
-        "Vücut kitle indeksin 18.5'in altında; kilo vermek sağlıklı olmaz. Kilonu korumayı ya da kas kazanmayı seçebilirsin.",
+        "Vücut kitle indeksin 18,5'in altında; kilo vermek sağlıklı olmaz. Kilonu korumayı ya da kas kazanmayı seçebilirsin.",
     });
   }
   if (data.goal === "GAIN" && !canChooseWeightGain(data.weightKg, data.heightCm)) {

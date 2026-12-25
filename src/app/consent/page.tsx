@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { hasProfile, requireUser } from "@/lib/session";
 import { hasCurrentConsents } from "@/server/consent";
@@ -5,6 +6,8 @@ import { AccountData } from "@/components/account-data";
 import { SignOutButton } from "@/components/sign-out-button";
 import { tr } from "@/i18n/tr";
 import { ConsentForm } from "./consent-form";
+
+export const metadata: Metadata = { title: tr.consent.title };
 
 const t = tr.consent;
 

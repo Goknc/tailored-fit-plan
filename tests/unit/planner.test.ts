@@ -344,6 +344,21 @@ describe("menüler standart diyet listesi kalıbındadır", () => {
     expect(rare.length / menus.length).toBeLessThan(0.25);
   });
 
+  it("menülerin yağı hedefe yakındır, bunun için aynı ana yemek her gün tekrarlanmaz", () => {
+    const candidates = mealPlanCandidates(foods, [], []);
+    // 1587 kcal: porsiyonlar tam sayı olduğundan yağın en zor tuttuğu düşük kalorili örnek
+    const low = { ...base, goal: "LOSE", targetKcal: 1587, proteinG: 135, carbG: 162, fatG: 44 };
+    for (const target of [base, low]) {
+      const programs = [1, 2, 3, 4, 5].map((n) => planMenusByRules(candidates, { ...target, mealsPerDay: 4 }, seeded(700 + n)));
+      const fat = programs.flat().map((m) => menuTotals(m).fatG / target.fatG);
+      expect(fat.reduce((a, b) => a + b, 0) / fat.length).toBeLessThan(1.22);
+      for (const program of programs) {
+        const mains = program.flat().filter((i) => ["MEAT", "FISH", "LEGUME"].includes(i.food.category)).map((i) => i.food.key);
+        expect(new Set(mains).size).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it("dört menüde balık ve baklagil de yer alır", () => {
     const menus = planMenusByRules(mealPlanCandidates(foods, [], []), { ...base, mealsPerDay: 4 }, seeded(3));
     const categories = menus.flat().map((i) => i.food.category);

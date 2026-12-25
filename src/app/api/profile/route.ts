@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { softStyle } from "@/domain/training/soft-exercises";
 import { profileSchema, toProfileData } from "@/domain/profile/onboarding-schema";
+import { toDbDate, todayIn } from "@/domain/date";
+import { assertPlausibleWeight, UnusualWeightChangeError } from "@/server/weight-cycle";
 
 export async function PUT(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
@@ -27,9 +29,20 @@ export async function PUT(request: Request) {
   }
 
   const d = parsed.data;
-  const today = new Date(new Date().toISOString().slice(0, 10));
+  const today = toDbDate(todayIn());
   // Kilo değişmediyse her kayıtta yeni tartı girişi oluşturma; değiştiyse bugünün tartısı olur
   const weightChanged = !lastWeight || Number(lastWeight.weightKg) !== d.weightKg;
+  // Haftalık tartıdaki "yazım hatası olabilir mi?" kontrolü burada da geçerli
+  if (weightChanged && body?.weightConfirmed !== true) {
+    try {
+      await assertPlausibleWeight(userId, todayIn(), d.weightKg);
+    } catch (error) {
+      if (error instanceof UnusualWeightChangeError) {
+        return NextResponse.json({ error: "unusual_change", previous: error.previous }, { status: 409 });
+      }
+      throw error;
+    }
+  }
   // Kalori ayarı eski harcama tahmininin farkını düzeltiyordu; aktivite, antrenman günü ya da program tarzı değişince geçersiz
   const resetAdjustment = existing.activityLevel !== d.activityLevel || existing.daysPerWeek !== d.daysPerWeek ||
     (softStyle(existing.limitations) === null) !== (softStyle(d.limitations) === null);

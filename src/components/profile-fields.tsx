@@ -24,6 +24,7 @@ import { SPLIT_DAYS, splitFitsDays, splitFitsEnv } from "@/domain/training/split
 import { SOFT_CONDITIONS, SOFT_STYLES, softStyle, type SoftCondition } from "@/domain/training/soft-exercises";
 import { MAX_AGE, MIN_AGE, type ProfileValues } from "@/domain/profile/onboarding-schema";
 import { tr } from "@/i18n/tr";
+import { formatDecimal } from "@/domain/format";
 
 // Onboarding sihirbazı ve profil düzenleme sayfası bu bölümleri ortak kullanır.
 
@@ -190,7 +191,7 @@ export function GoalFields({ form }: { form: ProfileForm }) {
         {!gainAllowed && <p className="text-xs text-muted-foreground">{t.goal.gainBlocked}</p>}
         {limit?.status === "near" && (
           <p role="status" className="rounded-md bg-tone-amber-soft p-2.5 text-xs text-tone-amber-text">
-            {tr.goalLimit[limit.goal].near(limit.limitKg.toFixed(1), weightKg.toFixed(1))}
+            {tr.goalLimit[limit.goal].near(formatDecimal(limit.limitKg), formatDecimal(weightKg))}
           </p>
         )}
         {goal === "MUSCLE" && bodyKnown && (

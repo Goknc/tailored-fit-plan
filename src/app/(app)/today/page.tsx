@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Activity, Dumbbell, Flame, Plus, Scale } from "lucide-react";
@@ -21,6 +22,9 @@ import { GoalLimitNotice } from "@/components/goal-limit-notice";
 import { tr } from "@/i18n/tr";
 import { WeighInCard } from "./weigh-in-card";
 import { MeasurementReminder } from "./measurement-reminder";
+import { formatDecimal } from "@/domain/format";
+
+export const metadata: Metadata = { title: tr.nav.dashboard };
 
 const t = tr.today;
 const d = tr.dashboard;
@@ -102,7 +106,7 @@ export default async function DashboardPage() {
           note={program ? h.of(program.proteinG, "g") : undefined}
           progress={program ? protein / program.proteinG : null}
         />
-        <StatTile tone="blue" icon={Scale} label={h.stats.weight} value={last ? `${last.weightKg.toFixed(1)} kg` : "—"} note={last ? formatDayMonth(last.date) : h.noWeight} />
+        <StatTile tone="blue" icon={Scale} label={h.stats.weight} value={last ? `${formatDecimal(last.weightKg)} kg` : "—"} note={last ? formatDayMonth(last.date) : h.noWeight} />
         <StatTile
           tone="amber"
           icon={Dumbbell}
@@ -137,7 +141,7 @@ export default async function DashboardPage() {
         </Panel>
         <WeighInCard
           due={needsWeighIn(last?.date ?? null, today)}
-          last={last && { weightKg: last.weightKg.toFixed(1), date: formatDayMonth(last.date) }}
+          last={last && { weightKg: formatDecimal(last.weightKg), date: formatDayMonth(last.date) }}
         />
         <Panel title={d.weightTrend} id="trend-title" className="lg:col-span-2 2xl:col-span-1" action={<TextLink href="/progress">{d.seeAll}</TextLink>}>
           {weights.length > 0 ? <WeightTrendChart points={weights} height={200} /> : <p className="text-sm text-muted-foreground">{d.weightTrendEmpty}</p>}

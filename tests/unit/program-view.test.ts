@@ -36,8 +36,8 @@ describe("programWeek", () => {
 
 describe("formatSignedKg", () => {
   it.each([
-    [-0.4, "-0.4"],
-    [0.2, "+0.2"],
+    [-0.4, "-0,4"],
+    [0.2, "+0,2"],
     [0, "0"],
   ])("%d → %s", (kg, expected) => {
     expect(formatSignedKg(kg)).toBe(expected);

@@ -13,21 +13,24 @@ const t = tr.goalLimit;
 export function SwitchGoalButton({ label }: { label: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function run() {
     setBusy(true);
-    setError(false);
+    setError(null);
     let ok = false;
+    let limited = false;
     try {
-      ok =
-        (await fetch("/api/profile/goal", { method: "POST" })).ok &&
-        (await fetch("/api/program/generate", { method: "POST" })).ok;
+      if ((await fetch("/api/profile/goal", { method: "POST" })).ok) {
+        const res = await fetch("/api/program/generate", { method: "POST" });
+        ok = res.ok;
+        limited = res.status === 429;
+      }
     } catch {
       // ok false kalır
     }
     setBusy(false);
-    if (!ok) return setError(true);
+    if (!ok) return setError(limited ? tr.program.errors.daily_limit : t.error);
     toast(t.done);
     router.refresh();
   }
@@ -38,7 +41,7 @@ export function SwitchGoalButton({ label }: { label: string }) {
         {busy && <Loader2 className="animate-spin" aria-hidden />}
         {busy ? t.busy : label}
       </Button>
-      {error && <p role="alert">{t.error}</p>}
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }

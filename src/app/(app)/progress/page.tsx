@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, Flame, HeartPulse, Scale } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
@@ -20,6 +21,9 @@ import { MEASUREMENT_KEYS, measurementSummary } from "@/domain/measurements";
 import { getMeasurements } from "@/server/measurements";
 import { getLoadHistory } from "@/server/workout-log";
 import { StrengthProgress } from "./strength-progress";
+import { formatDecimal } from "@/domain/format";
+
+export const metadata: Metadata = { title: tr.nav.tracking };
 
 const t = tr.progress;
 const k = tr.tracking;
@@ -158,10 +162,10 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
           icon={Scale}
           tone="blue"
           label={k.currentWeight}
-          value={current ? `${current.weightKg.toFixed(1)} kg` : s.none}
+          value={current ? `${formatDecimal(current.weightKg)} kg` : s.none}
           hint={summary.weightChange === null ? undefined : `${s.weightChangeValue(summary.weightChange)} · ${t.range(range)}`}
         />
-        <StatCard icon={HeartPulse} tone="amber" label={k.bmi} value={bmi ? bmi.toFixed(1) : s.none} />
+        <StatCard icon={HeartPulse} tone="amber" label={k.bmi} value={bmi ? formatDecimal(bmi) : s.none} />
         <StatCard
           icon={Flame}
           tone="green"
@@ -234,7 +238,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                   return (
                     <tr key={row.date}>
                       <th scope="row" className="py-3 text-left font-normal">{formatDayMonth(row.date)}</th>
-                      <td className="py-3 text-right font-semibold">{row.weightKg.toFixed(1)} kg</td>
+                      <td className="py-3 text-right font-semibold">{formatDecimal(row.weightKg)} kg</td>
                       <td className="py-3 text-right">
                         {change === null ? (
                           <span className="text-xs text-muted-foreground">{k.first}</span>
@@ -254,7 +258,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                         )}
                       </td>
                       <td className="py-3 text-right text-muted-foreground">
-                        {calculateBmi(row.weightKg, profile.heightCm).toFixed(1)}
+                        {formatDecimal(calculateBmi(row.weightKg, profile.heightCm))}
                       </td>
                     </tr>
                   );
@@ -282,11 +286,11 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                         {k.measurements.labels[key]}
                       </dt>
                       <dd className="mt-1 flex items-baseline gap-2">
-                        <span className="text-2xl font-semibold tracking-tight tabular-nums">{latest.toFixed(1)} cm</span>
+                        <span className="text-2xl font-semibold tracking-tight tabular-nums">{formatDecimal(latest)} cm</span>
                         {change !== null && change !== 0 && (
                           <span className="text-xs text-muted-foreground tabular-nums">
                             {change > 0 ? "+" : ""}
-                            {change.toFixed(1)}
+                            {formatDecimal(change)}
                           </span>
                         )}
                       </dd>
@@ -314,7 +318,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/progres
                           <p className="text-sm font-semibold">{formatDayMonth(m.date)}</p>
                           <p className="text-xs text-muted-foreground">
                             {MEASUREMENT_KEYS.filter((key) => m[key] != null)
-                              .map((key) => `${k.measurements.short[key]} ${m[key]!.toFixed(1)}`)
+                              .map((key) => `${k.measurements.short[key]} ${formatDecimal(m[key]!)}`)
                               .join(" · ")}
                           </p>
                         </div>

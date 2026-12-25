@@ -1,3 +1,4 @@
+import { formatDecimal } from "@/domain/format";
 import type { FoodGroup } from "@/domain/nutrition/food-groups";
 export const tr = {
   onboarding: {
@@ -41,12 +42,12 @@ export const tr = {
       gainBlocked:
         "Vücut kitle indeksin 25 veya üstünde; kilo almak yerine kas kazanmayı seçebilirsin.",
       muscleNote: {
-        NORMAL: "Kilona göre küçük bir kalori fazlası verilir (haftada kilonun ~%0.15'i). Yavaş ama yağlanmadan kas kazanırsın.",
+        NORMAL: "Kilona göre küçük bir kalori fazlası verilir (haftada kilonun ~%0,15'i). Yavaş ama yağlanmadan kas kazanırsın.",
         OVERWEIGHT: "Kilona göre bakım kalorisi verilir: yağ yakarken aynı anda kas kazanırsın (rekompozisyon).",
         OBESE: "Kilona göre hafif kalori açığı verilir: önce yağ yakılır, yüksek protein ve ağırlık antrenmanıyla kasın korunup gelişir.",
       },
       lossBlocked:
-        "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme hedefini sunmuyoruz.",
+        "Boy ve kilona göre vücut kitle indeksin 18,5'in altında; bu yüzden kilo verme hedefini sunmuyoruz.",
     },
     training: {
       style: "Nasıl bir program istersin?",
@@ -105,8 +106,17 @@ export const tr = {
     error: "Kaydedilemedi. Lütfen tekrar dene.",
     decline: "Onaylamak istemiyorsan aşağıdan verilerini indirebilir ve hesabını silebilirsin.",
   },
+  notFound: {
+    title: "Sayfa bulunamadı",
+    body: "Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.",
+    home: "Ana sayfaya dön",
+  },
   meta: {
     title: "TailoredFit",
+    homeTitle: "TailoredFit | Kişiye özel diyet ve antrenman programı",
+    aboutDescription: "TailoredFit kalori hedefini, antrenman programını ve örnek menüleri nasıl hazırlıyor, verileri nereden alıyor ve sınırları neler?",
+    privacyTitle: "Aydınlatma metni",
+    privacyDescription: "TailoredFit'te hangi kişisel verilerin hangi amaçla işlendiği, ne kadar saklandığı ve KVKK kapsamındaki hakların.",
     description: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
   },
   footer: {
@@ -228,8 +238,8 @@ export const tr = {
     photoCredit: "Fotoğraflar: Unsplash",
     nav: { how: "Nasıl çalışır", nutrition: "Beslenme", training: "Antrenman", tracking: "Takip" },
     stats: [
-      { value: "560+", label: "videolu hareket" },
-      { value: "310+", label: "yemek ve besin" },
+      { value: "650+", label: "videolu hareket" },
+      { value: "430+", label: "yemek ve besin" },
       { value: "4", label: "program tipi" },
       { value: "3", label: "çalışma ortamı" },
     ],
@@ -541,7 +551,7 @@ export const tr = {
     burned: (n: number) => `${n} kcal yakım`,
     duration: (min: number) => `${min} dk`,
     empty: "Kayıt yok",
-    missed: "Bu gün için hiçbir şey girilmedi",
+    missed: "Kayıt yok, istersen sonradan ekleyebilirsin.",
     addFood: "Yemek ekle",
     addWorkout: "Antrenman ekle",
     planned: "Planlanan",
@@ -736,7 +746,7 @@ export const tr = {
       burn: "Toplam yakım",
       burnValue: (kcal: number) => `yaklaşık ${kcal} kcal`,
       weightChange: "Kilo değişimi",
-      weightChangeValue: (kg: number) => `${kg > 0 ? "+" : ""}${kg.toFixed(1)} kg`,
+      weightChangeValue: (kg: number) => `${kg > 0 ? "+" : ""}${formatDecimal(kg)} kg`,
       weightChangeHint: "Aralıktaki ilk ve son tartıya göre",
       none: "—",
     },
@@ -779,7 +789,7 @@ export const tr = {
     navLabel: "Ayar bölümleri",
     discard: "Vazgeç",
     goalBlocked:
-      "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kayıtlı \"kilo vermek\" hedefin artık kullanılamıyor. Lütfen yeni bir hedef seç.",
+      "Boy ve kilona göre vücut kitle indeksin 18,5'in altında; bu yüzden kayıtlı \"kilo vermek\" hedefin artık kullanılamıyor. Lütfen yeni bir hedef seç.",
     save: "Kaydet",
     saving: "Kaydediliyor...",
     unsaved: "Kaydedilmemiş değişikliklerin var.",
@@ -841,10 +851,12 @@ export const tr = {
     errors: {
       profile_incomplete: "Profilin eksik görünüyor. Lütfen önce profil bilgilerini tamamla.",
       weight_loss_blocked:
-        "Boy ve kilona göre vücut kitle indeksin 18.5'in altında; bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
+        "Boy ve kilona göre vücut kitle indeksin 18,5'in altında; bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
       weight_gain_blocked:
         "Vücut kitle indeksin 25 veya üstünde; bu yüzden kilo alma programı oluşturmuyoruz. Hedefini \"kas kazanmak\" veya \"kilomu korumak\" olarak değiştirebilirsin.",
       ai_busy: "Yapay zekâ servisi şu an yoğun. Birkaç dakika sonra tekrar dene.",
+      daily_limit: "Bugünlük program oluşturma sınırına ulaştın (24 saatte en fazla 10). Mevcut programın duruyor; yarın yeniden deneyebilirsin.",
+      already_generating: "Programın şu an zaten hazırlanıyor. Birkaç saniye sonra sayfayı yenile.",
       generation_failed: "Program oluşturulamadı. Lütfen tekrar dene.",
       consent_required: "Onay metinlerimiz güncellendi. Devam etmek için sayfayı yenileyip yeni metni onayla.",
       unknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
@@ -1009,7 +1021,7 @@ export const tr = {
     /** Aynı türden iki gün saklıysa varyant harfi eklenir: "Push (itiş) · B" */
     variant: (v: string | null) => (v ? ` · ${v}` : ""),
     regenerateTitle: "Programı yeniden oluştur",
-    regenerateHint: "Beğenmediysen ya da profilini değiştirdiysen istediğin kadar yeniden oluşturabilirsin; her seferinde farklı hareket ve menü kombinasyonları seçilir.",
+    regenerateHint: "Beğenmediysen ya da profilini değiştirdiysen yeniden oluşturabilirsin (24 saatte en fazla 10 kez); her seferinde farklı hareket ve menü kombinasyonları seçilir.",
     rotation: (thisWeek: string, nextWeek: string) =>
       `Ek antrenman günü haftadan haftaya döner: bu hafta ek gün ${thisWeek}, gelecek hafta ${nextWeek}. Böylece her bölge dönem boyunca eşit çalışır.`,
     softType: "Evde hafif program",
@@ -1048,14 +1060,14 @@ export const tr = {
     },
     pace: { SLOW: "Yavaş", MEDIUM: "Orta", FAST: "Hızlı" },
     paceHint: {
-      SLOW: "Haftada kilonun yaklaşık %0.5'i, önerilen",
-      MEDIUM: "Haftada kilonun yaklaşık %0.75'i",
+      SLOW: "Haftada kilonun yaklaşık %0,5'i, önerilen",
+      MEDIUM: "Haftada kilonun yaklaşık %0,75'i",
       FAST: "Haftada kilonun yaklaşık %1'i, en fazla 1 kg",
     },
     gainPaceHint: {
-      SLOW: "Haftada kilonun yaklaşık %0.25'i, en az yağlanma, önerilen",
-      MEDIUM: "Haftada kilonun yaklaşık %0.4'ü",
-      FAST: "Haftada kilonun yaklaşık %0.5'i, biraz yağlanma olabilir",
+      SLOW: "Haftada kilonun yaklaşık %0,25'i, en az yağlanma, önerilen",
+      MEDIUM: "Haftada kilonun yaklaşık %0,4'ü",
+      FAST: "Haftada kilonun yaklaşık %0,5'i, biraz yağlanma olabilir",
     },
     activityLevel: {
       SEDENTARY: "Hareketsiz",

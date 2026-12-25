@@ -209,10 +209,20 @@ function buildMeal<T extends PlanFood>(
   return meal;
 }
 
-type Scored<T extends PlanFood> = { meals: Meals<T>; items: MenuItem<T>[]; strict: boolean; loose: boolean; score: number };
+type Scored<T extends PlanFood> = { meals: Meals<T>; items: MenuItem<T>[]; lean: boolean; strict: boolean; loose: boolean; score: number };
+
+/**
+ * Yağı hedefin en çok bu kadarı olan menü tercih edilir. Sıkı sınır (MENU_MAX_FAT_SHARE) yalnızca kabul
+ * edilebilirliği belirler; orada durulursa menüler sürekli sınıra yakın, yani hedeften ~%30 yağlı çıkıyor.
+ */
+export const MENU_PREFERRED_FAT_SHARE = 1.15;
+
+const MAIN_DISH_CATEGORIES = new Set(["MEAT", "FISH", "LEGUME"]);
 
 /** Ana yemeğin iki porsiyona çıkması (300 g tavuk) ancak hedef başka türlü tutmuyorsa kabul edilir */
 const DOUBLE_MAIN_PENALTY = 0.12;
+/** Önceki menülerdeki ana yemeğin yeniden gelmesi */
+const REPEATED_MAIN_PENALTY = 0.08;
 
 function evaluate<T extends PlanFood>(
   meals: Meals<T>,
@@ -230,10 +240,14 @@ function evaluate<T extends PlanFood>(
   const protein = rel(totals.proteinG, targets.proteinG);
   const repeats = items.reduce((sum, i) => sum + (usedBefore.get(i.food.id) ?? 0), 0);
   const doubled = items.filter((i) => (i.food.category === "MEAT" || i.food.category === "FISH") && i.servings >= 2).length;
+  const strict = menuLimitIssue(totals, targets, true) === null;
+  // Yağı az diye her gün aynı yemek (ör. ızgara levrek) gelmesin: ana yemeği tekrarlayan menü öne geçmez
+  const repeatedMains = items.filter((i) => MAIN_DISH_CATEGORIES.has(i.food.category) && usedBefore.has(i.food.id)).length;
   return {
     meals,
     items,
-    strict: menuLimitIssue(totals, targets, true) === null,
+    lean: strict && repeatedMains === 0 && doubled === 0 && totals.fatG <= targets.fatG * MENU_PREFERRED_FAT_SHARE,
+    strict,
     loose: menuLimitIssue(totals, targets, false) === null,
     score:
       3 * rel(totals.kcal, targets.kcal) ** 2 +
@@ -241,16 +255,59 @@ function evaluate<T extends PlanFood>(
       rel(totals.carbG, targets.carbG) ** 2 +
       rel(totals.fatG, targets.fatG) ** 2 +
       DOUBLE_MAIN_PENALTY * doubled +
+      REPEATED_MAIN_PENALTY * repeatedMains +
       0.004 * repeats,
   };
 }
 
 const better = <T extends PlanFood>(a: Scored<T>, b: Scored<T> | null) =>
-  !b || (a.strict !== b.strict ? a.strict : a.loose !== b.loose ? a.loose : a.score < b.score);
+  !b || (a.lean !== b.lean ? a.lean : a.strict !== b.strict ? a.strict : a.loose !== b.loose ? a.loose : a.score < b.score);
 
 const SWAP_PASSES = 3;
 
-/** Sınırlara uymayan menüde her besini aynı gruptan alternatifleriyle dener; iyileştiren değişiklik kalır */
+/** Yağ fazlaysa grubun yerine geçebilecek daha yağsız gruplar: yağlı salata yerine söğüş, kuruyemiş yerine meyve ya da yoğurt */
+function leanerCourses(slot: MealSlot, course: Course): readonly Course[] {
+  if (course === "SALAD" && (slot === "LUNCH" || slot === "DINNER")) return ["GREENS"];
+  if (course === "NUTS" && slot.startsWith("SNACK_")) return ["FRUIT", "YOGURT", "DRIED_FRUIT"];
+  return [];
+}
+
+/** Uygun ama fazla yağlı menüde en yağlı grupları birer birer daha yağsız olanla değiştirir */
+function trimFat<T extends PlanFood>(
+  start: Scored<T>,
+  pantry: Pantry<T>,
+  targets: MenuTargets,
+  style: PortionStyle,
+  usedBefore: ReadonlyMap<string, number>,
+): Scored<T> {
+  let best = start;
+  while (best.strict && !best.lean) {
+    let next: Scored<T> | null = null;
+    for (const slot of Object.keys(best.meals) as MealSlot[]) {
+      for (const [i, { course }] of best.meals[slot]!.entries()) {
+        for (const leaner of leanerCourses(slot, course)) {
+          const count = Object.values(best.meals).flat().filter((p) => p.course === leaner).length;
+          if (count >= (DAILY_LIMIT[leaner] ?? Infinity)) continue;
+          for (const food of pantry.options(leaner)) {
+            if (best.items.some((it) => it.food.id === food.id)) continue;
+            const meal = best.meals[slot]!.map((p, j) => (j === i ? { course: leaner, food } : p));
+            if (!goesTogether(meal.map((p) => p.food))) continue;
+            const trial = evaluate({ ...best.meals, [slot]: meal }, targets, style, usedBefore);
+            if (trial.strict && better(trial, next)) next = trial;
+          }
+        }
+      }
+    }
+    if (!next || menuTotals(next.items).fatG >= menuTotals(best.items).fatG) break;
+    best = next;
+  }
+  return best;
+}
+
+/**
+ * Sınırlara uymayan ya da fazla yağlı menüde her besini aynı gruptan alternatifleriyle dener; iyileştiren
+ * değişiklik kalır. Yalnızca yağ için seyrek besinlere gidilmez.
+ */
 function improveBySwaps<T extends PlanFood>(
   start: Scored<T>,
   pantry: Pantry<T>,
@@ -259,13 +316,13 @@ function improveBySwaps<T extends PlanFood>(
   usedBefore: ReadonlyMap<string, number>,
 ): Scored<T> {
   let best = start;
-  for (let pass = 0; pass < SWAP_PASSES && !best.strict; pass++) {
+  for (let pass = 0; pass < SWAP_PASSES && !best.lean; pass++) {
     const before = best;
     for (const slot of Object.keys(best.meals) as MealSlot[]) {
-      for (let i = 0; i < best.meals[slot]!.length && !best.strict; i++) {
+      for (let i = 0; i < best.meals[slot]!.length && !best.lean; i++) {
         const { course } = best.meals[slot]![i];
         // Önce standart besinler; onlarla olmazsa grubun tamamı
-        for (const food of pass === 0 ? pantry.options(course) : pantry.all(course)) {
+        for (const food of pass === 0 || best.strict ? pantry.options(course) : pantry.all(course)) {
           if (best.items.some((it) => it.food.id === food.id)) continue;
           const meal = best.meals[slot]!.map((p, j) => (j === i ? { course, food } : p));
           if (!goesTogether(meal.map((p) => p.food))) continue;
@@ -302,7 +359,7 @@ function preferStaples<T extends PlanFood>(
         const meal = best.meals[slot]!.map((p, j) => (j === i ? { course, food } : p));
         if (!goesTogether(meal.map((p) => p.food))) continue;
         const trial = evaluate({ ...best.meals, [slot]: meal }, targets, style, usedBefore);
-        if (trial.strict && better(trial, replacement)) replacement = trial;
+        if (trial.strict && (trial.lean || !best.lean) && better(trial, replacement)) replacement = trial;
       }
       if (replacement) best = replacement;
     }
@@ -355,6 +412,8 @@ export function planMenusByRules<T extends PlanFood>(
     let sinceFit = 0;
     for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
       const themed = attempt < THEMED_TRIES;
+      // Yemek türleri yalnızca sınırlar başka türlü tutmuyorsa serbest kalır, yağ için değil
+      if (!themed && best?.strict) break;
       const lunch = resolveDish(themed ? theme[0] : null, null);
       const dinner = resolveDish(themed ? theme[1] : null, lunch);
       const day: DayState = { used: new Set(), counts: new Map(), extraChance, limitBonus: profile.targetKcal >= HIGH_KCAL ? 1 : 0 };
@@ -389,10 +448,11 @@ export function planMenusByRules<T extends PlanFood>(
 
       const scored = evaluate(meals, targets, profile.portionStyle, usedBefore);
       if (better(scored, best)) best = scored;
-      if (best?.strict && ++sinceFit > EXTRA_TRIES_AFTER_FIT) break;
+      if (best?.lean && ++sinceFit > EXTRA_TRIES_AFTER_FIT) break;
     }
     if (!best) throw new Error("Menü kurulamadı: uygun besin bulunamadı");
-    if (!best.strict) best = improveBySwaps(best, pantry, targets, profile.portionStyle, usedBefore);
+    if (!best.lean) best = improveBySwaps(best, pantry, targets, profile.portionStyle, usedBefore);
+    best = trimFat(best, pantry, targets, profile.portionStyle, usedBefore);
     if (best.strict) best = preferStaples(best, pantry, targets, profile.portionStyle, usedBefore);
     for (const item of best.items) usedBefore.set(item.food.id, (usedBefore.get(item.food.id) ?? 0) + 1);
     menus.push(best.items);

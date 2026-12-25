@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CONSENT_VERSION } from "@/domain/consent";
 import { tr } from "@/i18n/tr";
+
+export const metadata: Metadata = {
+  title: tr.meta.privacyTitle,
+  description: tr.meta.privacyDescription,
+  alternates: { canonical: "/privacy" },
+};
 
 const t = tr.privacy;
 

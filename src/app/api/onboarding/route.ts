@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { CONSENT_TYPES, CONSENT_VERSION } from "@/domain/consent";
 import { onboardingSchema, toProfileData } from "@/domain/profile/onboarding-schema";
+import { toDbDate, todayIn } from "@/domain/date";
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   }
 
   const d = parsed.data;
-  const today = new Date(new Date().toISOString().slice(0, 10));
+  const today = toDbDate(todayIn());
 
   // Üç kayıt ya hep birlikte yazılır ya hiç yazılmaz
   await prisma.$transaction([

@@ -5,6 +5,7 @@ import { LandingHero } from "@/components/landing-hero";
 import { LandingSections } from "@/components/landing-sections";
 import { LandingFooter } from "@/components/landing-footer";
 import { DarkLanding } from "@/components/landing-dark";
+import { tr } from "@/i18n/tr";
 
 /**
  * Ana sayfa tasarımı: "cobalt" (açık zemin, kobalt mavisi + turuncu) ya da önceki "dark"
@@ -23,6 +24,8 @@ const cobaltVars = {
 
 // Dark Reader gibi eklentilerin sayfanın kendi renklerini (ör. noktalı zeminleri) bozmasını engeller
 export const metadata: Metadata = {
+  title: { absolute: tr.meta.homeTitle },
+  alternates: { canonical: "/" },
   other: { "darkreader-lock": "true" },
 };
 

@@ -28,8 +28,22 @@ export async function getLastWeight(userId: string) {
 }
 
 /**
- * Bugünün tartısını kaydeder; aynı gün tekrar girilirse üzerine yazar. Önceki günlerin son
- * tartısına göre fark olağandışıysa, kullanıcı onaylamadıkça kaydetmez.
+ * Fark olağandışıysa UnusualWeightChangeError atar. Önceki günlerin son tartısıyla karşılaştırır; öncesi
+ * yoksa (kayıt olduğu gün) bugünkü tartıyla, böylece ilk gündeki yazım hatası da yakalanır.
+ */
+export async function assertPlausibleWeight(userId: string, today: string, weightKg: number) {
+  const select = { date: true, weightKg: true } as const;
+  const date = toDbDate(today);
+  const before =
+    (await prisma.weightEntry.findFirst({ where: { userId, date: { lt: date } }, orderBy: { date: "desc" }, select })) ??
+    (await prisma.weightEntry.findFirst({ where: { userId, date }, select }));
+  const previous = before && { date: fromDbDate(before.date), weightKg: Number(before.weightKg) };
+  if (previous && isUnusualWeightChange(previous, weightKg, today)) throw new UnusualWeightChangeError(previous);
+}
+
+/**
+ * Bugünün tartısını kaydeder; aynı gün tekrar girilirse üzerine yazar. Olağandışı farkı
+ * kullanıcı onaylamadıkça kaydetmez.
  */
 export async function saveTodayWeight(
   userId: string,
@@ -37,17 +51,7 @@ export async function saveTodayWeight(
   { weightKg, confirmed }: { weightKg: number; confirmed: boolean },
 ) {
   const date = toDbDate(today);
-  if (!confirmed) {
-    const before = await prisma.weightEntry.findFirst({
-      where: { userId, date: { lt: date } },
-      orderBy: { date: "desc" },
-      select: { date: true, weightKg: true },
-    });
-    const previous = before && { date: fromDbDate(before.date), weightKg: Number(before.weightKg) };
-    if (previous && isUnusualWeightChange(previous, weightKg, today)) {
-      throw new UnusualWeightChangeError(previous);
-    }
-  }
+  if (!confirmed) await assertPlausibleWeight(userId, today, weightKg);
   await prisma.weightEntry.upsert({
     where: { userId_date: { userId, date } },
     create: { userId, date, weightKg },

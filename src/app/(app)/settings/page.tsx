@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Notice, PageHeader } from "@/components/dashboard/ui";
 import { AccountData } from "@/components/account-data";
 import { requireOnboardedUser } from "@/lib/session";
@@ -8,6 +9,9 @@ import { tr } from "@/i18n/tr";
 import { ProfileEditForm } from "./profile-edit-form";
 import { SectionNav } from "./section-nav";
 import { ExcludedExercises } from "./excluded-exercises";
+import { formatDecimal } from "@/domain/format";
+
+export const metadata: Metadata = { title: tr.nav.profile };
 
 const t = tr.settings;
 
@@ -52,8 +56,8 @@ export default async function SettingsPage() {
 
   const bmi = weightKg !== undefined ? calculateBmi(weightKg, profile.heightCm) : null;
   const summary = [
-    { label: t.summary.bmi, value: bmi === null ? "—" : bmi.toFixed(1) },
-    { label: t.summary.weight, value: weightKg === undefined ? "—" : `${weightKg.toFixed(1)} kg` },
+    { label: t.summary.bmi, value: bmi === null ? "—" : formatDecimal(bmi) },
+    { label: t.summary.weight, value: weightKg === undefined ? "—" : `${formatDecimal(weightKg)} kg` },
     { label: t.summary.meals, value: tr.onboarding.diet.mealsOption(profile.mealsPerDay) },
     { label: t.summary.days, value: tr.onboarding.training.daysOption(String(profile.daysPerWeek)) },
   ];

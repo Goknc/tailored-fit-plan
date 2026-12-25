@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Activity, Flame, Target } from "lucide-react";
@@ -12,6 +13,8 @@ import { KcalRing, MACRO_COLORS, MacroProgress, PageHeader, Panel, StatCard } fr
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
 import { MealSection } from "./meal-section";
+
+export const metadata: Metadata = { title: tr.nav.foodLog };
 
 const t = tr.log;
 

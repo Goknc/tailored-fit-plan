@@ -17,12 +17,15 @@ import { profileSchema, type ProfileValues } from "@/domain/profile/onboarding-s
 import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
 import { SettingsSection } from "./settings-section";
+import { UnusualWeightAlert, type UnusualWeight } from "@/components/unusual-weight-alert";
 
 const t = tr.settings;
 
 export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<ProfileValues> }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "saved" | "invalid" | "error">("idle");
+  /** Sunucu yeni kiloyu olağandışı bulduysa onay beklenen değer */
+  const [unusual, setUnusual] = useState<UnusualWeight | null>(null);
 
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -31,14 +34,20 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
   });
   const { isSubmitting, isDirty } = form.formState;
 
-  const submit = form.handleSubmit(async (values) => {
+  async function save(values: ProfileValues, weightConfirmed: boolean) {
     setStatus("idle");
+    setUnusual(null);
     const res = await fetch("/api/profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
-    });
-    if (!res.ok) {
+      body: JSON.stringify({ ...values, weightConfirmed }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      const body = await res?.json().catch(() => null);
+      if (body?.error === "unusual_change") {
+        setUnusual({ weightKg: values.weightKg, previous: body.previous });
+        return;
+      }
       setStatus("error");
       return;
     }
@@ -47,10 +56,14 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
     setStatus("saved");
     toast(t.savedToast);
     router.refresh();
-  }, () => {
+  }
+
+  const onInvalid = () => {
     // Hatalı alan sayfanın yukarısında kalabilir; butonun yanında da haber ver
     setStatus("invalid");
-  });
+  };
+  const submit = form.handleSubmit((values) => save(values, false), onInvalid);
+  const confirmWeight = form.handleSubmit((values) => save(values, values.weightKg === unusual?.weightKg), onInvalid);
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
@@ -70,6 +83,20 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
       {/* Yalnızca değişiklik varken görünen kaydetme çubuğu */}
       {(isDirty || isSubmitting) && (
         <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-2xl border bg-card/95 p-3 pl-5 shadow-lg shadow-primary/10 backdrop-blur motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2">
+          {/* Uyarı çubuğun içinde: form uzun, sayfanın sonunda görülmez */}
+          {unusual && (
+            <div className="basis-full overflow-hidden rounded-lg">
+              <UnusualWeightAlert
+                unusual={unusual}
+                busy={isSubmitting}
+                onConfirm={() => void confirmWeight()}
+                onFix={() => {
+                  setUnusual(null);
+                  requestAnimationFrame(() => form.setFocus("weightKg", { shouldSelect: true }));
+                }}
+              />
+            </div>
+          )}
           <p className="flex flex-1 items-center gap-2.5 text-sm font-medium">
             <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden />
             {t.unsaved}
@@ -80,6 +107,7 @@ export function ProfileEditForm({ defaultValues }: { defaultValues: Partial<Prof
             disabled={isSubmitting}
             onClick={() => {
               form.reset();
+              setUnusual(null);
               setStatus("idle");
             }}
           >

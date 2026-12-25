@@ -5,14 +5,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatDayMonth } from "@/domain/date";
 import { weightInputSchema } from "@/domain/weight";
 import { toast } from "@/components/toaster";
 import { tr } from "@/i18n/tr";
+import { UnusualWeightAlert, type UnusualWeight } from "@/components/unusual-weight-alert";
 
 const t = tr.today.weighIn;
-
-type Previous = { date: string; weightKg: number };
 
 function WeightForm() {
   const router = useRouter();
@@ -21,7 +19,7 @@ function WeightForm() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   /** Sunucu farkı olağandışı bulduysa onay beklenen tartı */
-  const [unusual, setUnusual] = useState<{ weightKg: number; previous: Previous } | null>(null);
+  const [unusual, setUnusual] = useState<UnusualWeight | null>(null);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -87,31 +85,15 @@ function WeightForm() {
       <div aria-live="polite" className="text-sm">
         {saved && <p className="text-muted-foreground">{t.saved}</p>}
         {unusual && (
-          <div role="alert" className="space-y-2 border bg-tone-amber-soft p-3 text-foreground">
-            <p>
-              {t.unusual(
-                unusual.previous.weightKg.toFixed(1),
-                formatDayMonth(unusual.previous.date),
-                Math.abs(unusual.weightKg - unusual.previous.weightKg).toFixed(1),
-              )}
-            </p>
-            <div className="flex gap-2">
-              <Button type="button" size="sm" disabled={busy} onClick={() => void save(true)}>
-                {t.confirm}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setUnusual(null);
-                  inputRef.current?.select();
-                }}
-              >
-                {t.fix}
-              </Button>
-            </div>
-          </div>
+          <UnusualWeightAlert
+            unusual={unusual}
+            busy={busy}
+            onConfirm={() => void save(true)}
+            onFix={() => {
+              setUnusual(null);
+              inputRef.current?.select();
+            }}
+          />
         )}
         {error && <p className="text-destructive">{error}</p>}
       </div>

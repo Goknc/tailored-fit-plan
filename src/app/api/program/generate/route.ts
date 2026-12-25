@@ -4,7 +4,9 @@ import { AiRateLimitError } from "@/ai/provider";
 import { hasCurrentConsents } from "@/server/consent";
 import {
   generateProgram,
+  AlreadyGeneratingError,
   ProfileIncompleteError,
+  ProgramLimitError,
   WeightGainBlockedError,
   WeightLossBlockedError,
 } from "@/server/generate-program";
@@ -27,6 +29,12 @@ export async function POST(request: Request) {
     const program = await generateProgram(userId);
     return NextResponse.json({ programId: program.id }, { status: 201 });
   } catch (error) {
+    if (error instanceof ProgramLimitError) {
+      return NextResponse.json({ error: "daily_limit" }, { status: 429 });
+    }
+    if (error instanceof AlreadyGeneratingError) {
+      return NextResponse.json({ error: "already_generating" }, { status: 409 });
+    }
     console.error("Program üretilemedi:", error);
     if (error instanceof ProfileIncompleteError) {
       return NextResponse.json({ error: "profile_incomplete" }, { status: 409 });

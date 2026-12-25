@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { dayVariant } from "@/domain/training/week-layout";
 import { redirect } from "next/navigation";
@@ -18,6 +19,8 @@ import { ActivityForm } from "./activity-form";
 import { DeleteLogButton } from "./delete-log-button";
 import { WorkoutDayCard } from "./workout-form";
 import { ExerciseMediaTrigger } from "../program/exercise-dialog";
+
+export const metadata: Metadata = { title: tr.nav.workoutLog };
 
 const t = tr.workout;
 const p = tr.program;

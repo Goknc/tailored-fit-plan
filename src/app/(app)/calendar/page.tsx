@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { weekDays } from "@/domain/training/week-layout";
 import { programWeek } from "@/domain/training/program-view";
@@ -13,6 +14,9 @@ import { Panel, PageHeader, StatCard } from "@/components/dashboard/ui";
 import { TONE, TONE_SOFT, TONE_TEXT } from "@/components/kit/kit";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
+import { formatDecimal } from "@/domain/format";
+
+export const metadata: Metadata = { title: tr.nav.calendar };
 
 const t = tr.calendar;
 const MAX_WEEKS_BACK = 52;
@@ -192,7 +196,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
             const plannedId = plan.get(i);
             const planned = plannedId ? plannedDays.find((d) => d.id === plannedId) : undefined;
             const isEmpty = day.kcal === null && day.weightKg === null && dayWorkouts.length === 0 && dayActivities.length === 0;
-            // Geçmişte hiçbir şey girilmemiş gün: kırmızı; geriye dönük ekleme bağlantılarıyla
+            // Geçmişte hiçbir şey girilmemiş gün: sakin gri, geriye dönük ekleme bağlantılarıyla
             const missed = isEmpty && loggable && date < today && date >= joined;
             return (
               <li key={date} className="flex flex-col gap-2">
@@ -202,7 +206,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                     className={cn(
                       "flex size-9 items-center justify-center rounded-full text-lg font-semibold tabular-nums",
                       isToday && "bg-primary text-primary-foreground",
-                      missed && "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
+                      missed && "text-muted-foreground",
                     )}
                     aria-current={isToday ? "date" : undefined}
                   >
@@ -241,7 +245,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                   />
                 ))}
                 {day.weightKg !== null && (
-                  <EventCard kind="weighIn" label={t.weighIn} title={`${day.weightKg.toFixed(1)} kg`} />
+                  <EventCard kind="weighIn" label={t.weighIn} title={`${formatDecimal(day.weightKg)} kg`} />
                 )}
                 {planned && (
                   <EventCard
@@ -253,13 +257,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                   />
                 )}
                 {missed ? (
-                  <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">
-                    <p className="font-medium">{t.missed}</p>
+                  <div className="space-y-2 rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
+                    <p>{t.missed}</p>
                     <div className="flex flex-wrap gap-x-3 gap-y-1">
-                      <Link href={query("/log", date)} className="underline hover:no-underline">
+                      <Link href={query("/log", date)} className="font-medium text-foreground underline hover:no-underline">
                         {t.addFood}
                       </Link>
-                      <Link href={query("/workout", date)} className="underline hover:no-underline">
+                      <Link href={query("/workout", date)} className="font-medium text-foreground underline hover:no-underline">
                         {t.addWorkout}
                       </Link>
                     </div>

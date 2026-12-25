@@ -1,4 +1,5 @@
 import { isSoftDay } from "./soft-exercises";
+import { formatDecimal } from "../format";
 
 export const PROGRAM_WEEKS = 4;
 
@@ -25,10 +26,10 @@ export function programWeek(startDate: Date, today: Date): number {
   return Math.min(Math.max(week, 1), PROGRAM_WEEKS);
 }
 
-/** Haftalık kilo değişimini işaretli gösterir: "-0.4", "+0.2", "0" */
+/** Haftalık kilo değişimini işaretli gösterir: "-0,4", "+0,2", "0" */
 export function formatSignedKg(kg: number): string {
   if (kg === 0) return "0";
-  return `${kg > 0 ? "+" : ""}${kg.toFixed(1)}`;
+  return `${kg > 0 ? "+" : ""}${formatDecimal(kg)}`;
 }
 
 /** Kalori ayarını işaretli gösterir: "-150", "+100", "0" */

@@ -3,6 +3,7 @@ import { Anton, Geist, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
+import { SITE_URL } from "@/lib/site";
 
 // Gövde ve başlıklar: geometrik sans (Türkçe karakterler için latin-ext)
 const montserrat = Montserrat({
@@ -44,7 +45,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: tr.meta.title,
+  metadataBase: new URL(SITE_URL),
+  title: { default: tr.meta.title, template: `%s | ${tr.meta.title}` },
   description: tr.meta.description,
 };
 

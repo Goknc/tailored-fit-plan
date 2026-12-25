@@ -7,11 +7,11 @@ Kullanıcı hedefini (yağ yakmak, kas kazanmak, kilo almak, formu korumak), den
 ## Özellikler
 
 - **Onboarding:** yaş, boy, kilo, hedef, aktivite, ekipman, sakatlık/kısıt, beslenme tercihi, öğün sayısı ve porsiyon tarzı; KVKK açık rıza akışı
-- **Antrenman programı:** Full body, Upper/Lower, PPL bölünmeleri; haftalık rotasyon; 890+ hareket, 560+ hareketin YouTube videosu; hareket değiştirme ve alternatif önerisi
-- **Beslenme:** Mifflin-St Jeor ile kalori/makro hedefi, 310+ Türk mutfağı besini, günlük 4 farklı menü, menüde besin değiştirme
+- **Antrenman programı:** Full body, Upper/Lower, PPL bölünmeleri; haftalık rotasyon; 960+ hareket, 650+ hareketin YouTube videosu; hareket değiştirme ve alternatif önerisi
+- **Beslenme:** Mifflin-St Jeor ile kalori/makro hedefi, 430+ Türk mutfağı besini, günlük 4 farklı menü, menüde besin değiştirme
 - **Günlük takip:** yemek günlüğü, antrenman kaydı (set/tekrar/ağırlık), takvim
 - **İlerleme:** kilo trendi grafiği, vücut ölçüleri, haftalık tartı hatırlatıcısı
-- **Güvenlik:** BMI'ye göre hedef kısıtları (ör. BMI 25 ve üstünde kilo alma hedefi kapalı), program üretimine günlük sınır
+- **Güvenlik:** BMI'ye göre hedef kısıtları (ör. BMI 25 ve üstünde kilo alma hedefi kapalı), program üretimine 24 saatte 10 sınırı
 
 ## Mimari
 
