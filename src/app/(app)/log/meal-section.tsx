@@ -9,22 +9,26 @@ import { TONE } from "@/components/kit/kit";
 import { MEAL_TONES } from "@/components/meal-style";
 import { tr } from "@/i18n/tr";
 import { AddFoodPanel } from "./add-food-panel";
+import { CopyMealButton, type PreviousMeal } from "./copy-meal-button";
 import { EntryRow } from "./entry-row";
 
 const t = tr.log;
-
-
 
 export function MealSection({
   meal,
   date,
   entries,
   kcal,
+  previous,
+  isToday,
 }: {
   meal: (typeof MEALS)[number];
   date: string;
   entries: LoggedEntry[];
   kcal: number;
+  /** Bir önceki günün aynı öğünü; boşsa null */
+  previous: PreviousMeal | null;
+  isToday: boolean;
 }) {
   const [adding, setAdding] = useState(false);
   const titleId = `meal-${meal}`;
@@ -59,6 +63,10 @@ export function MealSection({
           )}
         </Button>
       </div>
+
+      {entries.length === 0 && previous && (
+        <CopyMealButton meal={meal} date={date} previous={previous} isToday={isToday} />
+      )}
 
       {adding && <AddFoodPanel meal={meal} date={date} onAdded={() => setAdding(false)} />}
 

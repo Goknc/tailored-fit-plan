@@ -59,6 +59,15 @@ export const mealEntryInputSchema = z.object({
   amount: amountSchema,
 });
 
+/** "Dünkü öğünü kopyala": hedef gün ve öğün; kaynak her zaman bir önceki gündür */
+export const copyMealInputSchema = mealEntryInputSchema.pick({ date: true, meal: true });
+
+/** Kopyalanacak kayıtlar: hedef öğünde zaten olan besinler atlanır, tekrar basınca çift kayıt oluşmaz */
+export function entriesToCopy<T extends { foodId: string }>(previous: readonly T[], existing: readonly { foodId: string }[]): T[] {
+  const taken = new Set(existing.map((e) => e.foodId));
+  return previous.filter((e) => !taken.has(e.foodId));
+}
+
 /** Gram girişini porsiyona çevirir; DB'de servings her zaman dolu, grams sadece gösterim için */
 export function toStoredAmount(amount: Amount, servingGrams: number) {
   return "servings" in amount

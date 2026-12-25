@@ -114,7 +114,7 @@ Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. H
 | `/program/diet` | Diyet planı | 4 örnek menü, "+N seçenek" ile besin değiştirme, günlüğe ekleme |
 | `/program/training` | Antrenman planı | Günler, set ve tekrarlar, video, anlatım, "Değiştir" |
 | `/program/history` | Program geçmişi | Eski programlar, beklenen ve gerçekleşen değişim |
-| `/log` | Yemek günlüğü | Besin arama, porsiyon ya da gram, öğünlere göre kayıt, gün değiştirme |
+| `/log` | Yemek günlüğü | Besin arama, porsiyon ya da gram, öğünlere göre kayıt, gün değiştirme, önceki günün öğününü kopyalama, favori besinler |
 | `/workout` | Antrenman kaydı | Set, tekrar, ağırlık, ek hareket, ek aktivite |
 | `/progress` | Kilo ve ilerleme | Kilo, kalori, yakım, ölçü ve güç grafikleri |
 | `/settings` | Profil ve ayarlar | Bütün profil alanları, önerilmeyecek hareketler, veri indirme, hesap silme |
@@ -377,6 +377,9 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | K-03 | Porsiyon ile gram arasında geçiş yap | Kalori orantılı | P1 |
 | K-04 | 0, eksi, 20,5 porsiyon; 3001 gram | Reddedilir | P1 |
 | K-05 | Geçmiş güne kayıt, gelecek güne geçme | Geçmiş olur, gelecek olmaz | P1 |
+| K-05a | Dün kahvaltı kaydı varken bugünkü boş kahvaltıda "Dünkü öğünü kopyala" | Aynı besinler aynı miktarla (gram dahil) gelir, dünkü kayıt değişmez, düğme kaybolur | P1 |
+| K-05b | Kopyalama isteğini aynı anda iki kez gönder | Besinler bir kez eklenir | P1 |
+| K-05c | Besini yıldızla, arama boşken "Ekle" panelini aç, sayfayı yenile | Favorilerde görünür ve kalır; başka hesapta görünmez | P1 |
 | K-06 | Antrenman kaydet, düzenle, sil | Yakım formülle uyumlu, takvimde görünür | P0 |
 | K-07 | Bütün setleri 0 yapıp kaydet | "En az bir set gir" | P1 |
 | K-08 | Ağırlık 0,25 · 2,25 · 2,3 · 501 | Yalnızca 2,25 kabul edilir | P2 |

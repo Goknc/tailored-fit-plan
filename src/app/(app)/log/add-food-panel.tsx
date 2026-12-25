@@ -8,12 +8,14 @@ import { Label } from "@/components/ui/label";
 import type { MEALS } from "@/domain/nutrition/meal-log";
 import type { FoodSearchResult } from "@/server/meal-log";
 import { FoodThumb } from "@/components/food-thumb";
+import { cn } from "@/lib/utils";
+import { FavoriteButton, useFavorites } from "./favorites";
 import { tr } from "@/i18n/tr";
 
 const t = tr.log;
 const SEARCH_DELAY_MS = 250;
 
-/** Besin arar; sonuca dokununca 1 porsiyon ekler (miktar sonradan düzenlenir). */
+/** Besin arar, arama boşken favorileri gösterir; sonuca dokununca 1 porsiyon ekler (miktar sonradan düzenlenir). */
 export function AddFoodPanel({
   meal,
   date,
@@ -24,6 +26,7 @@ export function AddFoodPanel({
   onAdded: () => void;
 }) {
   const router = useRouter();
+  const { foods: favorites } = useFavorites();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<FoodSearchResult[] | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
@@ -71,6 +74,7 @@ export function AddFoodPanel({
   }
 
   const shown = trimmed ? results : null;
+  const options = trimmed ? (results ?? []) : favorites;
 
   return (
     <div className="rounded-lg space-y-2 border border-dashed bg-muted/50 p-3">
@@ -98,15 +102,19 @@ export function AddFoodPanel({
         {error && <p className="text-sm text-destructive">{t.error}</p>}
       </div>
 
-      {shown && shown.length > 0 && (
-        <ul className="space-y-1">
-          {shown.map((food) => (
-            <li key={food.id}>
+      {/* Arama boşken favoriler: sık yenenler aramadan eklenir */}
+      {!trimmed && <p className="text-xs font-medium text-muted-foreground">{t.favorites}</p>}
+      {!trimmed && favorites.length === 0 && <p className="text-xs text-muted-foreground">{t.noFavorites}</p>}
+
+      {options.length > 0 && (
+        <ul className={cn("space-y-1", !trimmed && "max-h-96 overflow-y-auto")}>
+          {options.map((food) => (
+            <li key={food.id} className="flex items-center gap-1 rounded-lg border bg-card pr-2">
               <button
                 type="button"
                 disabled={addingId !== null}
                 onClick={() => void add(food.id)}
-                className="rounded-lg flex w-full items-center gap-3 border bg-card p-2 text-left text-sm transition-colors hover:border-foreground/30 hover:bg-muted disabled:opacity-50"
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-2 text-left text-sm transition-colors hover:bg-muted disabled:opacity-50"
               >
                 <FoodThumb foodKey={food.key} category={food.category} size={56} />
                 <span className="min-w-0 flex-1">
@@ -124,6 +132,7 @@ export function AddFoodPanel({
                 </span>
                 {addingId === food.id && <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />}
               </button>
+              <FavoriteButton food={food} />
             </li>
           ))}
         </ul>

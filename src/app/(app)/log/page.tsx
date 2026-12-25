@@ -4,14 +4,16 @@ import { redirect } from "next/navigation";
 import { Activity, Flame, Target } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { todayIn } from "@/domain/date";
+import { addDays, todayIn } from "@/domain/date";
 import { isLoggableDate } from "@/domain/nutrition/meal-log";
 import { getDayLog } from "@/server/meal-log";
+import { getFavoriteFoods } from "@/server/favorite-foods";
 import { activityKcalOn } from "@/server/workout-log";
 import { DayNav } from "@/components/day-nav";
 import { KcalRing, MACRO_COLORS, MacroProgress, PageHeader, Panel, StatCard } from "@/components/dashboard/ui";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
+import { FavoritesProvider } from "./favorites";
 import { MealSection } from "./meal-section";
 
 export const metadata: Metadata = { title: tr.nav.foodLog };
@@ -25,8 +27,10 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const date = typeof requested === "string" ? requested : today;
   if (!isLoggableDate(date, today)) redirect("/log");
 
-  const [log, activityKcal, program] = await Promise.all([
+  const [log, previousLog, favorites, activityKcal, program] = await Promise.all([
     getDayLog(user.id, date),
+    getDayLog(user.id, addDays(date, -1)),
+    getFavoriteFoods(user.id),
     activityKcalOn(user.id, date),
     prisma.program.findFirst({
       where: { userId: user.id, status: "ACTIVE" },
@@ -109,11 +113,28 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         </Panel>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
-            {log.meals.map((meal) => (
-              <MealSection key={meal.meal} meal={meal.meal} date={date} entries={meal.entries} kcal={meal.total.kcal} />
-            ))}
-          </div>
+          <FavoritesProvider initial={favorites}>
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
+              {log.meals.map((meal, i) => {
+                const previous = previousLog.meals[i];
+                return (
+                  <MealSection
+                    key={meal.meal}
+                    meal={meal.meal}
+                    date={date}
+                    isToday={date === today}
+                    entries={meal.entries}
+                    kcal={meal.total.kcal}
+                    previous={
+                      previous.entries.length > 0
+                        ? { names: previous.entries.map((e) => e.food.name), kcal: previous.total.kcal }
+                        : null
+                    }
+                  />
+                );
+              })}
+            </div>
+          </FavoritesProvider>
           {hasEstimated && <p className="text-xs text-muted-foreground">{t.estimatedNote}</p>}
         </div>
       </div>

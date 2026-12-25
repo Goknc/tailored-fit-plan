@@ -10,6 +10,7 @@ import { SERVING_STEP } from "@/domain/nutrition/foods";
 import { MAX_GRAMS, MAX_SERVINGS, type Amount } from "@/domain/nutrition/meal-log";
 import type { LoggedEntry } from "@/server/meal-log";
 import { FoodThumb } from "@/components/food-thumb";
+import { FavoriteButton } from "./favorites";
 import { tr } from "@/i18n/tr";
 
 const t = tr.log;
@@ -83,6 +84,7 @@ export function EntryRow({ entry }: { entry: LoggedEntry }) {
         </div>
         {!editing && (
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <FavoriteButton food={entry.food} />
             {/* Porsiyonla girilen kayıtta miktar tek dokunuşla değişir; kalori yeniden hesaplanır */}
             {entry.grams === null && (
               <>

@@ -97,6 +97,7 @@ model User {
   programs          Program[]
   excludedExercises ExcludedExercise[]
   mealEntries       MealEntry[]
+  favoriteFoods     FavoriteFood[]
   workoutLogs       WorkoutLog[]
   activityLogs      ActivityLog[]
 
@@ -502,8 +503,21 @@ model Food {
   updatedAt    DateTime     @updatedAt
   mealEntries  MealEntry[]
   menuItems    MenuItem[]
+  favoritedBy  FavoriteFood[]
 
   @@index([category])
+}
+
+/// Kullanıcının yemek günlüğünde yıldızladığı besinler
+model FavoriteFood {
+  userId    String
+  foodId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@id([userId, foodId])
 }
 
 enum Meal {

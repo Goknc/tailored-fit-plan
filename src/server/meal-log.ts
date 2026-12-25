@@ -1,6 +1,8 @@
+import type { Food } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { nutritionFor } from "@/domain/nutrition/foods";
 import {
+  entriesToCopy,
   MEALS,
   rankSearchResults,
   searchTokens,
@@ -8,11 +10,11 @@ import {
   toStoredAmount,
   type Amount,
 } from "@/domain/nutrition/meal-log";
-import { toDbDate } from "@/domain/date";
+import { addDays, toDbDate } from "@/domain/date";
 
 const SEARCH_LIMIT = 20;
 
-const foodSelect = {
+export const foodSelect = {
   id: true,
   key: true,
   nameTr: true,
@@ -30,6 +32,21 @@ const foodSelect = {
 export class EntryNotFoundError extends Error {}
 export class FoodNotFoundError extends Error {}
 
+/** Arama sonucunda ve favorilerde gösterilen besin bilgisi */
+export function toFoodOption(f: Pick<Food, "id" | "key" | "nameTr" | "category" | "servingUnit" | "kcal" | "source">) {
+  return {
+    id: f.id,
+    key: f.key,
+    nameTr: f.nameTr,
+    category: f.category,
+    servingUnit: f.servingUnit,
+    kcal: f.kcal,
+    source: f.source,
+  };
+}
+
+export type FoodSearchResult = ReturnType<typeof toFoodOption>;
+
 export async function searchFoods(query: string) {
   const tokens = searchTokens(query);
   if (tokens.length === 0) return [];
@@ -40,18 +57,8 @@ export async function searchFoods(query: string) {
   });
   return rankSearchResults(foods, query)
     .slice(0, SEARCH_LIMIT)
-    .map((f) => ({
-      id: f.id,
-      key: f.key,
-      nameTr: f.nameTr,
-      category: f.category,
-      servingUnit: f.servingUnit,
-      kcal: f.kcal,
-      source: f.source,
-    }));
+    .map(toFoodOption);
 }
-
-export type FoodSearchResult = Awaited<ReturnType<typeof searchFoods>>[number];
 
 /** Bir günün kayıtları öğünlere göre, değerler besinden o an hesaplanır */
 export async function getDayLog(userId: string, date: string) {
@@ -67,10 +74,8 @@ export async function getDayLog(userId: string, date: string) {
     servings: e.servings,
     grams: e.grams,
     food: {
-      key: e.food.key,
+      ...toFoodOption(e.food),
       name: e.food.nameTr,
-      category: e.food.category,
-      servingUnit: e.food.servingUnit,
       servingGrams: e.food.servingGrams,
       estimated: e.food.source === "ESTIMATE",
     },
@@ -106,6 +111,32 @@ export async function addMealEntry(
       ...toStoredAmount(input.amount, food.servingGrams),
     },
     select: { id: true },
+  });
+}
+
+/** Bir önceki günün aynı öğününü verilen güne ekler; eklenen kayıt sayısını döner */
+export async function copyPreviousMeal(userId: string, date: string, meal: (typeof MEALS)[number]): Promise<number> {
+  return prisma.$transaction(async (tx) => {
+    // Aynı anda gelen iki istek aynı besinleri iki kez eklemesin
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`copy-meal:${userId}`}))`;
+    const [previous, existing] = await Promise.all([
+      tx.mealEntry.findMany({ where: { userId, meal, date: toDbDate(addDays(date, -1)) }, orderBy: { createdAt: "asc" } }),
+      tx.mealEntry.findMany({ where: { userId, meal, date: toDbDate(date) }, select: { foodId: true } }),
+    ]);
+    const now = Date.now();
+    const { count } = await tx.mealEntry.createMany({
+      data: entriesToCopy(previous, existing).map(({ foodId, servings, grams }, i) => ({
+        userId,
+        meal,
+        date: toDbDate(date),
+        foodId,
+        servings,
+        grams,
+        // Liste oluşturulma zamanına göre sıralı; önceki günün sırası korunsun
+        createdAt: new Date(now + i),
+      })),
+    });
+    return count;
   });
 }
 

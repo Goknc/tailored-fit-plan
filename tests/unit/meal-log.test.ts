@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDays, isValidDate, todayIn } from "../../src/domain/date";
 import {
   amountSchema,
+  entriesToCopy,
   foldForSearch,
   isLoggableDate,
   rankSearchResults,
@@ -109,5 +110,22 @@ describe("sumMacros", () => {
 
   it("boş günde sıfır döner", () => {
     expect(sumMacros([])).toEqual({ kcal: 0, proteinG: 0, carbG: 0, fatG: 0 });
+  });
+});
+
+describe("entriesToCopy", () => {
+  const yesterday = [
+    { foodId: "yumurta", servings: 2 },
+    { foodId: "peynir", servings: 1 },
+    { foodId: "yumurta", servings: 1 },
+  ];
+
+  it("boş öğüne hepsini, sırasıyla ve tekrarlarıyla kopyalar", () => {
+    expect(entriesToCopy(yesterday, [])).toEqual(yesterday);
+  });
+
+  it("öğünde zaten olan besinleri atlar", () => {
+    expect(entriesToCopy(yesterday, [{ foodId: "yumurta" }])).toEqual([{ foodId: "peynir", servings: 1 }]);
+    expect(entriesToCopy(yesterday, yesterday)).toEqual([]);
   });
 });

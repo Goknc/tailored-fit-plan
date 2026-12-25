@@ -51,6 +51,7 @@ export async function exportUserData(userId: string) {
         orderBy: { date: "asc" },
         select: { date: true, activity: true, durationMin: true, kcalBurned: true },
       },
+      favoriteFoods: { orderBy: { createdAt: "asc" }, select: { createdAt: true, food: { select: { nameTr: true } } } },
       excludedExercises: { select: { createdAt: true, exercise: { select: { nameEn: true } } } },
       programs: {
         orderBy: { createdAt: "asc" },
