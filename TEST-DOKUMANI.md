@@ -577,7 +577,7 @@ Bunları yeni bulgu olarak yazma. Etkisini, önceliğini ya da çözümünü de�
 
 **Eksikler**
 
-1. Aydınlatma metninde veri sorumlusu ve iletişim bilgisi yok; proje kişisel olduğu için bilerek yazılmadı. Metin hukuki incelemeden geçmedi.
+1. Aydınlatma metninde iletişim adresi var, ama veri sorumlusunun adı bilerek yazılmadı (kişisel proje). Metin hukuki incelemeden geçmedi.
 2. Paylaşım görseli (Open Graph) ve yapılandırılmış veri yok.
 3. Uçtan uca (E2E) test yok.
 4. Ana sayfadaki "Bu bir kişisel projedir" başlığının kontrastı 4,44:1; sınır 4,5:1.

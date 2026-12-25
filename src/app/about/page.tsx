@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FOOD_IMAGES } from "@/components/food-thumb";
+import { TextWithEmail } from "@/components/text-with-email";
 import { tr } from "@/i18n/tr";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function AboutPage() {
           <h2 className="font-semibold">{section.title}</h2>
           {section.body.map((p) => (
             <p key={p} className="text-sm">
-              {p}
+              <TextWithEmail text={p} />
             </p>
           ))}
         </section>

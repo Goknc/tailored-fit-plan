@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/site";
 import { formatDecimal } from "@/domain/format";
 import type { FoodGroup } from "@/domain/nutrition/food-groups";
 export const tr = {
@@ -152,6 +153,10 @@ export const tr = {
           "TailoredFit bir sağlık hizmeti değildir; tıbbi, diyetisyen veya antrenör tavsiyesinin yerini tutmaz. Gebelik, emzirme, kronik hastalık, yeme bozukluğu veya ilaç kullanımı gibi durumlarda programı uygulamadan önce bir uzmana danış.",
         ],
       },
+      {
+        title: "İletişim",
+        body: [`Soru ve önerilerin için: ${CONTACT_EMAIL}`],
+      },
     ],
   },
   privacy: {
@@ -159,6 +164,12 @@ export const tr = {
     updated: (version: string) => `Metin sürümü: ${version}`,
     back: "Geri dön",
     sections: [
+      {
+        title: "Veri sorumlusu",
+        body: [
+          `6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusu, kişisel bir proje olan TailoredFit'in geliştiricisidir. İletişim: ${CONTACT_EMAIL}`,
+        ],
+      },
       {
         title: "İşlenen veriler",
         body: [
@@ -196,7 +207,7 @@ export const tr = {
         title: "Hakların",
         body: [
           "KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, aktarıldığı üçüncü kişileri bilme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsin.",
-          "Verilerinin tamamını Profil sayfasındaki \"Verilerim\" bölümünden indirebilir, hesabını aynı yerden silebilirsin. Açık rızanı geri almak hesabını silmekle mümkündür.",
+          `Verilerinin tamamını Profil sayfasındaki "Verilerim" bölümünden indirebilir, hesabını aynı yerden silebilirsin. Açık rızanı geri almak hesabını silmekle mümkündür. Diğer talepler için: ${CONTACT_EMAIL}`,
         ],
       },
     ],
