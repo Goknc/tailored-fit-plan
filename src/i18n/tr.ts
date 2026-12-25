@@ -152,24 +152,13 @@ export const tr = {
           "TailoredFit bir sağlık hizmeti değildir; tıbbi, diyetisyen veya antrenör tavsiyesinin yerini tutmaz. Gebelik, emzirme, kronik hastalık, yeme bozukluğu veya ilaç kullanımı gibi durumlarda programı uygulamadan önce bir uzmana danış.",
         ],
       },
-      {
-        title: "İletişim",
-        body: ["Soru ve önerilerin için: [e-posta adresi]"],
-      },
     ],
   },
   privacy: {
     title: "Kişisel verilerin işlenmesine ilişkin aydınlatma metni",
     updated: (version: string) => `Metin sürümü: ${version}`,
-    draftNote: "Taslak: yayından önce hukuki olarak gözden geçirilecek.",
     back: "Geri dön",
     sections: [
-      {
-        title: "Veri sorumlusu",
-        body: [
-          "6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusu [Veri sorumlusunun adı/unvanı], iletişim: [e-posta adresi].",
-        ],
-      },
       {
         title: "İşlenen veriler",
         body: [
@@ -194,7 +183,7 @@ export const tr = {
         title: "Aktarım",
         body: [
           "Program oluşturulurken yapay zekâ sağlayıcılarına (Groq Inc. ve Google LLC, ABD) yalnızca yaş, cinsiyet, hedef, beslenme tercihleri, antrenman bilgileri ve hesaplanan kalori/makro değerleri gönderilir; adın, e-postan ve kilo geçmişin gönderilmez. Bu yurt dışı aktarım KVKK m.9 uyarınca ayrıca verdiğin açık rızaya dayanır.",
-          "Giriş işlemi için Google ile kimlik doğrulama kullanılır. Veriler [barındırma ve veritabanı sağlayıcısı] üzerinde saklanır.",
+          "Giriş işlemi için Google ile kimlik doğrulama kullanılır. Uygulama Vercel üzerinde çalışır; verilerin bulut veritabanında saklanır.",
         ],
       },
       {
@@ -207,7 +196,7 @@ export const tr = {
         title: "Hakların",
         body: [
           "KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, aktarıldığı üçüncü kişileri bilme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsin.",
-          "Verilerinin tamamını Profil sayfasındaki \"Verilerim\" bölümünden indirebilir, hesabını aynı yerden silebilirsin. Açık rızanı geri almak hesabını silmekle mümkündür. Diğer talepler için: [e-posta adresi].",
+          "Verilerinin tamamını Profil sayfasındaki \"Verilerim\" bölümünden indirebilir, hesabını aynı yerden silebilirsin. Açık rızanı geri almak hesabını silmekle mümkündür.",
         ],
       },
     ],

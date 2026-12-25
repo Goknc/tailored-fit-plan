@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SOFT_CONDITIONS, SOFT_STYLES } from "../training/soft-exercises";
 import { PORTION_STYLES } from "../nutrition/meal-plan";
+import { hasOneDecimal } from "../weight";
 import { canChooseWeightGain, canChooseWeightLoss } from "./bmi";
 import {
   ACTIVITY_LEVELS,
@@ -35,13 +36,13 @@ export function birthDateFromAge(age: number, today: Date = new Date()): Date {
 /** "Yemediğim besinler" sınırları: metin uzunluğu ve madde sayısı */
 export const EXCLUDED_FOODS_LIMITS = { maxChars: 300, maxItems: 30 } as const;
 
-/** "Mantar, bamya , Ciğer" → ["mantar", "bamya", "ciğer"] */
+/** "Mantar, bamya , Ciğer" → ["mantar", "bamya", "ciğer"]; satır sonu da ayırıcıdır. Madde sınırını şema denetler */
 export function parseExcludedFoods(text: string): string[] {
   const items = text
-    .split(",")
+    .split(/[,;\n]/)
     .map((s) => s.trim().toLocaleLowerCase("tr"))
     .filter(Boolean);
-  return [...new Set(items)].slice(0, EXCLUDED_FOODS_LIMITS.maxItems);
+  return [...new Set(items)];
 }
 
 /** Profil alanları: onboarding ve profil düzenleme ortak kullanır */
@@ -60,7 +61,8 @@ const profileFields = {
   weightKg: z
     .number({ message: "Kilonu gir" })
     .min(35, "Kilo 35–250 kg arasında olmalı")
-    .max(250, "Kilo 35–250 kg arasında olmalı"),
+    .max(250, "Kilo 35–250 kg arasında olmalı")
+    .refine(hasOneDecimal, "Virgülden sonra en fazla bir basamak yaz (ör. 70,5)"),
   trackMeasurements: z.boolean({ message: "Bir seçenek seç" }),
 
   goal: z.enum(GOALS, { message: "Bir hedef seç" }),
@@ -74,7 +76,13 @@ const profileFields = {
   limitations: z.array(z.enum(LIMITATIONS)),
 
   dietPrefs: z.array(z.enum(DIET_PREFS)),
-  excludedFoods: z.string().max(EXCLUDED_FOODS_LIMITS.maxChars, "En fazla 300 karakter yazabilirsin"),
+  excludedFoods: z
+    .string()
+    .max(EXCLUDED_FOODS_LIMITS.maxChars, "En fazla 300 karakter yazabilirsin")
+    .refine(
+      (text) => parseExcludedFoods(text).length <= EXCLUDED_FOODS_LIMITS.maxItems,
+      `En fazla ${EXCLUDED_FOODS_LIMITS.maxItems} besin yazabilirsin; birkaçını çıkar`,
+    ),
   mealsPerDay: z.number({ message: "Günde kaç öğün yemek istediğini seç" }).int().min(4).max(6),
   portionStyle: z.enum(PORTION_STYLES, { message: "Porsiyon tercihini seç" }),
 };

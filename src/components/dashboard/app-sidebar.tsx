@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -160,6 +160,7 @@ function SidebarBody({
 export function AppSidebar({ user, badges = {} }: { user: { name: string; email: string }; badges?: Badges }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
 
   return (
     <>
@@ -171,7 +172,10 @@ export function AppSidebar({ user, badges = {} }: { user: { name: string; email:
         <Logo />
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            drawer.current?.showModal();
+            setOpen(true);
+          }}
           aria-label={t.openMenu}
           aria-expanded={open}
           className="rounded-lg border p-1.5 text-foreground hover:bg-muted"
@@ -180,27 +184,26 @@ export function AppSidebar({ user, badges = {} }: { user: { name: string; email:
         </button>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t.label}>
+      {/* Yerel pencere: Esc ile kapanır, odak menüde kalır ve kapanınca düğmeye döner */}
+      <dialog
+        ref={drawer}
+        aria-label={t.label}
+        onClose={() => setOpen(false)}
+        onClick={(e) => e.target === drawer.current && drawer.current.close()}
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-sidebar p-0 text-sidebar-foreground shadow-xl backdrop:bg-black/40"
+      >
+        <div className="relative flex h-full flex-col">
           <button
             type="button"
+            onClick={() => drawer.current?.close()}
             aria-label={t.closeMenu}
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-foreground/40"
-          />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground shadow-xl">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label={t.closeMenu}
-              className="absolute top-3.5 right-3 rounded-lg p-1 hover:bg-muted"
-            >
-              <X className="size-5" />
-            </button>
-            <SidebarBody pathname={pathname} user={user} badges={badges} onNavigate={() => setOpen(false)} />
-          </aside>
+            className="absolute top-3.5 right-3 rounded-lg p-1 hover:bg-muted"
+          >
+            <X className="size-5" />
+          </button>
+          <SidebarBody pathname={pathname} user={user} badges={badges} onNavigate={() => drawer.current?.close()} />
         </div>
-      )}
+      </dialog>
     </>
   );
 }

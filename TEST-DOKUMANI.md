@@ -147,7 +147,7 @@ Buradaki her sınır için üç değer dene: sınırın hemen altı, tam sınır
 | Kilo | 35–250 kg; haftalık tartıda en fazla bir ondalık |
 | Haftalık antrenman | 2–6 gün |
 | Günlük öğün | 4, 5 ya da 6 |
-| Yemediğim besinler | En fazla 300 karakter, 30 madde, virgülle ayrılır |
+| Yemediğim besinler | En fazla 300 karakter ve 30 madde; virgülle ya da satır satır yazılır. 31. maddede hata mesajı çıkar |
 | Onaylar | Üçü de zorunlu: KVKK, sorumluluk reddi, yurt dışı aktarım |
 
 ### Vücut kitle indeksi (VKİ) kuralları
@@ -577,7 +577,7 @@ Bunları yeni bulgu olarak yazma. Etkisini, önceliğini ya da çözümünü de�
 
 **Eksikler**
 
-1. `/about` ve `/privacy` sayfalarında doldurulmamış alanlar var: "[e-posta adresi]", "[Veri sorumlusunun adı/unvanı]", "[barındırma ve veritabanı sağlayıcısı]". Aydınlatma metni "Taslak" olarak işaretli ve hukuki incelemeden geçmedi.
+1. Aydınlatma metninde veri sorumlusu ve iletişim bilgisi yok; proje kişisel olduğu için bilerek yazılmadı. Metin hukuki incelemeden geçmedi.
 2. Paylaşım görseli (Open Graph) ve yapılandırılmış veri yok.
 3. Uçtan uca (E2E) test yok.
 4. Ana sayfadaki "Bu bir kişisel projedir" başlığının kontrastı 4,44:1; sınır 4,5:1.
@@ -586,7 +586,7 @@ Bunları yeni bulgu olarak yazma. Etkisini, önceliğini ya da çözümünü de�
 
 **Sınırlılıklar**
 
-7. Menülerin yağı hedefin ortalama %10–20 üstünde; tek tek menülerde %35'e kadar çıkabilir. Düşük kalorili hedeflerde fark daha belirgin.
+7. Menülerin yağı hedefin ortalama %5–20 üstünde. Çoğu menü %120'nin altında; düşük kalorili ve vejetaryen hedeflerde tek tek menüler %135'e çıkabilir.
 8. Vegan menüler yüksek protein hedeflerinde geride kalıyor; 110–170 g hedeflerde ortalama yaklaşık üçte bir eksik.
 9. "Düşük karbonhidrat" seçimi besinleri sınırlar, ama karbonhidrat hedefi aynı formülle hesaplanır. Menü ile hedef arasında karbonhidrat ve yağ farkı beklenir.
 10. Besin değerleri ve etiketleri yaklaşıktır. Alerji desteği yoktur; "glutensiz" gibi tercihler alerji güvencesi vermez.

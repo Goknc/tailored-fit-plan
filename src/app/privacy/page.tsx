@@ -21,9 +21,6 @@ export default function PrivacyPage() {
         </Link>
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <p className="text-xs text-muted-foreground">{t.updated(CONSENT_VERSION)}</p>
-        <p role="note" className="rounded-lg bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
-          {t.draftNote}
-        </p>
       </header>
       {t.sections.map((section) => (
         <section key={section.title} className="space-y-2">

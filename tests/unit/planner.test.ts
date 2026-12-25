@@ -188,6 +188,7 @@ describe("antrenman seçiminin uygunluğu", () => {
 });
 
 describe("kurallı menü planlayıcısı", () => {
+  const greens = new Set(courseKeys("GREENS"));
   const profiles = GOALS.flatMap((goal) =>
     (["MALE", "FEMALE"] as const).flatMap((sex) =>
       // Onboarding'de seçilemeyen birleşimler (175 cm'de zayıfken verme, fazla kiloluyken alma) dışarıda
@@ -229,7 +230,8 @@ describe("kurallı menü planlayıcısı", () => {
           total++;
           const bySlot = Map.groupBy(menu, (i) => i.slot);
           for (const [slot, items] of bySlot) expect(mealCombinationIssue(slot, items.map((i) => i.food))).toBeNull();
-          const ids = menu.map((i) => i.food.id);
+          // Söğüş (domates, salatalık) iki ayrı öğünde olabilir; diğer besinler günde bir kez
+          const ids = menu.map((i) => (greens.has(i.food.key) ? `${i.slot}:${i.food.id}` : i.food.id));
           expect(new Set(ids).size).toBe(ids.length);
         }
       }

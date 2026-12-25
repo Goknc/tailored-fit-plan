@@ -39,9 +39,13 @@ describe("parseExcludedFoods", () => {
     expect(parseExcludedFoods("")).toEqual([]);
   });
 
-  it("en fazla 30 öğe tutar", () => {
-    const many = Array.from({ length: 40 }, (_, i) => `besin${i}`).join(",");
-    expect(parseExcludedFoods(many)).toHaveLength(30);
+  it("satır sonu ve noktalı virgülle de ayırır", () => {
+    expect(parseExcludedFoods("mantar\nciğer; bamya")).toEqual(["mantar", "ciğer", "bamya"]);
+  });
+
+  it("hiçbir maddeyi sessizce atmaz", () => {
+    const many = Array.from({ length: 31 }, (_, i) => `b${i}`).join(",");
+    expect(parseExcludedFoods(many)).toHaveLength(31);
   });
 });
 describe("profileSchema", () => {
@@ -67,6 +71,18 @@ describe("profileSchema", () => {
 
   it("onay kutuları olmadan geçerli profili kabul eder", () => {
     expect(profileSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("30 yasaklı besini kabul eder, 31.yi hatayla bildirir", () => {
+    const foods = (n: number) => Array.from({ length: n }, (_, i) => `b${i}`).join(",");
+    expect(profileSchema.safeParse({ ...valid, excludedFoods: foods(30) }).success).toBe(true);
+    const result = profileSchema.safeParse({ ...valid, excludedFoods: foods(31) });
+    expect(result.error?.issues[0].path).toEqual(["excludedFoods"]);
+  });
+
+  it("kiloda tek ondalığa izin verir", () => {
+    expect(profileSchema.safeParse({ ...valid, weightKg: 70.1 }).success).toBe(true);
+    expect(profileSchema.safeParse({ ...valid, weightKg: 70.55 }).success).toBe(false);
   });
 
   it("onboarding şeması aynı profili onaylar olmadan reddeder", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { MEALS_PER_DAY_OPTIONS, PORTION_STYLES } from "@/domain/nutrition/meal-plan";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
@@ -47,29 +47,33 @@ function toOptions<T extends string>(
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="text-sm text-destructive">{message}</p>;
+  return <p role="alert" className="text-sm text-destructive">{message}</p>;
 }
 
 function Field({
   label,
+  htmlFor,
   hint,
   error,
   children,
 }: {
   label: string;
+  /** Tek girişli alanlarda girişin id'si; seçeneklerden oluşan alanlarda boş bırakılır */
+  htmlFor?: string;
   hint?: string;
   error?: string;
   children: React.ReactNode;
 }) {
+  const labelId = useId();
   return (
     // Alanlar arasında ince ayraç: ilk alan hariç her alanın üstünde çizgi
     // Ayarlar sayfasında (.settings-soft) etiket solda, kontroller sağda; onboarding'de alt alta
     <div className="space-y-3 border-t pt-5 first:border-t-0 first:pt-0 in-[.settings-soft]:xl:grid in-[.settings-soft]:xl:grid-cols-[13rem_minmax(0,1fr)] in-[.settings-soft]:xl:gap-8 in-[.settings-soft]:xl:space-y-0">
       <div className="space-y-1">
-        <Label className="text-[0.9375rem] font-semibold">{label}</Label>
+        <Label id={labelId} htmlFor={htmlFor} className="text-[0.9375rem] font-semibold">{label}</Label>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </div>
-      <div className="min-w-0 space-y-3">
+      <div className="min-w-0 space-y-3" {...(htmlFor ? {} : { role: "group", "aria-labelledby": labelId })}>
         {children}
         <FieldError message={error} />
       </div>
@@ -95,10 +99,12 @@ export function BodyFields({ form }: { form: ProfileForm }) {
           )}
         />
       </Field>
-      <Field label={t.body.age} hint={t.body.ageHint(MIN_AGE, MAX_AGE)} error={errors.age?.message}>
+      <Field htmlFor="profile-age" label={t.body.age} hint={t.body.ageHint(MIN_AGE, MAX_AGE)} error={errors.age?.message}>
         <Input
           type="number"
           inputMode="numeric"
+          id="profile-age"
+          aria-invalid={!!errors.age}
           min={MIN_AGE}
           max={MAX_AGE}
           className="max-w-32"
@@ -106,20 +112,24 @@ export function BodyFields({ form }: { form: ProfileForm }) {
         />
       </Field>
       <div className="grid grid-cols-2 gap-4 border-t pt-5 in-[.settings-soft]:xl:block in-[.settings-soft]:xl:space-y-5 [&>*]:border-t-0 [&>*]:pt-0">
-        <Field label={t.body.height} error={errors.heightCm?.message}>
+        <Field htmlFor="profile-height" label={t.body.height} error={errors.heightCm?.message}>
           <Input
             type="number"
             inputMode="numeric"
             className="max-w-32"
+            id="profile-height"
+            aria-invalid={!!errors.heightCm}
             {...form.register("heightCm", { valueAsNumber: true })}
           />
         </Field>
-        <Field label={t.body.weight} error={errors.weightKg?.message}>
+        <Field htmlFor="profile-weight" label={t.body.weight} error={errors.weightKg?.message}>
           <Input
             type="number"
             inputMode="decimal"
             step="0.1"
             className="max-w-32"
+            id="profile-weight"
+            aria-invalid={!!errors.weightKg}
             {...form.register("weightKg", { valueAsNumber: true })}
           />
         </Field>
@@ -420,8 +430,8 @@ export function DietFields({ form }: { form: ProfileForm }) {
         />
         <p className="text-xs text-muted-foreground">{t.diet.prefsHint}</p>
       </Field>
-      <Field label={t.diet.excluded} error={errors.excludedFoods?.message}>
-        <Textarea placeholder={t.diet.excludedHint} {...form.register("excludedFoods")} />
+      <Field htmlFor="profile-excluded" label={t.diet.excluded} error={errors.excludedFoods?.message}>
+        <Textarea id="profile-excluded" aria-invalid={!!errors.excludedFoods} placeholder={t.diet.excludedHint} {...form.register("excludedFoods")} />
       </Field>
     </div>
   );

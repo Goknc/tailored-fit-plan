@@ -16,13 +16,16 @@ type Sex = (typeof SEXES)[number];
 /** Haftalık tartı: son tartının üzerinden bu kadar gün geçince yeniden istenir */
 export const WEIGH_IN_INTERVAL_DAYS = 7;
 
-/** Onboarding'deki aralıkla aynı; 0.1 kg hassasiyet */
+/** Kilo 0.1 kg hassasiyetle tutulur; küçük pay kayan nokta hatası için */
+export const hasOneDecimal = (v: number) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9;
+
+/** Onboarding'deki aralıkla aynı */
 export const weightInputSchema = z.object({
   weightKg: z
     .number()
     .min(35)
     .max(250)
-    .refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9),
+    .refine(hasOneDecimal),
   /** Olağandışı fark uyarısına rağmen kullanıcı "doğru" dediyse */
   confirmed: z.boolean().default(false),
 });
