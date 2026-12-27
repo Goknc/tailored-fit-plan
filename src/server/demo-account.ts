@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { CONSENT_TYPES, CONSENT_VERSION } from "@/domain/consent";
 import { addDays, toDbDate, todayIn } from "@/domain/date";
@@ -122,27 +124,30 @@ async function rebuild(today: string): Promise<void> {
     // Her turda bir tekrar ve 2,5 kg artış: güç grafiğinde ilerleme görünür
     const round = Math.floor(n / program.workoutDays.length);
     const durationMin = 50 + (n % 3) * 5;
+    const id = randomUUID();
     return {
-      userId,
-      date: date(day),
-      workoutDayId: workoutDay.id,
-      durationMin,
-      weightKg: weightOn(day),
-      kcalBurned: estimateKcalBurned(weightOn(day), durationMin),
-      exercises: {
-        create: workoutDay.exercises.map((e, i) => ({
-          exerciseId: e.exerciseId,
-          order: e.order,
-          plannedSets: e.sets,
-          completedSets: e.sets,
-          reps: Math.min(e.repsMax, e.repsMin + round + 1),
-          weightKg: !e.exercise.equipment || /body|bands/.test(e.exercise.equipment) ? null : START_LOADS[i % START_LOADS.length] + round * 2.5,
-        })),
+      log: {
+        id,
+        userId,
+        date: date(day),
+        workoutDayId: workoutDay.id,
+        durationMin,
+        weightKg: weightOn(day),
+        kcalBurned: estimateKcalBurned(weightOn(day), durationMin),
       },
+      exercises: workoutDay.exercises.map((e, i) => ({
+        workoutLogId: id,
+        exerciseId: e.exerciseId,
+        order: e.order,
+        plannedSets: e.sets,
+        completedSets: e.sets,
+        reps: Math.min(e.repsMax, e.repsMin + round + 1),
+        weightKg: !e.exercise.equipment || /body|bands/.test(e.exercise.equipment) ? null : START_LOADS[i % START_LOADS.length] + round * 2.5,
+      })),
     };
   });
 
-  const meals = [];
+  const meals: Prisma.MealEntryCreateManyInput[] = [];
   for (let day = PROGRAM_START; day <= 0; day++) {
     if (SKIPPED_MEAL_DAYS.includes(day)) continue;
     const menu = program.menuDays[(day - PROGRAM_START) % program.menuDays.length];
@@ -155,15 +160,17 @@ async function rebuild(today: string): Promise<void> {
   const favorites = [...new Set(program.menuDays.flatMap((d) => d.items.map((i) => i.foodId)))].slice(2, 8);
 
   // Kayıtlar ve programın gerçek başlangıç tarihi birlikte yazılır: yarım kalan kurulum "güncel" sayılmaz
-  await prisma.$transaction([
-    prisma.program.deleteMany({ where: { userId, id: { not: programId } } }),
-    prisma.mealEntry.deleteMany({ where: { userId } }),
-    prisma.activityLog.deleteMany({ where: { userId } }),
-    prisma.bodyMeasurement.deleteMany({ where: { userId } }),
-    prisma.favoriteFood.deleteMany({ where: { userId } }),
-    ...workouts.map((data) => prisma.workoutLog.create({ data })),
-    prisma.mealEntry.createMany({ data: meals }),
-    prisma.activityLog.createMany({
+  // Veritabanı uzaktayken varsayılan 5 saniye yetmeyebilir
+  await prisma.$transaction(async (tx) => {
+    await tx.program.deleteMany({ where: { userId, id: { not: programId } } });
+    await tx.mealEntry.deleteMany({ where: { userId } });
+    await tx.activityLog.deleteMany({ where: { userId } });
+    await tx.bodyMeasurement.deleteMany({ where: { userId } });
+    await tx.favoriteFood.deleteMany({ where: { userId } });
+    await tx.workoutLog.createMany({ data: workouts.map((w) => w.log) });
+    await tx.workoutLogExercise.createMany({ data: workouts.flatMap((w) => w.exercises) });
+    await tx.mealEntry.createMany({ data: meals });
+    await tx.activityLog.createMany({
       data: WALKS.map(([day, durationMin]) => ({
         userId,
         date: date(day),
@@ -173,8 +180,8 @@ async function rebuild(today: string): Promise<void> {
         weightKg: weightOn(day),
         kcalBurned: estimateActivityKcal(ACTIVITIES.WALKING, weightOn(day), durationMin),
       })),
-    }),
-    prisma.bodyMeasurement.createMany({
+    });
+    await tx.bodyMeasurement.createMany({
       data: MEASURED_ON.map((day, i) => ({
         userId,
         date: date(day),
@@ -184,15 +191,15 @@ async function rebuild(today: string): Promise<void> {
         armCm: 34 + i * 0.3,
         thighCm: 59 - i * 0.4,
       })),
-    }),
-    prisma.favoriteFood.createMany({ data: favorites.map((foodId) => ({ userId, foodId })) }),
-    prisma.program.update({
+    });
+    await tx.favoriteFood.createMany({ data: favorites.map((foodId) => ({ userId, foodId })) });
+    await tx.program.update({
       where: { id: programId },
       data: {
         startDate: date(PROGRAM_START),
         endDate: new Date(program.endDate.getTime() + PROGRAM_START * DAY_MS),
         createdAt: new Date(Date.now() + PROGRAM_START * DAY_MS),
       },
-    }),
-  ]);
+    });
+  }, { timeout: 30_000 });
 }

@@ -294,5 +294,6 @@ async function createProgram(userId: string, useAi: boolean) {
       },
       select: { id: true },
     });
-  });
+    // Veritabanı uzaktayken varsayılan 5 saniye yetmeyebilir
+  }, { timeout: 20_000 });
 }

@@ -6,7 +6,7 @@ import { getSession } from "@/lib/session";
 import { ensureDemoAccount } from "@/server/demo-account";
 import { tr } from "@/i18n/tr";
 
-/** Günün ilk ziyaretinde demo verisi yeniden kurulur; bu birkaç saniye sürebilir */
+/** Günün ilk isteğinde demo verisi yeniden kurulur (~10 sn). vercel.json her gece 00:00–01:00 arası bu adresi çağırır, ziyaretçi beklemez */
 export const maxDuration = 60;
 
 /** Ziyaretçiyi salt okunur demo hesabına sokar; kendi hesabıyla girmiş olanın oturumuna dokunmaz */
