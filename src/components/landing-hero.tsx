@@ -70,7 +70,6 @@ export function LandingHero() {
           alt=""
           fill
           loading="eager"
-          fetchPriority="high"
           quality={75}
           sizes="(min-width: 768px) 58vw, 100vw"
           className="object-cover object-[68%_30%] saturate-[0.85]"

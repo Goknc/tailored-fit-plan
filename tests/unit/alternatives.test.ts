@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findAlternatives, MAX_ALTERNATIVES } from "../../src/domain/training/alternatives";
-import type { CatalogExercise } from "../../src/domain/training/candidates";
+import { isProgramWorthy, type CatalogExercise } from "../../src/domain/training/candidates";
+import { isEquipmentAvailable } from "../../src/domain/training/equipment";
 
 const ex = (
   id: string,
@@ -77,5 +80,31 @@ describe("findAlternatives", () => {
   it("ana kası olmayan harekette boş liste döner", () => {
     const result = findAlternatives(catalog, ex("x", [], null), { env: "GYM", experience: "BEGINNER" });
     expect(result).toEqual([]);
+  });
+
+  it("program motorunun vermediği zor ve süreli hareketleri önermez", () => {
+    const extra = [ex("Double Kettlebell Snatch", ["chest"], "kettlebells"), ex("Plank", ["chest"], "body only")];
+    const result = findAlternatives([...catalog, ...extra], bench, { env: "GYM", experience: "ADVANCED" });
+    expect(ids(result)).toEqual(["db-press", "dips", "pushup", "cable-fly", "db-fly"]);
+  });
+});
+
+describe("findAlternatives, gerçek katalog", () => {
+  type RawExercise = Omit<CatalogExercise, "nameEn"> & { name: string; category: string };
+  const seed = (name: string) =>
+    JSON.parse(readFileSync(join(process.cwd(), "prisma", "seed-data", name), "utf-8")) as RawExercise[];
+  const real: CatalogExercise[] = [...seed("exercises.json"), ...seed("exercises-extra.json")]
+    .filter((e) => e.category === "strength")
+    .map((e) => ({ ...e, nameEn: e.name }));
+
+  it.each(["GYM", "HOME", "BODYWEIGHT"] as const)("%s: programa girebilen her hareketin uygun bir alternatifi var", (env) => {
+    const without: string[] = [];
+    for (const current of real.filter((e) => isProgramWorthy(e) && isEquipmentAvailable(e.equipment, env))) {
+      const result = findAlternatives(real, current, { env, experience: "BEGINNER" });
+      if (result.length === 0) without.push(`${current.nameEn} (${current.primaryMuscles[0]})`);
+      expect(result.filter((e) => !isProgramWorthy(e))).toEqual([]);
+    }
+    // Katalogda aletsiz tek trapez hareketi bu; ekranda "uygun alternatif bulamadık" yazısı çıkar
+    expect(without).toEqual(env === "BODYWEIGHT" ? ["Scapular Pull-Up (traps)"] : []);
   });
 });

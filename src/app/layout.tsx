@@ -1,31 +1,35 @@
 import type { Metadata } from "next";
-import { Anton, Geist, Geist_Mono, Montserrat, Poppins, Yellowtail } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
 import { SITE_URL } from "@/lib/site";
 
-// preload: false olanlar sayfanın ilk ekranında görünmez; gerektiğinde iner, açılışı yavaşlatmaz
-// Gövde ve başlıklar: geometrik sans (Türkçe karakterler için latin-ext)
-const montserrat = Montserrat({
+// preload: false olanlar sayfanın ilk ekranında görünmez; gerektiğinde iner, açılışı yavaşlatmaz.
+// Yerel dosyalar yalnızca Türkçe ve Batı Avrupa harflerini içerir (src/fonts/README.md):
+// Google'dan gelen iki parçalı sürümler ilk ekranda fotoğrafla yarışıyordu.
+// Gövde ve başlıklar: geometrik sans
+const montserrat = localFont({
   variable: "--font-montserrat",
-  subsets: ["latin", "latin-ext"],
+  src: "../fonts/montserrat.woff2",
+  weight: "400 700",
 });
 
 // Banner başlığı: Montserrat'ın üst üste binen glif konturları içi boş
 // harflerde çizgi bırakıyor; Poppins'te bu sorun yok
-const poppins = Poppins({
+const poppins = localFont({
   variable: "--font-poppins",
-  weight: ["600"],
-  subsets: ["latin", "latin-ext"],
+  src: "../fonts/poppins-600.woff2",
+  weight: "600",
 });
 
 // Dar ve kalın: "Neler sunuyoruz" bölümünün büyük başlığı (tek ağırlık, kontur temiz)
-const anton = Anton({
+const anton = localFont({
   variable: "--font-anton",
-  preload: false,
+  src: "../fonts/anton.woff2",
   weight: "400",
-  subsets: ["latin", "latin-ext"],
+  preload: false,
 });
 
 // Giriş yapılmış alan: modern, okunaklı sans (Vercel'in Geist'i; Türkçe için latin-ext)
@@ -35,11 +39,11 @@ const geist = Geist({
   subsets: ["latin", "latin-ext"],
 });
 
-// Logo: el yazısı
-const yellowtail = Yellowtail({
+// Logo: el yazısı. Dosyada yalnızca "TailoredFit" yazısının harfleri var
+const yellowtail = localFont({
   variable: "--font-yellowtail",
+  src: "../fonts/yellowtail-logo.woff2",
   weight: "400",
-  subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({

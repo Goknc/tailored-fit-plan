@@ -1,6 +1,6 @@
 import type { EXPERIENCES, TRAINING_ENVS } from "../profile/enums";
 import type { CatalogExercise } from "./candidates";
-import { bestFirst, LEVELS_BY_EXPERIENCE } from "./candidates";
+import { bestFirst, isProgramWorthy, LEVELS_BY_EXPERIENCE } from "./candidates";
 import { isEquipmentAvailable } from "./equipment";
 import { isSuitable, type Limitation } from "./suitability";
 
@@ -26,6 +26,7 @@ type AlternativeOptions = {
 /**
  * Bir hareketin yerine geçebilecek hareketleri bulur (AI kullanmaz):
  * aynı ana kas, kullanıcının ortamındaki ekipman, deneyime uygun seviye.
+ * Program motorunun hiç vermediği hareketler (olimpik kaldırışlar, süreli duruşlar vb.) burada da önerilmez.
  * Değiştirilen hareketle aynı mekanikteki (compound → compound) hareketler önce, aralarında en yaygın olanlar başta gelir.
  */
 export function findAlternatives<T extends CatalogExercise>(
@@ -42,6 +43,7 @@ export function findAlternatives<T extends CatalogExercise>(
       !excludedIds.has(e.id) &&
       !dayExerciseIds.has(e.id) &&
       e.primaryMuscles[0] === mainMuscle &&
+      isProgramWorthy(e) &&
       isEquipmentAvailable(e.equipment, env) &&
       isSuitable(e, env, limitations),
   );

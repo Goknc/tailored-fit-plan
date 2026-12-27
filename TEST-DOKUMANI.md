@@ -356,7 +356,7 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | P-05 | Her kısıtla program oluştur | Bölüm 4'teki yasak hareketler çıkmaz | P0 |
 | P-06 | Her hafif program tarzı | Yalnızca hafif hareketler, güvenli ve anlaşılır tarif | P0 |
 | P-07 | 4 günlük PPL | Ek gün haftadan haftaya döner, bu ekranda açıklanır | P2 |
-| P-08 | Hareketi değiştir | Aynı kas grubundan uygun seçenekler, değişiklik kalıcı | P1 |
+| P-08 | Hareketi değiştir | Aynı kas grubundan uygun seçenekler, değişiklik kalıcı. Listede olimpik kaldırış (snatch, clean) ve süreli duruş (plank, wall sit) yok | P1 |
 | P-09 | "Bir daha önerme" ile değiştir, yeniden oluştur | O hareket gelmez, Ayarlar'daki listede görünür | P1 |
 | P-10 | Videoları aç | Video hareketle eşleşir; yoksa YouTube araması sunulur | P1 |
 | P-11 | Ayarlar'da hedefi değiştir | Eski program değişmez, yeniden oluşturman önerilir | P1 |
@@ -530,10 +530,16 @@ Bu ölçümde **mobil LCP 2,5 saniyelik hedefi tutturmuyordu.** Sonrasında yap�
 
 - Ana sayfa statik üretiliyor. Giriş yapmış kullanıcıyı `/today` sayfasına `src/proxy.ts` yönlendiriyor.
 - Üstteki fotoğraf AVIF olarak ve yüksek öncelikle yükleniyor (yaklaşık 80 KB yerine 16 KB).
-- Ana sayfada kullanılmayan yazı tipleri önceden yüklenmiyor.
+- İlk ekranda kullanılmayan yazı tipleri önceden yüklenmiyor.
 - Giriş kütüphanesi, giriş düğmesine basılınca yükleniyor.
 
-Yerel ölçümde mobil LCP gerçek yavaşlatmayla 2,2–2,3 sn, Lighthouse'un varsayılan benzetimiyle hâlâ yaklaşık 4 sn çıktı. İki yöntem çeliştiği için hedefin tutup tutmadığına canlı ölçümle karar verilmeli.
+Bu sürüm (09f1c71) canlıda üç kez ölçüldü: mobil LCP **3,0 / 3,1 / 3,1 sn**, puan 94 / 93 / 94. Hedef yine tutmadı. İkinci tur düzeltmeler:
+
+- Yazı tipleri yalnızca kullanılan harfleri içeriyor (önceden yüklenenler 134 KB yerine yaklaşık 40 KB, bkz. `src/fonts/README.md`).
+- İlk ekrandaki iki fotoğraftan yalnızca biri yüksek öncelikli.
+- Arayüz metinleri ve düğme kütüphanesi ana sayfanın tarayıcıya inen kodundan çıktı (yaklaşık 30 KB).
+
+İkinci turun yerel ölçümü: Lighthouse'un varsayılan benzetimiyle yaklaşık 4 sn'den **2,9 sn**'ye, gerçek yavaşlatmayla yaklaşık 2,3 sn'den **2,1 sn**'ye indi. Yerel ve canlı değerler birbirini tutmadığı için hedefin tutup tutmadığına yayından sonraki canlı ölçümle karar verilmeli.
 
 ### Test edilecekler
 
