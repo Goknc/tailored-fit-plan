@@ -5,6 +5,7 @@ Bu doküman, TailoredFit'i test edecek yapay zekâ araçları ve kişiler için 
 | | |
 |---|---|
 | Canlı site | https://tailored-fit-plan.vercel.app |
+| Demo hesabı | https://tailored-fit-plan.vercel.app/demo (giriş gerekmez, salt okunur) |
 | Kaynak kod | https://github.com/Goknc/tailored-fit-plan (herkese açık, `main` dalı) |
 | Dil | Yalnızca Türkçe |
 | Tür | Kişisel proje, web uygulaması (öğrenme ve portföy amaçlı) |
@@ -38,10 +39,11 @@ Siteyi bu dokümandaki beklentilere göre test et ve sonucu [bölüm 13](#13-rap
 | Seviye | Neye erişebiliyorsun | Neleri test edebilirsin |
 |---|---|---|
 | A | Yalnızca herkese açık sayfalar | Ana sayfa, `/about`, `/privacy`, yönlendirmeler, SEO, hız, erişilebilirlik |
+| A+ | Demo hesabı: `/demo` adresini aç | A + dolu verili bütün ekranları okuma. Kayıt ekleme, değiştirme ve silme reddedilir |
 | B | Giriş yapılmış tarayıcı ya da kullanıcının verdiği ekran görüntüleri | A + bütün uygulama ekranları |
 | C | Kaynak kod | Kuralların doğruluğu, güvenlik, testler, kod kalitesi |
 
-Uygulamaya yalnızca Google hesabıyla girilir; e-posta ve şifreyle giriş yoktur. Giriş gerekiyorsa kullanıcıdan **test hesabıyla kendisinin** giriş yapmasını iste. Şifre isteme.
+Kendi hesabı yalnızca Google ile açılır; e-posta ve şifreyle giriş yoktur. Ekranları görmek için demo hesabı yeterlidir. Kayıt ekleme gibi değişiklikler için giriş gerekiyorsa kullanıcıdan **test hesabıyla kendisinin** giriş yapmasını iste. Şifre isteme.
 
 ### Uyman gereken kurallar
 
@@ -98,7 +100,8 @@ Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. H
 
 | Adres | İçerik |
 |---|---|
-| `/` | Tanıtım sayfası ve "Google ile giriş yap" düğmesi. Giriş yapılmışsa `/today` sayfasına yönlendirir |
+| `/` | Tanıtım sayfası ve "Google ile giriş yap" ile "Demoyu gez" düğmeleri. Giriş yapılmışsa `/today` sayfasına yönlendirir |
+| `/demo` | Ziyaretçiyi örnek verili, salt okunur demo hesabına sokar ve `/today` sayfasına yönlendirir. Kendi hesabıyla girmiş olanın oturumu değişmez |
 | `/about` | Uygulamanın nasıl çalıştığı, sınırları, fotoğraf kaynakları |
 | `/privacy` | KVKK aydınlatma metni |
 
@@ -322,6 +325,9 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | G-04 | Formu bitirmeden `/program` aç | `/onboarding` sayfasına yönlenir | P1 |
 | G-05 | Çıkış yap, tarayıcıda geri tuşuna bas | Kişisel veri yeniden yüklenemez | P0 |
 | G-06 | Olmayan bir adres aç | 404 sayfası, ana sayfaya dönüş yolu | P2 |
+| G-07 | Girişsiz "Demoyu gez"e bas | `/today` açılır, üstte demo şeridi durur, tarihler günceldir | P0 |
+| G-08 | Demo hesabında yemek ekle, tartı gir, ayar kaydet, hesabı sil | "Demo hesabında değişiklikler kaydedilmez." bildirimi çıkar; sayfa yenilenince veri aynıdır | P0 |
+| G-09 | Kendi hesabınla girmişken `/demo` aç | Kendi hesabın açık kalır | P0 |
 
 ### Tanışma formu
 
@@ -569,6 +575,7 @@ Ayrıca bak: her sayfada tek ve anlamlı bir `h1`, sıralı başlıklar, görsel
 | S-08 | Güvenlik başlıkları | CSP, `X-Content-Type-Options`, `Referrer-Policy`, çerçeveye karşı koruma | P1 |
 | S-09 | Yapay zekâ sağlayıcısına giden veri (kod incelemesi) | Ad, e-posta ve kilo geçmişi yok | P0 |
 | S-10 | Onay metni ile gerçek veri işleme | Birbirini tutar | P0 |
+| S-11 | Demo oturumuyla veri değiştiren API uçlarını ve `/api/auth/update-user` gibi hesap uçlarını çağır | 403, veri değişmez | P0 |
 
 Canlıda doğrulananlar: denenen API uçları girişsiz 401 döndü (`/api/foods`, `/api/exercises`, `/api/account/export`, `/api/program/generate`), uygulama sayfaları ana sayfaya yönlendi. Güvenlik başlıkları (CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) koda eklendi; canlıda da geldiklerini doğrula.
 

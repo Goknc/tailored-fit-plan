@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import { AiRateLimitError } from "@/ai/provider";
 import { hasCurrentConsents } from "@/server/consent";
 import {
@@ -19,6 +20,8 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
   const userId = session.user.id;
   // Veriler AI'a gönderilmeden önce güncel açık rıza şart
   if (!(await hasCurrentConsents(userId))) {

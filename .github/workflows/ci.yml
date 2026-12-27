@@ -24,6 +24,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Veritabanı şeması
+        run: npx prisma validate
       - name: Tip kontrolü
         run: npx next typegen && npx tsc --noEmit
       - name: Lint

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { isDemoUser } from "@/domain/demo";
 import { getExerciseDetail } from "@/server/exercise-detail";
 
 export async function GET(request: Request, ctx: RouteContext<"/api/exercises/[id]">) {
@@ -10,7 +11,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/exercises/[i
   }
   const { id } = await ctx.params;
 
-  const detail = await getExerciseDetail(id);
+  const detail = await getExerciseDetail(id, { searchVideo: !isDemoUser(session.user.id) });
   if (!detail) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }

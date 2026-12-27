@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import { prisma } from "@/lib/prisma";
 import { CONSENT_TYPES, CONSENT_VERSION } from "@/domain/consent";
 import { onboardingSchema, toProfileData } from "@/domain/profile/onboarding-schema";
@@ -10,6 +11,8 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
 
   // Tarayıcıdaki doğrulamaya güvenmiyoruz: aynı şema sunucuda tekrar çalışır
   const body = await request.json().catch(() => null);

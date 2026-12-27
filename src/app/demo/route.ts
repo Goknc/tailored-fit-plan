@@ -1,0 +1,25 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { isDemoUser } from "@/domain/demo";
+import { getSession } from "@/lib/session";
+import { ensureDemoAccount } from "@/server/demo-account";
+import { tr } from "@/i18n/tr";
+
+/** Günün ilk ziyaretinde demo verisi yeniden kurulur; bu birkaç saniye sürebilir */
+export const maxDuration = 60;
+
+/** Ziyaretçiyi salt okunur demo hesabına sokar; kendi hesabıyla girmiş olanın oturumuna dokunmaz */
+export async function GET() {
+  const session = await getSession();
+  if (session && !isDemoUser(session.user.id)) redirect("/today");
+
+  try {
+    await ensureDemoAccount();
+    if (!session) await auth.api.openDemoSession({ headers: await headers() });
+  } catch (error) {
+    console.error("Demo hesabı açılamadı:", error);
+    return new Response(tr.demo.unavailable, { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+  redirect("/today");
+}

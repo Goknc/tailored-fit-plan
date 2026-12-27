@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import { todayIn } from "@/domain/date";
 import { isLoggableDate, mealEntryInputSchema } from "@/domain/nutrition/meal-log";
 import { addMealEntry, FoodNotFoundError } from "@/server/meal-log";
@@ -9,6 +10,8 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
 
   const parsed = mealEntryInputSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import { prisma } from "@/lib/prisma";
 import { softStyle } from "@/domain/training/soft-exercises";
 import { profileSchema, toProfileData } from "@/domain/profile/onboarding-schema";
@@ -11,6 +12,8 @@ export async function PUT(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
 
   // Onboarding'deki VKİ ve aralık kuralları aynı şemayla sunucuda da çalışır
   const body = await request.json().catch(() => null);

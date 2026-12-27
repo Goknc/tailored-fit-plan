@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import { addFavoriteFood, removeFavoriteFood } from "@/server/favorite-foods";
 import { FoodNotFoundError } from "@/server/meal-log";
 
@@ -9,6 +10,8 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/favorite-foo
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
   const { foodId } = await ctx.params;
   try {
     await addFavoriteFood(session.user.id, foodId);
@@ -27,6 +30,8 @@ export async function DELETE(request: Request, ctx: RouteContext<"/api/favorite-
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
   const { foodId } = await ctx.params;
   await removeFavoriteFood(session.user.id, foodId);
   return NextResponse.json({ ok: true });

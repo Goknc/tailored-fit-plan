@@ -46,13 +46,16 @@ const recentPrograms = (db: Pick<typeof prisma, "program">, userId: string) =>
 
 const generating = new Set<string>();
 
-/** Programı günlük sınır içinde ve kullanıcı başına tek seferde üretir */
-export async function generateProgram(userId: string) {
+/**
+ * Programı günlük sınır içinde ve kullanıcı başına tek seferde üretir.
+ * rulesOnly: PROGRAM_ENGINE=ai açık olsa da kurallı motoru kullanır (demo hesabı).
+ */
+export async function generateProgram(userId: string, { rulesOnly = false } = {}) {
   if (generating.has(userId)) throw new AlreadyGeneratingError();
   generating.add(userId);
   try {
     if ((await recentPrograms(prisma, userId)) >= DAILY_PROGRAM_LIMIT) throw new ProgramLimitError();
-    return await createProgram(userId);
+    return await createProgram(userId, !rulesOnly && process.env.PROGRAM_ENGINE === "ai");
   } finally {
     generating.delete(userId);
   }
@@ -63,7 +66,7 @@ export class WeightLossBlockedError extends Error {}
 /** VKİ 25 ve üzerindeyken kilo alma hedefiyle program istenirse */
 export class WeightGainBlockedError extends Error {}
 
-async function createProgram(userId: string) {
+async function createProgram(userId: string, useAi: boolean) {
   const profile = await prisma.profile.findUnique({ where: { userId } });
   const weight = await prisma.weightEntry.findFirst({
     where: { userId },
@@ -121,7 +124,7 @@ async function createProgram(userId: string) {
     dayIndex: i + 1,
     key: t.key,
     focus: t.focus,
-    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations, process.env.PROGRAM_ENGINE === "ai" ? MAX_PER_MUSCLE : MAX_PER_MUSCLE_RULES),
+    candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations, useAi ? MAX_PER_MUSCLE : MAX_PER_MUSCLE_RULES),
   }));
 
   // 3. Hareket ve besin seçimi: varsayılan kurallı motor, istenirse yapay zekâ
@@ -217,7 +220,7 @@ async function createProgram(userId: string) {
   }
 
   let plan: { workout: ValidatedPlan; menus: PlannedMenus; provider: { name: string; model: string } };
-  if (process.env.PROGRAM_ENGINE === "ai" && !soft) {
+  if (useAi && !soft) {
     try {
       plan = await planByAi();
     } catch (error) {

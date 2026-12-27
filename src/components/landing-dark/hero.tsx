@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Sparkles } from "lucide-react";
+import { DemoLink } from "@/components/demo-link";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { Stats } from "./sections";
 import { tr } from "@/i18n/tr";
@@ -118,7 +119,10 @@ export function LandingHero() {
         </h1>
         <p className="max-w-xl text-sm text-white/85 sm:text-base">{t.heroTagline}</p>
         <div className="flex flex-col items-center gap-3">
-          <GoogleSignInButton className="h-11 px-8 text-sm font-semibold tracking-[0.15em] uppercase" />
+          <div className="flex flex-col items-center gap-3 sm:flex-row">
+            <GoogleSignInButton className="h-11 px-8 text-sm font-semibold tracking-[0.15em] uppercase" />
+            <DemoLink className="h-11 border-white/60 bg-black/30 px-8 text-sm font-semibold tracking-[0.15em] text-white uppercase backdrop-blur hover:bg-white hover:text-black" />
+          </div>
           <p className="text-xs text-white/60">{t.heroNote}</p>
         </div>
       </div>

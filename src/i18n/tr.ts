@@ -98,6 +98,13 @@ export const tr = {
     disclaimerBand:
       "Bu program tıbbi veya diyetisyen tavsiyesi değildir; öneriler yapay zekâ destekli ve tahminidir. Gebelik, kronik hastalık veya ilaç kullanımı varsa önce bir uzmana danış.",
   },
+  demo: {
+    open: "Demoyu gez",
+    note: "Kayıt olmadan, örnek verilerle",
+    banner: "Demo hesabındasın. Her yeri gezebilirsin, değişiklikler kaydedilmez.",
+    blocked: "Demo hesabında değişiklikler kaydedilmez.",
+    unavailable: "Demo şu anda açılamadı. Lütfen biraz sonra tekrar dene.",
+  },
   consent: {
     title: "Onay metinleri güncellendi",
     intro:

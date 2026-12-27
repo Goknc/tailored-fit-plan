@@ -34,13 +34,14 @@ async function resolveVideoId(exercise: {
   }
 }
 
-export async function getExerciseDetail(exerciseId: string) {
+/** searchVideo kapalıysa yalnızca kayıtlı video döner, YouTube kotası harcanmaz */
+export async function getExerciseDetail(exerciseId: string, { searchVideo = true } = {}) {
   const exercise = await prisma.exercise.findUnique({ where: { id: exerciseId } });
   if (!exercise) return null;
 
   return {
     name: exercise.nameTr ?? exercise.nameEn,
-    videoId: await resolveVideoId(exercise),
+    videoId: searchVideo ? await resolveVideoId(exercise) : exercise.youtubeVideoId,
     searchUrl: youtubeSearchUrl(exercise.nameEn),
     images: exercise.images.map(exerciseImageUrl),
     instructions: exercise.instructionsEn,

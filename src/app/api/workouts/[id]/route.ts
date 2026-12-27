@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import { deleteWorkoutLog, WorkoutLogNotFoundError } from "@/server/workout-log";
 
 export async function DELETE(request: Request, ctx: RouteContext<"/api/workouts/[id]">) {
@@ -7,6 +8,8 @@ export async function DELETE(request: Request, ctx: RouteContext<"/api/workouts/
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
   const { id } = await ctx.params;
 
   try {

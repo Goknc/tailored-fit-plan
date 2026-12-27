@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import {
   InvalidAlternativeError,
   replaceExercise,
@@ -17,6 +18,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/program/exe
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
   const { id } = await ctx.params;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));

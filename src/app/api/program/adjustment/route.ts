@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { rejectDemo } from "@/lib/demo-guard";
 import { todayIn } from "@/domain/date";
 import { CycleNotReviewableError, decideAdjustment } from "@/server/weight-cycle";
 
@@ -11,6 +12,8 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const blocked = rejectDemo(session.user.id);
+  if (blocked) return blocked;
 
   const parsed = decisionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
