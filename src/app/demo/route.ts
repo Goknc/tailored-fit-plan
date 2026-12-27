@@ -19,7 +19,9 @@ export async function GET() {
     if (!session) await auth.api.openDemoSession({ headers: await headers() });
   } catch (error) {
     console.error("Demo hesabı açılamadı:", error);
-    return new Response(tr.demo.unavailable, { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    // Yalnızca hata türü (ör. P2021); ayrıntı sunucu günlüğünde
+    const { code, name } = error as { code?: string; name?: string };
+    return new Response(`${tr.demo.unavailable} (${code ?? name ?? "?"})`, { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   redirect("/today");
 }

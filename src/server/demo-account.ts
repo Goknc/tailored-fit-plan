@@ -106,6 +106,8 @@ async function rebuild(today: string): Promise<void> {
     prisma.weightEntry.createMany({ data: WEIGHTS.map(([day, weightKg]) => ({ userId, date: date(day), weightKg })) }),
   ]);
 
+  // Yarıda kalmış kurulumların programları günlük program sınırını doldurmasın
+  await prisma.program.deleteMany({ where: { userId, workoutDays: { none: { logs: { some: {} } } } } });
   const { id: programId } = await generateProgram(userId, { rulesOnly: true });
   const program = await prisma.program.findUniqueOrThrow({
     where: { id: programId },
