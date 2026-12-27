@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
 import { LandingHero } from "@/components/landing-hero";
 import { LandingSections } from "@/components/landing-sections";
 import { LandingFooter } from "@/components/landing-footer";
@@ -29,10 +27,8 @@ export const metadata: Metadata = {
   other: { "darkreader-lock": "true" },
 };
 
-export default async function LandingPage() {
-  const session = await getSession();
-  if (session) redirect("/today");
-
+/** Statik sayfa: giriş yapmış olanı src/proxy.ts panele yönlendirir */
+export default function LandingPage() {
   if (LANDING_DESIGN === "dark") return <DarkLanding />;
 
   return (

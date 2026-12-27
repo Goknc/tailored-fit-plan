@@ -151,6 +151,22 @@ const PREF_PHRASE: Record<string, string> = {
   LOW_CARB: "düşük karbonhidratlı",
 };
 
+/** Menülerin ortalama proteini hedefin bu oranının altındaysa kullanıcıya söylenir */
+const PROTEIN_NOTE_SHARE = 0.9;
+
+/** Protein hedefi tutmuyorsa bunu ve farkın nasıl kapanacağını söyleyen paragraf; tutuyorsa null */
+export function proteinNote(menuProteins: readonly number[], targetG: number, dietPrefs: readonly string[]): string | null {
+  const average = menuProteins.reduce((a, b) => a + b, 0) / menuProteins.length;
+  if (menuProteins.length === 0 || average >= targetG * PROTEIN_NOTE_SHARE) return null;
+  const vegan = dietPrefs.includes("VEGAN");
+  const sources = vegan ? "tofu, soya kıyması, edamame ve baklagil" : dietPrefs.includes("VEGETARIAN") ? "yumurta, lor peyniri, yoğurt ve baklagil" : "et, balık, yumurta, yoğurt ve baklagil";
+  return [
+    `Protein hakkında bir not: örnek menüler günde ortalama ${Math.round(average)} g protein veriyor, hedefin ise ${Math.round(targetG)} g.`,
+    vegan ? "Yalnızca bitkisel besinlerle hem kaloriyi hem proteini tam tutturmak zor, bu yüzden menülere soya ürünleri ve baklagil ağırlıklı eklendi." : "",
+    `Aradaki farkı ${sources} porsiyonlarını artırıp ekmek ya da pilavı azaltarak küçültebilirsin.`,
+  ].filter(Boolean).join(" ");
+}
+
 export function dietExplanation(p: Pick<ExplainProfile, "goal" | "dietPrefs" | "mealsPerDay">): string {
   const prefs = (p.dietPrefs ?? []).map((d) => PREF_PHRASE[d]).filter(Boolean);
   const meals = p.mealsPerDay ?? 4;

@@ -13,8 +13,8 @@ import { planWorkoutDays } from "@/domain/planner/workout";
 import { planMenusByRules } from "@/domain/planner/meals";
 import { planSoftDays } from "@/domain/planner/soft-workout";
 import { SOFT_CATEGORY, softStyle } from "@/domain/training/soft-exercises";
-import { dietExplanation, softWorkoutExplanation, workoutExplanation } from "@/domain/planner/explain";
-import { slotToMeal } from "@/domain/nutrition/meal-plan";
+import { dietExplanation, proteinNote, softWorkoutExplanation, workoutExplanation } from "@/domain/planner/explain";
+import { menuTotals, slotToMeal } from "@/domain/nutrition/meal-plan";
 import { createAiProvider } from "@/ai";
 import {
   AiResponseError,
@@ -159,9 +159,11 @@ async function createProgram(userId: string, useAi: boolean) {
   async function planByRules(): Promise<{ workout: ValidatedPlan; menus: PlannedMenus }> {
     const workoutDays = softDays ?? planWorkoutDays(days, { goal: profile!.goal, experience: profile!.experience, limitations }, limits);
     const candidates = await loadMealCandidates(profile!.dietPrefs, profile!.excludedFoods);
+    const planned = planMenusByRules(candidates, dietProfile);
+    const note = proteinNote(planned.map((m) => menuTotals(m).proteinG), nutrition.proteinG, profile!.dietPrefs);
     return {
       workout: { explanation: soft ? softWorkoutExplanation(explainProfile) : workoutExplanation(explainProfile), days: workoutDays },
-      menus: { explanation: dietExplanation(explainProfile), menus: planMenusByRules(candidates, dietProfile) },
+      menus: { explanation: [dietExplanation(explainProfile), note].filter(Boolean).join("\n\n"), menus: planned },
     };
   }
 

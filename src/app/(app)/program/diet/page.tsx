@@ -87,7 +87,7 @@ function MealPlate({ group, alternatives }: { group: MealGroup; alternatives: Re
           <FoodChoice
             key={item.id}
             menuItemId={item.id}
-            group={tr.dietPlan.groups[foodGroup(item.food, item.meal)]}
+            group={groupTitle(item.food, item.meal)}
             food={{
               id: item.food.id,
               key: item.food.key,
@@ -108,6 +108,12 @@ function MealPlate({ group, alternatives }: { group: MealGroup; alternatives: Re
       </p>
     </section>
   );
+}
+
+/** Yumurta grubunda yumurtasız bir yemek (vegan menüdeki tofulu menemen) seçiliyse başlık yumurta demez */
+function groupTitle(food: Parameters<typeof foodGroup>[0] & { tags: readonly string[] }, meal: Parameters<typeof foodGroup>[1]): string {
+  const group = foodGroup(food, meal);
+  return group === "EGG" && !food.tags.includes("EGG") ? tr.dietPlan.eggFreeGroup : tr.dietPlan.groups[group];
 }
 
 export default async function DietPlanPage() {

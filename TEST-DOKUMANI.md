@@ -133,7 +133,7 @@ Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. H
 
 ### İçerik miktarı
 
-Koddaki güncel katalog: **964 genel hareket (652'si videolu), 69 hafif ev hareketi, 438 yemek.** Bu veriler canlı veritabanına elle yükleniyor. Canlıda daha az içerik görüyorsan (ör. yaklaşık 315 yemek, 43 hafif hareket) son yükleme yapılmamış olabilir; bunu ayrıca belirt.
+Koddaki güncel katalog: **964 genel hareket (652'si videolu), 69 hafif ev hareketi, 443 yemek.** Bu veriler canlı veritabanına elle yükleniyor. Canlıda daha az içerik görüyorsan (ör. yaklaşık 315 yemek, 43 hafif hareket) son yükleme yapılmamış olabilir; bunu ayrıca belirt.
 
 ---
 
@@ -195,7 +195,7 @@ VKİ = kilo / boy² (metre).
 ### Örnek menüler
 
 - Her programda 4 menü bulunur. Kalori hedefe normalde ±%5, en gevşek durumda ±%10 yakın olmalıdır.
-- Protein hedefin en az %80'i olmalıdır. Bilinen istisna: vegan menüler (bkz. [bölüm 12](#12-bilinen-durumlar)).
+- Protein hedefin en az %80'i olmalıdır. Vegan menüler bu sınırın biraz altına inebilir (bkz. [bölüm 12](#12-bilinen-durumlar)).
 - Bir öğünde en çok bir ana yemek, bir çorba, bir pilav ya da makarna olur. Ara öğünde yemek çıkmaz.
 - Tatlı, hamur işi ve takviyeler (protein tozu gibi) menülere kendiliğinden girmez, ama yemek günlüğünde aranabilir.
 - Tercihe aykırı besin hiçbir menüde ve seçenekte çıkmamalıdır:
@@ -518,7 +518,7 @@ Hedefler başlangıç önerisidir, henüz gerçek kullanıcıyla ölçülmedi.
 
 ### Mevcut ölçümler
 
-Lighthouse 12, canlı site, her sayfa için **tek ölçüm**. Sonuçlar ölçümden ölçüme oynar.
+Lighthouse 12, canlı site, her sayfa için **tek ölçüm**. Sonuçlar ölçümden ölçüme oynar. Tablo, aşağıdaki hız düzeltmelerinden **önceki** sürüme aittir; yeni sürüm canlıda yeniden ölçülmeli.
 
 | Sayfa | Performans | Erişilebilirlik | En iyi uygulamalar | SEO | FCP | LCP | TBT | CLS | Boyut |
 |---|---|---|---|---|---|---|---|---|---|
@@ -526,11 +526,14 @@ Lighthouse 12, canlı site, her sayfa için **tek ölçüm**. Sonuçlar ölçüm
 | Ana sayfa, masaüstü | 100 | 96 | 100 | 100 | 0,3 sn | 0,7 sn | 0 ms | 0 | 673 KB |
 | `/about`, mobil | 93 | 100 | 100 | 100 | 1,2 sn | **3,2 sn** | 40 ms | 0 | 480 KB |
 
-Puanlar yüksek olsa da **mobil LCP 2,5 saniyelik hedefi tutturmuyor.** Lighthouse'un işaret ettikleri:
+Bu ölçümde **mobil LCP 2,5 saniyelik hedefi tutturmuyordu.** Sonrasında yapılanlar:
 
-- Ana sayfada LCP öğesi üstteki fotoğraf. Resimlerde yaklaşık 68 KB, kullanılmayan JavaScript'te yaklaşık 30 KB kazanç olabilir.
-- Sayfa açılırken 10 yazı tipi dosyası önceden yükleniyor.
-- Ana sayfa her istekte sunucuda üretiliyor, önbelleğe alınmıyor. Yanıt başlığına göre sunucu işlevi ABD'nin doğusunda (`iad1`) çalışıyor; Türkiye'den ilk yanıt süresi buna göre ölçülmeli.
+- Ana sayfa statik üretiliyor. Giriş yapmış kullanıcıyı `/today` sayfasına `src/proxy.ts` yönlendiriyor.
+- Üstteki fotoğraf AVIF olarak ve yüksek öncelikle yükleniyor (yaklaşık 80 KB yerine 16 KB).
+- Ana sayfada kullanılmayan yazı tipleri önceden yüklenmiyor.
+- Giriş kütüphanesi, giriş düğmesine basılınca yükleniyor.
+
+Yerel ölçümde mobil LCP gerçek yavaşlatmayla 2,2–2,3 sn, Lighthouse'un varsayılan benzetimiyle hâlâ yaklaşık 4 sn çıktı. İki yöntem çeliştiği için hedefin tutup tutmadığına canlı ölçümle karar verilmeli.
 
 ### Test edilecekler
 
@@ -591,13 +594,13 @@ Bunları yeni bulgu olarak yazma. Etkisini, önceliğini ya da çözümünü de�
 2. Paylaşım görseli (Open Graph) ve yapılandırılmış veri yok.
 3. Uçtan uca (E2E) test yok.
 4. Ana sayfadaki "Bu bir kişisel projedir" başlığının kontrastı 4,44:1; sınır 4,5:1.
-5. Genel hareketlerin anlatımı İngilizce.
+5. Hareketlerin anlatımı Türkçe, ama 964 genel hareketin adı İngilizce. Anlatımlar kısaltılarak yazıldı ve bir antrenör tarafından incelenmedi.
 6. 6 yemeğin fotoğrafı yok: kıymalı kabak, kıymalı karnabahar, semizotu yemeği, somonlu kinoa, yulaf kepeği, börülce salatası.
 
 **Sınırlılıklar**
 
 7. Menülerin yağı hedefin ortalama %5–20 üstünde. Çoğu menü %120'nin altında; düşük kalorili ve vejetaryen hedeflerde tek tek menüler %135'e çıkabilir.
-8. Vegan menüler yüksek protein hedeflerinde geride kalıyor; 110–170 g hedeflerde ortalama yaklaşık üçte bir eksik.
+8. Vegan menüler 110–170 g protein hedeflerinde ortalama %12–21, tek tek menülerde %25'e kadar geride kalıyor. Dört menünün ortalaması hedefin %90'ının altındaysa diyet açıklamasında gerçek rakamlarla bir not çıkar. Yüksek hedeflerde kahvaltıda tofulu menemen sık tekrar eder.
 9. "Düşük karbonhidrat" seçimi besinleri sınırlar, ama karbonhidrat hedefi aynı formülle hesaplanır. Menü ile hedef arasında karbonhidrat ve yağ farkı beklenir.
 10. Besin değerleri ve etiketleri yaklaşıktır. Alerji desteği yoktur; "glutensiz" gibi tercihler alerji güvencesi vermez.
 11. Hafif hareketleri bir fizyoterapist incelemedi. Videolar baştan sona izlenmedi, başlık ve kapağa göre seçildi.

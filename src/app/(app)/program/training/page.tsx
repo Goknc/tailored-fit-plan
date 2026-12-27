@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { requireOnboardedUser } from "@/lib/session";
 import { getActiveProgram } from "@/server/active-program";
 import { estimateDayMinutes, formatReps, programTypeLabel, programWeek } from "@/domain/training/program-view";
-import { repsNote, repsText, SOFT_CATEGORY } from "@/domain/training/soft-exercises";
+import { exerciseInstructions } from "@/domain/training/instructions";
+import { repsNote, repsText } from "@/domain/training/soft-exercises";
 import { dayVariant, rotatesWeekly, weekDays } from "@/domain/training/week-layout";
 import { todayIn } from "@/domain/date";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
@@ -62,8 +63,7 @@ export default async function TrainingPlanPage() {
             restSec: we.restSec,
             primary: we.exercise.primaryMuscles,
             secondary: we.exercise.secondaryMuscles,
-            instructions: we.exercise.instructionsEn,
-            instructionsInEnglish: we.exercise.category !== SOFT_CATEGORY,
+            ...exerciseInstructions(we.exercise),
           })),
         }))}
       />

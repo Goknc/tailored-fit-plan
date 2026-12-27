@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
 import { SITE_URL } from "@/lib/site";
 
+// preload: false olanlar sayfanın ilk ekranında görünmez; gerektiğinde iner, açılışı yavaşlatmaz
 // Gövde ve başlıklar: geometrik sans (Türkçe karakterler için latin-ext)
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -22,6 +23,7 @@ const poppins = Poppins({
 // Dar ve kalın: "Neler sunuyoruz" bölümünün büyük başlığı (tek ağırlık, kontur temiz)
 const anton = Anton({
   variable: "--font-anton",
+  preload: false,
   weight: "400",
   subsets: ["latin", "latin-ext"],
 });
@@ -29,6 +31,7 @@ const anton = Anton({
 // Giriş yapılmış alan: modern, okunaklı sans (Vercel'in Geist'i; Türkçe için latin-ext)
 const geist = Geist({
   variable: "--font-geist",
+  preload: false,
   subsets: ["latin", "latin-ext"],
 });
 
@@ -41,6 +44,7 @@ const yellowtail = Yellowtail({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  preload: false,
   subsets: ["latin"],
 });
 

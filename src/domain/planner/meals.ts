@@ -63,8 +63,20 @@ const BREAKFASTS_WITHOUT_EGG: readonly Template[] = [
   template(0.2, core("AVOCADO"), core("OLIVE"), usual("GREENS"), usual("NUTS")),
 ];
 
+/** Vegan kahvaltı: yukarıdakiler ve protein için tofulu menemen */
+const PLANT_BREAKFASTS: readonly Template[] = [
+  ...BREAKFASTS_WITHOUT_EGG,
+  template(4, core("EGG", ["tofulu-menemen"]), usual("OLIVE"), usual("GREENS"), usual("BREAD"), extra("MILK")),
+];
+/** Vegan ara öğün: kuruyemişin yanında edamame, leblebi ve soya yoğurdu */
+const PLANT_SNACKS: readonly Template[] = [
+  template(3, core("NUTS", ["edamame", "leblebi", "firinda-nohut", "kabak-cekirdegi"]), core("FRUIT")),
+  template(3, core("YOGURT"), core("NUTS", ["leblebi", "kabak-cekirdegi", "badem", "ceviz"])),
+  template(2, core("MILK", ["soya-sutu"]), core("NUTS", ["leblebi", "firinda-nohut"])),
+];
+
 /** Öğle ve akşam yemeğinin türü */
-const DISHES = ["CHICKEN", "RED_MEAT", "FISH", "LEGUME", "VEGETABLE"] as const;
+const DISHES = ["CHICKEN", "RED_MEAT", "FISH", "LEGUME", "SOY", "VEGETABLE"] as const;
 type Dish = (typeof DISHES)[number];
 
 function mainTemplates(dish: Dish): readonly Template[] {
@@ -75,6 +87,11 @@ function mainTemplates(dish: Dish): readonly Template[] {
         template(3, core(dish), usual("GRAIN"), usual("SALAD"), usual("SIDE_DAIRY"), extra("SOUP")),
         template(3, usual("SOUP"), core(dish), usual("SALAD"), usual("BREAD"), extra("SIDE_DAIRY")),
         template(2, core(dish), usual("VEGETABLE"), usual("BREAD"), usual("SIDE_DAIRY"), extra("SOUP")),
+      ];
+    case "SOY":
+      return [
+        template(3, core("SOY"), usual("GRAIN"), usual("SALAD"), usual("SIDE_DAIRY"), extra("SOUP")),
+        template(2, usual("SOUP"), core("SOY"), usual("SALAD"), usual("BREAD"), usual("SIDE_DAIRY")),
       ];
     case "FISH":
       return [
@@ -124,6 +141,15 @@ const DAY_DISHES: readonly (readonly [Dish, Dish])[] = [
   ["RED_MEAT", "CHICKEN"],
   ["LEGUME", "CHICKEN"],
 ];
+
+/** Vegan menüde her gün bir baklagil ve bir soya yemeği: protein hedefi baklagille tek başına tutmuyor */
+const PLANT_DAY_DISHES: readonly (readonly [Dish, Dish])[] = [
+  ["LEGUME", "SOY"],
+  ["SOY", "LEGUME"],
+  ["LEGUME", "SOY"],
+  ["SOY", "LEGUME"],
+];
+const ANIMAL_TAGS = new Set<string>(["MEAT", "FISH", "DAIRY", "EGG"]);
 
 /** Bir günde grup başına en fazla kaç kez (yumurta yalnızca kahvaltıda) */
 const DAILY_LIMIT: Partial<Record<Course, number>> = { SOUP: 1, NUTS: 1, YOGURT: 1, MILK: 1, DRIED_FRUIT: 1, SANDWICH: 1 };
@@ -405,8 +431,10 @@ export function planMenusByRules<T extends PlanFood>(
   const pantry = new Pantry(candidates);
   const targets: MenuTargets = { kcal: profile.targetKcal, proteinG: profile.proteinG, carbG: profile.carbG, fatG: profile.fatG };
   const slots = dayPlan(profile.mealsPerDay);
-  const dishes = DISHES.filter((d) => pantry.has(d));
-  const breakfasts = !pantry.has("EGG") ? BREAKFASTS_WITHOUT_EGG : pantry.has("BREAD") ? BREAKFASTS : BREAKFASTS_WITHOUT_BREAD;
+  const plantBased = candidates.every((f) => !f.tags.some((t) => ANIMAL_TAGS.has(t)));
+  const dishes = DISHES.filter((d) => pantry.has(d) && (d !== "SOY" || plantBased));
+  const eatsEggs = pantry.options("EGG").some((f) => f.tags.includes("EGG"));
+  const breakfasts = plantBased ? PLANT_BREAKFASTS : !eatsEggs ? BREAKFASTS_WITHOUT_EGG : pantry.has("BREAD") ? BREAKFASTS : BREAKFASTS_WITHOUT_BREAD;
   // 1500 kcal'de ekler nadiren, 2700 kcal ve üzerinde neredeyse her zaman gelir
   const extraChance = Math.min(0.95, Math.max(0.1, (profile.targetKcal - 1500) / 1200));
   const usedBefore = new Map<string, number>();
@@ -420,7 +448,9 @@ export function planMenusByRules<T extends PlanFood>(
     return weighted(rest.length > 0 ? rest : dishes, (d) => (d === "VEGETABLE" ? 0.4 : 1), rng) ?? null;
   };
 
-  for (const theme of shuffled(DAY_DISHES, rng).slice(0, MENU_COUNT)) {
+  const snacks = plantBased ? [...SNACKS, ...PLANT_SNACKS] : SNACKS;
+
+  for (const theme of shuffled(plantBased ? PLANT_DAY_DISHES : DAY_DISHES, rng).slice(0, MENU_COUNT)) {
     let best: Scored<T> | null = null;
     let sinceFit = 0;
     for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
@@ -449,7 +479,7 @@ export function planMenusByRules<T extends PlanFood>(
         if (slot === "BREAKFAST") meal = build(breakfasts, 2);
         else if (slot.startsWith("SNACK_")) {
           const big = share * profile.targetKcal >= BIG_SNACK_KCAL;
-          meal = build(big ? [...SNACKS, ...BIG_SNACKS] : SNACKS, 1) ?? buildAny([...LAST_RESORT_SNACKS, ...SNACKS], 1);
+          meal = build(big ? [...snacks, ...BIG_SNACKS] : snacks, 1) ?? buildAny([...LAST_RESORT_SNACKS, ...SNACKS], 1);
         } else {
           const dish = slot === "LUNCH" ? lunch : dinner;
           meal = (dish && build(mainTemplates(dish), 2)) ?? buildAny(LAST_RESORT_MAINS, 1);

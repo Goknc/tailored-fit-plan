@@ -36,8 +36,9 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: false,
   images: {
-    // 90: ana sayfa banner fotoğrafları
-    qualities: [75, 90],
+    // AVIF aynı görüntüde WebP'den küçük; desteklemeyen tarayıcı WebP alır
+    formats: ["image/avif", "image/webp"],
+    qualities: [75],
     // free-exercise-db hareket görselleri (public domain); Unsplash besin fotoğrafları (optimize edilmeden, doğrudan gösterilir)
     remotePatterns: [new URL("https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/**"), new URL("https://images.unsplash.com/**"), new URL("https://i.ytimg.com/vi/**")],
   },

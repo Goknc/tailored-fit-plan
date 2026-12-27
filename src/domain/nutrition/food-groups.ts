@@ -12,7 +12,7 @@ type GroupFoods = { staples: readonly string[]; more?: readonly string[] };
 export const GROUP_FOODS = {
   EGG: {
     staples: ["haslanmis-yumurta", "menemen", "omlet-2-yumurta", "peynirli-omlet", "sebzeli-omlet"],
-    more: ["sahanda-yumurta", "cirpilmis-yumurta", "mantarli-omlet", "yumurtali-ispanak", "menemen-peynirli", "poset-yumurta"],
+    more: ["sahanda-yumurta", "cirpilmis-yumurta", "mantarli-omlet", "yumurtali-ispanak", "menemen-peynirli", "poset-yumurta", "tofulu-menemen"],
   },
   CHEESE: {
     staples: ["beyaz-peynir", "az-yagli-beyaz-peynir", "lor-peyniri", "kasar-peyniri"],
@@ -38,6 +38,8 @@ export const GROUP_FOODS = {
     staples: ["kuru-fasulye", "nohut-yemegi", "yesil-mercimek-yemegi", "etli-kuru-fasulye", "etli-nohut"],
     more: ["haslanmis-nohut", "haslanmis-mercimek", "mercimek-koftesi", "firinda-falafel", "barbunya-pilaki", "borulce-salatasi"],
   },
+  /** Bitkisel ana yemek; planlayıcı yalnızca vegan menüde kendiliğinden önerir, diğerleri listeden seçebilir */
+  SOY: { staples: ["sebzeli-tofu-sote", "soya-kiymali-sebze-sote", "izgara-tofu"] },
   GRAIN: {
     staples: ["bulgur-pilavi", "pirinc-pilavi", "makarna-sade", "tam-bugday-makarna"],
     more: ["haslanmis-bulgur", "haslanmis-pirinc", "esmer-pirinc", "domates-soslu-makarna", "nohutlu-pilav", "kuskus", "kinoa", "haslanmis-patates", "firinda-patates", "siyez-bulguru", "sebzeli-bulgur", "karabugday-pilavi", "firik-pilavi", "sehriyeli-pilav", "firinda-tatli-patates"],
@@ -51,9 +53,9 @@ export const GROUP_FOODS = {
     more: ["roka-salatasi", "semizotu-salatasi", "yunan-salatasi", "patlican-salatasi", "akdeniz-salatasi", "avokadolu-salata", "havuc-tarator", "yogurtlu-kabak", "pancar-salatasi", "lahana-havuc-salatasi"],
   },
   /** Ana öğünde yemeğin yanında */
-  SIDE_DAIRY: { staples: ["yogurt-tam-yagli", "cacik", "ayran"], more: ["suzme-yogurt", "light-yogurt"] },
+  SIDE_DAIRY: { staples: ["yogurt-tam-yagli", "cacik", "ayran"], more: ["suzme-yogurt", "light-yogurt", "soya-yogurdu"] },
   /** Ara öğünde ya da kahvaltıda */
-  YOGURT: { staples: ["yogurt-tam-yagli", "suzme-yogurt"], more: ["meyveli-yogurt", "light-yogurt", "protein-yogurt"] },
+  YOGURT: { staples: ["yogurt-tam-yagli", "suzme-yogurt"], more: ["meyveli-yogurt", "light-yogurt", "protein-yogurt", "soya-yogurdu"] },
   MILK: { staples: ["sut-yarim-yagli", "kefir"], more: ["sut-tam-yagli", "ayran", "badem-sutu", "yulaf-sutu", "soya-sutu"] },
   FRUIT: {
     staples: ["elma", "muz", "portakal", "mandalina", "armut", "kivi"],
@@ -67,10 +69,10 @@ export const GROUP_FOODS = {
 /** Planlayıcının kullandığı ayrıntılı grup (ana yemekler tavuk, kırmızı et ve balık diye ayrılır) */
 export type Course = keyof typeof GROUP_FOODS;
 
-/** Ekranda gösterilen grup: tavuk, et ve balık tek "Ana yemek" başlığında birbirinin alternatifidir */
-export type FoodGroup = Exclude<Course, "CHICKEN" | "RED_MEAT" | "FISH"> | "MAIN" | "OTHER";
+/** Ekranda gösterilen grup: tavuk, et, balık ve tofu tek "Ana yemek" başlığında birbirinin alternatifidir */
+export type FoodGroup = Exclude<Course, "CHICKEN" | "RED_MEAT" | "FISH" | "SOY"> | "MAIN" | "OTHER";
 
-const MAIN_COURSES: readonly Course[] = ["CHICKEN", "RED_MEAT", "FISH"];
+const MAIN_COURSES: readonly Course[] = ["CHICKEN", "RED_MEAT", "FISH", "SOY"];
 const GROUP_COURSES = Object.keys(GROUP_FOODS) as Course[];
 
 export const courseKeys = (course: Course): readonly string[] => {
@@ -108,6 +110,8 @@ export function foodGroup(food: Pick<PlanFood, "key" | "category">, meal: Meal):
 
 const LENTIL_SOUPS = new Set(["mercimek-corbasi", "ezogelin-corbasi", "yesil-mercimek-corbasi", "nohut-corbasi"]);
 
+const SOY_KEYS = new Set<string>(GROUP_FOODS.SOY.staples);
+
 /**
  * Aynı öğünde birlikte önerilmeyenler: balıkla yoğurt/ayran, baklagil yemeğiyle mercimekli
  * çorba, sulu yemekle çorba, ekmekle pilav/makarna. Uygunsa true.
@@ -115,7 +119,7 @@ const LENTIL_SOUPS = new Set(["mercimek-corbasi", "ezogelin-corbasi", "yesil-mer
 export function goesTogether(foods: readonly Pick<PlanFood, "key" | "category" | "tags">[]): boolean {
   const has = (test: (f: (typeof foods)[number]) => boolean) => foods.some(test);
   if (has((f) => f.category === "FISH") && has((f) => f.category !== "FISH" && f.tags.includes("DAIRY") && ["DAIRY", "DRINK", "SALAD", "SOUP"].includes(f.category))) return false;
-  if (has((f) => f.category === "LEGUME") && has((f) => LENTIL_SOUPS.has(f.key))) return false;
+  if (has((f) => f.category === "LEGUME" && !SOY_KEYS.has(f.key)) && has((f) => LENTIL_SOUPS.has(f.key))) return false;
   if (has((f) => f.key === "eksili-sulu-kofte" || f.key === "haslama-et") && has((f) => f.category === "SOUP")) return false;
   return !(has((f) => f.category === "GRAIN") && has((f) => f.category === "BREAD"));
 }

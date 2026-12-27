@@ -56,7 +56,8 @@ export function LandingHero() {
           alt=""
           fill
           loading="eager"
-          quality={90}
+          fetchPriority="high"
+          quality={75}
           sizes="(min-width: 768px) 58vw, 100vw"
           className="object-cover object-[50%_35%] saturate-[0.8]"
         />
@@ -69,7 +70,8 @@ export function LandingHero() {
           alt=""
           fill
           loading="eager"
-          quality={90}
+          fetchPriority="high"
+          quality={75}
           sizes="(min-width: 768px) 58vw, 100vw"
           className="object-cover object-[68%_30%] saturate-[0.85]"
         />

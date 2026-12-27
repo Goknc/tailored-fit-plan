@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { planWorkoutDays, prescription, type Rng } from "../../src/domain/planner/workout";
 import { planMenusByRules } from "../../src/domain/planner/meals";
-import { dietExplanation, workoutExplanation } from "../../src/domain/planner/explain";
+import { dietExplanation, proteinNote, workoutExplanation } from "../../src/domain/planner/explain";
 import { MAX_PER_MUSCLE_RULES, selectCandidates, type CatalogExercise } from "../../src/domain/training/candidates";
 import { buildProgramDays } from "../../src/domain/training/week-layout";
 import { resolveSplit } from "../../src/domain/training/split";
@@ -366,6 +366,32 @@ describe("menüler standart diyet listesi kalıbındadır", () => {
     const categories = menus.flat().map((i) => i.food.category);
     expect(categories).toContain("FISH");
     expect(categories).toContain("LEGUME");
+  });
+
+  it("vegan menüler yüksek protein hedefinde de hedefin en az %80'ini tutturur", () => {
+    for (const [targetKcal, proteinG, carbG, fatG] of [[1800, 110, 215, 55], [2200, 140, 260, 65], [2600, 170, 315, 72]]) {
+      for (const seed of [1, 2, 3]) {
+        const menus = planMenusByRules(mealPlanCandidates(foods, ["VEGAN"], []), { ...base, targetKcal, proteinG, carbG, fatG, mealsPerDay: 5 }, seeded(seed));
+        for (const menu of menus) {
+          expect(menuTotals(menu).proteinG).toBeGreaterThanOrEqual(proteinG * 0.8);
+          expect(menu.some((i) => i.food.tags.some((t) => ["MEAT", "FISH", "DAIRY", "EGG", "HONEY"].includes(t)))).toBe(false);
+        }
+      }
+    }
+  }, 60_000);
+
+  it("soya yemekleri et ya da yumurta yiyenlere kendiliğinden önerilmez", () => {
+    for (const prefs of [[], ["VEGETARIAN"]] as const) {
+      const menus = planMenusByRules(mealPlanCandidates(foods, [...prefs], []), { ...base, mealsPerDay: 5 }, seeded(4));
+      expect(menus.flat().some((i) => /tofu|soya/.test(i.food.key))).toBe(false);
+    }
+  });
+
+  it("protein hedefin belirgin altındaysa not düşülür", () => {
+    expect(proteinNote([100, 100], 105, ["VEGAN"])).toBeNull();
+    expect(proteinNote([110, 114], 140, ["VEGAN"])).toContain("tofu");
+    expect(proteinNote([110, 114], 140, ["VEGAN"])).toContain("ortalama 112 g protein veriyor, hedefin ise 140 g");
+    expect(proteinNote([110, 114], 140, ["VEGETARIAN"])).not.toContain("tofu");
   });
 
   it("dar beslenme tercihlerinde de menü kurulur", () => {

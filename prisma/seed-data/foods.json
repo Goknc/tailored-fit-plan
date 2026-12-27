@@ -436,5 +436,10 @@
   {"key":"boyoz","name":"Boyoz","category":"PASTRY","unit":"PIECE","grams":75,"kcal":290,"protein":5,"carb":30,"fat":16.5,"tags":["GLUTEN","EGG","HIGH_FODMAP"]},
   {"key":"peynirli-pide","name":"Peynirli pide","category":"PASTRY","unit":"PIECE","grams":250,"kcal":640,"protein":28,"carb":82,"fat":22,"tags":["DAIRY","GLUTEN","EGG","HIGH_FODMAP"]},
   {"key":"sebzeli-pizza","name":"Sebzeli ince hamur pizza (2 dilim)","category":"PASTRY","unit":"PORTION","grams":180,"kcal":390,"protein":16,"carb":50,"fat":14,"tags":["DAIRY","GLUTEN","HIGH_FODMAP"]},
-  {"key":"tam-bugday-tost","name":"Tam buğday kaşarlı tost","category":"PASTRY","unit":"PIECE","grams":120,"kcal":300,"protein":15.5,"carb":27,"fat":14.5,"tags":["DAIRY","GLUTEN","HIGH_FODMAP"]}
+  {"key":"tam-bugday-tost","name":"Tam buğday kaşarlı tost","category":"PASTRY","unit":"PIECE","grams":120,"kcal":300,"protein":15.5,"carb":27,"fat":14.5,"tags":["DAIRY","GLUTEN","HIGH_FODMAP"]},
+  {"key":"sebzeli-tofu-sote","name":"Sebzeli tofu sote","category":"LEGUME","unit":"PLATE","grams":250,"kcal":260,"protein":23,"carb":11,"fat":14,"tags":[]},
+  {"key":"izgara-tofu","name":"Izgara tofu","category":"LEGUME","unit":"PORTION","grams":150,"kcal":210,"protein":22,"carb":4,"fat":12,"tags":[]},
+  {"key":"soya-kiymali-sebze-sote","name":"Soya kıymalı sebze sote","category":"LEGUME","unit":"PLATE","grams":250,"kcal":255,"protein":26,"carb":23,"fat":7,"tags":["HIGH_FODMAP"]},
+  {"key":"tofulu-menemen","name":"Tofulu menemen (yumurtasız)","category":"BREAKFAST","unit":"PLATE","grams":200,"kcal":215,"protein":16,"carb":9,"fat":13,"tags":[]},
+  {"key":"soya-yogurdu","name":"Soya yoğurdu (sade)","category":"DAIRY","unit":"BOWL","grams":200,"kcal":110,"protein":8,"carb":6,"fat":4.8,"tags":["HIGH_FODMAP"]}
 ]

@@ -455,6 +455,8 @@ export const tr = {
       more: (n: number) => `+${n} seçenek`,
       less: "Daha az göster",
     },
+    /** Yumurta yerine yenen sıcak kahvaltı yemeği (ör. tofulu menemen) */
+    eggFreeGroup: "Sıcak kahvaltılık",
     groups: {
       SOUP: "Çorba",
       MAIN: "Ana yemek",
@@ -1018,7 +1020,7 @@ export const tr = {
       howTo: "Nasıl yapılır?",
       fullscreen: "Tam ekran",
       watch: "Video",
-      instructionsNote: "Anlatım şimdilik İngilizce; Türkçe çevirisi eklenecek.",
+      instructionsNote: "Bu hareketin anlatımı şimdilik İngilizce; Türkçesi eklenecek.",
     },
     swap: {
       changedToast: "Hareket değiştirildi!",
