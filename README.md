@@ -1,5 +1,7 @@
 # TailoredFit
 
+[![Testler](https://github.com/Goknc/tailored-fit-plan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Goknc/tailored-fit-plan/actions/workflows/ci.yml)
+
 Kişisel bilgilerine göre **haftalık antrenman programı** ve **beslenme menüleri** hazırlayan, ilerlemeyi takip eden Türkçe bir fitness uygulaması.
 
 Kullanıcı hedefini (yağ yakmak, kas kazanmak, kilo almak, formu korumak), deneyimini, ekipmanını, kısıtlarını ve yemek tercihlerini girer. Uygulama kalori ve makro hedeflerini hesaplar, uygun hareketleri ve besinleri seçer, programı ve menüleri kurar. Seçimi varsayılan olarak kural tabanlı bir motor yapar; sunucu ayarıyla yapay zekâya geçilebilir ve cevabı aynı kurallarla doğrulanır.
