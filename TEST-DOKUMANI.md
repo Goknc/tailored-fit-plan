@@ -539,7 +539,9 @@ Bu sürüm (09f1c71) canlıda üç kez ölçüldü: mobil LCP **3,0 / 3,1 / 3,1 
 - İlk ekrandaki iki fotoğraftan yalnızca biri yüksek öncelikli.
 - Arayüz metinleri ve düğme kütüphanesi ana sayfanın tarayıcıya inen kodundan çıktı (yaklaşık 30 KB).
 
-İkinci turun yerel ölçümü: Lighthouse'un varsayılan benzetimiyle yaklaşık 4 sn'den **2,9 sn**'ye, gerçek yavaşlatmayla yaklaşık 2,3 sn'den **2,1 sn**'ye indi. Yerel ve canlı değerler birbirini tutmadığı için hedefin tutup tutmadığına yayından sonraki canlı ölçümle karar verilmeli.
+İkinci turun yerel ölçümü: Lighthouse'un varsayılan benzetimiyle yaklaşık 4 sn'den **2,9 sn**'ye, gerçek yavaşlatmayla yaklaşık 2,3 sn'den **2,1 sn**'ye indi.
+
+İkinci tur (7640bbc) canlıda ölçüldü: varsayılan yöntemle dört ölçümde mobil LCP **2,2–2,3 sn**, puan 98–99; **hedef tuttu**. Gerçek yavaşlatmayla iki ölçümde 2,6 sn, puan 93; sınırın hemen üstünde.
 
 ### Test edilecekler
 
