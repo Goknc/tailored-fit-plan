@@ -236,9 +236,9 @@ export const tr = {
     heroBadge: "Sana göre hesaplanır",
     heroTagline: "Hedefine göre hesaplanan kalori ve makrolar, sana özel antrenman programı ve örnek menüler.",
     heroNote: "Öneriler genel bilgi içindir, tıbbi tavsiye değildir.",
-    // Köşeli parantez içindeki harfler dolu, diğerleri sadece kontur çizilir
-    heroLines: ["HEDE[F]İNİ", "BELİ[R]LE", "PL[A]NIN", "HA[Z]IR"],
-    heroLabel: "Hedefini belirle, planın hazır",
+    // Köşeli parantez içindeki harfler dolu, diğerleri sadece kontur çizilir. Dolu harfler sırayla EFOR okunur
+    heroLines: ["HED[EF]İNİ", "BELİRLE", "PR[O]GRAMIN", "HAZI[R]"],
+    heroLabel: "Hedefini belirle, programın hazır",
     /** SUPERHOT tasarımının ana sayfasına özel metinler */
     /** Kızıl metal tasarımının ana sayfası */
     redpill: { slogan: ["Gerçek", "gücüne", "uyan"] },
