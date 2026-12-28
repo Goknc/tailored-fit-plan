@@ -58,7 +58,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Seated_March", nameEn: "Seated March", nameTr: "Oturarak Yürüyüş", slot: "warm", reps: [16, 20], countsSteps: true,
     primary: ["quadriceps"], secondary: ["abdominals"], videoId: "xxf93bq9-vA",
-    steps: ["Sağlam bir sandalyenin ön yarısına dik otur, ayakların yerde olsun.", "Bir dizini rahat ettiğin kadar kaldır, yavaşça indir.", "Diğer dizinle tekrarla; yürür gibi sırayla devam et.", "Her adım bir tekrar sayılır. Geriye yaslanma, nefesini tutma."],
+    steps: ["Sağlam bir sandalyenin ön yarısına dik otur, ayakların yerde olsun.", "Bir dizini rahat ettiğin kadar kaldır, yavaşça indir.", "Diğer dizinle tekrarla. Yürür gibi sırayla devam et.", "Her adım bir tekrar sayılır. Geriye yaslanma, nefesini tutma."],
   },
   {
     id: "Soft_Supported_March", nameEn: "Supported Standing March", nameTr: "Sandalyeye Tutunarak Yerinde Yürüyüş", slot: "warm", reps: [20, 30], countsSteps: true,
@@ -90,12 +90,12 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Sit_To_Stand", nameEn: "Sit to Stand", nameTr: "Sandalyeden Kalkıp Oturma", slot: "legs", reps: [5, 10],
     avoid: ["KNEE"], primary: ["quadriceps"], secondary: ["glutes"], videoId: "ITv-_BkcrD0",
-    steps: ["Duvara dayalı sağlam bir sandalyenin ön kısmına otur, ayaklarını kalça genişliğinde aç.", "Hafifçe öne eğil ve topuklarına basarak kalk; gerekirse ellerinle sandalyeden destek al.", "Dik durup bir nefes al.", "Yavaşça ve kontrollü biçimde geri otur, kendini bırakma."],
+    steps: ["Duvara dayalı sağlam bir sandalyenin ön kısmına otur, ayaklarını kalça genişliğinde aç.", "Hafifçe öne eğil ve topuklarına basarak kalk. Gerekirse ellerinle sandalyeden destek al.", "Dik durup bir nefes al.", "Yavaşça ve kontrollü biçimde geri otur, kendini bırakma."],
   },
   {
     id: "Soft_Mini_Squat", nameEn: "Supported Mini Squat", nameTr: "Tutunarak Yarım Çömelme", slot: "legs", reps: [8, 10],
     avoid: ["KNEE", "BALANCE", "HIP"], primary: ["quadriceps"], secondary: ["glutes"], videoId: "J45z5rVPK7A",
-    steps: ["Tezgâha ya da sandalyenin arkasına iki elinle tutun.", "Sırtını dik tutarak dizlerini yalnızca biraz bük, sandalyeye oturacakmış gibi kalçanı geri ver.", "Topuklarına basarak yavaşça doğrul.", "Derine inme; dizlerin ağrımadan inebildiğin yer yeterli."],
+    steps: ["Tezgâha ya da sandalyenin arkasına iki elinle tutun.", "Sırtını dik tutarak dizlerini yalnızca biraz bük, sandalyeye oturacakmış gibi kalçanı geri ver.", "Topuklarına basarak yavaşça doğrul.", "Derine inme. Dizlerin ağrımadan inebildiğin yer yeterli."],
   },
   {
     id: "Soft_Seated_Knee_Extension", nameEn: "Seated Knee Extension", nameTr: "Oturarak Bacak Uzatma", slot: "legs", reps: [8, 12], hold: "2–3", each: "leg",
@@ -110,7 +110,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Straight_Leg_Raise", nameEn: "Straight Leg Raise", nameTr: "Yatarak Düz Bacak Kaldırma", slot: "legs", floor: true, reps: [8, 10], hold: "2", each: "leg",
     avoid: ["LUMBAR_DISC", "HIP"], goodFor: ["KNEE"], primary: ["quadriceps"], secondary: ["abdominals"], videoId: "U4L_6JEv9Jg",
-    steps: ["Sırtüstü uzan, bir dizini bük ve ayağını yere bas.", "Diğer bacağını düz tut, uyluğunu sık ve yaklaşık 30 cm kaldır.", "2 saniye tut, yavaşça indir; belin yerden kalkmasın.", "Tekrarları tamamla, sonra diğer bacağa geç."],
+    steps: ["Sırtüstü uzan, bir dizini bük ve ayağını yere bas.", "Diğer bacağını düz tut, uyluğunu sık ve yaklaşık 30 cm kaldır.", "2 saniye tut, yavaşça indir. Belin yerden kalkmasın.", "Tekrarları tamamla, sonra diğer bacağa geç."],
   },
   {
     id: "Soft_Wall_Slide", nameEn: "Shallow Wall Slide", nameTr: "Duvarda Yarım Çömelme", slot: "legs", reps: [6, 10],
@@ -130,19 +130,19 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Heel_Dig", nameEn: "Seated Isometric Heel Dig", nameTr: "Oturarak Topuk Bastırma", slot: "legs", reps: [6, 10], hold: "5", each: "leg",
     goodFor: ["KNEE"], primary: ["hamstrings"], secondary: ["glutes"], videoId: "PGPbuL-EUI0",
-    steps: ["Sandalyede dik otur, bir topuğunu biraz öne koy.", "Topuğunu yere bastırıp kendine doğru çekiyormuş gibi sık; ayağın yerinden oynamasın.", "5 saniye tut, nefes almaya devam et, sonra gevşet.", "Tekrarları tamamla, sonra diğer bacağa geç."],
+    steps: ["Sandalyede dik otur, bir topuğunu biraz öne koy.", "Topuğunu yere bastırıp kendine doğru çekiyormuş gibi sık. Ayağın yerinden oynamasın.", "5 saniye tut, nefes almaya devam et, sonra gevşet.", "Tekrarları tamamla, sonra diğer bacağa geç."],
   },
 
   // ---------- Kalça ----------
   {
     id: "Soft_Glute_Bridge", nameEn: "Gentle Glute Bridge", nameTr: "Yatarak Kalça Kaldırma (Köprü)", slot: "hip", floor: true, reps: [8, 12], hold: "2",
     avoid: ["NECK_DISC"], goodFor: ["LUMBAR_DISC"], primary: ["glutes"], secondary: ["hamstrings"], videoId: "PhTDzR0TpZs",
-    steps: ["Sırtüstü uzan, dizlerini bük, ayaklarını kalça genişliğinde yere bas.", "Karnını hafifçe sık ve kalçanı yavaşça kaldır; belini kavislendirme.", "2 saniye tut, yavaşça indir.", "Ağrı olmadan kalkabildiğin yükseklik yeterli."],
+    steps: ["Sırtüstü uzan, dizlerini bük, ayaklarını kalça genişliğinde yere bas.", "Karnını hafifçe sık ve kalçanı yavaşça kaldır. Belini kavislendirme.", "2 saniye tut, yavaşça indir.", "Ağrı olmadan kalkabildiğin yükseklik yeterli."],
   },
   {
     id: "Soft_Clamshell", nameEn: "Gentle Clamshell", nameTr: "Yan Yatarak Diz Açma", slot: "hip", floor: true, reps: [8, 12], hold: "1–2", each: "side",
     avoid: ["HIP"], goodFor: ["KNEE"], primary: ["abductors"], secondary: ["glutes"], videoId: "DAAjOdwZdks",
-    steps: ["Yan uzan, dizlerini bük, başını koluna ya da bir yastığa koy.", "Ayakların birleşik kalırken üstteki dizini yavaşça aç.", "Gövden geriye dönmesin; 1–2 saniye tut ve indir.", "Tekrarları tamamla, sonra diğer yana dön."],
+    steps: ["Yan uzan, dizlerini bük, başını koluna ya da bir yastığa koy.", "Ayakların birleşik kalırken üstteki dizini yavaşça aç.", "Gövden geriye dönmesin. 1–2 saniye tut ve indir.", "Tekrarları tamamla, sonra diğer yana dön."],
   },
   {
     id: "Soft_Standing_Hip_Abduction", nameEn: "Supported Hip Abduction", nameTr: "Tutunarak Yana Bacak Açma", slot: "hip", reps: [8, 10], hold: "1–2", each: "leg",
@@ -152,12 +152,12 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Standing_Hip_Extension", nameEn: "Supported Hip Extension", nameTr: "Tutunarak Geriye Bacak Uzatma", slot: "hip", reps: [8, 10], each: "leg",
     avoid: ["BALANCE", "LUMBAR_DISC"], primary: ["glutes"], secondary: ["hamstrings"], videoId: "EDIv2b3sFS4",
-    steps: ["Tezgâha ya da sandalyenin arkasına iki elinle tutun, dik dur.", "Bir bacağını düz tutarak biraz geriye uzat ve kalçanı sık.", "Öne eğilme, belini kavislendirme; hareket küçük olsun.", "Yavaşça geri getir. Tekrarları tamamla, sonra diğer bacağa geç."],
+    steps: ["Tezgâha ya da sandalyenin arkasına iki elinle tutun, dik dur.", "Bir bacağını düz tutarak biraz geriye uzat ve kalçanı sık.", "Öne eğilme, belini kavislendirme. Hareket küçük olsun.", "Yavaşça geri getir. Tekrarları tamamla, sonra diğer bacağa geç."],
   },
   {
     id: "Soft_Standing_Leg_Curl", nameEn: "Supported Standing Leg Curl", nameTr: "Tutunarak Topuk Kaldırıp Diz Bükme", slot: "hip", reps: [8, 10], each: "leg",
     avoid: ["BALANCE"], primary: ["hamstrings"], videoId: "7dQTbp2j-E4",
-    steps: ["Sandalyenin arkasına iki elinle tutun.", "Bir dizini bükerek topuğunu kalçana doğru rahat ettiğin kadar kaldır.", "Dizlerin yan yana kalsın; yavaşça indir.", "Tekrarları tamamla, sonra diğer bacağa geç."],
+    steps: ["Sandalyenin arkasına iki elinle tutun.", "Bir dizini bükerek topuğunu kalçana doğru rahat ettiğin kadar kaldır.", "Dizlerin yan yana kalsın. Yavaşça indir.", "Tekrarları tamamla, sonra diğer bacağa geç."],
   },
   {
     id: "Soft_Pillow_Squeeze", nameEn: "Seated Pillow Squeeze", nameTr: "Dizler Arasında Yastık Sıkma", slot: "hip", reps: [8, 10], hold: "3–5",
@@ -167,27 +167,27 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Seated_Glute_Squeeze", nameEn: "Seated Glute Squeeze", nameTr: "Oturarak Kalça Sıkma", slot: "hip", reps: [8, 10], hold: "5",
     primary: ["glutes"], videoId: "T0MxJlfE9HQ",
-    steps: ["Sandalyede dik otur, ayakların yere tam bassın.", "Kalça kaslarını yavaşça sık; hafifçe yükseldiğini hissedersin.", "5 saniye tut, nefes almaya devam et, sonra gevşet."],
+    steps: ["Sandalyede dik otur, ayakların yere tam bassın.", "Kalça kaslarını yavaşça sık. Hafifçe yükseldiğini hissedersin.", "5 saniye tut, nefes almaya devam et, sonra gevşet."],
   },
   {
     id: "Soft_Seated_Hip_Abduction", nameEn: "Seated Isometric Hip Abduction", nameTr: "Oturarak Dizleri Dışa İtme", slot: "hip", reps: [6, 10], hold: "5",
     goodFor: ["KNEE"], primary: ["abductors"], secondary: ["glutes"], videoId: "wnztJDrY83g",
-    steps: ["Sandalyede dik otur, ellerini dizlerinin dış yanlarına koy.", "Dizlerini dışa doğru it, ellerinle karşı koy; dizlerin neredeyse oynamasın.", "5 saniye tut, nefesini tutma.", "Yavaşça gevşet."],
+    steps: ["Sandalyede dik otur, ellerini dizlerinin dış yanlarına koy.", "Dizlerini dışa doğru it, ellerinle karşı koy. Dizlerin neredeyse oynamasın.", "5 saniye tut, nefesini tutma.", "Yavaşça gevşet."],
   },
   {
     id: "Soft_Side_Leg_Raise", nameEn: "Side-Lying Leg Raise", nameTr: "Yan Yatarak Bacak Kaldırma", slot: "hip", floor: true, reps: [8, 10], hold: "1–2", each: "side",
     avoid: ["HIP"], primary: ["abductors"], secondary: ["glutes"], videoId: "pNismoYr1Fg",
-    steps: ["Yan uzan, alttaki dizini bük, başını koluna ya da bir yastığa koy.", "Üstteki bacağını düz tut ve yavaşça biraz kaldır.", "Gövden geriye dönmesin; 1–2 saniye tut ve indir.", "Tekrarları tamamla, sonra diğer yana dön."],
+    steps: ["Yan uzan, alttaki dizini bük, başını koluna ya da bir yastığa koy.", "Üstteki bacağını düz tut ve yavaşça biraz kaldır.", "Gövden geriye dönmesin. 1–2 saniye tut ve indir.", "Tekrarları tamamla, sonra diğer yana dön."],
   },
   {
     id: "Soft_Prone_Glute_Squeeze", nameEn: "Prone Glute Squeeze", nameTr: "Yüzüstü Kalça Sıkma", slot: "hip", floor: true, reps: [8, 10], hold: "5",
     avoid: ["NECK_DISC", "LUMBAR_DISC", "SHOULDER", "OSTEOPOROSIS"], primary: ["glutes"], videoId: "0prjku-hNK4",
-    steps: ["Yüzüstü uzan, alnını ellerinin üstüne koy; istersen karnının altına ince bir yastık yerleştir.", "Kalça kaslarını yavaşça sık.", "5 saniye tut, nefes almaya devam et.", "Yavaşça gevşet; bacaklarını kaldırman gerekmez."],
+    steps: ["Yüzüstü uzan, alnını ellerinin üstüne koy. İstersen karnının altına ince bir yastık yerleştir.", "Kalça kaslarını yavaşça sık.", "5 saniye tut, nefes almaya devam et.", "Yavaşça gevşet. Bacaklarını kaldırman gerekmez."],
   },
   {
     id: "Soft_Standing_Knee_Raise", nameEn: "Supported Knee Raise", nameTr: "Tutunarak Dizi Öne Kaldırma", slot: "hip", reps: [8, 10], each: "leg",
     avoid: ["BALANCE", "HIP"], primary: ["quadriceps"], secondary: ["abdominals"], videoId: "O_8EUJ7i-PI",
-    steps: ["Tezgâha ya da sandalyenin arkasına tutun, dik dur.", "Bir dizini rahat ettiğin yüksekliğe kadar yavaşça kaldır.", "Gövden geriye yatmasın; yavaşça indir.", "Tekrarları tamamla, sonra diğer bacağa geç."],
+    steps: ["Tezgâha ya da sandalyenin arkasına tutun, dik dur.", "Bir dizini rahat ettiğin yüksekliğe kadar yavaşça kaldır.", "Gövden geriye yatmasın. Yavaşça indir.", "Tekrarları tamamla, sonra diğer bacağa geç."],
   },
 
   // ---------- İtiş ----------
@@ -204,17 +204,17 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Palm_Press", nameEn: "Seated Palm Press", nameTr: "Göğüs Önünde Avuç Bastırma", slot: "push", reps: [6, 8], hold: "5",
     primary: ["chest"], secondary: ["shoulders"], videoId: "Szo3SU3t-14",
-    steps: ["Dik otur, avuçlarını göğsünün önünde birleştir, omuzların aşağıda kalsın.", "Avuçlarını birbirine doğru orta kuvvette bastır.", "5 saniye tut; nefesini tutma, sonra gevşet."],
+    steps: ["Dik otur, avuçlarını göğsünün önünde birleştir, omuzların aşağıda kalsın.", "Avuçlarını birbirine doğru orta kuvvette bastır.", "5 saniye tut, nefesini tutma, sonra gevşet."],
   },
   {
     id: "Soft_Wall_Lean_Hold", nameEn: "Wall Plank", nameTr: "Duvarda Plank", slot: "core", reps: [3, 4], hold: "10–15",
     avoid: ["SHOULDER"], primary: ["abdominals"], secondary: ["shoulders", "chest"], videoId: "T-bfBQXfL-I",
-    steps: ["Ön kollarını omuz hizasında duvara daya.", "Ayaklarını biraz geri al, vücudun düz bir çizgi olsun.", "Karnını hafifçe sık ve 10–15 saniye bekle.", "Her bekleyiş bir tekrar sayılır; belin çukurlaşırsa duvara yaklaş."],
+    steps: ["Ön kollarını omuz hizasında duvara daya.", "Ayaklarını biraz geri al, vücudun düz bir çizgi olsun.", "Karnını hafifçe sık ve 10–15 saniye bekle.", "Her bekleyiş bir tekrar sayılır. Belin çukurlaşırsa duvara yaklaş."],
   },
   {
     id: "Soft_Wall_Shoulder_Blade", nameEn: "Scapular Wall Push-Up", nameTr: "Duvarda Kürek Kemiği İtişi", slot: "push", reps: [8, 10],
     avoid: ["SHOULDER", "NECK_DISC"], primary: ["chest"], secondary: ["middle back"], videoId: "JilBkjwhFHc",
-    steps: ["Avuçlarını göğüs hizasında duvara koy, kolların düz kalsın.", "Dirseklerini bükmeden göğsünü duvara biraz yaklaştır; kürek kemiklerin birbirine yaklaşır.", "Duvarı iterek kürek kemiklerini birbirinden uzaklaştır.", "Hareket küçüktür; omuzlarını kulaklarından uzak tut."],
+    steps: ["Avuçlarını göğüs hizasında duvara koy, kolların düz kalsın.", "Dirseklerini bükmeden göğsünü duvara biraz yaklaştır. Kürek kemiklerin birbirine yaklaşır.", "Duvarı iterek kürek kemiklerini birbirinden uzaklaştır.", "Hareket küçüktür. Omuzlarını kulaklarından uzak tut."],
   },
   {
     id: "Soft_Bottle_Curl", nameEn: "Light Bottle Curl", nameTr: "Su Şişesiyle Kol Bükme", slot: "push", reps: [8, 12],
@@ -226,7 +226,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Scapular_Squeeze", nameEn: "Shoulder Blade Squeeze", nameTr: "Kürek Kemiklerini Sıkma", slot: "posture", reps: [8, 12], hold: "3–5",
     goodFor: ["NECK_DISC", "SHOULDER", "OSTEOPOROSIS"], primary: ["middle back"], secondary: ["traps"], videoId: "QN1oZVMMRjE",
-    steps: ["Dik otur ya da ayakta dur, kollarını yanında gevşet.", "Kürek kemiklerini arkada birbirine yaklaştır; omuzların kulaklarına doğru kalkmasın.", "3–5 saniye tut, yavaşça bırak."],
+    steps: ["Dik otur ya da ayakta dur, kollarını yanında gevşet.", "Kürek kemiklerini arkada birbirine yaklaştır. Omuzların kulaklarına doğru kalkmasın.", "3–5 saniye tut, yavaşça bırak."],
   },
   {
     id: "Soft_Chin_Tuck", nameEn: "Seated Chin Tuck", nameTr: "Çeneyi Geri Çekme", slot: "posture", reps: [5, 8], hold: "3–5",
@@ -241,17 +241,17 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Wall_Angel", nameEn: "Gentle Wall Angel", nameTr: "Duvarda Kol Kaydırma", slot: "posture", reps: [6, 8],
     avoid: ["SHOULDER", "NECK_DISC", "LUMBAR_DISC"], primary: ["middle back"], secondary: ["shoulders"], videoId: "BdEXk-wHyfE",
-    steps: ["Sırtını duvara yasla, ayaklarını biraz öne al.", "Dirseklerini bükerek kollarını duvara yaklaştır.", "Kollarını rahat ettiğin kadar yukarı kaydır, sonra indir.", "Kollarının duvara tam değmesi gerekmez; zorlama."],
+    steps: ["Sırtını duvara yasla, ayaklarını biraz öne al.", "Dirseklerini bükerek kollarını duvara yaklaştır.", "Kollarını rahat ettiğin kadar yukarı kaydır, sonra indir.", "Kollarının duvara tam değmesi gerekmez. Zorlama."],
   },
   {
     id: "Soft_Elbow_Press_Out", nameEn: "Isometric Shoulder External Rotation", nameTr: "Elleri Dışa İtme", slot: "posture", reps: [6, 8], hold: "5",
     primary: ["shoulders"], secondary: ["middle back"], videoId: "kWtMKNnjyd0",
-    steps: ["Dik otur, dirseklerini gövdene yasla ve 90 derece bük; bir havluyu avuçların yukarı bakacak şekilde kısa tut.", "Dirseklerin yerinden oynamadan ellerini dışa doğru açmaya çalış, havlu karşı koysun.", "5 saniye hafifçe zorla, nefes almaya devam et.", "Gevşet. Omuzda ağrı olursa bırak."],
+    steps: ["Dik otur, dirseklerini gövdene yasla ve 90 derece bük. Bir havluyu avuçların yukarı bakacak şekilde kısa tut.", "Dirseklerin yerinden oynamadan ellerini dışa doğru açmaya çalış, havlu karşı koysun.", "5 saniye hafifçe zorla, nefes almaya devam et.", "Gevşet. Omuzda ağrı olursa bırak."],
   },
   {
     id: "Soft_Seated_W", nameEn: "Seated W Squeeze", nameTr: "Oturarak W Çekişi", slot: "posture", reps: [6, 10], hold: "2–3",
     avoid: ["SHOULDER", "NECK_DISC"], primary: ["middle back"], secondary: ["shoulders", "traps"], videoId: "crvqDfkIihI",
-    steps: ["Dik otur, dirseklerini bük ve ellerini omuz hizasında yana aç; kolların W harfine benzesin.", "Dirseklerini biraz aşağı ve geriye çek, kürek kemiklerini sık.", "2–3 saniye tut.", "Yavaşça gevşet; belini çukurlaştırma."],
+    steps: ["Dik otur, dirseklerini bük ve ellerini omuz hizasında yana aç. Kolların W harfine benzesin.", "Dirseklerini biraz aşağı ve geriye çek, kürek kemiklerini sık.", "2–3 saniye tut.", "Yavaşça gevşet. Belini çukurlaştırma."],
   },
   {
     id: "Soft_Seated_Row_Air", nameEn: "Seated Rowing Motion", nameTr: "Oturarak Kürek Çekme", slot: "posture", reps: [8, 12], hold: "2",
@@ -263,7 +263,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Abdominal_Brace", nameEn: "Seated Abdominal Brace", nameTr: "Oturarak Karın Sıkma", slot: "core", reps: [6, 10], hold: "5",
     goodFor: ["LUMBAR_DISC"], primary: ["abdominals"], videoId: "jDu3wEFGJTE",
-    steps: ["Dik otur, bir elini karnına koy.", "Göbeğini hafifçe içeri çekerek karnını sık; belin oynamasın.", "5 saniye tut, bu sırada normal nefes al, sonra gevşet."],
+    steps: ["Dik otur, bir elini karnına koy.", "Göbeğini hafifçe içeri çekerek karnını sık. Belin oynamasın.", "5 saniye tut, bu sırada normal nefes al, sonra gevşet."],
   },
   {
     id: "Soft_Heel_Slide", nameEn: "Supine Heel Slide", nameTr: "Yatarak Topuk Kaydırma", slot: "core", floor: true, reps: [8, 10],
@@ -273,22 +273,22 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Pelvic_Tilt", nameEn: "Gentle Pelvic Tilt", nameTr: "Yatarak Beli Yere Bastırma", slot: "core", floor: true, reps: [8, 10], hold: "3–5",
     avoid: ["OSTEOPOROSIS", "LUMBAR_DISC"], primary: ["abdominals"], secondary: ["lower back"], videoId: "JyEPzCm8WNw",
-    steps: ["Sırtüstü uzan, dizlerini bük.", "Karnını sıkarak belini yavaşça yere yaklaştır.", "3–5 saniye tut, sonra bırak; kalçan yerden kalkmasın."],
+    steps: ["Sırtüstü uzan, dizlerini bük.", "Karnını sıkarak belini yavaşça yere yaklaştır.", "3–5 saniye tut, sonra bırak. Kalçan yerden kalkmasın."],
   },
   {
     id: "Soft_Bird_Dog", nameEn: "Gentle Bird Dog", nameTr: "Dört Ayak Üstünde Kol Bacak Uzatma", slot: "core", floor: true, reps: [5, 8], hold: "3",
     avoid: ["KNEE", "SHOULDER", "BALANCE", "NECK_DISC"], primary: ["lower back"], secondary: ["glutes", "abdominals"], videoId: "ww-6lRXvI9Y",
-    steps: ["Ellerin omuzlarının, dizlerin kalçanın altında olacak şekilde dört ayak üstünde dur.", "Sırtını düz tut; önce yalnızca bir bacağını geriye uzat.", "Rahat geliyorsa karşı kolunu da öne uzat, 3 saniye tut.", "Yavaşça geri dön ve taraf değiştir. Belin dönmesin ya da çukurlaşmasın."],
+    steps: ["Ellerin omuzlarının, dizlerin kalçanın altında olacak şekilde dört ayak üstünde dur.", "Sırtını düz tut. Önce yalnızca bir bacağını geriye uzat.", "Rahat geliyorsa karşı kolunu da öne uzat, 3 saniye tut.", "Yavaşça geri dön ve taraf değiştir. Belin dönmesin ya da çukurlaşmasın."],
   },
   {
     id: "Soft_Supine_March", nameEn: "Supine March", nameTr: "Yatarak Sırayla Diz Kaldırma", slot: "core", floor: true, reps: [8, 12],
     avoid: ["LUMBAR_DISC", "HIP"], primary: ["abdominals"], secondary: ["quadriceps"], videoId: "lEJJgWZN8TQ",
-    steps: ["Sırtüstü uzan, dizlerini bük, ayaklarını yere bas.", "Karnını hafifçe sık ve bir ayağını yerden biraz kaldır.", "Belin oynamadan yavaşça indir.", "Bacaklarını sırayla değiştir; her kaldırış bir tekrar sayılır."],
+    steps: ["Sırtüstü uzan, dizlerini bük, ayaklarını yere bas.", "Karnını hafifçe sık ve bir ayağını yerden biraz kaldır.", "Belin oynamadan yavaşça indir.", "Bacaklarını sırayla değiştir. Her kaldırış bir tekrar sayılır."],
   },
   {
     id: "Soft_Hand_Knee_Press", nameEn: "Seated Hand-to-Knee Press", nameTr: "Oturarak Eli Dize Bastırma", slot: "core", reps: [6, 8], hold: "5", each: "side",
     avoid: ["LUMBAR_DISC", "HIP"], primary: ["abdominals"], secondary: ["quadriceps"], videoId: "LOxkaeCcpNQ",
-    steps: ["Dik otur, bir elini aynı taraftaki dizinin üstüne koy.", "Dizini yukarı, elini aşağı doğru bastır; ikisi de yerinden oynamasın.", "5 saniye tut, nefes almaya devam et.", "Tekrarları tamamla, sonra diğer tarafa geç."],
+    steps: ["Dik otur, bir elini aynı taraftaki dizinin üstüne koy.", "Dizini yukarı, elini aşağı doğru bastır. İkisi de yerinden oynamasın.", "5 saniye tut, nefes almaya devam et.", "Tekrarları tamamla, sonra diğer tarafa geç."],
   },
   {
     id: "Soft_Standing_Brace", nameEn: "Standing Wall Brace", nameTr: "Duvarda Karın Sıkma", slot: "core", reps: [6, 8], hold: "5",
@@ -310,12 +310,12 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Weight_Shift", nameEn: "Supported Weight Shift", nameTr: "Tutunarak Ağırlık Aktarma", slot: "balance", reps: [8, 10], hold: "3",
     goodFor: ["BALANCE"], primary: ["abductors"], secondary: ["glutes"], videoId: "ZXL9qLfGlSM",
-    steps: ["Tezgâha iki elinle tutun, ayaklarını kalça genişliğinde aç; arkanda bir sandalye dursun.", "Ayaklarını kaldırmadan ağırlığını yavaşça bir bacağına ver, 3 saniye bekle.", "Ortaya dön ve diğer tarafa geç."],
+    steps: ["Tezgâha iki elinle tutun, ayaklarını kalça genişliğinde aç. Arkanda bir sandalye dursun.", "Ayaklarını kaldırmadan ağırlığını yavaşça bir bacağına ver, 3 saniye bekle.", "Ortaya dön ve diğer tarafa geç."],
   },
   {
     id: "Soft_Side_Step", nameEn: "Countertop Side Step", nameTr: "Tezgâh Boyunca Yan Adım", slot: "balance", reps: [10, 16], countsSteps: true,
     avoid: ["BALANCE"], primary: ["abductors"], secondary: ["quadriceps"], videoId: "W3blNAjq5hw",
-    steps: ["Yüzünü tezgâha dön ve iki elinle tutun; yerde halı ya da terlik gibi takılacak bir şey olmasın.", "Yana doğru küçük bir adım at, diğer ayağını yanına getir.", "Tezgâh boyunca ilerle, sonra ters yöne dön. Her adım bir tekrar sayılır."],
+    steps: ["Yüzünü tezgâha dön ve iki elinle tutun. Yerde halı ya da terlik gibi takılacak bir şey olmasın.", "Yana doğru küçük bir adım at, diğer ayağını yanına getir.", "Tezgâh boyunca ilerle, sonra ters yöne dön. Her adım bir tekrar sayılır."],
   },
   {
     id: "Soft_Tandem_Stance", nameEn: "Supported Tandem Stance", nameTr: "Tutunarak Topuk-Burun Duruşu", slot: "balance", reps: [3, 4], hold: "10",
@@ -325,7 +325,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Single_Leg_Stance", nameEn: "Supported Single-Leg Stance", nameTr: "Tutunarak Tek Ayak Üstünde Durma", slot: "balance", reps: [3, 4], hold: "5–10",
     avoid: ["BALANCE", "HIP", "KNEE", "OSTEOPOROSIS"], primary: ["glutes"], secondary: ["calves"], videoId: "gMcuj0VStxU",
-    steps: ["Sandalyenin arkasına ya da tezgâha iki elinle tutun.", "Bir ayağını yerden biraz kaldır ve 5–10 saniye bekle.", "İndir ve diğer ayağa geç; her bekleyiş bir tekrar sayılır."],
+    steps: ["Sandalyenin arkasına ya da tezgâha iki elinle tutun.", "Bir ayağını yerden biraz kaldır ve 5–10 saniye bekle.", "İndir ve diğer ayağa geç. Her bekleyiş bir tekrar sayılır."],
   },
   {
     id: "Soft_Toe_Raise", nameEn: "Supported Toe Raise", nameTr: "Tutunarak Topuk Üstüne Kalkma", slot: "balance", reps: [8, 12], hold: "1–2",
@@ -335,7 +335,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Front_Toe_Tap", nameEn: "Supported Forward Toe Tap", nameTr: "Tutunarak Öne Dokundurma", slot: "balance", reps: [8, 10], each: "leg",
     avoid: ["BALANCE", "HIP"], primary: ["glutes"], secondary: ["quadriceps", "abductors"], videoId: "aGIx4zn7bJg",
-    steps: ["Tezgâhın yanında dur ve bir elinle tutun.", "Bir ayağının ucunu öne uzatıp yere hafifçe dokundur.", "Ayağını geri getir; ağırlığın hep duran bacağında kalsın.", "Tekrarları tamamla, sonra diğer bacağa geç."],
+    steps: ["Tezgâhın yanında dur ve bir elinle tutun.", "Bir ayağının ucunu öne uzatıp yere hafifçe dokundur.", "Ayağını geri getir. Ağırlığın hep duran bacağında kalsın.", "Tekrarları tamamla, sonra diğer bacağa geç."],
   },
   {
     id: "Soft_Ankle_Alphabet", nameEn: "Seated Ankle Circles", nameTr: "Oturarak Ayak Bileği Çevirme", slot: "balance", reps: [8, 10], each: "leg",
@@ -352,7 +352,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Seated_Breathing", nameEn: "Seated Diaphragmatic Breathing", nameTr: "Oturarak Karından Nefes", slot: "stretch", reps: [5, 6],
     primary: ["abdominals"], videoId: "qhcBjSirMss",
-    steps: ["Rahatça otur, bir elini karnına koy.", "Burnundan yavaşça nefes al; karnın elini öne itsin.", "Ağzından, alışından biraz daha uzun sürede ver.", "Başın dönerse normal nefesine dön."],
+    steps: ["Rahatça otur, bir elini karnına koy.", "Burnundan yavaşça nefes al. Karnın elini öne itsin.", "Ağzından, alışından biraz daha uzun sürede ver.", "Başın dönerse normal nefesine dön."],
   },
   {
     id: "Soft_Cross_Body_Stretch", nameEn: "Gentle Cross-Body Stretch", nameTr: "Kolu Göğüste Esnetme", slot: "stretch", reps: [2, 3], hold: "15–20", each: "arm",
@@ -372,12 +372,12 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Neck_Side_Bend", nameEn: "Gentle Neck Side Bend", nameTr: "Boynu Yana Eğme", slot: "stretch", reps: [2, 3], hold: "10–15", each: "side",
     avoid: ["NECK_DISC", "OSTEOPOROSIS"], primary: ["neck"], secondary: ["traps"], videoId: "dWICLaovAVc",
-    steps: ["Dik otur, omuzlarını gevşet.", "Kulağını yavaşça omzuna yaklaştır; elinle bastırma.", "10–15 saniye bekle, ortaya dön ve diğer tarafa geç."],
+    steps: ["Dik otur, omuzlarını gevşet.", "Kulağını yavaşça omzuna yaklaştır. Elinle bastırma.", "10–15 saniye bekle, ortaya dön ve diğer tarafa geç."],
   },
   {
     id: "Soft_Cat_Cow", nameEn: "Gentle Cat-Cow", nameTr: "Kedi-Deve", slot: "stretch", floor: true, reps: [6, 8],
     avoid: ["LUMBAR_DISC", "NECK_DISC", "KNEE", "OSTEOPOROSIS", "SHOULDER"], primary: ["lower back"], secondary: ["abdominals"], videoId: "1Y0YjXS9sKI",
-    steps: ["Dört ayak üstünde dur; istersen dizlerinin altına havlu koy.", "Nefes verirken sırtını yavaşça yukarı yuvarla.", "Nefes alırken göğsünü öne açarak geri dön.", "Hareketi küçük ve yavaş tut."],
+    steps: ["Dört ayak üstünde dur. İstersen dizlerinin altına havlu koy.", "Nefes verirken sırtını yavaşça yukarı yuvarla.", "Nefes alırken göğsünü öne açarak geri dön.", "Hareketi küçük ve yavaş tut."],
   },
   {
     id: "Soft_Childs_Pose", nameEn: "Gentle Child's Pose", nameTr: "Çocuk Pozu", slot: "stretch", floor: true, reps: [2, 3], hold: "15–20",
@@ -392,7 +392,7 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Wrist_Stretch", nameEn: "Gentle Wrist Stretch", nameTr: "Bilek Esnetme", slot: "stretch", reps: [2, 3], hold: "10–15", each: "arm",
     primary: ["forearms"], videoId: "_uINTR_7X-g",
-    steps: ["Dik otur, bir kolunu göğüs hizasının altında öne uzat.", "Diğer elinle parmaklarını nazikçe kendine doğru çek.", "10–15 saniye bekle; ağrı olmasın.", "Kol değiştir."],
+    steps: ["Dik otur, bir kolunu göğüs hizasının altında öne uzat.", "Diğer elinle parmaklarını nazikçe kendine doğru çek.", "10–15 saniye bekle. Ağrı olmasın.", "Kol değiştir."],
   },
   {
     id: "Soft_Self_Hug", nameEn: "Upper Back Hug Stretch", nameTr: "Kendine Sarılma", slot: "stretch", reps: [2, 3], hold: "15–20",
@@ -402,17 +402,17 @@ export const SOFT_EXERCISES: readonly SoftExercise[] = [
   {
     id: "Soft_Towel_Calf", nameEn: "Seated Towel Calf Stretch", nameTr: "Havluyla Baldır Esnetme", slot: "stretch", floor: true, reps: [2, 3], hold: "15–20", each: "leg",
     avoid: ["LUMBAR_DISC", "SHOULDER", "OSTEOPOROSIS"], goodFor: ["BALANCE"], primary: ["calves"], secondary: ["hamstrings"], videoId: "SvWC_-PLwcY",
-    steps: ["Yere otur, istersen sırtını duvara yasla; bir bacağını öne uzat ve havluyu ayağının ön kısmına geçir.", "Sırtını düz tutarak havluyu nazikçe kendine çek.", "Baldırında hafif gerilme hissedince 15–20 saniye bekle.", "Diğer bacağa geç."],
+    steps: ["Yere otur, istersen sırtını duvara yasla. Bir bacağını öne uzat ve havluyu ayağının ön kısmına geçir.", "Sırtını düz tutarak havluyu nazikçe kendine çek.", "Baldırında hafif gerilme hissedince 15–20 saniye bekle.", "Diğer bacağa geç."],
   },
   {
     id: "Soft_Relaxed_Breathing", nameEn: "Supine Relaxed Breathing", nameTr: "Sırtüstü Dinlenme ve Nefes", slot: "stretch", floor: true, reps: [5, 6],
     goodFor: ["LUMBAR_DISC"], primary: ["abdominals"], videoId: "xsT-pGh4Y3E",
-    steps: ["Sırtüstü uzan, dizlerini bük ya da altına bir yastık koy; başının altına da ince bir yastık yerleştir.", "Bir elini karnına koy ve burnundan yavaşça nefes al.", "Ağzından, alışından biraz daha uzun sürede ver.", "Omuzlarını ve çeneni gevşet; bitince yan dönerek kalk."],
+    steps: ["Sırtüstü uzan, dizlerini bük ya da altına bir yastık koy. Başının altına da ince bir yastık yerleştir.", "Bir elini karnına koy ve burnundan yavaşça nefes al.", "Ağzından, alışından biraz daha uzun sürede ver.", "Omuzlarını ve çeneni gevşet. Bitince yan dönerek kalk."],
   },
   {
     id: "Soft_Side_Reach", nameEn: "Seated Side Reach", nameTr: "Oturarak Yana Uzanma", slot: "stretch", reps: [2, 3], hold: "10–15", each: "side",
     avoid: ["LUMBAR_DISC", "OSTEOPOROSIS", "SHOULDER", "NECK_DISC", "BALANCE"], primary: ["lats"], secondary: ["abdominals"], videoId: "RTZf-pIlaWg",
-    steps: ["Sandalyede dik otur, bir elinle sandalyenin kenarına tutun.", "Diğer kolunu yukarı uzat ve gövdeni yavaşça biraz yana eğ.", "10–15 saniye bekle; öne ya da arkaya dönme.", "Ortaya dön ve diğer tarafa geç."],
+    steps: ["Sandalyede dik otur, bir elinle sandalyenin kenarına tutun.", "Diğer kolunu yukarı uzat ve gövdeni yavaşça biraz yana eğ.", "10–15 saniye bekle. Öne ya da arkaya dönme.", "Ortaya dön ve diğer tarafa geç."],
   },
 ];
 

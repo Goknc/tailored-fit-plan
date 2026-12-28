@@ -77,7 +77,7 @@ export function buildMealPlanMessages(
           "- Each meal's kcal must be reachable with such portions: for high calorie targets add calorie-dense foods (nuts, bread, cheese, olive oil dishes, pilaf). For low targets choose lighter foods.",
         ]),
     "- Do not make exaggerated or absolute claims. Keep a modest, realistic tone.",
-    `- "explanation": a clear, friendly explanation in Turkish, 2-3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 6-9 sentences in total. Explain how the menus fit the user's goal and diet preferences, why protein sources are spread across meals, what role the snacks play, and how the user can mix the menus or swap a food with a similar one. End with one or two practical tips (e.g. drinking water, preparing meals ahead). Use simple everyday words. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.`,
+    `- "explanation": a clear, friendly explanation in Turkish without semicolons, 2-3 short paragraphs separated by a blank line ("\\n\\n" in JSON), 6-9 sentences in total. Explain how the menus fit the user's goal and diet preferences, why protein sources are spread across meals, what role the snacks play, and how the user can mix the menus or swap a food with a similar one. End with one or two practical tips (e.g. drinking water, preparing meals ahead). Use simple everyday words. Address the user informally ("sen", never "siz"). Do not give medical advice. Do not state calorie or gram numbers.`,
     `JSON shape: {"explanation": string, "menus": [{"menuIndex": number, "meals": {${mealsShape}}}]}`,
   ].join("\n");
 

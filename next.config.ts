@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { DESIGN } from "./src/lib/design";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -31,6 +32,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Derleme anında sabit olur: pasif tasarımların kodu pakete girmez (src/lib/design.ts)
+  env: { APP_DESIGN: DESIGN },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

@@ -4,6 +4,7 @@ import { hasProfile, requireUser } from "@/lib/session";
 import { appFontVariables } from "@/components/app-fonts";
 import { OnboardingForm } from "./onboarding-form";
 import { tr } from "@/i18n/tr";
+import { APP_THEME } from "@/lib/design";
 
 export const metadata: Metadata = { title: tr.onboarding.title };
 
@@ -13,7 +14,7 @@ export default async function OnboardingPage() {
   if (await hasProfile(user.id)) redirect("/today");
 
   return (
-    <div className={`app-theme theme-landing theme-cobalt ${appFontVariables} min-h-svh bg-background text-foreground`}>
+    <div className={`${APP_THEME} ${appFontVariables} min-h-svh bg-background text-foreground`}>
       <OnboardingForm />
     </div>
   );

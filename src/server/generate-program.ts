@@ -119,7 +119,7 @@ async function createProgram(userId: string, useAi: boolean) {
   const limitations = profile.limitations.filter((l): l is Limitation => (LIMITATIONS as readonly string[]).includes(l));
   // Bölüm haftaya oturmuyorsa ek gün haftadan haftaya döner; ikinci kez gelen türler için B varyantı da üretilir
   const softDays = soft ? planSoftDays(catalog, limitations, profile.daysPerWeek, excludedIds) : null;
-  if (softDays?.some((d) => d.exercises.length === 0)) throw new Error("Hafif program için hareket bulunamadı; hareketler veritabanına yüklenmemiş olabilir");
+  if (softDays?.some((d) => d.exercises.length === 0)) throw new Error("Hafif program için hareket bulunamadı. Hareketler veritabanına yüklenmemiş olabilir");
   const days: PlanDayInput[] = soft ? [] : buildProgramDays(split, profile.daysPerWeek).map((t, i) => ({
     dayIndex: i + 1,
     key: t.key,
@@ -127,7 +127,7 @@ async function createProgram(userId: string, useAi: boolean) {
     candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations, useAi ? MAX_PER_MUSCLE : MAX_PER_MUSCLE_RULES),
   }));
 
-  // 3. Hareket ve besin seçimi: varsayılan kurallı motor, istenirse yapay zekâ
+  // 3. Hareket ve besin seçimi: varsayılan kurallı motor, istenirse yapay zeka
   const refs = assignRefs(days);
   const limits = exerciseCountLimits(profile.experience, limitations.includes("GENTLE"));
   const explainProfile = {
@@ -155,7 +155,7 @@ async function createProgram(userId: string, useAi: boolean) {
     fatG: nutrition.fatG,
   };
 
-  /** Kurallı motor: yapay zekâ olmadan, anında ve her seferinde plan üretir */
+  /** Kurallı motor: yapay zeka olmadan, anında ve her seferinde plan üretir */
   async function planByRules(): Promise<{ workout: ValidatedPlan; menus: PlannedMenus }> {
     const workoutDays = softDays ?? planWorkoutDays(days, { goal: profile!.goal, experience: profile!.experience, limitations }, limits);
     const candidates = await loadMealCandidates(profile!.dietPrefs, profile!.excludedFoods);
@@ -167,7 +167,7 @@ async function createProgram(userId: string, useAi: boolean) {
     };
   }
 
-  /** Yapay zekâ ile plan (PROGRAM_ENGINE=ai); başarısız olursa kurallı motora dönülür */
+  /** Yapay zeka ile plan (PROGRAM_ENGINE=ai); başarısız olursa kurallı motora dönülür */
   async function planByAi(): Promise<{ workout: ValidatedPlan; menus: PlannedMenus; provider: { name: string; model: string } }> {
     const provider = createAiProvider();
     const messages = buildWorkoutMessages(

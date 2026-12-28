@@ -4,9 +4,9 @@
 
 Sana özel **antrenman programı** ve **beslenme menüleri** hazırlayan, ilerlemeni takip eden Türkçe bir fitness uygulaması.
 
-**[Demoyu gez](https://tailored-fit-plan.vercel.app/demo)** (kayıt gerekmez) · **[Canlı site](https://tailored-fit-plan.vercel.app)** · [Test dokümanı](TEST-DOKUMANI.md)
+**[Demoyu incele](https://tailored-fit-plan.vercel.app/demo)** (kayıt gerekmez) · **[Canlı site](https://tailored-fit-plan.vercel.app)** · [Test dokümanı](TEST-DOKUMANI.md)
 
-> Demo linki seni örnek verilerle dolu bir hesaba sokar. Bütün sayfaları gezebilirsin; yaptığın değişiklikler kaydedilmez.
+> Demo linki seni örnek verilerle dolu bir hesaba sokar. Bütün sayfaları gezebilirsin. Yaptığın değişiklikler kaydedilmez.
 
 ![TailoredFit ana sayfası](docs/screenshots/ana-sayfa.webp)
 
@@ -16,8 +16,8 @@ Sana özel **antrenman programı** ve **beslenme menüleri** hazırlayan, ilerle
 
 TailoredFit önce seni tanır, sonra planını kurar:
 
-- **Sana göre hesaplar.** Günlük kalori, protein, karbonhidrat ve yağ hedefin; yaşına, boyuna, kilona ve amacına göre çıkar.
-- **Bildiğin yemekleri kullanır.** Menülerde mercimek çorbası, menemen, pilav gibi yemekler; tabak, kase, çay bardağı gibi ölçüler var.
+- **Sana göre hesaplar.** Günlük kalori, protein, karbonhidrat ve yağ hedefin yaşına, boyuna, kilona ve amacına göre çıkar.
+- **Bildiğin yemekleri kullanır.** Menülerde mercimek çorbası, menemen, pilav gibi yemekler var. Ölçüler de tabak, kase, çay bardağı gibi bildiğin şeyler.
 - **Salon şart değil.** Salon, ev ya da ekipmansız program seçebilirsin. İleri yaş ve fıtık gibi durumlar için ayrı hafif programlar var.
 - **Riskli hedefe izin vermez.** Örneğin zayıf birine kilo verme programı hazırlamaz, kaloriyi güvenli sınırın altına indirmez.
 
@@ -53,19 +53,19 @@ Görüntülerdeki kişi ve kayıtlar örnektir.
 | | |
 | --- | --- |
 | **Antrenman** | 960+ hareket, 650+ hareketin videosu, haftada 2–6 günlük programlar, tek tıkla hareket değiştirme |
-| **Beslenme** | 430+ yemek ve besin, 4 örnek menü; vejetaryen, vegan, glutensiz gibi 7 beslenme tercihi |
+| **Beslenme** | 430+ yemek ve besin, 4 örnek menü, 7 beslenme tercihi (vejetaryen, vegan, glutensiz gibi) |
 | **Günlük takip** | Yemek günlüğü, favori besinler, dünkü öğünü kopyalama, antrenman kaydı, takvim |
 | **İlerleme** | Kilo, kalori ve güç grafikleri, vücut ölçüleri, haftalık tartı |
 | **Gizlilik** | Verilerini indirme, hesabını kalıcı silme, KVKK onay adımları |
 
-## Yapay zekâ ne yapıyor?
+## Yapay zeka ne yapıyor?
 
-Program ve menüler varsayılan olarak yapay zekâ olmadan, kurallarla çalışan bir motorla hazırlanır. İstenirse sunucu ayarıyla hareket ve yemek seçimi yapay zekâya bırakılabilir.
+Program ve menüler varsayılan olarak yapay zeka olmadan, kurallarla çalışan bir motorla hazırlanır. İstenirse sunucu ayarıyla hareket ve yemek seçimi yapay zekaya bırakılabilir.
 
-İki durumda da sayıları yapay zekâ belirlemez:
+İki durumda da sayıları yapay zeka belirlemez:
 
 - Kalori ve makro hedefleri Mifflin-St Jeor formülüyle, porsiyonlar kodla hesaplanır.
-- Yapay zekâ yalnızca sana uygun hareket ve yemeklerin olduğu hazır listeden seçim yapar.
+- Yapay zeka yalnızca sana uygun hareket ve yemeklerin olduğu hazır listeden seçim yapar.
 - Verdiği cevap kontrol edilir. Kurala uymazsa yeniden istenir, yine olmazsa kurallı motora dönülür.
 
 ---
@@ -78,20 +78,20 @@ Program ve menüler varsayılan olarak yapay zekâ olmadan, kurallarla çalışa
 | Arayüz | Tailwind CSS v4, Base UI, Recharts |
 | Veri | PostgreSQL, Prisma 7 |
 | Giriş | Better Auth (Google) |
-| Yapay zekâ (isteğe bağlı) | Groq, Gemini, Claude; biri çalışmazsa sıradakine geçilir |
+| Yapay zeka (isteğe bağlı) | Groq, Gemini, Claude (biri çalışmazsa sıradakine geçilir) |
 | Test | Vitest (960+ birim testi), GitHub Actions |
 
 ```
 src/
   domain/   iş kuralları: kalori hesabı, program ve menü kurma, güvenlik sınırları
   server/   veritabanı işlemleri
-  ai/       yapay zekâ sağlayıcıları ve cevap kontrolü
+  ai/       yapay zeka sağlayıcıları ve cevap kontrolü
   app/      sayfalar ve API
-prisma/     veritabanı şeması; hareket, besin ve video verileri
+prisma/     veritabanı şeması, hareket, besin ve video verileri
 tests/      birim testleri
 ```
 
-İş kuralları `src/domain` altında, arayüzden ve veritabanından ayrı durur; testlerin çoğu burayı kontrol eder. Demo hesabından gelen değişiklikleri arayüz değil sunucu reddeder ve bir test, veri değiştiren her API ucunda bu kontrolün olduğunu denetler.
+İş kuralları `src/domain` altında, arayüzden ve veritabanından ayrı durur. Testlerin çoğu burayı kontrol eder. Demo hesabından gelen değişiklikleri arayüz değil sunucu reddeder ve bir test, veri değiştiren her API ucunda bu kontrolün olduğunu denetler.
 
 ## Yerelde çalıştırma
 
@@ -108,10 +108,10 @@ Testler: `npm run test:run` · Kod kontrolü: `npm run lint`
 ## Yayına alma (Vercel)
 
 1. Bir PostgreSQL veritabanı oluştur (Neon, Supabase vb.) ve `DATABASE_URL`'i al.
-2. Vercel'de projeyi içe aktar; `.env.example`'daki değişkenleri ekle. `BETTER_AUTH_URL` canlı adres olmalı.
+2. Vercel'de projeyi içe aktar, `.env.example`'daki değişkenleri ekle. `BETTER_AUTH_URL` canlı adres olmalı.
 3. Google Cloud Console'da OAuth istemcisine yönlendirme adresini ekle: `https://<alan-adı>/api/auth/callback/google`.
 4. Veritabanını bir kez hazırla: yerelde `DATABASE_URL`'i canlı veritabanına çevirip `npm run db:deploy`.
 
 ## Notlar
 
-Uygulama tıbbi tavsiye vermez; öneriler genel bilgilendirme amaçlıdır.
+Uygulama tıbbi tavsiye vermez. Öneriler genel bilgilendirme amaçlıdır.

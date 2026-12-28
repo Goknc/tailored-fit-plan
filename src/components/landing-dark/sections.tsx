@@ -183,7 +183,7 @@ function Nutrition() {
       <div className="mx-auto grid max-w-[120rem] items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl sm:aspect-[4/3] lg:aspect-[4/5]">
           <Image
-            src="/hero/food.jpg"
+            src="/hero/food-bowl.jpg"
             alt=""
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
@@ -229,7 +229,7 @@ function Training() {
         <div className="lg:order-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl lg:aspect-[4/5]">
             <Image
-              src="/hero/training.jpg"
+              src="/hero/training-deadlift.jpg"
               alt=""
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
@@ -275,7 +275,7 @@ function Training() {
   );
 }
 
-const dayImages = ["/hero/push.jpg", "/hero/pull.jpg", "/hero/legs.jpg"];
+const dayImages = ["/hero/push-press.jpg", "/hero/pull.jpg", "/hero/legs-squat.jpg"];
 
 /** Kenardan kenara üç fotoğraflı panel: örnek antrenman günleri */
 function TrainingDays() {
@@ -361,7 +361,7 @@ function Tracking() {
   );
 }
 
-/** "Kişisel proje, yapay zekâ önerisi, tıbbi tavsiye değil" uyarısı */
+/** "Kişisel proje, yapay zeka önerisi, tıbbi tavsiye değil" uyarısı */
 export function ProjectNotice({ className = "" }: { className?: string }) {
   return (
     <div className={`flex gap-4 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-5 ${className}`}>

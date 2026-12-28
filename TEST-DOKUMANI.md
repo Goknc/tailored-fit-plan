@@ -1,6 +1,6 @@
 # TailoredFit: Proje Tanıtımı ve Test Dokümanı
 
-Bu doküman, TailoredFit'i test edecek yapay zekâ araçları ve kişiler için hazırlandı. Projeyi hiç bilmediğin varsayılır. Ölçümler ve canlı site bilgileri 25 Aralık 2026 tarihlidir.
+Bu doküman, TailoredFit'i test edecek yapay zeka araçları ve kişiler için hazırlandı. Projeyi hiç bilmediğin varsayılır. Ölçümler ve canlı site bilgileri 25 Aralık 2026 tarihlidir.
 
 | | |
 |---|---|
@@ -43,7 +43,7 @@ Siteyi bu dokümandaki beklentilere göre test et ve sonucu [bölüm 13](#13-rap
 | B | Giriş yapılmış tarayıcı ya da kullanıcının verdiği ekran görüntüleri | A + bütün uygulama ekranları |
 | C | Kaynak kod | Kuralların doğruluğu, güvenlik, testler, kod kalitesi |
 
-Kendi hesabı yalnızca Google ile açılır; e-posta ve şifreyle giriş yoktur. Ekranları görmek için demo hesabı yeterlidir. Kayıt ekleme gibi değişiklikler için giriş gerekiyorsa kullanıcıdan **test hesabıyla kendisinin** giriş yapmasını iste. Şifre isteme.
+Kendi hesabı yalnızca Google ile açılır. E-posta ve şifreyle giriş yoktur. Ekranları görmek için demo hesabı yeterlidir. Kayıt ekleme gibi değişiklikler için giriş gerekiyorsa kullanıcıdan **test hesabıyla kendisinin** giriş yapmasını iste. Şifre isteme.
 
 ### Uyman gereken kurallar
 
@@ -51,7 +51,7 @@ Kendi hesabı yalnızca Google ile açılır; e-posta ve şifreyle giriş yoktur
 - Her bulguya kanıt ekle: adres, adımlar, ekrandaki metin, ekran görüntüsü ya da ölçüm.
 - Koddan çıkardığın şeyle ekranda gördüğün şeyi ayrı belirt.
 - Yük testi, kaba kuvvet denemesi ya da otomatik saldırı yapma. Canlı sitede yalnızca test hesabının verisini değiştir.
-- Hesap silme senaryosunu en sona bırak; geri alınamaz.
+- Hesap silme senaryosunu en sona bırak. Geri alınamaz.
 - Kullanıcıya sağlık tavsiyesi verme. Sağlıkla ilgili bir kural sana hatalı geliyorsa kaynağıyla birlikte bulgu olarak yaz.
 
 ---
@@ -73,11 +73,11 @@ Kullanıcı yaşını, boyunu, kilosunu, hedefini, antrenman koşullarını ve y
 
 ### Kimler için?
 
-18–75 yaş arası, sporla ya da beslenmeyle ilgili bir hedefi olan, teknik bilgisi olmayan Türkçe kullanıcılar. Bir kısmı ileri yaşta ya da fiziksel rahatsızlığı olan kişilerdir; dil ve ekranlar buna göre sade olmalıdır.
+18–75 yaş arası, sporla ya da beslenmeyle ilgili bir hedefi olan, teknik bilgisi olmayan Türkçe kullanıcılar. Bir kısmı ileri yaşta ya da fiziksel rahatsızlığı olan kişilerdir. Dil ve ekranlar buna göre sade olmalıdır.
 
 ### Ne değildir?
 
-Tıbbi hizmet, diyetisyen ya da antrenör yerine geçmez. Ödeme, sosyal özellik, giyilebilir cihaz bağlantısı, mobil uygulama ve İngilizce arayüz kapsam dışıdır; bunların yokluğu hata değildir.
+Tıbbi hizmet, diyetisyen ya da antrenör yerine geçmez. Ödeme, sosyal özellik, giyilebilir cihaz bağlantısı, mobil uygulama ve İngilizce arayüz kapsam dışıdır. Bunların yokluğu hata değildir.
 
 ### Nasıl çalışıyor?
 
@@ -88,9 +88,9 @@ Tıbbi hizmet, diyetisyen ya da antrenör yerine geçmez. Ödeme, sosyal özelli
 | Veri | PostgreSQL, Prisma 7 |
 | Giriş | Better Auth, Google OAuth |
 | Yayın | Vercel |
-| Test | Vitest birim testleri; uçtan uca (E2E) test yok |
+| Test | Vitest birim testleri, uçtan uca (E2E) test yok |
 
-Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. Hareket ve yemek seçimi varsayılan olarak kural tabanlı bir motorla yapılır. Yapay zekâ ile seçim sunucu ayarıyla açılabilir; başarısız olursa kural tabanlı motora dönülür. Hafif programlarda her zaman kural tabanlı motor çalışır.
+Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. Hareket ve yemek seçimi varsayılan olarak kural tabanlı bir motorla yapılır. Yapay zeka ile seçim sunucu ayarıyla açılabilir. Başarısız olursa kural tabanlı motora dönülür. Hafif programlarda her zaman kural tabanlı motor çalışır.
 
 ---
 
@@ -100,7 +100,7 @@ Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. H
 
 | Adres | İçerik |
 |---|---|
-| `/` | Tanıtım sayfası ve "Google ile giriş yap" ile "Demoyu gez" düğmeleri. Giriş yapılmışsa `/today` sayfasına yönlendirir |
+| `/` | Tanıtım sayfası ve "Google ile giriş yap" ile "Demoyu incele" düğmeleri. Giriş yapılmışsa `/today` sayfasına yönlendirir |
 | `/demo` | Ziyaretçiyi örnek verili, salt okunur demo hesabına sokar ve `/today` sayfasına yönlendirir. Kendi hesabıyla girmiş olanın oturumu değişmez |
 | `/about` | Uygulamanın nasıl çalıştığı, sınırları, fotoğraf kaynakları |
 | `/privacy` | KVKK aydınlatma metni |
@@ -110,7 +110,7 @@ Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. H
 | Adres | Ekran | Olması gerekenler |
 |---|---|---|
 | `/onboarding` | Tanışma formu | 6 adım: Onaylar, Vücut bilgisi, Hedef, Antrenman, Beslenme, Özet |
-| `/consent` | Yeniden onay | Onay metni güncellenince çıkar; onaylamayan verisini indirip hesabını silebilir |
+| `/consent` | Yeniden onay | Onay metni güncellenince çıkar, onaylamayan verisini indirip hesabını silebilir |
 | `/today` | Panel | Günün kalorisi ve makroları, haftalık tartı, son 7 gün, antrenman günleri |
 | `/calendar` | Takvim | Haftalık yemek, antrenman, aktivite, tartı ve planlanan antrenmanlar |
 | `/program` | Programım | Hedefin nasıl hesaplandığı, 4 haftalık döngü, programı yeniden oluşturma |
@@ -133,7 +133,7 @@ Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. H
 
 ### İçerik miktarı
 
-Koddaki güncel katalog: **964 genel hareket (652'si videolu), 69 hafif ev hareketi, 443 yemek.** Bu veriler canlı veritabanına elle yükleniyor. Canlıda daha az içerik görüyorsan (ör. yaklaşık 315 yemek, 43 hafif hareket) son yükleme yapılmamış olabilir; bunu ayrıca belirt.
+Koddaki güncel katalog: **964 genel hareket (652'si videolu), 69 hafif ev hareketi, 443 yemek.** Bu veriler canlı veritabanına elle yükleniyor. Canlıda daha az içerik görüyorsan (ör. yaklaşık 315 yemek, 43 hafif hareket) son yükleme yapılmamış olabilir. Bunu ayrıca belirt.
 
 ---
 
@@ -147,10 +147,10 @@ Buradaki her sınır için üç değer dene: sınırın hemen altı, tam sınır
 |---|---|
 | Yaş | 18–75, tam sayı |
 | Boy | 120–230 cm, tam sayı |
-| Kilo | 35–250 kg; haftalık tartıda en fazla bir ondalık |
+| Kilo | 35–250 kg, haftalık tartıda en fazla bir ondalık |
 | Haftalık antrenman | 2–6 gün |
 | Günlük öğün | 4, 5 ya da 6 |
-| Yemediğim besinler | En fazla 300 karakter ve 30 madde; virgülle ya da satır satır yazılır. 31. maddede hata mesajı çıkar |
+| Yemediğim besinler | En fazla 300 karakter ve 30 madde, virgülle ya da satır satır yazılır. 31. maddede hata mesajı çıkar |
 | Onaylar | Üçü de zorunlu: KVKK, sorumluluk reddi, yurt dışı aktarım |
 
 ### Vücut kitle indeksi (VKİ) kuralları
@@ -175,10 +175,10 @@ VKİ = kilo / boy² (metre).
 
 ### Kalori ve makro hesabı
 
-1. **Bazal metabolizma (Mifflin-St Jeor):** 10 × kilo + 6,25 × boy − 5 × yaş; erkekte +5, kadında −161.
+1. **Bazal metabolizma (Mifflin-St Jeor):** 10 × kilo + 6,25 × boy − 5 × yaş. Erkekte +5, kadında −161.
 2. **Günlük harcama:** bazal × aktivite çarpanı + antrenmanın güne düşen payı.
    - Çarpanlar: hareketsiz 1,35 · hafif 1,45 · orta 1,55 · yüksek 1,70 · çok yüksek 1,85.
-   - Çarpanlar internette yaygın olan 1,2–1,9 tablosundan bilerek farklıdır; antrenman bunlara dahil değildir, ayrıca eklenir.
+   - Çarpanlar internette yaygın olan 1,2–1,9 tablosundan bilerek farklıdır. Antrenman bunlara dahil değildir, ayrıca eklenir.
    - Antrenman payı: (MET − 1) × bazal / 24 × saat × gün / 7. Klasik programda MET 5 ve 1 saat, hafif programda MET 2,8 ve yarım saat.
 3. **Hedefe göre ayar:**
 
@@ -190,7 +190,7 @@ VKİ = kilo / boy² (metre).
 | Kilo almak | Yavaş %0,25 · orta %0,375 · hızlı %0,5 |
 
 4. **Güvenlik sınırları:** günlük hedef erkekte 1500, kadında 1200 kcal'nin altına inmez. Günlük açık harcamanın %15 (yavaş), %22,5 (orta) ya da %30'unu (hızlı) aşmaz.
-5. **Makrolar:** protein kilo başına 1,6–2,0 g ve kalorinin en çok %40'ı; yağ kalorinin %25'i; kalan karbonhidrat. VKİ 25'in üstünde protein düzeltilmiş kiloya göre hesaplanır.
+5. **Makrolar:** protein kilo başına 1,6–2,0 g ve kalorinin en çok %40'ı, yağ kalorinin %25'i, kalan karbonhidrat. VKİ 25'in üstünde protein düzeltilmiş kiloya göre hesaplanır.
 
 ### Örnek menüler
 
@@ -235,8 +235,8 @@ Tablo ekipmanlı ortamlar içindir. Ekipmansızda 4–6 gün Upper / Lower olur.
 - Bel: deadlift, öne eğilerek çekiş, mekik ve benzerleri çıkmaz.
 - Diz: squat, lunge, sıçrama, leg press ve benzerleri çıkmaz.
 - Omuz: baş üstü itiş, dips, barfiks ve benzerleri çıkmaz.
-- Hafif tempo: yalnızca başlangıç seviyesi hareketler; sıçrama ve barbell yok.
-- Ekipmansız: yalnızca vücut ağırlığı. Evde: dambıl, bant, kettlebell, top; barfiks barı ve sehpa istenmez.
+- Hafif tempo: yalnızca başlangıç seviyesi hareketler, sıçrama ve barbell yok.
+- Ekipmansız: yalnızca vücut ağırlığı. Evde: dambıl, bant, kettlebell, top. Barfiks barı ve sehpa istenmez.
 
 **Hafif programlar** (Evde hafif hareketler, İleri yaş, Fıtık ya da rahatsızlık):
 
@@ -250,10 +250,10 @@ Tablo ekipmanlı ortamlar içindir. Ekipmansızda 4–6 gün Upper / Lower olur.
 | Kural | Değer |
 |---|---|
 | Yemek miktarı | Porsiyon: 0,5–20, 0,5'lik adımla. Gram: 1–3000, tam sayı |
-| Kayıt tarihi | Bugün ve en çok 365 gün öncesi; gelecek tarih olmaz |
+| Kayıt tarihi | Bugün ve en çok 365 gün öncesi, gelecek tarih olmaz |
 | Antrenman süresi | 1–300 dakika |
 | Set / tekrar | En çok 20 set, 1–100 tekrar, en az bir set zorunlu |
-| Ağırlık | 0,5–500 kg, 0,25 kg adımla; boş bırakılabilir |
+| Ağırlık | 0,5–500 kg, 0,25 kg adımla, boş bırakılabilir |
 | Ek hareket | En çok 10 |
 | Tartı | Aynı gün yeniden girilirse üstüne yazılır |
 | Olağandışı tartı | Önceki günlerin son tartısına göre fark 2 kg + hafta başına 1,5 kg'ı aşarsa onay istenir. 80 kg'dan 7 gün sonra 83,5 kg uyarısız, 83,6 kg uyarılıdır |
@@ -262,9 +262,9 @@ Tablo ekipmanlı ortamlar içindir. Ekipmansızda 4–6 gün Upper / Lower olur.
 
 Olağandışı tartı onayı hem haftalık tartıda hem Ayarlar'da istenir. Yeni hesapta önceki gün olmadığından karşılaştırma ilk kayıttaki kiloyla yapılır.
 
-Bir kullanıcı 24 saatte en fazla 10 program oluşturabilir; 11. istekte açıklayıcı bir mesaj çıkar.
+Bir kullanıcı 24 saatte en fazla 10 program oluşturabilir. 11. istekte açıklayıcı bir mesaj çıkar.
 
-**Yakım tahmini:** klasik antrenman 3,5 × kilo × saat, hafif antrenman 2,8 × kilo × saat, ek aktivite (MET − 1) × kilo × saat. 80 kg için örnekler: 60 dk antrenman 280 kcal, 30 dk hafif antrenman 112 kcal, 60 dk yürüyüş +200 kcal, 30 dk koşu +292 kcal. Yalnızca ek aktivite günün kalori hedefini artırır; antrenman hedefte zaten hesaba katılmıştır.
+**Yakım tahmini:** klasik antrenman 3,5 × kilo × saat, hafif antrenman 2,8 × kilo × saat, ek aktivite (MET − 1) × kilo × saat. 80 kg için örnekler: 60 dk antrenman 280 kcal, 30 dk hafif antrenman 112 kcal, 60 dk yürüyüş +200 kcal, 30 dk koşu +292 kcal. Yalnızca ek aktivite günün kalori hedefini artırır. Antrenman hedefte zaten hesaba katılmıştır.
 
 **Döngü sonu ayarı:** ilk ve son tartı arasında en az 14 gün gerekir. Beklenenle fark haftada 0,15 kg'ı aşarsa 50 kcal'lik adımlarla, bir döngüde en çok 250, toplamda en çok 500 kcal ayar önerilir. Alt kalori sınırı burada da geçerlidir.
 
@@ -272,7 +272,7 @@ Bir kullanıcı 24 saatte en fazla 10 program oluşturabilir; 11. istekte açık
 
 ## 5. Örnek kullanıcılar ve beklenen sonuçlar
 
-Beklenen değerler uygulamanın kendi hesap kodundan üretildi. Bu yüzden ekranın kodla uyumunu gösterirler; formülün doğruluğunu bölüm 4'ten **ayrıca elle hesapla**.
+Beklenen değerler uygulamanın kendi hesap kodundan üretildi. Bu yüzden ekranın kodla uyumunu gösterirler. Formülün doğruluğunu bölüm 4'ten **ayrıca elle hesapla**.
 
 Girdiler:
 
@@ -325,8 +325,8 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | G-04 | Formu bitirmeden `/program` aç | `/onboarding` sayfasına yönlenir | P1 |
 | G-05 | Çıkış yap, tarayıcıda geri tuşuna bas | Kişisel veri yeniden yüklenemez | P0 |
 | G-06 | Olmayan bir adres aç | 404 sayfası, ana sayfaya dönüş yolu | P2 |
-| G-07 | Girişsiz "Demoyu gez"e bas | `/today` açılır, üstte demo şeridi durur, tarihler günceldir | P0 |
-| G-08 | Demo hesabında yemek ekle, tartı gir, ayar kaydet, hesabı sil | "Demo hesabında değişiklikler kaydedilmez." bildirimi çıkar; sayfa yenilenince veri aynıdır | P0 |
+| G-07 | Girişsiz "Demoyu incele"e bas | `/today` açılır, üstte demo şeridi durur, tarihler günceldir | P0 |
+| G-08 | Demo hesabında yemek ekle, tartı gir, ayar kaydet, hesabı sil | "Demo hesabında değişiklikler kaydedilmez." bildirimi çıkar, sayfa yenilenince veri aynıdır | P0 |
 | G-09 | Kendi hesabınla girmişken `/demo` aç | Kendi hesabın açık kalır | P0 |
 
 ### Tanışma formu
@@ -358,7 +358,7 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | P-07 | 4 günlük PPL | Ek gün haftadan haftaya döner, bu ekranda açıklanır | P2 |
 | P-08 | Hareketi değiştir | Aynı kas grubundan uygun seçenekler, değişiklik kalıcı. Listede olimpik kaldırış (snatch, clean) ve süreli duruş (plank, wall sit) yok | P1 |
 | P-09 | "Bir daha önerme" ile değiştir, yeniden oluştur | O hareket gelmez, Ayarlar'daki listede görünür | P1 |
-| P-10 | Videoları aç | Video hareketle eşleşir; yoksa YouTube araması sunulur | P1 |
+| P-10 | Videoları aç | Video hareketle eşleşir, yoksa YouTube araması sunulur | P1 |
 | P-11 | Ayarlar'da hedefi değiştir | Eski program değişmez, yeniden oluşturman önerilir | P1 |
 
 ### Diyet planı
@@ -370,7 +370,7 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | D-03 | Yemediğim besinler: "mantar, bamya" | Adında bunlar geçen besin çıkmaz | P0 |
 | D-04 | Besini başka seçenekle değiştir | Porsiyon ayarlanır, kalori yaklaşık aynı kalır | P1 |
 | D-05 | Besini kaldır | Onay sorulur, toplam güncellenir | P1 |
-| D-06 | 4, 5 ve 6 öğün; iki porsiyon tarzı | Öğün sayısı doğru, porsiyonlar makul | P1 |
+| D-06 | 4, 5 ve 6 öğün, iki porsiyon tarzı | Öğün sayısı doğru, porsiyonlar makul | P1 |
 | D-07 | Menülerin gerçekçiliği | Bir Türk evinde birlikte yenebilecek öğünler | P1 |
 | D-08 | Menüyü günlüğe ekle | Doğru gün ve öğüne, doğru miktarla eklenir | P1 |
 
@@ -381,11 +381,11 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | K-01 | Yemek ekle, düzenle, sil | Toplamlar anında ve doğru değişir | P0 |
 | K-02 | "cig kofte", "İSKENDER", "xyzxyz" ara | İlk ikisi bulunur, sonuncuda boş sonuç mesajı | P1 |
 | K-03 | Porsiyon ile gram arasında geçiş yap | Kalori orantılı | P1 |
-| K-04 | 0, eksi, 20,5 porsiyon; 3001 gram | Reddedilir | P1 |
+| K-04 | 0, eksi, 20,5 porsiyon ve 3001 gram | Reddedilir | P1 |
 | K-05 | Geçmiş güne kayıt, gelecek güne geçme | Geçmiş olur, gelecek olmaz | P1 |
 | K-05a | Dün kahvaltı kaydı varken bugünkü boş kahvaltıda "Dünkü öğünü kopyala" | Aynı besinler aynı miktarla (gram dahil) gelir, dünkü kayıt değişmez, düğme kaybolur | P1 |
 | K-05b | Kopyalama isteğini aynı anda iki kez gönder | Besinler bir kez eklenir | P1 |
-| K-05c | Besini yıldızla, arama boşken "Ekle" panelini aç, sayfayı yenile | Favorilerde görünür ve kalır; başka hesapta görünmez | P1 |
+| K-05c | Besini yıldızla, arama boşken "Ekle" panelini aç, sayfayı yenile | Favorilerde görünür ve kalır, başka hesapta görünmez | P1 |
 | K-06 | Antrenman kaydet, düzenle, sil | Yakım formülle uyumlu, takvimde görünür | P0 |
 | K-07 | Bütün setleri 0 yapıp kaydet | "En az bir set gir" | P1 |
 | K-08 | Ağırlık 0,25 · 2,25 · 2,3 · 501 | Yalnızca 2,25 kabul edilir | P2 |
@@ -399,18 +399,18 @@ Doğum tarihi yaştan üretildiği için, yaş sonraki yılın başında bir art
 | T-01 | Aynı gün iki kez tartı gir | Tek kayıt, son değer | P1 |
 | T-02 | VKİ sınırına yaklaşan ve sınırı geçen tartı | Uygun uyarı ve hedef değiştirme düğmesi | P0 |
 | T-03 | Haftalık tartıda ve Ayarlar'da çok farklı kilo gir (92 yerine 52) | "Yazarken hata olmuş olabilir mi?" onayı | P1 |
-| T-04 | Ölçü takibini aç | O hafta hatırlatma çıkar; girince, "aynı" ya da "ölçmedim" deyince kaybolur | P2 |
+| T-04 | Ölçü takibini aç | O hafta hatırlatma çıkar. Ölçü girince, "aynı" ya da "ölçmedim" deyince kaybolur | P2 |
 | T-05 | Grafiklerde 0, 1 ve çok kayıt | Boş durum mesajı ya da doğru grafik | P1 |
 | T-06 | 28 günlük döngü bitişi | Beklenen ve gerçekleşen değişim, uygun öneri | P1 |
 | T-07 | Panel, takvim, günlük ve ilerleme ekranlarını karşılaştır | Aynı gün için aynı sayılar | P0 |
 
-T-06 canlıda 4 hafta bekler; tarihi değiştirilebilen yerel ortamda ya da birim testleriyle incele.
+T-06 canlıda 4 hafta bekler. Tarihi değiştirilebilen yerel ortamda ya da birim testleriyle incele.
 
 ### Hesap ve veri
 
 | ID | Senaryo | Beklenen | Öncelik |
 |---|---|---|---|
-| H-01 | Verilerimi indir | JSON; profil, onay, tartı, kayıt ve programlar içinde | P0 |
+| H-01 | Verilerimi indir | JSON içinde profil, onay, tartı, kayıt ve programlar var | P0 |
 | H-02 | Hesap silmede "sil", "SIL", "SİL" yaz | Yalnızca "SİL" kabul edilir | P0 |
 | H-03 | Hesabı sil, aynı hesapla yeniden gir | Eski veri yok, form baştan başlar | P0 |
 
@@ -452,16 +452,16 @@ Her birleşimde şunlara bak:
 4. Aynı hareket ya da yemek gereğinden sık tekrar ediyor mu?
 5. "Neden bu program?" açıklaması gerçekten seçimlerle uyumlu mu?
 
-V8 ve V12 bilerek zor seçildi. Az seçenek kalması normaldir; boş gün, hata ya da kısıta aykırı hareket normal değildir.
+V8 ve V12 bilerek zor seçildi. Az seçenek kalması normaldir. Boş gün, hata ya da kısıta aykırı hareket normal değildir.
 
 **Cihaz ve ortam**
 
 | Konu | Denenecekler |
 |---|---|
-| Genişlik | 360, 390, 768, 1280, 1920 px; telefonda yatay kullanım |
+| Genişlik | 360, 390, 768, 1280, 1920 px, telefonda yatay kullanım |
 | Tarayıcı | Chrome, Safari (iPhone), Firefox, Edge |
 | Görünüm | %200 yakınlaştırma, büyük sistem yazısı, azaltılmış hareket ayarı |
-| Saat dilimi | Türkiye dışı bir saat dilimi; Türkiye saatiyle 00:00–03:00 arası |
+| Saat dilimi | Türkiye dışı bir saat dilimi, Türkiye saatiyle 00:00–03:00 arası |
 | Takvim | Ay sonu, yılbaşı, 29 Şubat |
 
 ---
@@ -497,7 +497,7 @@ Hedefler başlangıç önerisidir, henüz gerçek kullanıcıyla ölçülmedi.
 - Pencereler Esc ile kapanmalı, odak açan düğmeye dönmeli.
 - Form alanlarının etiketi olmalı, hatalar ekran okuyucuya bildirilmeli.
 - Normal metinde en az 4,5:1, büyük metinde 3:1 kontrast olmalı.
-- Bilgi yalnızca renkle verilmemeli; grafiklerin tablo ya da metin karşılığı olmalı.
+- Bilgi yalnızca renkle verilmemeli. Grafiklerin tablo ya da metin karşılığı olmalı.
 - Dokunma alanları en az 24 × 24 px, tercihen 44 × 44 px olmalı.
 - 360 px genişlikte ve %200 yakınlaştırmada içerik kaybolmamalı, sayfa yatay kaymamalı.
 
@@ -518,7 +518,7 @@ Hedefler başlangıç önerisidir, henüz gerçek kullanıcıyla ölçülmedi.
 
 ### Mevcut ölçümler
 
-Lighthouse 12, canlı site, her sayfa için **tek ölçüm**. Sonuçlar ölçümden ölçüme oynar. Tablo, aşağıdaki hız düzeltmelerinden **önceki** sürüme aittir; yeni sürüm canlıda yeniden ölçülmeli.
+Lighthouse 12, canlı site, her sayfa için **tek ölçüm**. Sonuçlar ölçümden ölçüme oynar. Tablo, aşağıdaki hız düzeltmelerinden **önceki** sürüme aittir. Yeni sürüm canlıda yeniden ölçülmeli.
 
 | Sayfa | Performans | Erişilebilirlik | En iyi uygulamalar | SEO | FCP | LCP | TBT | CLS | Boyut |
 |---|---|---|---|---|---|---|---|---|---|
@@ -541,7 +541,7 @@ Bu sürüm (09f1c71) canlıda üç kez ölçüldü: mobil LCP **3,0 / 3,1 / 3,1 
 
 İkinci turun yerel ölçümü: Lighthouse'un varsayılan benzetimiyle yaklaşık 4 sn'den **2,9 sn**'ye, gerçek yavaşlatmayla yaklaşık 2,3 sn'den **2,1 sn**'ye indi.
 
-İkinci tur (7640bbc) canlıda ölçüldü: varsayılan yöntemle dört ölçümde mobil LCP **2,2–2,3 sn**, puan 98–99; **hedef tuttu**. Gerçek yavaşlatmayla iki ölçümde 2,6 sn, puan 93; sınırın hemen üstünde.
+İkinci tur (7640bbc) canlıda ölçüldü: varsayılan yöntemle dört ölçümde mobil LCP **2,2–2,3 sn**, puan 98–99, **hedef tuttu**. Gerçek yavaşlatmayla iki ölçümde 2,6 sn, puan 93, sınırın hemen üstünde.
 
 ### Test edilecekler
 
@@ -584,11 +584,11 @@ Ayrıca bak: her sayfada tek ve anlamlı bir `h1`, sıralı başlıklar, görsel
 | S-06 | Kaynak kod ve tarayıcıya giden dosyalar | Gizli anahtar yok | P0 |
 | S-07 | 24 saatte 10'dan fazla program oluştur (test hesabıyla) | 11. istek 429 döner, mevcut program kalır | P1 |
 | S-08 | Güvenlik başlıkları | CSP, `X-Content-Type-Options`, `Referrer-Policy`, çerçeveye karşı koruma | P1 |
-| S-09 | Yapay zekâ sağlayıcısına giden veri (kod incelemesi) | Ad, e-posta ve kilo geçmişi yok | P0 |
+| S-09 | Yapay zeka sağlayıcısına giden veri (kod incelemesi) | Ad, e-posta ve kilo geçmişi yok | P0 |
 | S-10 | Onay metni ile gerçek veri işleme | Birbirini tutar | P0 |
 | S-11 | Demo oturumuyla veri değiştiren API uçlarını ve `/api/auth/update-user` gibi hesap uçlarını çağır | 403, veri değişmez | P0 |
 
-Canlıda doğrulananlar: denenen API uçları girişsiz 401 döndü (`/api/foods`, `/api/exercises`, `/api/account/export`, `/api/program/generate`), uygulama sayfaları ana sayfaya yönlendi. Güvenlik başlıkları (CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) koda eklendi; canlıda da geldiklerini doğrula.
+Canlıda doğrulananlar: denenen API uçları girişsiz 401 döndü (`/api/foods`, `/api/exercises`, `/api/account/export`, `/api/program/generate`), uygulama sayfaları ana sayfaya yönlendi. Güvenlik başlıkları (CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) koda eklendi. Canlıda da geldiklerini doğrula.
 
 ---
 
@@ -601,22 +601,22 @@ Bunları yeni bulgu olarak yazma. Etkisini, önceliğini ya da çözümünü de�
 1. Aydınlatma metninde iletişim adresi var, ama veri sorumlusunun adı bilerek yazılmadı (kişisel proje). Metin hukuki incelemeden geçmedi.
 2. Paylaşım görseli (Open Graph) ve yapılandırılmış veri yok.
 3. Uçtan uca (E2E) test yok.
-4. Ana sayfadaki "Bu bir kişisel projedir" başlığının kontrastı 4,44:1; sınır 4,5:1.
+4. Ana sayfadaki "Bu bir kişisel projedir" başlığının kontrastı 4,44:1, sınır 4,5:1.
 5. Hareketlerin anlatımı Türkçe, ama 964 genel hareketin adı İngilizce. Anlatımlar kısaltılarak yazıldı ve bir antrenör tarafından incelenmedi.
 6. 6 yemeğin fotoğrafı yok: kıymalı kabak, kıymalı karnabahar, semizotu yemeği, somonlu kinoa, yulaf kepeği, börülce salatası.
 
 **Sınırlılıklar**
 
-7. Menülerin yağı hedefin ortalama %5–20 üstünde. Çoğu menü %120'nin altında; düşük kalorili ve vejetaryen hedeflerde tek tek menüler %135'e çıkabilir.
+7. Menülerin yağı hedefin ortalama %5–20 üstünde. Çoğu menü %120'nin altında. Düşük kalorili ve vejetaryen hedeflerde tek tek menüler %135'e çıkabilir.
 8. Vegan menüler 110–170 g protein hedeflerinde ortalama %12–21, tek tek menülerde %25'e kadar geride kalıyor. Dört menünün ortalaması hedefin %90'ının altındaysa diyet açıklamasında gerçek rakamlarla bir not çıkar. Yüksek hedeflerde kahvaltıda tofulu menemen sık tekrar eder.
 9. "Düşük karbonhidrat" seçimi besinleri sınırlar, ama karbonhidrat hedefi aynı formülle hesaplanır. Menü ile hedef arasında karbonhidrat ve yağ farkı beklenir.
-10. Besin değerleri ve etiketleri yaklaşıktır. Alerji desteği yoktur; "glutensiz" gibi tercihler alerji güvencesi vermez.
+10. Besin değerleri ve etiketleri yaklaşıktır. Alerji desteği yoktur. "Glutensiz" gibi tercihler alerji güvencesi vermez.
 11. Hafif hareketleri bir fizyoterapist incelemedi. Videolar baştan sona izlenmedi, başlık ve kapağa göre seçildi.
-12. CSP satır içi betiğe izin veriyor (`'unsafe-inline'`); `/about` ve `/privacy` statik kalsın diye nonce kullanılmadı.
+12. CSP satır içi betiğe izin veriyor (`'unsafe-inline'`). `/about` ve `/privacy` statik kalsın diye nonce kullanılmadı.
 
 **Bilinçli tercih**
 
-13. Arayüzde "yapay zekâ destekli" ifadesi kullanılır; varsayılan seçim motoru ise kural tabanlıdır.
+13. Arayüzde "yapay zeka destekli" ifadesi kullanılır. Varsayılan seçim motoru ise kural tabanlıdır.
 
 ---
 

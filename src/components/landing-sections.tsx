@@ -9,7 +9,7 @@ import {
   LineChart,
   Scale,
   ShieldCheck,
-  Soup,
+  Star,
   UtensilsCrossed,
   Calculator,
   CirclePlay,
@@ -93,13 +93,13 @@ function GreenFades() {
   const layer = "pointer-events-none absolute inset-x-0 h-56 bg-[#f8f9fc] lg:h-[26rem]";
   return (
     <>
-      <div aria-hidden className={`${layer} top-0 [mask-image:linear-gradient(to_bottom,black_0%,rgb(0_0_0/0.85)_25%,rgb(0_0_0/0.5)_55%,rgb(0_0_0/0.2)_80%,transparent_100%)]`} />
-      <div aria-hidden className={`${layer} bottom-0 [mask-image:linear-gradient(to_top,black_0%,rgb(0_0_0/0.85)_25%,rgb(0_0_0/0.5)_55%,rgb(0_0_0/0.2)_80%,transparent_100%)]`} />
+      <div aria-hidden className={`${layer} -top-px [mask-image:linear-gradient(to_bottom,black_0%,rgb(0_0_0/0.85)_25%,rgb(0_0_0/0.5)_55%,rgb(0_0_0/0.2)_80%,transparent_100%)]`} />
+      <div aria-hidden className={`${layer} -bottom-px [mask-image:linear-gradient(to_top,black_0%,rgb(0_0_0/0.85)_25%,rgb(0_0_0/0.5)_55%,rgb(0_0_0/0.2)_80%,transparent_100%)]`} />
     </>
   );
 }
 
-const serviceIconsLeft = [Calculator, UtensilsCrossed, Soup];
+const serviceIconsLeft = [Calculator, UtensilsCrossed, Star];
 const serviceIconsRight = [Dumbbell, CirclePlay, LineChart];
 
 function ServiceItem({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
@@ -175,7 +175,7 @@ function HowItWorks() {
   );
 }
 
-const nutritionIcons = [Calculator, UtensilsCrossed, Soup];
+const nutritionIcons = [Calculator, UtensilsCrossed, Star];
 
 function Nutrition() {
   return (
@@ -183,7 +183,7 @@ function Nutrition() {
       <div className="mx-auto grid max-w-[120rem] items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl sm:aspect-[4/3] lg:aspect-[4/5]">
           <Image
-            src="/hero/food.jpg"
+            src="/hero/food-bowl.jpg"
             alt=""
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
@@ -229,10 +229,11 @@ function Training() {
         <div className="lg:order-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl lg:aspect-[4/5]">
             <Image
-              src="/hero/training.jpg"
+              // Yatay fotoğraf masaüstünde dikey kutuya kırpılır: kutu genişliği yazılırsa küçük kopya iner ve bulanık görünür
+              src="/hero/training-deadlift.jpg"
               alt=""
               fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
+              sizes="(min-width: 1024px) 92vw, 112vw"
               className="object-cover saturate-[0.8]"
             />
             <div aria-hidden className="absolute inset-0 bg-[#0037b0]/25 mix-blend-multiply" />
@@ -275,7 +276,7 @@ function Training() {
   );
 }
 
-const dayImages = ["/hero/push.jpg", "/hero/pull.jpg", "/hero/legs.jpg"];
+const dayImages = ["/hero/push-press.jpg", "/hero/pull.jpg", "/hero/legs-squat.jpg"];
 
 /** Kenardan kenara üç fotoğraflı panel: örnek antrenman günleri */
 function TrainingDays() {
@@ -361,7 +362,7 @@ function Tracking() {
   );
 }
 
-/** "Kişisel proje, yapay zekâ önerisi, tıbbi tavsiye değil" uyarısı */
+/** "Kişisel proje, yapay zeka önerisi, tıbbi tavsiye değil" uyarısı */
 export function ProjectNotice({ className = "" }: { className?: string }) {
   return (
     <div className={`flex gap-4 rounded-xl border border-[#ea580c]/30 bg-[#ffdbce]/50 p-5 ${className}`}>
@@ -399,7 +400,7 @@ function Trust() {
 
 function FinalCta() {
   return (
-    <section className={`[background-image:radial-gradient(rgb(0_55_176/0.12)_1px,transparent_1px)] [background-size:22px_22px] [background-attachment:fixed] relative overflow-hidden bg-[#dce1ff] px-4 py-56 text-center text-[#191c22] sm:px-8 lg:px-16 lg:py-[26rem]`}>
+    <section className={`[background-image:radial-gradient(rgb(0_55_176/0.12)_1px,transparent_1px)] [background-size:22px_22px] [background-attachment:fixed] relative overflow-hidden bg-[#dce1ff] px-4 py-32 text-center text-[#191c22] sm:px-8 lg:px-16 lg:py-52`}>
       <Dumbbell
         aria-hidden
         className="pointer-events-none absolute top-1/2 right-[8%] size-48 -translate-y-1/2 rotate-12 text-[#0037b0]/10 sm:size-72"

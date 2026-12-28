@@ -1,6 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Pasif tasarımların stilleri: sayfayı ağırlaştırmasın diye kapalı. src/lib/design.ts içinde biri seçilirse onun satırı
+   buradan çıkarılıp yukarıdaki @import satırlarının altına eklenmeli (chrome için redpill.css de gerekir):
+@import "./matrix.css";
+@import "./superhot.css";
+@import "./redpill.css";
+@import "./chrome.css";
+@import "./renaissance.css";
+   Aşağıda da o tasarımın klasörü Tailwind taramasının dışında tutuluyor, satırı silinmeli. */
+@source not "../components/matrix";
+@source not "../components/redpill";
+@source not "../components/renaissance";
+@source not "../components/superhot";
 
 @custom-variant dark (&:is(.dark *));
 

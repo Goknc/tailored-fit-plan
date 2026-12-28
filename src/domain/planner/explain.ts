@@ -27,7 +27,7 @@ const SPLIT_NAME: Record<string, string> = {
 };
 
 const SPLIT_WHY: Record<string, string> = {
-  FULL_BODY: "Her antrenmanda tüm vücudu çalıştırdığın için her kas haftada birkaç kez uyarılır; az gün ayırabilen ya da yeni başlayan biri için en verimli düzen budur.",
+  FULL_BODY: "Her antrenmanda tüm vücudu çalıştırdığın için her kas haftada birkaç kez uyarılır. Az gün ayırabilen ya da yeni başlayan biri için en verimli düzen budur.",
   UPPER_LOWER: "Üst ve alt vücudu ayrı günlerde çalıştırdığın için her bölgeye haftada iki kez, yeterli dinlenmeyle yüklenebilirsin.",
   PPL: "İtiş, çekiş ve bacak günlerine ayrılan bu düzende her gün birbiriyle uyumlu kaslar birlikte çalışır, böylece seans başına daha çok hacim yapabilirsin.",
   BRO_SPLIT: "Her gün bir bölgeye odaklandığın için o bölgeye seans içinde bol çeşitle yüklenebilirsin.",
@@ -61,17 +61,17 @@ const EXPERIENCE_PHRASE: Record<string, string> = {
 };
 
 const GOAL_TRAINING: Record<string, string> = {
-  LOSE: "Hedefin kilo vermek olduğu için antrenmanlar kasını korumaya odaklanıyor; yağ kaybını asıl sağlayan, beslenmedeki kalori açığı.",
+  LOSE: "Hedefin kilo vermek olduğu için antrenmanlar kasını korumaya odaklanıyor. Yağ kaybını asıl sağlayan, beslenmedeki kalori açığı.",
   MAINTAIN: "Hedefin kilonu korumak olduğu için program gücünü ve formunu geliştirmeye odaklanıyor.",
   MUSCLE: "Hedefin kas kazanmak olduğu için program, kası büyütmeye uygun tekrar aralıkları ve yeterli hacimle kuruldu.",
   GAIN: "Hedefin kilo almak olduğu için program, büyük bileşik hareketlere ve zamanla ağırlığı artırmaya odaklanıyor.",
 };
 
 const GOAL_NUTRITION: Record<string, string> = {
-  LOSE: "Günlük kalorin, harcadığından biraz az olacak şekilde ayarlandı; bu küçük açık zamanla yağ kaybını sağlar. Proteini yüksek tutmak, kilo verirken kasını korumana yardım eder.",
-  MAINTAIN: "Günlük kalorin, harcadığın kadar olacak şekilde ayarlandı; böylece kilon sabit kalırken antrenmanlarından verim alırsın.",
+  LOSE: "Günlük kalorin, harcadığından biraz az olacak şekilde ayarlandı. Bu küçük açık zamanla yağ kaybını sağlar. Proteini yüksek tutmak, kilo verirken kasını korumana yardım eder.",
+  MAINTAIN: "Günlük kalorin, harcadığın kadar olacak şekilde ayarlandı. Böylece kilon sabit kalırken antrenmanlarından verim alırsın.",
   MUSCLE: "Günlük kalorin kas yapımını destekleyecek kadar, ama yağlanmayı artırmayacak ölçüde ayarlandı. Yeterli protein, antrenmanda zorlanan kasların onarılıp büyümesi için şart.",
-  GAIN: "Günlük kalorin, harcadığından biraz fazla olacak şekilde ayarlandı; bu fazla, kilo almanın temelidir. Sağlıklı ve kalorisi yoğun besinler, çok fazla yemek zorunda kalmadan hedefe ulaşmanı kolaylaştırır.",
+  GAIN: "Günlük kalorin, harcadığından biraz fazla olacak şekilde ayarlandı. Bu fazla, kilo almanın temelidir. Sağlıklı ve kalorisi yoğun besinler, çok fazla yemek zorunda kalmadan hedefe ulaşmanı kolaylaştırır.",
 };
 
 const LIMITATION_PHRASE: Record<string, string> = {
@@ -96,8 +96,8 @@ export function workoutExplanation(p: ExplainProfile): string {
   const rotates = p.dayKeys.length > p.daysPerWeek;
   const para2 = [
     `Haftanın düzeni şöyle: ${dayList}.`,
-    rotates ? "Bölüm haftaya tam oturmadığı için fazladan gelen gün haftadan haftaya sırayla değişir; aynı türdeki ikinci gün farklı hareketlerle kurulur." : "",
-    `Hareketler ${ENV_PHRASE[p.trainingEnv] ?? "mevcut ekipmanınla"} yapılabilecek şekilde seçildi; her günde önce büyük bileşik hareketler, sonra izole hareketler gelir.`,
+    rotates ? "Bölüm haftaya tam oturmadığı için fazladan gelen gün haftadan haftaya sırayla değişir. Aynı türdeki ikinci gün farklı hareketlerle kurulur." : "",
+    `Hareketler ${ENV_PHRASE[p.trainingEnv] ?? "mevcut ekipmanınla"} yapılabilecek şekilde seçildi. Her günde önce büyük bileşik hareketler, sonra izole hareketler gelir.`,
     EXPERIENCE_PHRASE[p.experience] ?? "",
     ...p.limitations.map((l) => LIMITATION_PHRASE[l] ?? ""),
   ].filter(Boolean).join(" ");
@@ -114,7 +114,7 @@ export function workoutExplanation(p: ExplainProfile): string {
 const SOFT_INTRO: Record<SoftStyle, string> = {
   SOFT_HOME: "Spor salonu hareketi istemediğin için programın evde, günlük işlerinin arasında yapabileceğin hafif hareketlerden kuruldu.",
   SOFT_SENIOR: "Programın ileri yaşa uygun kuruldu: hareketler sandalyeye ya da tezgâha tutunarak yapılır, yere yatman gerekmez. Amaç bacak gücünü ve dengeni koruyup günlük hareketlerini kolaylaştırmak.",
-  SOFT_CARE: "Programın belirttiğin durumlara göre kuruldu; o bölgeyi zorlayabilecek hareketler listeye hiç girmedi.",
+  SOFT_CARE: "Programın belirttiğin durumlara göre kuruldu. O bölgeyi zorlayabilecek hareketler listeye hiç girmedi.",
 };
 
 const SOFT_CONDITION_PHRASE: Record<SoftCondition, string> = {
@@ -133,11 +133,11 @@ export function softWorkoutExplanation(p: Pick<ExplainProfile, "limitations" | "
   const style = softStyle(p.limitations) ?? "SOFT_HOME";
   const para1 = [
     SOFT_INTRO[style],
-    `Haftada ${p.daysPerWeek} gün, ağırlık ya da alet kullanmadan; sandalye, duvar ve tezgâh yeterli.`,
+    `Haftada ${p.daysPerWeek} gün, ağırlık ya da alet kullanmadan. Sandalye, duvar ve tezgâh yeterli.`,
     ...SOFT_CONDITIONS.filter((c) => p.limitations.includes(c)).map((c) => SOFT_CONDITION_PHRASE[c]),
   ].join(" ");
-  const para2 = "İki tür gün sırayla gelir: güç ve denge günü ile duruş ve karın günü. Her gün oturarak ya da ayakta kısa bir ısınmayla başlar, esneme ya da nefesle biter. Tutman gereken süreler hareketin adımlarında yazar; nefesini hiçbir harekette tutma.";
-  const para3 = "Hareketler kolay geldiğinde önce tekrarı artır. Ağrı, uyuşma, baş dönmesi, göğüs ağrısı ya da nefes darlığı olursa hemen bırak ve doktoruna başvur. Bu program tedavi ya da fizik tedavi yerine geçmez; fıtık gibi bir tanın varsa ya da yakın zamanda ameliyat olduysan başlamadan önce doktoruna ya da fizyoterapistine göster.";
+  const para2 = "İki tür gün sırayla gelir: güç ve denge günü ile duruş ve karın günü. Her gün oturarak ya da ayakta kısa bir ısınmayla başlar, esneme ya da nefesle biter. Tutman gereken süreler hareketin adımlarında yazar. Nefesini hiçbir harekette tutma.";
+  const para3 = "Hareketler kolay geldiğinde önce tekrarı artır. Ağrı, uyuşma, baş dönmesi, göğüs ağrısı ya da nefes darlığı olursa hemen bırak ve doktoruna başvur. Bu program tedavi ya da fizik tedavi yerine geçmez. Fıtık gibi bir tanın varsa ya da yakın zamanda ameliyat olduysan başlamadan önce doktoruna ya da fizyoterapistine göster.";
   return [para1, para2, para3].join("\n\n");
 }
 
@@ -173,11 +173,11 @@ export function dietExplanation(p: Pick<ExplainProfile, "goal" | "dietPrefs" | "
   const para1 = [
     GOAL_NUTRITION[p.goal] ?? "",
     prefs.length > 0 ? `Menülerde yalnızca ${prefs.join(", ")} beslenmene uygun besinler kullanıldı.` : "",
-    `Gününü ${meals} öğüne böldük: üç ana öğün ve ${meals - 3 === 1 ? "bir" : meals - 3 === 2 ? "iki" : "üç"} ara öğün. Protein kaynakları öğünlere yayıldı; böylece gün boyunca tok kalırsın ve kasların düzenli beslenir.`,
+    `Gününü ${meals} öğüne böldük: üç ana öğün ve ${meals - 3 === 1 ? "bir" : meals - 3 === 2 ? "iki" : "üç"} ara öğün. Protein kaynakları öğünlere yayıldı. Böylece gün boyunca tok kalırsın ve kasların düzenli beslenir.`,
   ].filter(Boolean).join(" ");
 
   const para2 = [
-    "Ara öğünler, ana öğünler arasında acıkıp aşırı yemeni önler; meyve, kuruyemiş ve yoğurt gibi pratik seçeneklerden oluşur.",
+    "Ara öğünler, ana öğünler arasında acıkıp aşırı yemeni önler. Meyve, kuruyemiş ve yoğurt gibi pratik seçeneklerden oluşur.",
     "Menüleri günlere göre karıştırabilir, çorba, ana yemek, meyve gibi her başlığın altındaki listeden beğendiğini seçebilirsin.",
     "Gün içinde bol su içmeyi ve yoğun günler için yemeklerini önceden hazırlamayı unutma.",
   ].join(" ");

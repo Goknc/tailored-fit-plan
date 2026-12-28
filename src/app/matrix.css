@@ -1,0 +1,167 @@
+/* ================= Matrix teması (.theme-matrix) =================
+   Siyah zemin, fosfor yeşili, keskin köşeler. Martian Mono başlık ve sayılar, Geist gövde.
+   Gövde yazısı bilerek saf yeşil değil: uzun metin ve formlar rahat okunsun.
+   src/lib/design.ts içinde "cobalt" seçilirse bu dosyadaki hiçbir kural çalışmaz. */
+.app-theme.theme-landing.theme-matrix {
+  /* Eski yazı tipi değişkenleri de yeni yazı tiplerine bağlanır; eski sınıflar kendiliğinden uyar */
+  --font-montserrat: var(--font-mx-body);
+  --font-poppins: var(--font-mx-mono);
+  --font-anton: var(--font-mx-mono);
+  --font-yellowtail: var(--font-mx-mono);
+  --font-geist-mono: var(--font-mx-mono);
+
+  --background: #020603;
+  --foreground: #dcebe0;
+  --card: #06100a;
+  --card-foreground: #dcebe0;
+  --popover: #08140c;
+  --popover-foreground: #dcebe0;
+  --primary: #2be070;
+  --primary-foreground: #01140a;
+  --brand: #2be070;
+  --brand-foreground: #01140a;
+  --secondary: #0c1d12;
+  --secondary-foreground: #dcebe0;
+  --muted: #0c1d12;
+  --muted-foreground: #8fb09a;
+  --accent: #0d2b18;
+  --accent-foreground: #8ff5b3;
+  --destructive: #ff5c6c;
+  --border: #16351f;
+  --input: #245232;
+  --ring: #5cf592;
+  --radius: 0.125rem;
+  --chart-1: #2be070;
+  --chart-2: #ffb347;
+  --chart-3: #45c4ff;
+  --chart-4: #dcebe0;
+  --chart-5: #5f7d69;
+  --sidebar: #010402;
+  --sidebar-foreground: #dcebe0;
+  --sidebar-border: #16351f;
+  --tone-green: #2be070;
+  --tone-green-soft: #0d2b18;
+  --tone-green-text: #7df0a8;
+  --tone-blue: #45c4ff;
+  --tone-blue-soft: #08263a;
+  --tone-blue-text: #93dcff;
+  --tone-amber: #ffb347;
+  --tone-amber-soft: #33210a;
+  --tone-amber-text: #ffcf8a;
+  --tone-violet: #b79bff;
+  --tone-violet-soft: #20183a;
+  --tone-violet-text: #d3c3ff;
+  color: #dcebe0;
+  color-scheme: dark;
+  background-color: #020603;
+  font-family: var(--font-mx-body), system-ui, sans-serif;
+}
+.theme-matrix ::selection { background: #2be070; color: #01140a; }
+.app-theme.theme-landing.theme-matrix :is(h1, h2, h3, .font-hero, .font-condensed, .font-script) {
+  font-family: var(--font-mx-mono), ui-monospace, monospace;
+  letter-spacing: -0.045em;
+  word-spacing: -0.22em;
+}
+.app-theme.theme-landing.theme-matrix h1 { font-weight: 600; line-height: 1.12; }
+.app-theme.theme-landing.theme-matrix :is(h2, h3) { font-weight: 500; line-height: 1.3; }
+.app-theme.theme-landing.theme-matrix .mx-app h1 { font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem); color: #f0fff5; }
+.app-theme.theme-landing.theme-matrix .mx-app .text-xl:is(h2) { font-size: 1.0625rem; }
+.app-theme.theme-landing.theme-matrix .font-script { font-weight: 600; font-size: 1.125rem; color: #2be070; }
+.theme-matrix :is(.tabular-nums, .font-mono) { font-family: var(--font-mx-mono), ui-monospace, monospace; letter-spacing: -0.06em; }
+.theme-matrix .stat-value { font-family: var(--font-mx-mono), ui-monospace, monospace; font-weight: 500; letter-spacing: -0.07em; }
+.theme-matrix .mx-app .stat-value.text-3xl { font-size: 1.625rem; color: #f0fff5; }
+.app-theme.theme-landing.theme-matrix .eyebrow { font-family: var(--font-mx-mono), monospace; font-size: 0.75rem; font-weight: 400; letter-spacing: -0.02em; text-transform: none; color: #2be070; }
+.app-theme.theme-matrix :is([data-slot="input"], textarea, select) { background-color: #030a06; }
+.app-theme.theme-matrix dialog::backdrop { background: rgb(0 6 2 / 0.82); }
+.app-theme.theme-matrix .hl { color: #ffcf8a; }
+
+/* Logonun sonundaki imleç */
+.theme-matrix .mx-cursor::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.18em;
+  vertical-align: -0.14em;
+  background: currentColor;
+}
+
+/* Kırmızı ve mavi hap: sayfadaki tek yuvarlak öğeler */
+.mx-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0 2rem;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms ease-out, box-shadow 220ms ease-out, filter 220ms ease-out;
+}
+.mx-pill-red { background: linear-gradient(#e2354c, #b3152c); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -6px 12px rgb(70 0 10 / 0.45), 0 0 0 rgb(226 53 76 / 0); }
+.mx-pill-blue { background: linear-gradient(#2474dd, #0f4fa8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -6px 12px rgb(0 18 60 / 0.45), 0 0 0 rgb(36 116 221 / 0); }
+.mx-pill-red:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -6px 12px rgb(70 0 10 / 0.4), 0 0 34px rgb(226 53 76 / 0.6); }
+.mx-pill-blue:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -6px 12px rgb(0 18 60 / 0.4), 0 0 34px rgb(36 116 221 / 0.65); }
+.mx-pill:active { transform: scale(0.97); }
+.mx-pill:focus-visible { outline: 2px solid #e2ffec; outline-offset: 3px; }
+
+/* Menüde açık olan sayfa: parlak dolgu yerine koyu yeşil zemin */
+.app-theme.theme-matrix nav [aria-current="page"] { background: #0f3a20; color: #a9ffc8; }
+
+/* Kurulum ekranının sol paneli: parlak yeşil zemin yerine siyah */
+.app-theme.theme-matrix [data-brand-panel] { background: #010402; color: #dcebe0; border-right: 1px solid #16351f; }
+.app-theme.theme-matrix [data-brand-panel] [data-step="done"] > span { background: #0d2b18; color: #7df0a8; }
+.app-theme.theme-matrix [data-brand-panel] [data-step="current"] { background: #0d2b18; }
+.app-theme.theme-matrix [data-brand-panel] [data-step="current"] > span { background: #2be070; color: #01140a; }
+.app-theme.theme-matrix [data-brand-panel] [data-step="next"] { color: #8fb09a; }
+
+/* Terminal */
+.mx-line { display: block; white-space: pre-wrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-matrix .mx-cursor::after { animation: mx-blink 1.1s steps(1) infinite; }
+
+  /* Uygulama: sayfa açılınca bölümler sırayla yerine oturur */
+  .theme-matrix .mx-app main > * { animation: mx-boot 380ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .theme-matrix .mx-app main > :nth-child(2) { animation-delay: 60ms; }
+  .theme-matrix .mx-app main > :nth-child(3) { animation-delay: 120ms; }
+  .theme-matrix .mx-app main > :nth-child(4) { animation-delay: 180ms; }
+  .theme-matrix .mx-app main > :nth-child(n + 5) { animation-delay: 240ms; }
+  .theme-matrix .mx-app dialog[open] { animation: mx-boot 220ms ease-out; }
+
+  /* Çubuklar ve kalori halkası dolarak gelir */
+  .theme-matrix .bar-fill { transform-origin: left; animation: mx-fill 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms backwards; }
+  .theme-matrix .ring-fill { animation: mx-ring 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms backwards; }
+
+  /* Düğmenin üstünden geçen ışık */
+  .theme-matrix .mx-app [data-slot="button"].bg-primary { background-image: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%); background-size: 260% 100%; background-position: 130% 0; }
+  .theme-matrix .mx-app [data-slot="button"].bg-primary:hover { background-position: -60% 0; transition: background-position 550ms ease-out; }
+
+  /* Terminal satırları ekrana girince sırayla yazılır */
+  [data-run="wait"] .mx-line { clip-path: inset(0 100% 0 0); }
+  [data-run="yes"] .mx-line { animation: mx-type 420ms steps(28) calc(var(--i) * 260ms) backwards; }
+
+  /* Fotoğraf önce kod yeşili, ekrana girince gerçek renklerine döner */
+  [data-run="wait"] .mx-photo { filter: grayscale(1) contrast(1.5) brightness(0.55); }
+  .mx-photo { transition: filter 1400ms ease-out 250ms; }
+  [data-run="wait"] .mx-veil { opacity: 1; transform: none; }
+  .mx-veil { transform: scaleY(0); transform-origin: bottom; opacity: 1; transition: transform 1500ms cubic-bezier(0.6, 0, 0.2, 1); }
+
+  @supports (animation-timeline: view()) {
+    .mx-rise { animation: mx-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-veil { display: none; }
+}
+
+.mx-veil { background: repeating-linear-gradient(0deg, rgb(43 224 112 / 0.34) 0 1px, rgb(1 12 5 / 0.55) 1px 4px); }
+
+@keyframes mx-blink { 50% { opacity: 0; } }
+@keyframes mx-boot { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mx-fill { from { transform: scaleX(0); } }
+@keyframes mx-ring { from { stroke-dashoffset: var(--ring-length); } }
+@keyframes mx-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mx-rise { from { opacity: 0.15; transform: translateY(36px); } to { opacity: 1; transform: none; } }

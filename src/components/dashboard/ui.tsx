@@ -1,8 +1,13 @@
-import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
+import type { CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { TONE, StatTile, type Tone } from "@/components/kit/kit";
+import { isMatrix, isRedpill, passive } from "@/lib/design";
 import { cn } from "@/lib/utils";
 import { tr } from "@/i18n/tr";
+
+// Pasif tasarımların parçaları: kobalt açıkken pakete hiç girmez (src/lib/design.ts)
+const Decrypt = dynamic(() => (process.env.APP_DESIGN === "cobalt" ? passive() : import("@/components/matrix/decrypt").then((m) => m.Decrypt)));
 
 /** Sayfa başlığı: başlık, kısa açıklama, sağda eylemler */
 export function PageHeader({
@@ -21,7 +26,7 @@ export function PageHeader({
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow mb-1 text-sm text-muted-foreground">{eyebrow}</p>}
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{isMatrix || isRedpill ? <Decrypt text={title} /> : title}</h1>
         {subtitle && <p className="mt-1.5 max-w-2xl text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -141,6 +146,8 @@ export function KcalRing({
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - ratio)}
+          className={cn("ring-fill", over && "ring-over")}
+          style={{ "--ring-length": c } as CSSProperties}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -183,7 +190,7 @@ export function MacroBar({
   ];
   return (
     <div className="w-full">
-      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+      <div className="bar-fill flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
         {parts.map((p) => (
           <div key={p.key} style={{ width: `${p.share * 100}%`, background: p.color }} />
         ))}
@@ -230,8 +237,8 @@ export function MacroProgress({
         </span>
       </div>
       <div className="relative mt-1.5 flex h-2 gap-px overflow-hidden rounded-full bg-muted" aria-hidden>
-        <div className={cn("h-full", color, !over && "rounded-full")} style={{ width: `${within}%` }} />
-        {over && <div className="h-full bg-red-400" style={{ width: `${excess}%` }} />}
+        <div className={cn("bar-fill h-full", color, !over && "rounded-full")} style={{ width: `${within}%` }} />
+        {over && <div className="bar-over h-full bg-red-400" style={{ width: `${excess}%` }} />}
       </div>
     </div>
   );

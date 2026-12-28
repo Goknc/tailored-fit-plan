@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, type FieldPath, type UseFormReturn } from "react-hook-form";
@@ -19,7 +20,14 @@ import {
   type ProfileValues,
 } from "@/domain/profile/onboarding-schema";
 import { softStyle } from "@/domain/training/soft-exercises";
+import { isMatrix, isRedpill, isSuperhot, passive } from "@/lib/design";
 import { tr } from "@/i18n/tr";
+
+// Pasif tasarımların parçaları: kobalt açıkken pakete hiç girmez (src/lib/design.ts)
+const CodeRain = dynamic(() => (process.env.APP_DESIGN === "cobalt" ? passive() : import("@/components/matrix/code-rain").then((m) => m.CodeRain)));
+const Folds = dynamic(() => (process.env.APP_DESIGN === "cobalt" ? passive() : import("@/components/redpill/folds").then((m) => m.Folds)));
+const Metal = dynamic(() => (process.env.APP_DESIGN === "cobalt" ? passive() : import("@/components/redpill/metal").then((m) => m.Metal)));
+const Facets = dynamic(() => (process.env.APP_DESIGN === "cobalt" ? passive() : import("@/components/superhot/facets").then((m) => m.Facets)));
 
 const t = tr.onboarding;
 const e = tr.enums;
@@ -122,7 +130,16 @@ export function OnboardingForm() {
   return (
     <div className="grid min-h-svh lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[26rem_minmax(0,1fr)]">
       {/* Sol panel: marka ve adım listesi (masaüstü) */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary px-10 py-12 text-primary-foreground lg:flex">
+      <aside data-brand-panel className="relative isolate hidden flex-col justify-between overflow-hidden bg-primary px-10 py-12 text-primary-foreground lg:flex">
+        {isRedpill && (
+          <div aria-hidden className="absolute inset-0 -z-10">
+            <Folds className="absolute inset-0 size-full" />
+            <Metal code={0.6} wideOnly className="absolute inset-0" />
+            <div className="rp-veil-app absolute inset-0 bg-[rgb(var(--rp-shade)/0.55)]" />
+          </div>
+        )}
+        {isSuperhot && <Facets className="absolute inset-0 -z-10 size-full" />}
+        {isMatrix && <CodeRain rain={0.32} className="-z-10 opacity-45" />}
         <div>
           <span className="font-script text-4xl">TailoredFit</span>
           <h1 className="mt-12 text-4xl leading-tight font-bold text-white">{t.title}</h1>
@@ -131,6 +148,7 @@ export function OnboardingForm() {
             {t.steps.map((label, i) => (
               <li
                 key={label}
+                data-step={i < step ? "done" : i === step ? "current" : "next"}
                 className={`flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                   i === step ? "bg-white/15 font-semibold text-white" : i < step ? "text-white/85" : "text-white/50"
                 }`}

@@ -153,7 +153,7 @@ export function StatTile({
       {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
       {progress != null && (
         <div aria-hidden className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full" style={{ width: `${Math.min(1, Math.max(0, progress)) * 100}%`, background: TONE[tone] }} />
+          <div className="bar-fill h-full rounded-full" style={{ width: `${Math.min(1, Math.max(0, progress)) * 100}%`, background: TONE[tone] }} />
         </div>
       )}
     </div>

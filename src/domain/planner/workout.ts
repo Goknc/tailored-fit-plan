@@ -2,7 +2,7 @@ import { isStaple, type CatalogExercise } from "../training/candidates";
 import { dayStructureIssue, weeklyArmBalanceIssue } from "../training/day-rules";
 
 /**
- * Kurallı antrenman planlayıcısı: yapay zekâ olmadan, günün adaylarından hareket seçer ve
+ * Kurallı antrenman planlayıcısı: yapay zeka olmadan, günün adaylarından hareket seçer ve
  * hedefe/deneyime göre set, tekrar ve dinlenme verir. Seçim gün türünün hareket kalıplarına
  * göre yapılır (ör. üst gün: yatay itiş, dikey çekiş, yatay çekiş, omuz, kol); aynı gün türü
  * haftada iki kez geliyorsa ikinci varyant farklı hareketlerle kurulur.

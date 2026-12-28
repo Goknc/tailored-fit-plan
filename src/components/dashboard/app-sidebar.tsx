@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,7 +20,12 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/components/sign-out-button";
+import { isMatrix, isRedpill, passive } from "@/lib/design";
 import { tr } from "@/i18n/tr";
+
+// Pasif tasarımların parçaları: kobalt açıkken pakete hiç girmez (src/lib/design.ts)
+const CodeRain = dynamic(() => (process.env.APP_DESIGN === "cobalt" ? passive() : import("@/components/matrix/code-rain").then((m) => m.CodeRain)));
+const MotionToggle = dynamic(() => (process.env.APP_DESIGN === "cobalt" ? passive() : import("@/components/matrix/motion-toggle").then((m) => m.MotionToggle)));
 
 const t = tr.nav;
 
@@ -68,7 +74,7 @@ function isActive(pathname: string, item: Item): boolean {
 function Logo() {
   return (
     // Ana sayfadaki el yazısı logo
-    <Link href="/today" aria-label="TailoredFit" className="font-script text-3xl leading-none">
+    <Link href="/today" aria-label="TailoredFit" className="font-script mx-cursor text-3xl leading-none">
       TailoredFit
     </Link>
   );
@@ -142,6 +148,7 @@ function SidebarBody({
           </div>
         </div>
         <SignOutButton className="w-full" />
+        {(isMatrix || isRedpill) && <MotionToggle stopLabel={t.rainStop} startLabel={t.rainStart} />}
         <p className="text-[11px] leading-snug text-muted-foreground">{t.aiNote}</p>
         <div className="flex gap-3 text-[11px] text-muted-foreground">
           <Link href="/about" className="hover:text-foreground">
@@ -165,6 +172,7 @@ export function AppSidebar({ user, badges = {} }: { user: { name: string; email:
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
+        {isMatrix && <CodeRain rain={0.3} className="-z-10 opacity-60" />}
         <SidebarBody pathname={pathname} user={user} badges={badges} />
       </aside>
 

@@ -50,9 +50,8 @@ export function LandingFooter() {
       <div className="border-t border-[#d2d5de]">
         <div className="mx-auto flex max-w-[120rem] flex-col gap-2 px-4 py-5 text-xs text-[#5b5e6b] sm:flex-row sm:justify-between sm:px-8 lg:px-16">
           <span>
-            {tr.footer.copyright(new Date().getFullYear())} · {t.projectNotice.title} · {t.heroNote}
+            {tr.footer.copyright(new Date().getFullYear())} · {t.footerNote} · {t.heroNote}
           </span>
-          <span>{t.photoCredit}</span>
         </div>
       </div>
     </footer>

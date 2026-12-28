@@ -1,15 +1,77 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { tr } from "@/i18n/tr";
+import { APP_THEME, DESIGN, THEME_COLOR } from "@/lib/design";
 import { SITE_URL } from "@/lib/site";
 
-// preload: false olanlar sayfanın ilk ekranında görünmez; gerektiğinde iner, açılışı yavaşlatmaz.
+// preload: false olanlar sayfanın ilk ekranında görünmez, gerektiğinde iner, açılışı yavaşlatmaz.
 // Yerel dosyalar yalnızca Türkçe ve Batı Avrupa harflerini içerir (src/fonts/README.md):
 // Google'dan gelen iki parçalı sürümler ilk ekranda fotoğrafla yarışıyordu.
-// Gövde ve başlıklar: geometrik sans
+
+// Önce pasif tasarımların yazı tipleri: kullanılmadığı sürece inmez.
+// Birine dönülürse onun yazı tiplerindeki "preload: false" satırları silinmeli.
+// Rönesans tasarımı: büyük başlıklar Castoro Titling, küçük başlık ve sayılar Alegreya, gövde Alegreya Sans
+const renaissanceDisplay = localFont({
+  variable: "--font-rn-display",
+  src: "../fonts/castoro-titling.woff2",
+  weight: "400",
+  preload: false,
+});
+const renaissanceText = localFont({
+  variable: "--font-rn-text",
+  src: "../fonts/alegreya.woff2",
+  weight: "500 800",
+  preload: false,
+});
+const renaissanceBody = localFont({
+  variable: "--font-rn-body",
+  src: [
+    { path: "../fonts/alegreya-sans-400.woff2", weight: "400" },
+    { path: "../fonts/alegreya-sans-700.woff2", weight: "700" },
+  ],
+  preload: false,
+});
+
+// Kızıl metal ve krom tasarımı: köşeleri kesik Tektur başlıklarda, Archivo gövdede
+const redpillDisplay = localFont({
+  variable: "--font-rp-display",
+  src: "../fonts/tektur.woff2",
+  weight: "500 800",
+  preload: false,
+});
+const superhotBody = localFont({
+  variable: "--font-sh-body",
+  src: "../fonts/archivo.woff2",
+  weight: "400 700",
+  preload: false,
+});
+
+// SUPERHOT tasarımı: Archivo'nun geniş ve kalın kesimi başlıklarda (gövdesi yukarıdakiyle ortak)
+const superhotWide = localFont({
+  variable: "--font-sh-wide",
+  src: "../fonts/archivo-wide.woff2",
+  weight: "800",
+  preload: false,
+});
+
+// Matrix tasarımı: başlıklar ve sayılar Martian Mono, gövde Geist
+const matrixMono = localFont({
+  variable: "--font-mx-mono",
+  src: "../fonts/martian-mono.woff2",
+  weight: "400 700",
+  preload: false,
+});
+const matrixBody = localFont({
+  variable: "--font-mx-body",
+  src: "../fonts/geist.woff2",
+  weight: "400 700",
+  preload: false,
+});
+
+// Kobalt tasarımı (şu an açık olan). Gövde ve başlıklar: geometrik sans
 const montserrat = localFont({
   variable: "--font-montserrat",
   src: "../fonts/montserrat.woff2",
@@ -58,13 +120,15 @@ export const metadata: Metadata = {
   description: tr.meta.description,
 };
 
+export const viewport: Viewport = { themeColor: THEME_COLOR };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geist.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`${renaissanceDisplay.variable} ${renaissanceText.variable} ${renaissanceBody.variable} ${redpillDisplay.variable} ${superhotWide.variable} ${superhotBody.variable} ${matrixMono.variable} ${matrixBody.variable} ${montserrat.variable} ${poppins.variable} ${anton.variable} ${yellowtail.variable} ${geist.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className={`${DESIGN === "cobalt" ? "" : APP_THEME} min-h-full flex flex-col`}>
         <div className="flex-1">{children}</div>
         <SiteFooter />
       </body>

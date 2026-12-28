@@ -1,3 +1,4 @@
+import { isChrome, isRedpill, isRenaissance, isSuperhot } from "@/lib/design";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, Flame, HeartPulse, Scale } from "lucide-react";
@@ -33,11 +34,21 @@ const MEASUREMENT_LOG_LIMIT = 6;
 /** VKİ ölçeği: gösterilen aralık ve sınırlar (Dünya Sağlık Örgütü) */
 const BMI_MIN = 15;
 const BMI_MAX = 40;
+// Kırmızı temalarda kırmızı "tehlike" gibi okunur; normal aralık siyah ya da fildişi, yükseldikçe kırmızı
+const BMI_COLORS = isRenaissance
+  ? { under: "#2b4a9b", normal: "#3d6b4c", over: "#c08a2c", obese: "#9e2f1c" }
+  : isChrome
+  ? { under: "#5f6c78", normal: "#ffffff", over: "#a9b3bc", obese: "#ff9a8f" }
+  : isRedpill
+  ? { under: "#8a6155", normal: "#ffe9e0", over: "#f59a7e", obese: "#f04a26" }
+  : isSuperhot
+    ? { under: "#b6bdc2", normal: "#17181a", over: "#f08a7d", obese: "#dc1d0c" }
+    : null;
 const BMI_BANDS = [
-  { key: "under", from: BMI_MIN, to: 18.5, color: TONE.blue },
-  { key: "normal", from: 18.5, to: 25, color: TONE.green },
-  { key: "over", from: 25, to: 30, color: TONE.amber },
-  { key: "obese", from: 30, to: BMI_MAX, color: "#ef4444" },
+  { key: "under", from: BMI_MIN, to: 18.5, color: BMI_COLORS?.under ?? TONE.blue },
+  { key: "normal", from: 18.5, to: 25, color: BMI_COLORS?.normal ?? TONE.green },
+  { key: "over", from: 25, to: 30, color: BMI_COLORS?.over ?? TONE.amber },
+  { key: "obese", from: 30, to: BMI_MAX, color: BMI_COLORS?.obese ?? "#ef4444" },
 ] as const;
 
 function BmiStatus({ bmi }: { bmi: number }) {
@@ -46,7 +57,7 @@ function BmiStatus({ bmi }: { bmi: number }) {
   return (
     <div className="space-y-3">
       <p className="text-center text-2xl font-semibold tracking-tight">
-        <span className="hl">{k.bmiLevels[band.key]}</span>
+        <span className={BMI_COLORS && (band.key === "under" || band.key === "normal") ? undefined : "hl"}>{k.bmiLevels[band.key]}</span>
       </p>
       <div className="relative pt-4">
         <span

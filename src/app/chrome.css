@@ -1,0 +1,112 @@
+/* ================= Krom teması (.theme-redpill.theme-chrome) =================
+   Kızıl metalin renkleri değişmiş hâli: ayna gibi parlayan krom, siyah kartlar, beyaz yazı.
+   Yerleşim, animasyon ve yazı tipleri redpill.css'ten gelir; burada yalnızca renkler var. */
+.app-theme.theme-landing.theme-redpill.theme-chrome {
+  --rp-deep: #08090a;
+  --rp-soft: #cdd4da;
+  --rp-accent: #dfe5ea;
+  --rp-shade: 8 10 12;
+  --rp-paper: #eef1f4;
+  --rp-paper-text: #0c0e10;
+  --rp-paper-soft: #434a51;
+
+  --background: #2b2f33;
+  --foreground: #f6f8fa;
+  --card: #0d0f11;
+  --card-foreground: #f6f8fa;
+  --popover: #15181b;
+  --popover-foreground: #f6f8fa;
+  --primary: #dfe5ea;
+  --primary-foreground: #0b0d0f;
+  --brand: #dfe5ea;
+  --brand-foreground: #0b0d0f;
+  --secondary: #22262a;
+  --secondary-foreground: #f6f8fa;
+  --muted: #22262a;
+  --muted-foreground: #d2d9df;
+  --accent: #2c3136;
+  --accent-foreground: #ffffff;
+  /* Hata ve uyarı işlevsel renk: griler içinde fark edilsin diye kızıl kalır */
+  --destructive: #ff9a8f;
+  --border: #343a40;
+  --input: #6b757e;
+  --ring: #ffffff;
+  --chart-1: #dfe5ea;
+  --chart-2: #8794a0;
+  --chart-3: #5f6c78;
+  --chart-4: #8794a0;
+  --chart-5: #5f6c78;
+  --sidebar: #0a0b0d;
+  --sidebar-foreground: #f6f8fa;
+  --sidebar-border: #0a0b0d;
+  /* Veri tonları yalnızca parlaklıkla ayrılır: kalori ve yağ parlak, protein orta, karbonhidrat koyu çelik */
+  --tone-green: #dfe5ea;
+  --tone-green-soft: #2c3136;
+  --tone-green-text: #eef2f5;
+  --tone-blue: #8794a0;
+  --tone-blue-soft: #20252a;
+  --tone-blue-text: #dfe5ea;
+  --tone-amber: #5f6c78;
+  --tone-amber-soft: #1c2024;
+  --tone-amber-text: #b7c1ca;
+  --tone-violet: #a9b3bc;
+  --tone-violet-soft: #22262a;
+  --tone-violet-text: #d2d9df;
+  --color-amber-100: #f6f8fa;
+  --color-amber-200: #f6f8fa;
+  --color-amber-300: #f6f8fa;
+  --color-amber-500: #0d0f11;
+  /* Çalışan kaslar: asıl kas beyaz, yardımcı kas çelik */
+  --figure-main: #ffffff;
+  --figure-side: #8794a0;
+  --color-red-50: #22262a;
+  --color-red-500: #8794a0;
+  --color-red-600: #ffffff;
+  --color-red-300: #8794a0;
+  color: #f6f8fa;
+  background-color: #2b2f33;
+}
+.theme-chrome ::selection { background: #f6f8fa; color: #0b0d0f; }
+.app-theme.theme-landing.theme-redpill.theme-chrome .font-script { color: #fff; }
+.app-theme.theme-landing.theme-redpill.theme-chrome .eyebrow { color: #d2d9df; }
+.app-theme.theme-redpill.theme-chrome :is([data-slot="input"], textarea, select) { background-color: #060708; }
+.app-theme.theme-redpill.theme-chrome dialog::backdrop { background: rgb(8 10 12 / 0.84); }
+.app-theme.theme-redpill.theme-chrome .hl,
+.app-theme.theme-redpill.theme-chrome .text-primary,
+.app-theme.theme-redpill.theme-chrome .border:is(.bg-card, .rounded-xl) .text-primary { color: #f6f8fa; }
+
+.theme-redpill.theme-chrome .mx-app :is(section, div, li, details, form).rounded-xl.border {
+  --muted-foreground: #a8b2bb;
+  background-image: linear-gradient(128deg, rgb(214 226 236 / 0.17) 0, rgb(214 226 236 / 0.03) 26%, transparent 26.2% 81%, rgb(214 226 236 / 0.07) 81.2%);
+  box-shadow: inset 0 1px 0 rgb(240 246 250 / 0.34), 0 18px 34px -20px rgb(0 0 0 / 0.85);
+}
+
+/* Parlatılmış krom: ufuk çizgisi gibi sert geçen açık ve koyu kuşaklar */
+.theme-redpill.theme-chrome [data-slot="button"].bg-primary { background-image: linear-gradient(105deg, #ffffff 0, #c6ced5 21%, #eef2f5 21.4%, #dfe5ea 52%, #a9b3bc 66%, #f4f7f9 66.4%, #cbd3da); color: #0b0d0f; }
+.theme-redpill.theme-chrome .mx-app [data-slot="button"].border-border { background: linear-gradient(105deg, #474e55 0 20%, #2a2f34 20.4% 74%, #3b4147 74.4%); color: #f6f8fa; }
+.theme-redpill.theme-chrome .mx-app [data-slot="button"].border-border:hover { background: #525a62; }
+.theme-redpill.theme-chrome .mx-app main > header :is(a, button).bg-primary { background-image: linear-gradient(105deg, #ffffff 0 22%, #dce2e7 22.3% 76%, #ffffff 76.3%); color: #0b0d0f; }
+.theme-chrome .rp-ivory { background-image: linear-gradient(105deg, #fff 0, #cfd7dd 21.8%, #f7f9fa 22.2%, #e3e8ec 46%, #aeb8c1 59.8%, #fff 60.2%, #d5dce2 74%, #fff 74.2%); color: #0b0d0f; }
+.theme-chrome .rp-dark { background-image: linear-gradient(105deg, #2b3035 0, #15181b 22%, #0a0b0d 22.2% 46%, #3d444b 46.2%, #22272b 60%, #14171a 60.2% 74%, #0a0b0d 74.2%); color: #f6f8fa; }
+.theme-chrome .rp-btn:focus-visible { box-shadow: inset 0 0 0 3px #0b0d0f, inset 0 0 0 5px #fff; }
+.theme-chrome .rp-plate { background: #0a0b0d; }
+.theme-chrome .rp-chip { background: #0d0f11; }
+.app-theme.theme-redpill.theme-chrome nav [aria-current="page"] { background: linear-gradient(105deg, #ffffff 0, #c3ccd3 12%, #eef2f5 12.5%, #d3dae0 70%, #aab4bd 70.5%, #d9e0e5); color: #0b0d0f; }
+.app-theme.theme-redpill.theme-chrome nav [aria-current="page"] > span:last-child:not(.flex-1) { background: #0b0d0f; color: #f6f8fa; }
+.theme-redpill.theme-chrome .ring-over { stroke: #ff9a8f; }
+.theme-redpill.theme-chrome .bar-over { background: repeating-linear-gradient(120deg, #fff 0 3px, #2b3035 3px 6px); }
+
+.app-theme.theme-redpill.theme-chrome [data-brand-panel] { color: #f6f8fa; background: #2b2f33; }
+.app-theme.theme-redpill.theme-chrome [data-brand-panel] [data-step="done"] > span { color: #0b0d0f; }
+.app-theme.theme-redpill.theme-chrome [data-brand-panel] [data-step="current"] { background: #0a0b0d; color: #f6f8fa; }
+.app-theme.theme-redpill.theme-chrome [data-brand-panel] [data-step="current"] > span { background: #dfe5ea; color: #0b0d0f; }
+.app-theme.theme-redpill.theme-chrome [data-brand-panel] :is([data-step="next"], p) { color: #f6f8fa; }
+
+/* Krom çok parlak; yazının geldiği yerde daha güçlü karartılır */
+.theme-chrome .rp-veil-hero { background: linear-gradient(to top, rgb(8 10 12 / 0.94) 34%, rgb(8 10 12 / 0.6) 58%, transparent 74%, transparent 88%, rgb(8 10 12 / 0.75)); }
+.theme-chrome .rp-veil-end { background: linear-gradient(to top, rgb(8 10 12 / 0.92) 30%, rgb(8 10 12 / 0.66) 62%, transparent 92%); }
+.theme-chrome .rp-veil-app { background: linear-gradient(to bottom, rgb(8 10 12 / 0.76), rgb(8 10 12 / 0.66) 26rem); }
+.theme-chrome .rp-veil-404 { background: radial-gradient(ellipse at center, rgb(8 10 12 / 0.9) 0 18rem, rgb(8 10 12 / 0.3) 42rem); }
+@media (min-width: 64rem) {
+  .theme-chrome .rp-veil-hero { background: linear-gradient(100deg, rgb(8 10 12 / 0.9) 8%, rgb(8 10 12 / 0.68) 38%, transparent 60%); }
+}

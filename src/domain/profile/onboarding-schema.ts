@@ -52,7 +52,7 @@ const profileFields = {
     .number({ message: "Yaşını gir" })
     .int("Tam sayı gir")
     .min(MIN_AGE, "TailoredFit'i kullanmak için en az 18 yaşında olmalısın")
-    .max(MAX_AGE, `TailoredFit ${MAX_AGE} yaşa kadar program hazırlıyor; daha ileri yaşta doktorunla ya da bir diyetisyenle plan yapmanı öneririz`),
+    .max(MAX_AGE, `TailoredFit ${MAX_AGE} yaşa kadar program hazırlıyor. Daha ileri yaşta doktorunla ya da bir diyetisyenle plan yapmanı öneririz`),
   heightCm: z
     .number({ message: "Boyunu gir" })
     .int("Tam sayı gir")
@@ -81,7 +81,7 @@ const profileFields = {
     .max(EXCLUDED_FOODS_LIMITS.maxChars, "En fazla 300 karakter yazabilirsin")
     .refine(
       (text) => parseExcludedFoods(text).length <= EXCLUDED_FOODS_LIMITS.maxItems,
-      `En fazla ${EXCLUDED_FOODS_LIMITS.maxItems} besin yazabilirsin; birkaçını çıkar`,
+      `En fazla ${EXCLUDED_FOODS_LIMITS.maxItems} besin yazabilirsin, birkaçını çıkar`,
     ),
   mealsPerDay: z.number({ message: "Günde kaç öğün yemek istediğini seç" }).int().min(4).max(6),
   portionStyle: z.enum(PORTION_STYLES, { message: "Porsiyon tercihini seç" }),
@@ -100,14 +100,14 @@ function checkWeightLossAllowed(
       code: "custom",
       path: ["goal"],
       message:
-        "Vücut kitle indeksin 18,5'in altında; kilo vermek sağlıklı olmaz. Kilonu korumayı ya da kas kazanmayı seçebilirsin.",
+        "Vücut kitle indeksin 18,5'in altında. Kilo vermek sağlıklı olmaz. Kilonu korumayı ya da kas kazanmayı seçebilirsin.",
     });
   }
   if (data.goal === "GAIN" && !canChooseWeightGain(data.weightKg, data.heightCm)) {
     ctx.addIssue({
       code: "custom",
       path: ["goal"],
-      message: "Vücut kitle indeksin 25 veya üstünde; kilo almak yerine kas kazanmayı seçebilirsin.",
+      message: "Vücut kitle indeksin 25 veya üstünde. Kilo almak yerine kas kazanmayı seçebilirsin.",
     });
   }
 }

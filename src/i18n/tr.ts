@@ -18,9 +18,9 @@ export const tr = {
       kvkk:
         "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, isteğe bağlı vücut ölçüleri, belirttiğim bel, boyun, diz gibi rahatsızlıklar, hedef, yemek ve antrenman kayıtları) programımı oluşturmak ve ilerlememi göstermek amacıyla işlenmesine açık rıza veriyorum.",
       disclaimer:
-        "TailoredFit'in tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını; önerilerin yapay zekâ destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
+        "TailoredFit'in tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını, önerilerin yapay zeka destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
       crossBorder:
-        "Programımın oluşturulması için yaşım, cinsiyetim, hedefim, beslenme tercihlerim, antrenman bilgilerim ve hesaplanan kalori/makro değerlerimin yurt dışındaki yapay zekâ sağlayıcılarına (Groq Inc. ve Google LLC, ABD) aktarılmasına açık rıza veriyorum. Adım, e-postam ve kilo geçmişim aktarılmaz.",
+        "Programımın oluşturulması için yaşım, cinsiyetim, hedefim, beslenme tercihlerim, antrenman bilgilerim ve hesaplanan kalori/makro değerlerimin yurt dışındaki yapay zeka sağlayıcılarına (Groq Inc. ve Google LLC, ABD) aktarılmasına açık rıza veriyorum. Adım, e-postam ve kilo geçmişim aktarılmaz.",
       readMore: "Aydınlatma metni",
     },
     body: {
@@ -31,7 +31,7 @@ export const tr = {
       weight: "Kilo (kg)",
       track: "Vücut ölçülerini haftalık takip etmek ister misin?",
       trackYes: "Evet, her pazartesi hatırlat",
-      trackYesHint: "Bel, kalça, göğüs gibi ölçülerini girersin; kilo aynı kalsa bile değişimi görürsün.",
+      trackYesHint: "Bel, kalça, göğüs gibi ölçülerini girersin. Kilo aynı kalsa bile değişimi görürsün.",
       trackNo: "Şimdilik hayır",
       trackNoHint: "İstediğin zaman Ayarlar'dan açabilirsin.",
     },
@@ -39,23 +39,23 @@ export const tr = {
       goal: "Hedefin ne?",
       pace: "Ne kadar hızlı?",
       activity: "Günlük aktivite seviyen",
-      activityHint: "Yalnızca antrenman dışındaki günlük hareketini düşün; haftalık antrenmanlarını ayrıca hesaba katıyoruz",
+      activityHint: "Yalnızca antrenman dışındaki günlük hareketini düşün. Haftalık antrenmanlarını ayrıca hesaba katıyoruz",
       gainBlocked:
-        "Vücut kitle indeksin 25 veya üstünde; kilo almak yerine kas kazanmayı seçebilirsin.",
+        "Vücut kitle indeksin 25 veya üstünde. Kilo almak yerine kas kazanmayı seçebilirsin.",
       muscleNote: {
         NORMAL: "Kilona göre küçük bir kalori fazlası verilir (haftada kilonun ~%0,15'i). Yavaş ama yağlanmadan kas kazanırsın.",
         OVERWEIGHT: "Kilona göre bakım kalorisi verilir: yağ yakarken aynı anda kas kazanırsın (rekompozisyon).",
         OBESE: "Kilona göre hafif kalori açığı verilir: önce yağ yakılır, yüksek protein ve ağırlık antrenmanıyla kasın korunup gelişir.",
       },
       lossBlocked:
-        "Boy ve kilona göre vücut kitle indeksin 18,5'in altında; bu yüzden kilo verme hedefini sunmuyoruz.",
+        "Boy ve kilona göre vücut kitle indeksin 18,5'in altında, bu yüzden kilo verme hedefini sunmuyoruz.",
     },
     training: {
       style: "Nasıl bir program istersin?",
       softConditions: "Hangi durumlar sende var?",
       softConditionsOptional: "Eklemek istediğin bir durum var mı? (isteğe bağlı)",
       softHint:
-        "Seçtiğin durumları zorlayabilecek hareketler programa ve alternatiflere girmez. Bu bir tedavi programı değildir; tanın varsa ya da yakın zamanda ameliyat olduysan başlamadan önce doktoruna ya da fizyoterapistine danış.",
+        "Seçtiğin durumları zorlayabilecek hareketler programa ve alternatiflere girmez. Bu bir tedavi programı değildir. Tanın varsa ya da yakın zamanda ameliyat olduysan başlamadan önce doktoruna ya da fizyoterapistine danış.",
       classicHint: "Fıtığın ya da ağrılı bir rahatsızlığın varsa yukarıdan “Fıtık ya da rahatsızlık” programını seçmen daha doğru olur.",
       env: "Nerede çalışacaksın?",
       days: "Haftada kaç gün?",
@@ -64,7 +64,7 @@ export const tr = {
       split: "Program tipi",
       limitations: "Dikkat etmemiz gereken bir durum var mı? (isteğe bağlı)",
       limitationsHint:
-        "Seçtiklerine göre zorlayabilecek hareketler programına ve alternatiflere girmez. Bu bir tıbbi değerlendirme değildir; ağrın, tanın ya da engelin varsa başlamadan önce doktoruna ya da fizyoterapistine danış.",
+        "Seçtiklerine göre zorlayabilecek hareketler programına ve alternatiflere girmez. Bu bir tıbbi değerlendirme değildir. Ağrın, tanın ya da engelin varsa başlamadan önce doktoruna ya da fizyoterapistine danış.",
       splitEnvMismatch: (split: string) =>
         `${split} ekipmansız çalışmaya uygun değil: ekipmansız sırt ve pazu hareketi az olduğundan çekiş ya da kol günü dolmuyor. Böyle kaydedersen sana uygun tipe geçilir.`,
       splitMismatch: (split: string, days: number, allowed: string) =>
@@ -73,7 +73,7 @@ export const tr = {
     diet: {
       prefs: "Beslenme tercihlerin (birden fazla seçebilirsin)",
       prefsHint:
-        "Glutensiz veya düşük FODMAP gibi tercihler bir sağlık durumundan kaynaklanıyorsa ürün etiketlerini mutlaka kontrol et; buradaki etiketler tahminidir.",
+        "Glutensiz veya düşük FODMAP gibi tercihler bir sağlık durumundan kaynaklanıyorsa ürün etiketlerini mutlaka kontrol et. Buradaki etiketler tahminidir.",
       excluded: "Yemediğin besinler",
       excludedHint: "Virgülle ayır: mantar, ciğer, bamya",
       mealsPerDay: "Günde kaç öğün yemek istersin?",
@@ -82,8 +82,8 @@ export const tr = {
         "3 ana öğün ve 1–3 ara öğün. Kalori hedefin yüksekse daha çok öğün, porsiyonların makul kalmasını sağlar.",
       portionStyle: "Örnek menülerde porsiyonlar nasıl olsun?",
       portionOptions: {
-        VARIED: { label: "Çeşitli (önerilen)", description: "Her besinden 1 porsiyon; kalori daha çok çeşitle tamamlanır (ör. 1 muz + 1 elma)" },
-        LARGE: { label: "Büyük porsiyon", description: "Daha az çeşit; bazı besinler 1,5–2 porsiyon olabilir" },
+        VARIED: { label: "Çeşitli (önerilen)", description: "Her besinden 1 porsiyon, kalori daha çok çeşitle tamamlanır (ör. 1 muz + 1 elma)" },
+        LARGE: { label: "Büyük porsiyon", description: "Daha az çeşit, bazı besinler 1,5–2 porsiyon olabilir" },
       },
     },
     summary: {
@@ -96,10 +96,10 @@ export const tr = {
     signIn: "Google ile giriş yap",
     signOut: "Çıkış yap",
     disclaimerBand:
-      "Bu program tıbbi veya diyetisyen tavsiyesi değildir; öneriler yapay zekâ destekli ve tahminidir. Gebelik, kronik hastalık veya ilaç kullanımı varsa önce bir uzmana danış.",
+      "Bu program tıbbi veya diyetisyen tavsiyesi değildir. Öneriler yapay zeka destekli ve tahminidir. Gebelik, kronik hastalık veya ilaç kullanımı varsa önce bir uzmana danış.",
   },
   demo: {
-    open: "Demoyu gez",
+    open: "Demoyu incele",
     note: "Kayıt olmadan, örnek verilerle",
     banner: "Demo hesabındasın. Her yeri gezebilirsin, değişiklikler kaydedilmez.",
     blocked: "Demo hesabında değişiklikler kaydedilmez.",
@@ -144,8 +144,8 @@ export const tr = {
         title: "Nasıl çalışır?",
         body: [
           "Sayıları kod hesaplar: bazal metabolizma (Mifflin-St Jeor), günlük harcama, kalori hedefi, makrolar, porsiyonlar ve yakılan kalori bilinen formüllerle hesaplanır. Kalori hedefin cinsiyetine göre güvenlik alt sınırının altına hiçbir zaman inmez.",
-          "Yapay zekâ yalnızca bu sınırların içinde içerik seçer: aday listeden hareketleri ve besinleri seçer, \"neden\" açıklamasını yazar. Sınırların dışına çıkan bir plan kaydedilmez.",
-          "Her 4 haftalık döngünün sonunda tartılarına göre kalori hedefinde ayar önerilir; öneriyi kabul edip etmemek sana kalmıştır.",
+          "Yapay zeka yalnızca bu sınırların içinde içerik seçer: aday listeden hareketleri ve besinleri seçer, \"neden\" açıklamasını yazar. Sınırların dışına çıkan bir plan kaydedilmez.",
+          "Her 4 haftalık döngünün sonunda tartılarına göre kalori hedefinde ayar önerilir. Öneriyi kabul edip etmemek sana kalmıştır.",
         ],
       },
       {
@@ -157,7 +157,7 @@ export const tr = {
       {
         title: "Sınırlar",
         body: [
-          "TailoredFit bir sağlık hizmeti değildir; tıbbi, diyetisyen veya antrenör tavsiyesinin yerini tutmaz. Gebelik, emzirme, kronik hastalık, yeme bozukluğu veya ilaç kullanımı gibi durumlarda programı uygulamadan önce bir uzmana danış.",
+          "TailoredFit bir sağlık hizmeti değildir. Tıbbi, diyetisyen veya antrenör tavsiyesinin yerini tutmaz. Gebelik, emzirme, kronik hastalık, yeme bozukluğu veya ilaç kullanımı gibi durumlarda programı uygulamadan önce bir uzmana danış.",
         ],
       },
       {
@@ -188,7 +188,7 @@ export const tr = {
       {
         title: "İşleme amaçları",
         body: [
-          "Sana özel kalori/makro hedefi, antrenman programı ve örnek menüler oluşturmak; günlük kayıtlarını ve ilerlemeni göstermek; hesabını yönetmek.",
+          "Sana özel kalori/makro hedefi, antrenman programı ve örnek menüler oluşturmak, günlük kayıtlarını ve ilerlemeni göstermek, hesabını yönetmek.",
         ],
       },
       {
@@ -200,8 +200,8 @@ export const tr = {
       {
         title: "Aktarım",
         body: [
-          "Program oluşturulurken yapay zekâ sağlayıcılarına (Groq Inc. ve Google LLC, ABD) yalnızca yaş, cinsiyet, hedef, beslenme tercihleri, antrenman bilgileri ve hesaplanan kalori/makro değerleri gönderilir; adın, e-postan ve kilo geçmişin gönderilmez. Bu yurt dışı aktarım KVKK m.9 uyarınca ayrıca verdiğin açık rızaya dayanır.",
-          "Giriş işlemi için Google ile kimlik doğrulama kullanılır. Uygulama Vercel üzerinde çalışır; verilerin bulut veritabanında saklanır.",
+          "Program oluşturulurken yapay zeka sağlayıcılarına (Groq Inc. ve Google LLC, ABD) yalnızca yaş, cinsiyet, hedef, beslenme tercihleri, antrenman bilgileri ve hesaplanan kalori/makro değerleri gönderilir. Adın, e-postan ve kilo geçmişin gönderilmez. Bu yurt dışı aktarım KVKK m.9 uyarınca ayrıca verdiğin açık rızaya dayanır.",
+          "Giriş işlemi için Google ile kimlik doğrulama kullanılır. Uygulama Vercel üzerinde çalışır. Verilerin bulut veritabanında saklanır.",
         ],
       },
       {
@@ -236,13 +236,48 @@ export const tr = {
   },
   landing: {
     tagline: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
-    aiBadge: "Yapay zekâ destekli",
-    heroTagline: "Hedefine göre hesaplanan kalori ve makrolar; yapay zekânın senin için hazırladığı antrenman programı ve örnek menüler.",
-    heroNote: "Öneriler yapay zekâ ile oluşturulur, tıbbi tavsiye değildir.",
+    aiBadge: "Yapay zeka destekli",
+    heroTagline: "Hedefine göre hesaplanan kalori ve makrolar, yapay zekanın senin için hazırladığı antrenman programı ve örnek menüler.",
+    heroNote: "Öneriler yapay zeka ile oluşturulur, tıbbi tavsiye değildir.",
     // Köşeli parantez içindeki harfler dolu, diğerleri sadece kontur çizilir
     heroLines: ["DE[N]GELİ", "BESL[E]N", "G[Ü]ÇLÜ KAL"],
     heroLabel: "Dengeli beslen, güçlü kal",
-    photoCredit: "Fotoğraflar: Unsplash",
+    /** SUPERHOT tasarımının ana sayfasına özel metinler */
+    /** Kızıl metal tasarımının ana sayfası */
+    redpill: { slogan: ["Gerçek", "gücüne", "uyan"] },
+    /** Rönesans tasarımının ana sayfası */
+    renaissance: {
+      slogan: ["Başyapıt", "sensin"],
+      portraitAlt: "Meyve, sebze ve çiçeklerden oluşan bir erkek portresi",
+      credits: "Eserler: Michelangelo, Âdem'in Yaratılışı (1512), Raffaello, Atina Okulu (1511), Arcimboldo, Vertumnus (1591), Vesalius, De humani corporis fabrica (1543), çizimlerin taraması Wellcome Collection, CC BY 4.0, renklendirilip kırpıldı. Diğer görseller Wikimedia Commons'tan.",
+    },
+    superhot: {
+      slogan: [["Bahane", "yok."], ["Plan", "var."]],
+      time: "Sen hareket edince zaman akar",
+    },
+    /** Matrix tasarımının ana sayfasına özel metinler */
+    matrix: {
+      slogan: ["Vücudunun", "kodunu çöz"],
+      session: {
+        title: "Örnek hesap",
+        person: "29 yaşında erkek, 178 cm, 82 kg, haftada 4 antrenman, hedef kilo vermek",
+        bmr: "Bazal metabolizma",
+        tdee: "Günlük harcama",
+        target: "Kalori hedefi",
+        protein: "Protein",
+        carb: "Karbonhidrat",
+        fat: "Yağ",
+        pace: "Beklenen değişim",
+        perWeek: (kg: string) => `haftada ${kg} kg`,
+        done: "Plan hazır. Sıra sende.",
+        note: "Rakamlar uygulamadaki formülle hesaplandı. Seninkiler kendi bilgilerine göre çıkar.",
+      },
+      cta: {
+        title: "Seçim senin",
+        red: "Kırmızı hap: Google hesabınla gir, birkaç dakikada kendi planını gör.",
+        blue: "Mavi hap: kayıt olmadan demo hesabını incele.",
+      },
+    },
     nav: { how: "Nasıl çalışır", nutrition: "Beslenme", training: "Antrenman", tracking: "Takip" },
     stats: [
       { value: "650+", label: "videolu hareket" },
@@ -251,11 +286,11 @@ export const tr = {
       { value: "3", label: "çalışma ortamı" },
     ],
     services: {
-      eyebrow: "Yapay zekâ destekli",
+      eyebrow: "Yapay zeka destekli",
       // Ortadaki satır içi boş (kontur) çizilir
       lines: ["TAMAMEN", "SANA", "ÖZEL"],
       label: "Tamamen sana özel",
-      left: ["Kişisel kalori hedefi", "Örnek menüler", "Türk mutfağı"],
+      left: ["Kişisel kalori hedefi", "Örnek menüler", "Kolay yemek kaydı"],
       right: ["Antrenman programı", "Hareket videoları", "İlerleme takibi"],
     },
     how: {
@@ -263,8 +298,8 @@ export const tr = {
       title: "Dört adımda sana özel plan",
       steps: [
         { title: "Google ile gir", body: "Şifre yok, form yok. Tek tıkla hesabını aç." },
-        { title: "Kendini tanıt", body: "Boy, kilo, hedef, antrenman günlerin ve beslenme tercihlerin. Birkaç dakika sürer." },
-        { title: "Planın hazır", body: "Kalori ve makro hedefin hesaplanır; antrenman programın ve örnek menülerin oluşturulur." },
+        { title: "Kendini tanıt", body: "Boy, kilo, hedef, antrenman günlerin ve beslenme tercihlerin." },
+        { title: "Planın hazır", body: "Kalori ve makro hedefin hesaplanır, antrenman programın ve örnek menülerin oluşturulur." },
         { title: "Takip et, ilerle", body: "Yediklerini ve antrenmanlarını kaydet, haftalık tartıyla hedefini birlikte ayarlayalım." },
       ],
     },
@@ -275,14 +310,14 @@ export const tr = {
       points: [
         { title: "Kalori ve makro hedefi", body: "Mifflin-St Jeor formülüyle günlük harcaman, hedefine göre kalori, protein, karbonhidrat ve yağ hedeflerin hesaplanır." },
         { title: "Örnek menüler", body: "Hedefine ve tercihlerine uygun örnek günlük menüler, neden öyle seçildiğinin açıklamasıyla." },
-        { title: "Türk mutfağıyla kayıt", body: "Mercimek çorbasından menemene; tabak, kase, çay bardağı gibi alıştığın ölçülerle kolayca kaydet." },
+        { title: "Kolay yemek kaydı", body: "Sık yediklerini favorilere ekle, dünkü öğününü tek dokunuşla kopyala. Miktarı gramla da girebilirsin, tabak ya da çay bardağıyla da." },
       ],
       prefsTitle: "Tercihine göre",
     },
     training: {
       eyebrow: "Antrenman",
       title: "Salonda, evde ya da ekipmansız",
-      intro: "Haftada kaç gün çalışabileceğine ve deneyimine göre program tipin seçilir; her hareketin videosu yanında.",
+      intro: "Haftada kaç gün ayırabildiğini ve seviyeni söyle, programı ona göre kuralım. Takıldığın hareketin videosunu açıp bakabilirsin.",
       envs: [
         { title: "Spor salonu", body: "Barbell, makine ve kablo hareketleriyle tam program." },
         { title: "Evde", body: "Dambıl ve direnç bandı gibi temel ekipmanla." },
@@ -309,28 +344,30 @@ export const tr = {
       eyebrow: "Takip",
       title: "Her gün küçük bir adım",
       items: [
-        { title: "Yemek günlüğü", body: "Öğün öğün kaydet; gün sonunda kalori ve makrolarını hedefinle karşılaştır." },
-        { title: "Antrenman kaydı", body: "Tamamladığın setleri işaretle; yürüyüş gibi ek aktiviteler dahil yaktığın kalori hesaplanır." },
+        { title: "Yemek günlüğü", body: "Öğün öğün kaydet, gün sonunda kalori ve makrolarını hedefinle karşılaştır." },
+        { title: "Antrenman kaydı", body: "Tamamladığın setleri işaretle, yürüyüş gibi ek aktiviteler dahil yaktığın kaloriyi gör." },
         { title: "İlerleme grafikleri", body: "Kilonu, günlük kalorini ve yaktığın kaloriyi haftalar boyunca grafikte izle." },
         { title: "Haftalık tartı", body: "Her 4 haftalık döngünün sonunda gidişatına göre kalori ayarı önerilir." },
       ],
     },
     trust: {
       eyebrow: "Şeffaflık",
-      title: "Sayıları formül hesaplar, yapay zekâ değil",
+      title: "Sayıları formül hesaplar, yapay zeka değil",
       points: [
-        "Kalori, makro ve porsiyonlar bilinen formüllerle hesaplanır; hedefin güvenli alt sınırın altına inmez.",
-        "Yapay zekâ yalnızca bu sınırlar içinde hareket ve yemek seçer; sınırı aşan plan kaydedilmez.",
-        "Adın, e-postan ve kilo geçmişin yapay zekâya gönderilmez. Verilerini istediğin an indirip hesabını silebilirsin.",
+        "Kalori, makro ve porsiyonlar bilinen formüllerle hesaplanır. Hedefin güvenli alt sınırın altına inmez.",
+        "Yapay zeka yalnızca bu sınırlar içinde hareket ve yemek seçer. Sınırı aşan plan kaydedilmez.",
+        "Adın, e-postan ve kilo geçmişin yapay zekaya gönderilmez. Verilerini istediğin an indirip hesabını silebilirsin.",
       ],
     },
+    /** Ana sayfanın en alt satırı */
+    footerNote: "Proje amaçlı geliştirilmiştir",
     projectNotice: {
       title: "Bu bir kişisel projedir",
-      body: "TailoredFit, öğrenme ve portföy amacıyla geliştirilmiş bir projedir. Programlar, menüler ve öneriler yapay zekâ ile oluşturulur; bir diyetisyen, doktor veya antrenör tarafından hazırlanmamış ya da kontrol edilmemiştir ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa ya da emin değilsen önce bir uzmana danış.",
+      body: "TailoredFit, öğrenme ve portföy amacıyla geliştirilmiş bir projedir. Programlar, menüler ve öneriler yapay zeka ile oluşturulur. Hiçbiri bir diyetisyen, doktor veya antrenör tarafından hazırlanmadı ya da kontrol edilmedi ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa ya da emin değilsen önce bir uzmana danış.",
     },
     cta: {
       title: "Planın birkaç dakika uzağında",
-      body: "Google hesabınla giriş yap; hedefini, programını ve menülerini hemen gör.",
+      body: "Google hesabınla giriş yap, hedefini, programını ve menülerini hemen gör.",
     },
     footerTagline: "Sana özel beslenme ve antrenman planı, günlük takip ve ilerleme.",
     footerExplore: "Keşfet",
@@ -356,7 +393,9 @@ export const tr = {
     profile: "Profil ve ayarlar",
     openMenu: "Menüyü aç",
     closeMenu: "Menüyü kapat",
-    aiNote: "Öneriler yapay zekâ ile oluşturulur, tıbbi tavsiye değildir.",
+    rainStop: "Kod akışını durdur",
+    rainStart: "Kod akışını başlat",
+    aiNote: "Öneriler yapay zeka ile oluşturulur, tıbbi tavsiye değildir.",
   },
   dashboard: {
     title: (name: string) => `Merhaba, ${name.split(" ")[0]}`,
@@ -416,7 +455,7 @@ export const tr = {
   macros: { protein: "Protein", carb: "Karbonhidrat", fat: "Yağ", p: "P", c: "K", f: "Y", grams: (g: number) => `${g} g` },
   dietPlan: {
     title: "Diyet planı",
-    subtitle: "Hedefine göre hesaplanan kalori, makrolar ve yapay zekânın hazırladığı örnek menüler",
+    subtitle: "Hedefine göre hesaplanan kalori, makrolar ve yapay zekanın hazırladığı örnek menüler",
     target: "Günlük hedef",
     kcalUnit: "kcal",
     menusTitle: "Örnek menüler",
@@ -435,7 +474,7 @@ export const tr = {
     supplementNote:
       "Bu plan herhangi bir takviye (protein tozu, pre-workout vb.) kullanmadığın varsayılarak, yalnızca günlük besinlerle hazırlandı. Takviye kullanmayı düşünüyorsan bir uzmana danış.",
     snackN: (n: number) => `${n}. ara öğün`,
-    editHint: "Her başlıkta listeden birini ye; işaretli olan menünün kalorisine sayılır. Başka bir seçeneğe dokunursan porsiyonu kalorisi yaklaşık aynı kalacak şekilde ayarlanır; istediğin kadar değiştirebilirsin.",
+    editHint: "Her başlıkta listeden birini ye. İşaretli olan menünün kalorisine sayılır. Başka bir seçeneğe dokunursan porsiyonu kalorisi yaklaşık aynı kalacak şekilde ayarlanır. İstediğin kadar değiştirebilirsin.",
     swap: {
       changedToast: "Menün değiştirildi!",
       removedToast: "Besin menüden kaldırıldı.",
@@ -516,8 +555,8 @@ export const tr = {
       labels: { waistCm: "Bel", hipCm: "Kalça", chestCm: "Göğüs", armCm: "Kol (pazu)", thighCm: "Bacak (uyluk)", neckCm: "Boyun" },
       short: { waistCm: "Bel", hipCm: "Kalça", chestCm: "Göğüs", armCm: "Kol", thighCm: "Bacak", neckCm: "Boyun" },
       empty: "Henüz ölçü kaydın yok. Kilo aynı kalsa bile bel ve kalça ölçüsündeki değişim yağ kaybını ya da kas kazanımını gösterebilir.",
-      formHint: "Bugünün ölçülerini gir; istediklerini boş bırakabilirsin. Mezurayı sıkmadan, her seferinde aynı yerden ölç.",
-      todayHint: "Bugün ölçü kaydettin; değiştirip tekrar kaydedersen üzerine yazılır.",
+      formHint: "Bugünün ölçülerini gir, istediklerini boş bırakabilirsin. Mezurayı sıkmadan, her seferinde aynı yerden ölç.",
+      todayHint: "Bugün ölçü kaydettin. Değiştirip tekrar kaydedersen üzerine yazılır.",
       range: (min: number, max: number) => `${min}–${max} cm`,
       save: "Ölçüleri kaydet",
       saving: "Kaydediliyor...",
@@ -526,7 +565,7 @@ export const tr = {
       chartPick: "Grafikte gösterilecek ölçü",
       chartEmpty: "Grafik için bir ölçüyü en az iki farklı gün kaydetmelisin.",
       history: "Son ölçümler",
-      note: "Ölçüler sadece sende görünür ve yapay zekâya gönderilmez. Ayda bir ya da iki haftada bir ölçmek yeterli.",
+      note: "Ölçüler sadece sende görünür ve yapay zekaya gönderilmez. Ayda bir ya da iki haftada bir ölçmek yeterli.",
     },
     title: "Kilo ve ilerleme",
     subtitle: "Tartıların, vücut kitle indeksin ve günlük kayıtlarından ilerlemen",
@@ -534,7 +573,7 @@ export const tr = {
     bmi: "Vücut kitle indeksi",
     bmiStatus: "VKİ durumu",
     bmiLevels: { under: "Zayıf", normal: "Normal", over: "Fazla kilolu", obese: "Obez" },
-    bmiNote: "VKİ kas oranını hesaba katmaz; yalnızca genel bir göstergedir.",
+    bmiNote: "VKİ kas oranını hesaba katmaz. Yalnızca genel bir göstergedir.",
     cycle: "Döngü ilerlemesi",
     cycleWeek: (week: number, total: number) => `${week}. hafta / ${total}`,
     expected: (kg: string) => `Beklenen haftalık değişim: ${kg}`,
@@ -580,7 +619,7 @@ export const tr = {
       done: (kg: string, date: string) => `Bu hafta tartıldın: ${kg} kg (${date})`,
       edit: "Bugün tekrar tartıldıysan kilonu güncelle",
       unusual: (previousKg: string, date: string, diffKg: string) =>
-        `Son tartın ${date} tarihinde ${previousKg} kg idi. Bu kadar kısa sürede ${diffKg} kg fark pek olası değil; yazarken bir hata olmuş olabilir mi?`,
+        `Son tartın ${date} tarihinde ${previousKg} kg idi. Bu kadar kısa sürede ${diffKg} kg fark pek olası değil. Yazarken bir hata olmuş olabilir mi?`,
       confirm: "Evet, doğru",
       fix: "Düzelteyim",
       invalid: "Kilo 35–250 kg arasında olmalı, en fazla bir ondalık.",
@@ -594,7 +633,7 @@ export const tr = {
   },
   log: {
     title: "Yemek günlüğü",
-    subtitle: "Gün içinde yediklerini ekle; kalori ve makrolarını hedefinle karşılaştır",
+    subtitle: "Gün içinde yediklerini ekle, kalori ve makrolarını hedefinle karşılaştır",
     stats: {
       eaten: "Alınan",
       remaining: "Kalan",
@@ -696,12 +735,12 @@ export const tr = {
     lastLoad: (kg: string, reps: number, date: string) => `Son: ${kg} kg × ${reps} tekrar (${date})`,
     loadStart: "İlk kez: rahatça 2–3 tekrar daha yapabileceğin bir ağırlıkla başla.",
     loadIncrease: (kg: string) => `Artırmaya hazırsın: ${kg} kg`,
-    loadHold: "Geçen sefer hedef tekrara ulaşamadın; bu ağırlıkta biraz daha kal.",
+    loadHold: "Geçen sefer hedef tekrara ulaşamadın. Bu ağırlıkta biraz daha kal.",
     loadInvalid: "Ağırlığı 0,5–500 kg arasında, 0,25 kg adımlarla gir ya da boş bırak.",
     swapExercise: (name: string) => `${name} hareketini değiştir`,
     swapOpen: "Değiştir",
     swapTitle: "Yerine yapılacak hareket",
-    swapHint: "Aynı kas grubunu çalıştıran, ortamına uygun hareketler. Değişiklik sadece bu kayıt için geçerli; programı Antrenman planı sayfasından değiştirebilirsin.",
+    swapHint: "Aynı kas grubunu çalıştıran, ortamına uygun hareketler. Değişiklik sadece bu kayıt için geçerli. Programı Antrenman planı sayfasından değiştirebilirsin.",
     swapLoading: "Alternatifler yükleniyor...",
     swapEmpty: "Uygun bir alternatif bulamadık.",
     swapError: "Alternatifler yüklenemedi. Lütfen tekrar dene.",
@@ -714,13 +753,13 @@ export const tr = {
     noResults: "Bulunamadı. Başka bir adla aramayı dene.",
     activitiesTitle: "Ek aktivite",
     onlyActivity: "Antrenman yapmadım, sadece aktivite ekleyeceğim",
-    activityAdded: "Eklendi; günün özetinde görünüyor.",
+    activityAdded: "Eklendi, günün özetinde görünüyor.",
     activityLabel: "Aktivite",
     activityDurationLabel: "Süre (dk)",
     addActivity: "Aktivite ekle",
     activitySummary: (minutes: number, kcal: number) => `${minutes} dk · yaklaşık +${kcal} kcal`,
     activityPreview: (kcal: number) => `Tahmini ek yakım: ${kcal} kcal`,
-    activityNote: "Aktivite hemen o güne eklenir; net yakımı günün kalori hedefini artırır.",
+    activityNote: "Aktivite hemen o güne eklenir. Net yakımı günün kalori hedefini artırır.",
     activities: {
       WALKING: "Yürüyüş",
       BRISK_WALKING: "Tempolu yürüyüş",
@@ -806,7 +845,7 @@ export const tr = {
     navLabel: "Ayar bölümleri",
     discard: "Vazgeç",
     goalBlocked:
-      "Boy ve kilona göre vücut kitle indeksin 18,5'in altında; bu yüzden kayıtlı \"kilo vermek\" hedefin artık kullanılamıyor. Lütfen yeni bir hedef seç.",
+      "Boy ve kilona göre vücut kitle indeksin 18,5'in altında, bu yüzden kayıtlı \"kilo vermek\" hedefin artık kullanılamıyor. Lütfen yeni bir hedef seç.",
     save: "Kaydet",
     saving: "Kaydediliyor...",
     unsaved: "Kaydedilmemiş değişikliklerin var.",
@@ -836,14 +875,14 @@ export const tr = {
       near: (limit: string, weight: string) =>
         `Sınır değere çok yakınsın: şu an ${weight} kg'sın, boyuna göre sağlıklı alt sınır ${limit} kg. Bunun altında kilo vermeye devam etmen tavsiye edilmez.`,
       crossed: (limit: string, weight: string) =>
-        `${weight} kg ile boyuna göre sağlıklı alt sınırın (${limit} kg) altındasın. Kilo vermeye devam etmen tavsiye edilmez; mevcut programın hâlâ kilo vermeye göre ayarlı.`,
+        `${weight} kg ile boyuna göre sağlıklı alt sınırın (${limit} kg) altındasın. Kilo vermeye devam etmen tavsiye edilmez. Mevcut programın hâlâ kilo vermeye göre ayarlı.`,
       action: "Kilomu korumaya geç ve programı yenile",
     },
     GAIN: {
       near: (limit: string, weight: string) =>
         `Sınır değere çok yakınsın: şu an ${weight} kg'sın, boyuna göre fazla kilo sınırı ${limit} kg. Bu noktadan sonra kilo almaya devam etmen tavsiye edilmez.`,
       crossed: (limit: string, weight: string) =>
-        `${weight} kg ile boyuna göre fazla kilo sınırına (${limit} kg) ulaştın. Kilo almaya devam etmen tavsiye edilmez; mevcut programın hâlâ kilo almaya göre ayarlı.`,
+        `${weight} kg ile boyuna göre fazla kilo sınırına (${limit} kg) ulaştın. Kilo almaya devam etmen tavsiye edilmez. Mevcut programın hâlâ kilo almaya göre ayarlı.`,
       action: "Kas kazanmaya geç ve programı yenile",
     },
     toast: {
@@ -868,11 +907,11 @@ export const tr = {
     errors: {
       profile_incomplete: "Profilin eksik görünüyor. Lütfen önce profil bilgilerini tamamla.",
       weight_loss_blocked:
-        "Boy ve kilona göre vücut kitle indeksin 18,5'in altında; bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
+        "Boy ve kilona göre vücut kitle indeksin 18,5'in altında, bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
       weight_gain_blocked:
-        "Vücut kitle indeksin 25 veya üstünde; bu yüzden kilo alma programı oluşturmuyoruz. Hedefini \"kas kazanmak\" veya \"kilomu korumak\" olarak değiştirebilirsin.",
-      ai_busy: "Yapay zekâ servisi şu an yoğun. Birkaç dakika sonra tekrar dene.",
-      daily_limit: "Bugünlük program oluşturma sınırına ulaştın (24 saatte en fazla 10). Mevcut programın duruyor; yarın yeniden deneyebilirsin.",
+        "Vücut kitle indeksin 25 veya üstünde, bu yüzden kilo alma programı oluşturmuyoruz. Hedefini \"kas kazanmak\" veya \"kilomu korumak\" olarak değiştirebilirsin.",
+      ai_busy: "Yapay zeka servisi şu an yoğun. Birkaç dakika sonra tekrar dene.",
+      daily_limit: "Bugünlük program oluşturma sınırına ulaştın (24 saatte en fazla 10). Mevcut programın duruyor. Yarın yeniden deneyebilirsin.",
       already_generating: "Programın şu an zaten hazırlanıyor. Birkaç saniye sonra sayfayı yenile.",
       generation_failed: "Program oluşturulamadı. Lütfen tekrar dene.",
       consent_required: "Onay metinlerimiz güncellendi. Devam etmek için sayfayı yenileyip yeni metni onayla.",
@@ -886,7 +925,7 @@ export const tr = {
       observed: (kg: string) => `Tartılarına göre gerçekleşen: ${kg} kg/hafta`,
       noData:
         "Kalori ayarı önerebilmemiz için bu döngüde en az iki hafta arayla iki tartı gerekiyordu. Yeni programda haftalık tartıyı unutma.",
-      onTrack: "Kilo değişimin beklenene yakın; kalori hedefini değiştirmeye gerek yok.",
+      onTrack: "Kilo değişimin beklenene yakın, kalori hedefini değiştirmeye gerek yok.",
       limited:
         "Beklenenden farklı ilerledin, ancak hedefin güvenlik sınırında olduğu için daha fazla ayar önermiyoruz.",
       suggestMore: (kcal: number) =>
@@ -894,7 +933,7 @@ export const tr = {
       suggestLess: (kcal: number) =>
         `Beklenenden yavaş ilerledin. Yeni programda günlük hedefini ${kcal} kcal azaltmanı öneriyoruz.`,
       suggestNote:
-        "Tartı su ve sindirime göre günden güne oynar; öneri tahminidir. Hedef kalorin güvenlik alt sınırının altına hiçbir zaman inmez.",
+        "Tartı su ve sindirime göre günden güne oynar. Öneri tahminidir. Hedef kalorin güvenlik alt sınırının altına hiçbir zaman inmez.",
       accept: "Öneriyi uygula",
       skip: "Hedefim aynı kalsın",
       applied: (kcal: string) => `Kalori ayarı kaydedildi (${kcal} kcal). Şimdi yeni programını oluşturabilirsin.`,
@@ -942,11 +981,11 @@ export const tr = {
       reasonGain: "kilo almak için günlük fazla",
       reasonMuscle: "kas kazanmak için kilona göre ayar",
       reasonMaintain: "kilonu korumak için",
-      macroNote: "Protein ve karbonhidratın gramı 4, yağın gramı 9 kcal; üçünün toplamı günlük hedefe eşittir.",
+      macroNote: "Protein ve karbonhidratın gramı 4, yağın gramı 9 kcal. Üçünün toplamı günlük hedefe eşittir.",
       floor: (kcal: number) => `Güvenlik alt sınırı: ${kcal} kcal`,
       floorHint: "Hedef kalorin hiçbir zaman bu değerin altına inmez.",
       clamped: (kcal: number, losing: boolean) =>
-        `Hesaplanan hedefin ${kcal} kcal'lik güvenlik alt sınırının altında kaldığı için hedefin bu sınıra yükseltildi. ${losing ? "Bu yüzden kilo kaybın seçtiğin hızdan yavaş olur." : "Bu kaloriyle kilo kaybı beklenmez; daha düşüğünü bir uzmana danışmadan önermiyoruz."}`,
+        `Hesaplanan hedefin ${kcal} kcal'lik güvenlik alt sınırının altında kaldığı için hedefin bu sınıra yükseltildi. ${losing ? "Bu yüzden kilo kaybın seçtiğin hızdan yavaş olur." : "Bu kaloriyle kilo kaybı beklenmez. Daha düşüğünü bir uzmana danışmadan önermiyoruz."}`,
       tdee: (bmr: number, tdee: number) => `Bazal metabolizma ${bmr} kcal · Günlük harcama ${tdee} kcal`,
       adjustment: (kcal: string) =>
         `Önceki döngülerdeki kilo değişimine göre günlük harcama tahminine ${kcal} kcal ayar uygulandı.`,
@@ -999,7 +1038,7 @@ export const tr = {
       kcal: (kcal: number) => `${kcal} kcal`,
       totals: (p: number, c: number, f: number) =>
         `Protein ${p} g · Karbonhidrat ${c} g · Yağ ${f} g`,
-      note: "Porsiyonlar günlük hedefine göre hesaplandı; değerler yaklaşıktır. Menüleri istediğin gibi karıştırabilir, benzer besinlerle değiştirebilirsin.",
+      note: "Porsiyonlar günlük hedefine göre hesaplandı. Değerler yaklaşıktır. Menüleri istediğin gibi karıştırabilir, benzer besinlerle değiştirebilirsin.",
       none: "Bu program örnek menülerden önce oluşturulmuş. Yeni program oluşturduğunda menülerin de hazırlanır.",
     },
     training: "Haftalık antrenman",
@@ -1020,7 +1059,7 @@ export const tr = {
       howTo: "Nasıl yapılır?",
       fullscreen: "Tam ekran",
       watch: "Video",
-      instructionsNote: "Bu hareketin anlatımı şimdilik İngilizce; Türkçesi eklenecek.",
+      instructionsNote: "Bu hareketin anlatımı şimdilik İngilizce, Türkçesi eklenecek.",
     },
     swap: {
       changedToast: "Hareket değiştirildi!",
@@ -1038,7 +1077,7 @@ export const tr = {
     /** Aynı türden iki gün saklıysa varyant harfi eklenir: "Push (itiş) · B" */
     variant: (v: string | null) => (v ? ` · ${v}` : ""),
     regenerateTitle: "Programı yeniden oluştur",
-    regenerateHint: "Beğenmediysen ya da profilini değiştirdiysen yeniden oluşturabilirsin (24 saatte en fazla 10 kez); her seferinde farklı hareket ve menü kombinasyonları seçilir.",
+    regenerateHint: "Beğenmediysen ya da profilini değiştirdiysen yeniden oluşturabilirsin (24 saatte en fazla 10 kez). Her seferinde farklı hareket ve menü kombinasyonları seçilir.",
     rotation: (thisWeek: string, nextWeek: string) =>
       `Ek antrenman günü haftadan haftaya döner: bu hafta ek gün ${thisWeek}, gelecek hafta ${nextWeek}. Böylece her bölge dönem boyunca eşit çalışır.`,
     softType: "Evde hafif program",
@@ -1072,7 +1111,7 @@ export const tr = {
     goalHint: {
       LOSE: "Kalori açığıyla yağ yakarken kasını korursun",
       MAINTAIN: "Kilon sabit kalır, formunu ve gücünü geliştirirsin",
-      MUSCLE: "Hipertrofi odaklı antrenman; kalori kilona göre ayarlanır, yağlanmadan kas yaparsın",
+      MUSCLE: "Hipertrofi odaklı antrenman. Kalori kilona göre ayarlanır, yağlanmadan kas yaparsın",
       GAIN: "Zayıf ya da ince yapılıysan kalori fazlasıyla sağlıklı kilo alırsın",
     },
     pace: { SLOW: "Yavaş", MEDIUM: "Orta", FAST: "Hızlı" },
@@ -1118,9 +1157,9 @@ export const tr = {
     },
     programStyleHint: {
       CLASSIC: "Salonda ya da evde ağırlık, makine ve vücut ağırlığı hareketleri",
-      SOFT_HOME: "Ev hanımları ve spor salonu hareketi istemeyenler için; sandalye, duvar ve mat yeterli",
-      SOFT_SENIOR: "Sandalyeye tutunarak yapılan güç ve denge hareketleri; yere yatmak gerekmez",
-      SOFT_CARE: "Fıtık, diz, kalça, omuz gibi bir sorunun varsa; o bölgeyi zorlayan hareketler çıkar",
+      SOFT_HOME: "Ev hanımları ve spor salonu hareketi istemeyenler için. Sandalye, duvar ve mat yeterli",
+      SOFT_SENIOR: "Sandalyeye tutunarak yapılan güç ve denge hareketleri. Yere yatmak gerekmez",
+      SOFT_CARE: "Fıtık, diz, kalça, omuz gibi bir sorunun varsa. O bölgeyi zorlayan hareketler çıkar",
     },
     experience: { BEGINNER: "Yeni başlıyorum", INTERMEDIATE: "Orta", ADVANCED: "İleri" },
     splitType: {

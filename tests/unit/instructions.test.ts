@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { exerciseInstructions } from "../../src/domain/training/instructions";
 import turkish from "../../src/domain/training/instructions-tr.json";
-import { SOFT_CATEGORY } from "../../src/domain/training/soft-exercises";
+import { SOFT_CATEGORY, SOFT_EXERCISES } from "../../src/domain/training/soft-exercises";
 
 type RawExercise = { id: string; category: string };
 const seed = (name: string) =>
@@ -24,6 +24,14 @@ describe("Türkçe hareket anlatımları", () => {
       expect(steps.length, id).toBeGreaterThanOrEqual(3);
       for (const step of steps) expect(step, id).toMatch(/^[A-ZÇĞİÖŞÜ0-9].*\.$/);
     }
+  });
+
+  it("hareket anlatımlarında ve arayüz metinlerinde noktalı virgül yok", () => {
+    expect(Object.values(texts).flat().filter((s) => s.includes(";"))).toEqual([]);
+    expect(SOFT_EXERCISES.flatMap((e) => e.steps).filter((s) => s.includes(";"))).toEqual([]);
+    // Açıklama satırları ekranda görünmez, sayılmaz
+    const lines = ["src/i18n/tr.ts", "src/domain/planner/explain.ts"].flatMap((f) => readFileSync(join(process.cwd(), f), "utf-8").split("\n"));
+    expect(lines.filter((l) => !/^\s*(\/\/|\/?\*)/.test(l) && /[\p{L}\d)]; ["“(]?[\p{L}\d]/u.test(l))).toEqual([]);
   });
 
   it("İngilizce metinden kalma kelime içermez", () => {
