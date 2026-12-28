@@ -198,7 +198,7 @@ export const tr = {
       {
         title: "Aktarım",
         body: [
-          "Giriş için Google ile kimlik doğrulama kullanılır. Uygulama, sunucuları ABD'de bulunan Vercel üzerinde çalışır ve verilerin bulut veritabanında (Prisma Postgres) saklanır. Bu yüzden verilerin yurt dışında işlenir. Bunların dışında kimseyle paylaşılmaz.",
+          "Giriş için Google ile kimlik doğrulama kullanılır. Uygulama Vercel üzerinde çalışır, verilerin bulut veritabanında (Prisma Postgres) saklanır. İkisinin de sunucusu Almanya'da, Frankfurt'tadır. Bu yüzden verilerin yurt dışında işlenir. Bunların dışında kimseyle paylaşılmaz.",
         ],
       },
       {

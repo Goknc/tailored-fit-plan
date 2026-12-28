@@ -105,7 +105,7 @@ Testler: `npm run test:run` · Kod kontrolü: `npm run lint`
 ## Yayına alma (Vercel)
 
 1. Bir PostgreSQL veritabanı oluştur (Neon, Supabase vb.) ve `DATABASE_URL`'i al.
-2. Vercel'de projeyi içe aktar, `.env.example`'daki değişkenleri ekle. `BETTER_AUTH_URL` canlı adres olmalı.
+2. Vercel'de projeyi içe aktar, `.env.example`'daki değişkenleri ekle. `BETTER_AUTH_URL` canlı adres olmalı. `vercel.json` içindeki `regions` veritabanının bölgesiyle aynı olmalı (şu an Frankfurt, `fra1`), yoksa her sorgu uzak bölgeye gidip döner ve sayfalar yavaşlar.
 3. Google Cloud Console'da OAuth istemcisine yönlendirme adresini ekle: `https://<alan-adı>/api/auth/callback/google`.
 4. Veritabanını bir kez hazırla: yerelde `DATABASE_URL`'i canlı veritabanına çevirip `npm run db:deploy`.
 
