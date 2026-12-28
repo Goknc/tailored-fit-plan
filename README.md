@@ -58,15 +58,13 @@ Görüntülerdeki kişi ve kayıtlar örnektir.
 | **İlerleme** | Kilo, kalori ve güç grafikleri, vücut ölçüleri, haftalık tartı |
 | **Gizlilik** | Verilerini indirme, hesabını kalıcı silme, KVKK onay adımları |
 
-## Yapay zeka ne yapıyor?
+## Program nasıl hazırlanıyor?
 
-Program ve menüler varsayılan olarak yapay zeka olmadan, kurallarla çalışan bir motorla hazırlanır. İstenirse sunucu ayarıyla hareket ve yemek seçimi yapay zekaya bırakılabilir.
-
-İki durumda da sayıları yapay zeka belirlemez:
+Programı ve menüleri yapay zeka değil, projedeki kurallar hazırlar:
 
 - Kalori ve makro hedefleri Mifflin-St Jeor formülüyle, porsiyonlar kodla hesaplanır.
-- Yapay zeka yalnızca sana uygun hareket ve yemeklerin olduğu hazır listeden seçim yapar.
-- Verdiği cevap kontrol edilir. Kurala uymazsa yeniden istenir, yine olmazsa kurallı motora dönülür.
+- Hareketler ve yemekler, bilgilerine uygun olanların arasından seçilir. Tercihine ya da belirttiğin rahatsızlığa uymayanlar baştan elenir.
+- Bilgilerin yapay zeka servislerine gönderilmez.
 
 ---
 
@@ -78,14 +76,13 @@ Program ve menüler varsayılan olarak yapay zeka olmadan, kurallarla çalışan
 | Arayüz | Tailwind CSS v4, Base UI, Recharts |
 | Veri | PostgreSQL, Prisma 7 |
 | Giriş | Better Auth (Google) |
-| Yapay zeka (isteğe bağlı) | Groq, Gemini, Claude (biri çalışmazsa sıradakine geçilir) |
 | Test | Vitest (960+ birim testi), GitHub Actions |
 
 ```
 src/
   domain/   iş kuralları: kalori hesabı, program ve menü kurma, güvenlik sınırları
   server/   veritabanı işlemleri
-  ai/       yapay zeka sağlayıcıları ve cevap kontrolü
+  ai/       yapay zeka ile seçim denemesi (kapalı, kullanılmıyor)
   app/      sayfalar ve API
 prisma/     veritabanı şeması, hareket, besin ve video verileri
 tests/      birim testleri

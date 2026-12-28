@@ -34,7 +34,7 @@ const e = tr.enums;
 
 /** Her adımda "Devam"a basınca sadece o adımın alanları doğrulanır. */
 const STEP_FIELDS: FieldPath<OnboardingValues>[][] = [
-  ["kvkk", "disclaimer", "crossBorder"],
+  ["kvkk", "disclaimer"],
   ["sex", "age", "heightCm", "weightKg", "trackMeasurements"],
   ["goal", "pace", "activityLevel"],
   ["trainingEnv", "daysPerWeek", "experience", "splitType", "limitations"],
@@ -54,7 +54,6 @@ export function OnboardingForm() {
     defaultValues: {
       kvkk: false,
       disclaimer: false,
-      crossBorder: false,
       pace: "SLOW",
       splitType: "AUTO",
       dietPrefs: [],
@@ -202,11 +201,6 @@ export function OnboardingForm() {
                     <span className="text-sm leading-relaxed">{t.consent.disclaimer}</span>
                   </label>
                   <FieldError message={errors.disclaimer?.message} />
-                  <label className={consentLabel}>
-                    <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" {...form.register("crossBorder")} />
-                    <span className="text-sm leading-relaxed">{t.consent.crossBorder}</span>
-                  </label>
-                  <FieldError message={errors.crossBorder?.message} />
                 </div>
               )}
 

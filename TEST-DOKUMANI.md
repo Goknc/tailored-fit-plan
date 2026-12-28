@@ -90,7 +90,7 @@ Tıbbi hizmet, diyetisyen ya da antrenör yerine geçmez. Ödeme, sosyal özelli
 | Yayın | Vercel |
 | Test | Vitest birim testleri, uçtan uca (E2E) test yok |
 
-Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. Hareket ve yemek seçimi varsayılan olarak kural tabanlı bir motorla yapılır. Yapay zeka ile seçim sunucu ayarıyla açılabilir. Başarısız olursa kural tabanlı motora dönülür. Hafif programlarda her zaman kural tabanlı motor çalışır.
+Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. Hareket ve yemek seçimini de kural tabanlı bir motor yapar. Kodda yapay zeka ile seçim denemesi durur ama kapalıdır, kullanıcı verisi yapay zeka servislerine gönderilmez.
 
 ---
 
@@ -125,7 +125,7 @@ Kalori, makro, porsiyon ve güvenlik sınırları her zaman kodla hesaplanır. H
 ### Ana kullanıcı akışı
 
 1. Google ile giriş
-2. Üç onay ve tanışma formu
+2. İki onay ve tanışma formu
 3. Program oluşturma
 4. Programı inceleme, istemediği hareket ya da besini değiştirme
 5. Günlük yemek ve antrenman kaydı, haftalık tartı
@@ -151,7 +151,7 @@ Buradaki her sınır için üç değer dene: sınırın hemen altı, tam sınır
 | Haftalık antrenman | 2–6 gün |
 | Günlük öğün | 4, 5 ya da 6 |
 | Yemediğim besinler | En fazla 300 karakter ve 30 madde, virgülle ya da satır satır yazılır. 31. maddede hata mesajı çıkar |
-| Onaylar | Üçü de zorunlu: KVKK, sorumluluk reddi, yurt dışı aktarım |
+| Onaylar | İkisi de zorunlu: KVKK, sorumluluk reddi |
 
 ### Vücut kitle indeksi (VKİ) kuralları
 
@@ -584,7 +584,7 @@ Ayrıca bak: her sayfada tek ve anlamlı bir `h1`, sıralı başlıklar, görsel
 | S-06 | Kaynak kod ve tarayıcıya giden dosyalar | Gizli anahtar yok | P0 |
 | S-07 | 24 saatte 10'dan fazla program oluştur (test hesabıyla) | 11. istek 429 döner, mevcut program kalır | P1 |
 | S-08 | Güvenlik başlıkları | CSP, `X-Content-Type-Options`, `Referrer-Policy`, çerçeveye karşı koruma | P1 |
-| S-09 | Yapay zeka sağlayıcısına giden veri (kod incelemesi) | Ad, e-posta ve kilo geçmişi yok | P0 |
+| S-09 | Yapay zeka servislerine veri gidiyor mu (kod incelemesi) | Hiç veri gitmez | P0 |
 | S-10 | Onay metni ile gerçek veri işleme | Birbirini tutar | P0 |
 | S-11 | Demo oturumuyla veri değiştiren API uçlarını ve `/api/auth/update-user` gibi hesap uçlarını çağır | 403, veri değişmez | P0 |
 
@@ -614,9 +614,6 @@ Bunları yeni bulgu olarak yazma. Etkisini, önceliğini ya da çözümünü de�
 11. Hafif hareketleri bir fizyoterapist incelemedi. Videolar baştan sona izlenmedi, başlık ve kapağa göre seçildi.
 12. CSP satır içi betiğe izin veriyor (`'unsafe-inline'`). `/about` ve `/privacy` statik kalsın diye nonce kullanılmadı.
 
-**Bilinçli tercih**
-
-13. Arayüzde "yapay zeka destekli" ifadesi kullanılır. Varsayılan seçim motoru ise kural tabanlıdır.
 
 ---
 

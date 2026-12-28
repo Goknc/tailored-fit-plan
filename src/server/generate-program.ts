@@ -45,17 +45,20 @@ const recentPrograms = (db: Pick<typeof prisma, "program">, userId: string) =>
   db.program.count({ where: { userId, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
 
 const generating = new Set<string>();
+/** Pasif: kod duruyor ama hiçbir ayarla açılmaz */
+const AI_ENGINE_ENABLED = false as boolean;
 
 /**
  * Programı günlük sınır içinde ve kullanıcı başına tek seferde üretir.
- * rulesOnly: PROGRAM_ENGINE=ai açık olsa da kurallı motoru kullanır (demo hesabı).
+ * Yapay zeka ile seçim kapalı: arayüz ve aydınlatma metni verinin yapay zekaya gitmediğini söylüyor.
+ * Açılacaksa önce o metinler ve yurt dışı aktarım onayı geri gelmeli.
  */
-export async function generateProgram(userId: string, { rulesOnly = false } = {}) {
+export async function generateProgram(userId: string) {
   if (generating.has(userId)) throw new AlreadyGeneratingError();
   generating.add(userId);
   try {
     if ((await recentPrograms(prisma, userId)) >= DAILY_PROGRAM_LIMIT) throw new ProgramLimitError();
-    return await createProgram(userId, !rulesOnly && process.env.PROGRAM_ENGINE === "ai");
+    return await createProgram(userId, AI_ENGINE_ENABLED);
   } finally {
     generating.delete(userId);
   }
@@ -127,7 +130,7 @@ async function createProgram(userId: string, useAi: boolean) {
     candidates: selectCandidates(catalog, t, profile.trainingEnv, profile.experience, excludedIds, limitations, useAi ? MAX_PER_MUSCLE : MAX_PER_MUSCLE_RULES),
   }));
 
-  // 3. Hareket ve besin seçimi: varsayılan kurallı motor, istenirse yapay zeka
+  // 3. Hareket ve besin seçimi: kurallı motor (yapay zeka seçeneği kapalı)
   const refs = assignRefs(days);
   const limits = exerciseCountLimits(profile.experience, limitations.includes("GENTLE"));
   const explainProfile = {
@@ -167,7 +170,7 @@ async function createProgram(userId: string, useAi: boolean) {
     };
   }
 
-  /** Yapay zeka ile plan (PROGRAM_ENGINE=ai); başarısız olursa kurallı motora dönülür */
+  /** Yapay zeka ile plan (AI_ENGINE_ENABLED, şu an kapalı). Başarısız olursa kurallı motora dönülür */
   async function planByAi(): Promise<{ workout: ValidatedPlan; menus: PlannedMenus; provider: { name: string; model: string } }> {
     const provider = createAiProvider();
     const messages = buildWorkoutMessages(

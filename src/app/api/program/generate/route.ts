@@ -12,7 +12,7 @@ import {
   WeightLossBlockedError,
 } from "@/server/generate-program";
 
-/** Kurallı motor birkaç saniyede biter; PROGRAM_ENGINE=ai açıkken AI istekleri 2 dakikayı bulabilir */
+/** Kurallı motor birkaç saniyede biter, yapay zeka motoru (şu an kapalı) 2 dakikayı bulabilir */
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const blocked = rejectDemo(session.user.id);
   if (blocked) return blocked;
   const userId = session.user.id;
-  // Veriler AI'a gönderilmeden önce güncel açık rıza şart
+  // Sağlık verisi işlenmeden önce güncel açık rıza şart
   if (!(await hasCurrentConsents(userId))) {
     return NextResponse.json({ error: "consent_required" }, { status: 403 });
   }

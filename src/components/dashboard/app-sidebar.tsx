@@ -149,7 +149,7 @@ function SidebarBody({
         </div>
         <SignOutButton className="w-full" />
         {(isMatrix || isRedpill) && <MotionToggle stopLabel={t.rainStop} startLabel={t.rainStart} />}
-        <p className="text-[11px] leading-snug text-muted-foreground">{t.aiNote}</p>
+        <p className="text-[11px] leading-snug text-muted-foreground">{t.adviceNote}</p>
         <div className="flex gap-3 text-[11px] text-muted-foreground">
           <Link href="/about" className="hover:text-foreground">
             {tr.footer.about}

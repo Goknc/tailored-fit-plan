@@ -1,8 +1,9 @@
 /** Onay metinleri değiştiğinde artırılır; kullanıcılar yeni metni yeniden onaylar */
-export const CONSENT_VERSION = "2026-12-v4";
+export const CONSENT_VERSION = "2026-12-v5";
 
-export const CONSENT_TYPES = ["KVKK", "DISCLAIMER", "CROSS_BORDER"] as const;
-type ConsentType = (typeof CONSENT_TYPES)[number];
+export const CONSENT_TYPES = ["KVKK", "DISCLAIMER"] as const;
+/** CROSS_BORDER artık istenmiyor (yapay zekaya veri gönderilmiyor), eski kayıtlarda duruyor */
+type ConsentType = (typeof CONSENT_TYPES)[number] | "CROSS_BORDER";
 
 /** Güncel sürümü onaylanmamış onay türleri; boşsa kullanıcı devam edebilir */
 export function missingConsents(

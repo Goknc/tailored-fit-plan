@@ -108,7 +108,7 @@ async function rebuild(today: string): Promise<void> {
 
   // Yarıda kalmış kurulumların programları günlük program sınırını doldurmasın
   await prisma.program.deleteMany({ where: { userId, workoutDays: { none: { logs: { some: {} } } } } });
-  const { id: programId } = await generateProgram(userId, { rulesOnly: true });
+  const { id: programId } = await generateProgram(userId);
   const program = await prisma.program.findUniqueOrThrow({
     where: { id: programId },
     select: {

@@ -31,6 +31,6 @@ describe("missingConsents", () => {
   });
 
   it("hiç onay yoksa ikisi de eksik", () => {
-    expect(missingConsents([], v)).toEqual(["KVKK", "DISCLAIMER", "CROSS_BORDER"]);
+    expect(missingConsents([], v)).toEqual(["KVKK", "DISCLAIMER"]);
   });
 });

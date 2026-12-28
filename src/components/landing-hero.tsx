@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Sparkles } from "lucide-react";
+import { Target } from "lucide-react";
 import { DemoLink } from "@/components/demo-link";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { Stats } from "@/components/landing-sections";
@@ -107,10 +107,10 @@ export function LandingHero() {
       {/* Orta başlık */}
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6 px-4 py-8 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#dce1ff] bg-[#dce1ff] px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-[#0037b0] uppercase backdrop-blur">
-          <Sparkles className="size-3.5" aria-hidden />
-          {t.aiBadge}
+          <Target className="size-3.5" aria-hidden />
+          {t.heroBadge}
         </span>
-        <h1 className="font-hero w-[19rem] text-[2.1rem] leading-[1.3] font-semibold sm:w-[36rem] sm:text-[4rem] lg:w-[52rem] lg:text-[6rem] 2xl:text-[6.5rem]">
+        <h1 className="font-hero w-[19rem] text-[2.1rem] leading-[1.3] font-semibold sm:w-[30rem] sm:text-[3.2rem] lg:w-[40rem] lg:text-[4.4rem] 2xl:w-[43rem] 2xl:text-[4.8rem]">
           <span className="sr-only">{t.heroLabel}</span>
           <span aria-hidden className="flex flex-col gap-1 sm:gap-3">
             {t.heroLines.map((line) => (

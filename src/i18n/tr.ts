@@ -14,13 +14,11 @@ export const tr = {
     submitError: "Bir şeyler ters gitti. Lütfen tekrar dene.",
     consent: {
       intro:
-        "Sana özel program oluşturabilmemiz için boy, kilo, yaş gibi bilgilerini işlememiz gerekiyor. Devam etmeden önce üç onayına ihtiyacımız var.",
+        "Sana özel program oluşturabilmemiz için boy, kilo, yaş gibi bilgilerini işlememiz gerekiyor. Devam etmeden önce iki onayına ihtiyacımız var.",
       kvkk:
         "Sağlık verisi niteliğindeki bilgilerimin (boy, kilo, isteğe bağlı vücut ölçüleri, belirttiğim bel, boyun, diz gibi rahatsızlıklar, hedef, yemek ve antrenman kayıtları) programımı oluşturmak ve ilerlememi göstermek amacıyla işlenmesine açık rıza veriyorum.",
       disclaimer:
-        "TailoredFit'in tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını, önerilerin yapay zeka destekli ve tahmini olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
-      crossBorder:
-        "Programımın oluşturulması için yaşım, cinsiyetim, hedefim, beslenme tercihlerim, antrenman bilgilerim ve hesaplanan kalori/makro değerlerimin yurt dışındaki yapay zeka sağlayıcılarına (Groq Inc. ve Google LLC, ABD) aktarılmasına açık rıza veriyorum. Adım, e-postam ve kilo geçmişim aktarılmaz.",
+        "TailoredFit'in tıbbi, diyetisyen veya antrenör tavsiyesi olmadığını, önerilerin otomatik hesaplanan tahminler olduğunu anlıyorum. Bir sağlık sorunum varsa önce bir uzmana danışacağım.",
       readMore: "Aydınlatma metni",
     },
     body: {
@@ -96,7 +94,7 @@ export const tr = {
     signIn: "Google ile giriş yap",
     signOut: "Çıkış yap",
     disclaimerBand:
-      "Bu program tıbbi veya diyetisyen tavsiyesi değildir. Öneriler yapay zeka destekli ve tahminidir. Gebelik, kronik hastalık veya ilaç kullanımı varsa önce bir uzmana danış.",
+      "Bu program tıbbi veya diyetisyen tavsiyesi değildir. Öneriler otomatik hesaplanır ve tahminidir. Gebelik, kronik hastalık veya ilaç kullanımı varsa önce bir uzmana danış.",
   },
   demo: {
     open: "Demoyu incele",
@@ -144,7 +142,7 @@ export const tr = {
         title: "Nasıl çalışır?",
         body: [
           "Sayıları kod hesaplar: bazal metabolizma (Mifflin-St Jeor), günlük harcama, kalori hedefi, makrolar, porsiyonlar ve yakılan kalori bilinen formüllerle hesaplanır. Kalori hedefin cinsiyetine göre güvenlik alt sınırının altına hiçbir zaman inmez.",
-          "Yapay zeka yalnızca bu sınırların içinde içerik seçer: aday listeden hareketleri ve besinleri seçer, \"neden\" açıklamasını yazar. Sınırların dışına çıkan bir plan kaydedilmez.",
+          "Hareketleri ve yemekleri, bilgilerine göre çalışan kurallar seçer. Tercihine ya da belirttiğin rahatsızlığa uymayanlar baştan elenir.",
           "Her 4 haftalık döngünün sonunda tartılarına göre kalori hedefinde ayar önerilir. Öneriyi kabul edip etmemek sana kalmıştır.",
         ],
       },
@@ -200,8 +198,7 @@ export const tr = {
       {
         title: "Aktarım",
         body: [
-          "Program oluşturulurken yapay zeka sağlayıcılarına (Groq Inc. ve Google LLC, ABD) yalnızca yaş, cinsiyet, hedef, beslenme tercihleri, antrenman bilgileri ve hesaplanan kalori/makro değerleri gönderilir. Adın, e-postan ve kilo geçmişin gönderilmez. Bu yurt dışı aktarım KVKK m.9 uyarınca ayrıca verdiğin açık rızaya dayanır.",
-          "Giriş işlemi için Google ile kimlik doğrulama kullanılır. Uygulama Vercel üzerinde çalışır. Verilerin bulut veritabanında saklanır.",
+          "Giriş için Google ile kimlik doğrulama kullanılır. Uygulama, sunucuları ABD'de bulunan Vercel üzerinde çalışır ve verilerin bulut veritabanında (Prisma Postgres) saklanır. Bu yüzden verilerin yurt dışında işlenir. Bunların dışında kimseyle paylaşılmaz.",
         ],
       },
       {
@@ -236,12 +233,12 @@ export const tr = {
   },
   landing: {
     tagline: "Sana özel diyet ve antrenman programı, günlük takip ve ilerleme grafikleri.",
-    aiBadge: "Yapay zeka destekli",
-    heroTagline: "Hedefine göre hesaplanan kalori ve makrolar, yapay zekanın senin için hazırladığı antrenman programı ve örnek menüler.",
-    heroNote: "Öneriler yapay zeka ile oluşturulur, tıbbi tavsiye değildir.",
+    heroBadge: "Sana göre hesaplanır",
+    heroTagline: "Hedefine göre hesaplanan kalori ve makrolar, sana özel antrenman programı ve örnek menüler.",
+    heroNote: "Öneriler genel bilgi içindir, tıbbi tavsiye değildir.",
     // Köşeli parantez içindeki harfler dolu, diğerleri sadece kontur çizilir
-    heroLines: ["DE[N]GELİ", "BESL[E]N", "G[Ü]ÇLÜ KAL"],
-    heroLabel: "Dengeli beslen, güçlü kal",
+    heroLines: ["HEDE[F]İNİ", "BELİ[R]LE", "PL[A]NIN", "HA[Z]IR"],
+    heroLabel: "Hedefini belirle, planın hazır",
     /** SUPERHOT tasarımının ana sayfasına özel metinler */
     /** Kızıl metal tasarımının ana sayfası */
     redpill: { slogan: ["Gerçek", "gücüne", "uyan"] },
@@ -286,7 +283,7 @@ export const tr = {
       { value: "3", label: "çalışma ortamı" },
     ],
     services: {
-      eyebrow: "Yapay zeka destekli",
+      eyebrow: "Neler sunuyoruz",
       // Ortadaki satır içi boş (kontur) çizilir
       lines: ["TAMAMEN", "SANA", "ÖZEL"],
       label: "Tamamen sana özel",
@@ -299,7 +296,7 @@ export const tr = {
       steps: [
         { title: "Google ile gir", body: "Şifre yok, form yok. Tek tıkla hesabını aç." },
         { title: "Kendini tanıt", body: "Boy, kilo, hedef, antrenman günlerin ve beslenme tercihlerin." },
-        { title: "Planın hazır", body: "Kalori ve makro hedefin hesaplanır, antrenman programın ve örnek menülerin oluşturulur." },
+        { title: "Programın oluşsun", body: "Kalori ve makro hedefin hesaplanır, antrenman programın ve örnek menülerin oluşturulur." },
         { title: "Takip et, ilerle", body: "Yediklerini ve antrenmanlarını kaydet, haftalık tartıyla hedefini birlikte ayarlayalım." },
       ],
     },
@@ -352,18 +349,18 @@ export const tr = {
     },
     trust: {
       eyebrow: "Şeffaflık",
-      title: "Sayıları formül hesaplar, yapay zeka değil",
+      title: "Her sayının arkasında bir hesap var",
       points: [
         "Kalori, makro ve porsiyonlar bilinen formüllerle hesaplanır. Hedefin güvenli alt sınırın altına inmez.",
-        "Yapay zeka yalnızca bu sınırlar içinde hareket ve yemek seçer. Sınırı aşan plan kaydedilmez.",
-        "Adın, e-postan ve kilo geçmişin yapay zekaya gönderilmez. Verilerini istediğin an indirip hesabını silebilirsin.",
+        "Hareketler ve yemekler bilgilerine göre seçilir. Tercihine ya da belirttiğin rahatsızlığa uymayanlar baştan elenir.",
+        "Verilerini istediğin an indirip hesabını silebilirsin.",
       ],
     },
     /** Ana sayfanın en alt satırı */
     footerNote: "Proje amaçlı geliştirilmiştir",
     projectNotice: {
       title: "Bu bir kişisel projedir",
-      body: "TailoredFit, öğrenme ve portföy amacıyla geliştirilmiş bir projedir. Programlar, menüler ve öneriler yapay zeka ile oluşturulur. Hiçbiri bir diyetisyen, doktor veya antrenör tarafından hazırlanmadı ya da kontrol edilmedi ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa ya da emin değilsen önce bir uzmana danış.",
+      body: "TailoredFit, öğrenme ve portföy amacıyla geliştirilmiş bir projedir. Programlar, menüler ve öneriler otomatik oluşturulur. Hiçbiri bir diyetisyen, doktor veya antrenör tarafından hazırlanmadı ya da kontrol edilmedi ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa ya da emin değilsen önce bir uzmana danış.",
     },
     cta: {
       title: "Planın birkaç dakika uzağında",
@@ -395,7 +392,7 @@ export const tr = {
     closeMenu: "Menüyü kapat",
     rainStop: "Kod akışını durdur",
     rainStart: "Kod akışını başlat",
-    aiNote: "Öneriler yapay zeka ile oluşturulur, tıbbi tavsiye değildir.",
+    adviceNote: "Öneriler genel bilgi içindir, tıbbi tavsiye değildir.",
   },
   dashboard: {
     title: (name: string) => `Merhaba, ${name.split(" ")[0]}`,
@@ -455,7 +452,7 @@ export const tr = {
   macros: { protein: "Protein", carb: "Karbonhidrat", fat: "Yağ", p: "P", c: "K", f: "Y", grams: (g: number) => `${g} g` },
   dietPlan: {
     title: "Diyet planı",
-    subtitle: "Hedefine göre hesaplanan kalori, makrolar ve yapay zekanın hazırladığı örnek menüler",
+    subtitle: "Hedefine göre hesaplanan kalori, makrolar ve sana uygun örnek menüler",
     target: "Günlük hedef",
     kcalUnit: "kcal",
     menusTitle: "Örnek menüler",
@@ -565,7 +562,7 @@ export const tr = {
       chartPick: "Grafikte gösterilecek ölçü",
       chartEmpty: "Grafik için bir ölçüyü en az iki farklı gün kaydetmelisin.",
       history: "Son ölçümler",
-      note: "Ölçüler sadece sende görünür ve yapay zekaya gönderilmez. Ayda bir ya da iki haftada bir ölçmek yeterli.",
+      note: "Ölçüler sadece sende görünür. Ayda bir ya da iki haftada bir ölçmek yeterli.",
     },
     title: "Kilo ve ilerleme",
     subtitle: "Tartıların, vücut kitle indeksin ve günlük kayıtlarından ilerlemen",
@@ -910,7 +907,7 @@ export const tr = {
         "Boy ve kilona göre vücut kitle indeksin 18,5'in altında, bu yüzden kilo verme programı oluşturmuyoruz. Hedefini \"kilomu korumak\" veya \"kas kazanmak\" olarak değiştirmen gerekiyor.",
       weight_gain_blocked:
         "Vücut kitle indeksin 25 veya üstünde, bu yüzden kilo alma programı oluşturmuyoruz. Hedefini \"kas kazanmak\" veya \"kilomu korumak\" olarak değiştirebilirsin.",
-      ai_busy: "Yapay zeka servisi şu an yoğun. Birkaç dakika sonra tekrar dene.",
+      ai_busy: "Servis şu an yoğun. Birkaç dakika sonra tekrar dene.",
       daily_limit: "Bugünlük program oluşturma sınırına ulaştın (24 saatte en fazla 10). Mevcut programın duruyor. Yarın yeniden deneyebilirsin.",
       already_generating: "Programın şu an zaten hazırlanıyor. Birkaç saniye sonra sayfayı yenile.",
       generation_failed: "Program oluşturulamadı. Lütfen tekrar dene.",

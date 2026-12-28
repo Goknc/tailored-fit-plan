@@ -362,7 +362,7 @@ function Tracking() {
   );
 }
 
-/** "Kişisel proje, yapay zeka önerisi, tıbbi tavsiye değil" uyarısı */
+/** "Kişisel proje, tıbbi tavsiye değil" uyarısı */
 export function ProjectNotice({ className = "" }: { className?: string }) {
   return (
     <div className={`flex gap-4 rounded-xl border border-[#ea580c]/30 bg-[#ffdbce]/50 p-5 ${className}`}>

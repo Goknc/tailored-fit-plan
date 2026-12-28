@@ -69,7 +69,7 @@ enum DietPref {
 enum ConsentType {
   KVKK
   DISCLAIMER
-  /// Yapay zeka sağlayıcılarına yurt dışı aktarım (KVKK m.9)
+  /// Artık istenmiyor, eski onay kayıtları için duruyor (yapay zeka sağlayıcılarına aktarım)
   CROSS_BORDER
 }
 
