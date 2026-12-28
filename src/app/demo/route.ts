@@ -6,10 +6,13 @@ import { getSession } from "@/lib/session";
 import { ensureDemoAccount } from "@/server/demo-account";
 import { tr } from "@/i18n/tr";
 
-/** Günün ilk isteğinde demo verisi yeniden kurulur (~10 sn). vercel.json her gece 00:00–01:00 arası bu adresi çağırır, ziyaretçi beklemez */
-export const maxDuration = 60;
-
-/** Ziyaretçiyi salt okunur demo hesabına sokar; kendi hesabıyla girmiş olanın oturumuna dokunmaz */
+/**
+ * Ziyaretçiyi salt okunur demo hesabına sokar; kendi hesabıyla girmiş olanın oturumuna dokunmaz.
+ *
+ * Günün ilk isteğinde demo verisi yeniden kurulur (~10 sn). vercel.json her gece 00:00–01:00 arası bu
+ * adresi çağırır, ziyaretçi beklemez. maxDuration yazılmıyor: farklı süre, Vercel'de ayrı bir sunucu
+ * işlevi demek ve ziyaretçi onun da uyanmasını bekler (varsayılan 300 sn zaten yeterli).
+ */
 export async function GET() {
   const session = await getSession();
   if (session && !isDemoUser(session.user.id)) redirect("/today");

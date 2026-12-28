@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
-import { auth } from "@/lib/auth";
+import { NO_SESSION_PARAM } from "@/lib/no-session";
 
 // Hızlı ön kontrol: çerez yoksa giriş sayfasına at.
 // Asıl doğrulama sunucu tarafında (src/lib/session.ts) yapılır.
-export async function proxy(request: NextRequest) {
+// Buraya veritabanı kodu alınmaz: her sayfadan önce çalışır, ilk açılışı yavaşlatır.
+export function proxy(request: NextRequest) {
   const hasCookie = getSessionCookie(request) !== null;
-  // Ana sayfa statik kalsın diye yönlendirme burada. Oturum gerçekten geçerli mi diye bakılır:
-  // yalnızca çereze güvenilse süresi dolmuş oturum "/" ile "/today" arasında sonsuza dek dönerdi
+  // Ana sayfa statik kalsın diye yönlendirme burada. Çerezi olup oturumu geçersiz çıkan, sayfadan
+  // NO_SESSION_PARAM ile geri gelir; o burada durur, "/" ile "/today" arasında sonsuza dek dönmez
   if (request.nextUrl.pathname === "/") {
-    const session = hasCookie ? await auth.api.getSession({ headers: request.headers }) : null;
-    return session ? NextResponse.redirect(new URL("/today", request.url)) : NextResponse.next();
+    const signedIn = hasCookie && !request.nextUrl.searchParams.has(NO_SESSION_PARAM);
+    return signedIn ? NextResponse.redirect(new URL("/today", request.url)) : NextResponse.next();
   }
   if (!hasCookie) {
     return NextResponse.redirect(new URL("/", request.url));

@@ -4,6 +4,7 @@ import { DarkLanding } from "@/components/landing-dark";
 import { LandingHero } from "@/components/landing-hero";
 import { LandingSections } from "@/components/landing-sections";
 import { LandingFooter } from "@/components/landing-footer";
+import { WarmServer } from "@/components/warm-server";
 import { isMatrix, isRedpill, isRenaissance, isSuperhot, passive } from "@/lib/design";
 import { tr } from "@/i18n/tr";
 
@@ -50,6 +51,7 @@ export default function LandingPage() {
         <LandingSections />
       </main>
       <LandingFooter />
+      <WarmServer />
     </div>
   );
 }

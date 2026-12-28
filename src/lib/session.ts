@@ -2,6 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { NO_SESSION_PARAM } from "@/lib/no-session";
 import { prisma } from "@/lib/prisma";
 import { hasCurrentConsents } from "@/server/consent";
 
@@ -12,7 +13,7 @@ export async function getSession() {
 /** Giriş yapmamışsa ana sayfaya yönlendirir. */
 export async function requireUser() {
   const session = await getSession();
-  if (!session) redirect("/");
+  if (!session) redirect(`/?${NO_SESSION_PARAM}=1`);
   return session.user;
 }
 

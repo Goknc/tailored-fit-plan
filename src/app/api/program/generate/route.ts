@@ -12,8 +12,7 @@ import {
   WeightLossBlockedError,
 } from "@/server/generate-program";
 
-/** Kurallı motor birkaç saniyede biter, yapay zeka motoru (şu an kapalı) 2 dakikayı bulabilir */
-export const maxDuration = 300;
+// maxDuration yazılmıyor: varsayılan süre (300 sn) yeterli, ayrı ayar Vercel'de ayrı bir sunucu işlevi açar ve ilk istek yavaşlar
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
