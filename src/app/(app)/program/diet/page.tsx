@@ -13,7 +13,7 @@ import { tr } from "@/i18n/tr";
 import { NoProgram } from "../no-program";
 import { FoodChoice } from "./food-choice";
 import { foodGroup, optionIndex } from "@/domain/nutrition/food-groups";
-import { getProgramAlternatives, type FoodAlternative } from "@/server/menu-swap";
+import { programAlternatives, userCandidates, type FoodAlternative } from "@/server/menu-swap";
 import { MenuTabs } from "./menu-tabs";
 import { MealPicker } from "./meal-picker";
 import { normalizeExplanation } from "@/domain/explanation";
@@ -118,11 +118,11 @@ function groupTitle(food: Parameters<typeof foodGroup>[0] & { tags: readonly str
 
 export default async function DietPlanPage() {
   const user = await requireOnboardedUser();
-  const program = await getActiveProgram(user.id);
+  const [program, candidates] = await Promise.all([getActiveProgram(user.id), userCandidates(user.id)]);
   if (!program) return <NoProgram title={t.title} />;
 
   const menus = buildMenus(program);
-  const alternatives = await getProgramAlternatives(user.id, program.menuDays);
+  const alternatives = programAlternatives(candidates, program.menuDays);
 
   return (
     <main className="space-y-6">

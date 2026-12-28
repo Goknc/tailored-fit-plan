@@ -42,7 +42,7 @@ type MenuFood = Omit<PlanFood, "searchName" | "proteinG" | "carbG" | "fatG">;
 export type FoodAlternative = { id: string; key: string; name: string; category: string; servingUnit: string; servings: number; kcal: number };
 
 /** Kullanıcıya önerilebilecek besinler: tercihleri, yemediği besinler ve plan dışı besinler süzülmüş */
-async function userCandidates(userId: string) {
+export async function userCandidates(userId: string) {
   const [profile, foods] = await Promise.all([
     prisma.profile.findUniqueOrThrow({ where: { userId }, select: { dietPrefs: true, excludedFoods: true, portionStyle: true } }),
     prisma.food.findMany({ select: foodSelect }),
@@ -87,11 +87,10 @@ const toDto = ({ food, servings }: { food: MenuFood; servings: number }): FoodAl
 });
 
 /** Diyet sayfası için: aktif programdaki her menü kaleminin alternatifleri tek seferde */
-export async function getProgramAlternatives(
-  userId: string,
+export function programAlternatives(
+  { profile, candidates }: Awaited<ReturnType<typeof userCandidates>>,
   menuDays: readonly { items: readonly (MenuRow & { servings: unknown })[] }[],
-): Promise<Map<string, FoodAlternative[]>> {
-  const { profile, candidates } = await userCandidates(userId);
+): Map<string, FoodAlternative[]> {
   return new Map(
     menuDays.flatMap((day) =>
       day.items.map((item) => [item.id, alternativesFor(candidates, item, day.items, profile.portionStyle).map(toDto)] as const),

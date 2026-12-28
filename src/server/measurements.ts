@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { fromDbDate, toDbDate } from "@/domain/date";
 import { MEASUREMENT_KEYS, measurementDue, type MeasurementInput, type MeasurementValues } from "@/domain/measurements";
@@ -34,7 +35,7 @@ export async function deleteMeasurement(userId: string, id: string): Promise<boo
 }
 
 /** Haftalık ölçü hatırlatmasının durumu: gösterilmeli mi, "aynı" seçeneği için önceki ölçü var mı */
-export async function getWeeklyMeasurementStatus(userId: string, today: string) {
+export const getWeeklyMeasurementStatus = cache(async (userId: string, today: string) => {
   const [profile, last] = await Promise.all([
     prisma.profile.findUnique({ where: { userId }, select: { trackMeasurements: true, measurementSkippedOn: true } }),
     prisma.bodyMeasurement.findFirst({ where: { userId }, orderBy: { date: "desc" }, select: { date: true } }),
@@ -46,7 +47,7 @@ export async function getWeeklyMeasurementStatus(userId: string, today: string) 
     skippedOn: profile?.measurementSkippedOn ? fromDbDate(profile.measurementSkippedOn) : null,
   });
   return { due, hasPrevious: last !== null };
-}
+});
 
 /** "Bu hafta ölçmedim": haftanın hatırlatmasını kapatır */
 export async function skipWeeklyMeasurement(userId: string, today: string) {

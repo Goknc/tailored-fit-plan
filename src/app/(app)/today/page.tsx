@@ -9,6 +9,7 @@ import { dayVariant, weekDays } from "@/domain/training/week-layout";
 import { datesInRange } from "@/domain/progress";
 import { needsWeighIn } from "@/domain/weight";
 import { getLastWeight } from "@/server/weight-cycle";
+import { getGoalLimit } from "@/server/goal-limit";
 import { getActiveProgram } from "@/server/active-program";
 import { getDayLog } from "@/server/meal-log";
 import { getProgress } from "@/server/progress";
@@ -42,6 +43,8 @@ export default async function DashboardPage() {
     getDayLog(user.id, today),
     getProgress(user.id, datesInRange(today, TREND_DAYS)),
     getWeeklyMeasurementStatus(user.id, today),
+    // GoalLimitNotice aynı sonucu kullanır; sorgu sayfanın sonunu beklemez
+    getGoalLimit(user.id),
   ]);
 
   const cycleEnded = program !== null && today > fromDbDate(program.endDate);

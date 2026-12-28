@@ -9,6 +9,7 @@ import { repsNote, repsText } from "@/domain/training/soft-exercises";
 import { estimateDayMinutes, formatReps, formatSignedKcal, formatSignedKg, PROGRAM_WEEKS, programTypeLabel, programWeek } from "@/domain/training/program-view";
 import { dayVariant, rotatesWeekly, weekDays } from "@/domain/training/week-layout";
 import { getCycleReview } from "@/server/weight-cycle";
+import { getGoalLimit } from "@/server/goal-limit";
 import { getActiveProgram } from "@/server/active-program";
 import { nutritionFor } from "@/domain/nutrition/foods";
 import { MEALS, sumMacros } from "@/domain/nutrition/meal-log";
@@ -44,6 +45,8 @@ export default async function ProgramPage() {
     prisma.profile.findUniqueOrThrow({ where: { userId: user.id }, select: { sex: true, goal: true } }),
     getActiveProgram(user.id),
     getCycleReview(user.id, today),
+    // GoalLimitNotice aynı sonucu kullanır; sorgu sayfanın sonunu beklemez
+    getGoalLimit(user.id),
   ]);
   const floorKcal = MIN_KCAL[profile.sex];
 

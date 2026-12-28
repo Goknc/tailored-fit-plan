@@ -82,7 +82,7 @@ export type CycleReview = {
 
 /** Aktif programın döngü durumu ve bitmişse kalori ayarı önerisi */
 export async function getCycleReview(userId: string, today: string): Promise<CycleReview | null> {
-  const [program, profile] = await Promise.all([
+  const [program, profile, points] = await Promise.all([
     prisma.program.findFirst({
       where: { userId, status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
@@ -91,12 +91,13 @@ export async function getCycleReview(userId: string, today: string): Promise<Cyc
       where: { userId },
       select: { sex: true, kcalAdjustment: true },
     }),
+    sortedWeights(userId),
   ]);
   if (!program) return null;
 
   const endDate = fromDbDate(program.endDate);
   const expected = Number(program.expectedWeeklyChangeKg);
-  const weights = cycleWeights(await sortedWeights(userId), fromDbDate(program.startDate), endDate);
+  const weights = cycleWeights(points, fromDbDate(program.startDate), endDate);
   const observed = observedWeeklyChangeKg(weights);
 
   return {

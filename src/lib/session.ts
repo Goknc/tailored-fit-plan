@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -25,11 +26,13 @@ export async function hasProfile(userId: string) {
 
 /**
  * Giriş yapmamışsa ana sayfaya, profili yoksa onboarding'e, onay metinleri güncellendiyse
- * ve yenisini onaylamadıysa yeniden onay sayfasına yönlendirir.
+ * ve yenisini onaylamadıysa yeniden onay sayfasına yönlendirir. Yerleşim ve sayfa ayrı ayrı
+ * çağırır; aynı istekte sorgular bir kez çalışır.
  */
-export async function requireOnboardedUser() {
+export const requireOnboardedUser = cache(async () => {
   const user = await requireUser();
-  if (!(await hasProfile(user.id))) redirect("/onboarding");
-  if (!(await hasCurrentConsents(user.id))) redirect("/consent");
+  const [profile, consents] = await Promise.all([hasProfile(user.id), hasCurrentConsents(user.id)]);
+  if (!profile) redirect("/onboarding");
+  if (!consents) redirect("/consent");
   return user;
-}
+});
