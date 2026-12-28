@@ -107,6 +107,14 @@ function mainTemplates(dish: Dish): readonly Template[] {
       return [template(1, usual("SOUP"), core("VEGETABLE"), usual("SIDE_DAIRY"), usual("BREAD"), extra("SALAD"))];
   }
 }
+/**
+ * Ekmek de pilav da yenmiyorsa (düşük karbonhidrat) onların kalorisini avokado ve kuruyemiş karşılar;
+ * bitkisel beslenmede başka yağ kaynağı olmadığı için her zaman, diğerlerinde kalori hedefi yüksekse gelir.
+ */
+function withFatSides(templates: readonly Template[], plantBased: boolean): readonly Template[] {
+  const side = plantBased ? usual : extra;
+  return templates.map((t) => template(t.weight, ...t.parts, side("AVOCADO"), side("NUTS")));
+}
 /** Tercihler çok daraldığında (ör. vegan + düşük karbonhidrat) son çare */
 const LAST_RESORT_MAINS: readonly Template[] = [
   template(1, core("SALAD"), usual("AVOCADO"), usual("NUTS")),
@@ -435,6 +443,9 @@ export function planMenusByRules<T extends PlanFood>(
   const dishes = DISHES.filter((d) => pantry.has(d) && (d !== "SOY" || plantBased));
   const eatsEggs = pantry.options("EGG").some((f) => f.tags.includes("EGG"));
   const breakfasts = plantBased ? PLANT_BREAKFASTS : !eatsEggs ? BREAKFASTS_WITHOUT_EGG : pantry.has("BREAD") ? BREAKFASTS : BREAKFASTS_WITHOUT_BREAD;
+  const lowCarb = !pantry.has("BREAD") && !pantry.has("GRAIN");
+  // Baklagil yenmiyorsa (vegan + düşük karbonhidrat) iki ana öğün de farklı soya yemeği olur
+  const onlySoy = plantBased && pantry.has("SOY") && !pantry.has("LEGUME");
   // 1500 kcal'de ekler nadiren, 2700 kcal ve üzerinde neredeyse her zaman gelir
   const extraChance = Math.min(0.95, Math.max(0.1, (profile.targetKcal - 1500) / 1200));
   const usedBefore = new Map<string, number>();
@@ -442,6 +453,7 @@ export function planMenusByRules<T extends PlanFood>(
 
   /** Uygun olmayan türün yerine (ör. balık yemeyen) diğer öğünden farklı bir tür */
   const resolveDish = (wanted: Dish | null, other: Dish | null): Dish | null => {
+    if (onlySoy && pantry.all("SOY").length > 1) return "SOY";
     if (wanted && dishes.includes(wanted) && wanted !== other) return wanted;
     const rest = dishes.filter((d) => d !== other);
     // Sebze yemeği tek başına az proteinlidir; başka seçenek varken öne çıkmaz
@@ -459,7 +471,7 @@ export function planMenusByRules<T extends PlanFood>(
       if (!themed && best?.strict && !best.fatty) break;
       const lunch = resolveDish(themed ? theme[0] : null, null);
       const dinner = resolveDish(themed ? theme[1] : null, lunch);
-      const day: DayState = { used: new Set(), counts: new Map(), extraChance, limitBonus: profile.targetKcal >= HIGH_KCAL ? 1 : 0 };
+      const day: DayState = { used: new Set(), counts: new Map(), extraChance, limitBonus: (profile.targetKcal >= HIGH_KCAL ? 1 : 0) + (lowCarb ? 1 : 0) };
       const meals: Meals<T> = {};
       for (const { slot, share } of slots) {
         const build = (list: readonly Template[], min: number) => {
@@ -482,7 +494,7 @@ export function planMenusByRules<T extends PlanFood>(
           meal = build(big ? [...snacks, ...BIG_SNACKS] : snacks, 1) ?? buildAny([...LAST_RESORT_SNACKS, ...SNACKS], 1);
         } else {
           const dish = slot === "LUNCH" ? lunch : dinner;
-          meal = (dish && build(mainTemplates(dish), 2)) ?? buildAny(LAST_RESORT_MAINS, 1);
+          meal = (dish && build(lowCarb ? withFatSides(mainTemplates(dish), plantBased) : mainTemplates(dish), 2)) ?? buildAny(LAST_RESORT_MAINS, 1);
         }
         if (!meal) break;
         meals[slot] = meal;

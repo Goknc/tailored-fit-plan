@@ -48,6 +48,16 @@ const DAY_DESCRIPTION: Record<string, string> = {
   core: "karın ve bel",
 };
 
+/** Kısıt nedeniyle günün öne çıkan hareketi programdan çıktıysa tanım ona göre değişir */
+const LIMITED_DAY_DESCRIPTION: Record<string, Record<string, string>> = {
+  KNEE: { full_body_a: "tüm vücut, göğüs ve sırt ağırlıklı" },
+  BACK: { full_body_b: "tüm vücut, arka bacak ve kürek ağırlıklı" },
+};
+
+/** Ekipmansız ortamda dizi zorlamadan ön bacağı çalıştıran, tekrarla yapılan hareket yok */
+const noQuadExercise = (p: Pick<ExplainProfile, "trainingEnv" | "limitations">) =>
+  p.trainingEnv === "BODYWEIGHT" && p.limitations.includes("KNEE");
+
 const ENV_PHRASE: Record<string, string> = {
   GYM: "spor salonundaki makine, barbell ve dambıllarla",
   HOME: "evdeki dambıl ve direnç bandı gibi temel ekipmanla",
@@ -91,7 +101,7 @@ export function workoutExplanation(p: ExplainProfile): string {
     GOAL_TRAINING[p.goal] ?? "",
   ].filter(Boolean).join(" ");
 
-  const week = p.dayKeys.slice(0, p.daysPerWeek).map((k) => DAY_DESCRIPTION[k] ?? DAY_DESCRIPTION[baseKey(k)] ?? k);
+  const week = p.dayKeys.slice(0, p.daysPerWeek).map((k) => p.limitations.map((l) => LIMITED_DAY_DESCRIPTION[l]?.[k]).find(Boolean) ?? DAY_DESCRIPTION[k] ?? DAY_DESCRIPTION[baseKey(k)] ?? k);
   const dayList = week.map((d, i) => `${i + 1}. gün ${d}`).join(", ");
   const rotates = p.dayKeys.length > p.daysPerWeek;
   const para2 = [
@@ -100,6 +110,7 @@ export function workoutExplanation(p: ExplainProfile): string {
     `Hareketler ${ENV_PHRASE[p.trainingEnv] ?? "mevcut ekipmanınla"} yapılabilecek şekilde seçildi. Her günde önce büyük bileşik hareketler, sonra izole hareketler gelir.`,
     EXPERIENCE_PHRASE[p.experience] ?? "",
     ...p.limitations.map((l) => LIMITATION_PHRASE[l] ?? ""),
+    noQuadExercise(p) ? "Ekipman kullanmadan ön bacağı dizini zorlamadan çalıştıran uygun bir hareket olmadığı için bacak çalışması arka bacak, kalça ve baldıra odaklanıyor." : "",
   ].filter(Boolean).join(" ");
 
   const para3 = [
@@ -159,17 +170,29 @@ export function proteinNote(menuProteins: readonly number[], targetG: number, di
   const average = menuProteins.reduce((a, b) => a + b, 0) / menuProteins.length;
   if (menuProteins.length === 0 || average >= targetG * PROTEIN_NOTE_SHARE) return null;
   const vegan = dietPrefs.includes("VEGAN");
-  const sources = vegan ? "tofu, soya kıyması, edamame ve baklagil" : dietPrefs.includes("VEGETARIAN") ? "yumurta, lor peyniri, yoğurt ve baklagil" : "et, balık, yumurta, yoğurt ve baklagil";
+  const lowCarb = dietPrefs.includes("LOW_CARB");
+  const sources = vegan ? `tofu, ${lowCarb ? "" : "soya kıyması, "}edamame${lowCarb ? " ve soya yoğurdu" : " ve baklagil"}` : `${dietPrefs.includes("VEGETARIAN") ? "yumurta, lor peyniri" : "et, balık, yumurta"}${lowCarb ? " ve yoğurt" : ", yoğurt ve baklagil"}`;
   return [
     `Protein hakkında bir not: örnek menüler günde ortalama ${Math.round(average)} g protein veriyor, hedefin ise ${Math.round(targetG)} g.`,
     vegan ? "Yalnızca bitkisel besinlerle hem kaloriyi hem proteini tam tutturmak zor, bu yüzden menülere soya ürünleri ve baklagil ağırlıklı eklendi." : "",
-    `Aradaki farkı ${sources} porsiyonlarını artırıp ekmek ya da pilavı azaltarak küçültebilirsin.`,
+    `Aradaki farkı ${sources} porsiyonlarını ${lowCarb ? "artırıp kuruyemişi" : "artırıp ekmek ya da pilavı"} azaltarak küçültebilirsin.`,
   ].filter(Boolean).join(" ");
+}
+
+/** Menülerin ortalama kalorisi hedefin bu oranının altındaysa kullanıcıya söylenir */
+const KCAL_NOTE_SHARE = 0.95;
+
+/** Çok daralan tercihlerde menüler kalori hedefine yetişmiyorsa bunu gerçek rakamlarla söyleyen paragraf; yetişiyorsa null */
+export function kcalNote(menuKcals: readonly number[], targetKcal: number): string | null {
+  const average = menuKcals.reduce((a, b) => a + b, 0) / menuKcals.length;
+  if (menuKcals.length === 0 || average >= targetKcal * KCAL_NOTE_SHARE) return null;
+  return `Kalori hakkında bir not: seçtiğin tercihlere uyan besinler sınırlı olduğu için örnek menüler günde ortalama ${Math.round(average)} kcal veriyor, hedefin ise ${Math.round(targetKcal)} kcal. Aradaki farkı porsiyonları büyüterek ya da ara öğüne sana uygun bir besin ekleyerek kapatabilirsin.`;
 }
 
 export function dietExplanation(p: Pick<ExplainProfile, "goal" | "dietPrefs" | "mealsPerDay">): string {
   const prefs = (p.dietPrefs ?? []).map((d) => PREF_PHRASE[d]).filter(Boolean);
   const meals = p.mealsPerDay ?? 4;
+  const lowCarb = p.dietPrefs?.includes("LOW_CARB") ?? false;
   const para1 = [
     GOAL_NUTRITION[p.goal] ?? "",
     prefs.length > 0 ? `Menülerde yalnızca ${prefs.join(", ")} beslenmene uygun besinler kullanıldı.` : "",
@@ -177,8 +200,8 @@ export function dietExplanation(p: Pick<ExplainProfile, "goal" | "dietPrefs" | "
   ].filter(Boolean).join(" ");
 
   const para2 = [
-    "Ara öğünler, ana öğünler arasında acıkıp aşırı yemeni önler. Meyve, kuruyemiş ve yoğurt gibi pratik seçeneklerden oluşur.",
-    "Menüleri günlere göre karıştırabilir, çorba, ana yemek, meyve gibi her başlığın altındaki listeden beğendiğini seçebilirsin.",
+    `Ara öğünler, ana öğünler arasında acıkıp aşırı yemeni önler. ${lowCarb ? "Kuruyemiş" : "Meyve, kuruyemiş"} ve yoğurt gibi pratik seçeneklerden oluşur.`,
+    `Menüleri günlere göre karıştırabilir, ${lowCarb ? "ana yemek, salata" : "çorba, ana yemek, meyve"} gibi her başlığın altındaki listeden beğendiğini seçebilirsin.`,
     "Gün içinde bol su içmeyi ve yoğun günler için yemeklerini önceden hazırlamayı unutma.",
   ].join(" ");
 

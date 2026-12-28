@@ -62,6 +62,12 @@ export const EXCESS_WEIGHT_SHARE = 0.25;
 /** Yağ toplam kalorinin en az bu oranı */
 export const FAT_MIN_SHARE = 0.25;
 
+/**
+ * "Düşük karbonhidrat" tercihinde karbonhidratın kalorideki payı (yaygın tanım: %26'nın altı); kalan
+ * kalori yağdan gelir. Normal karbonhidrat hedefi verilse uygun besinlerle tutmaz, menüler kaloride eksik kalır.
+ */
+export const LOW_CARB_KCAL_SHARE = 0.2;
+
 /** Protein toplam kalorinin en fazla bu oranı (yüksek kilolarda proteinin aşırı çıkmaması için) */
 export const PROTEIN_MAX_SHARE = 0.4;
 

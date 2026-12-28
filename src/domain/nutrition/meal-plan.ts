@@ -161,7 +161,7 @@ export function maxServingsFor(food: Portioned, style: FitStyle = "LARGE"): numb
     if (food.category === "VEGETABLE" || food.category === "SALAD") return 1;
     if (food.servingUnit === "PLATE") return MAIN_CATEGORIES.has(food.category ?? "") || food.category === "LEGUME" ? 1.5 : 1;
     if (food.servingUnit === "BOWL" || food.servingUnit === "HANDFUL") return 1.5;
-    if (food.servingUnit === "TABLESPOON" || food.servingUnit === "TEASPOON") return 2;
+    if (food.servingUnit === "TABLESPOON" || food.servingUnit === "TEASPOON" || food.servingUnit === "GLASS") return 2;
     if (food.kcal < 40) return 5;
     if (food.kcal < 120) return 3;
     if (food.kcal < 300) return 2;

@@ -8,6 +8,7 @@ import {
   KCAL_PER_GRAM,
   KCAL_PER_KG,
   LOSS_RATE,
+  LOW_CARB_KCAL_SHARE,
   MAX_DEFICIT_SHARE,
   MAX_WEEKLY_LOSS_KG,
   MIN_KCAL,
@@ -38,6 +39,8 @@ export type NutritionInput = {
   softTraining?: boolean;
   goal: Goal;
   pace: Pace;
+  /** Düşük karbonhidrat tercihi: kalori aynı kalır, karbonhidratın yerini yağ alır */
+  lowCarb?: boolean;
 };
 
 export type NutritionPlan = {
@@ -120,11 +123,15 @@ export function calculateMacros(
   kcal: number,
   weightKg: number,
   goal: Goal,
+  lowCarb = false,
 ): { proteinG: number; fatG: number; carbG: number } {
   const proteinByWeight = weightKg * PROTEIN_G_PER_KG[goal];
   const proteinCap = (kcal * PROTEIN_MAX_SHARE) / KCAL_PER_GRAM.protein;
   const protein = Math.min(proteinByWeight, proteinCap);
-  const fat = (kcal * FAT_MIN_SHARE) / KCAL_PER_GRAM.fat;
+  const fatKcal = lowCarb
+    ? kcal * (1 - LOW_CARB_KCAL_SHARE) - protein * KCAL_PER_GRAM.protein
+    : kcal * FAT_MIN_SHARE;
+  const fat = fatKcal / KCAL_PER_GRAM.fat;
   const remaining = kcal - protein * KCAL_PER_GRAM.protein - fat * KCAL_PER_GRAM.fat;
   const carb = Math.max(0, remaining / KCAL_PER_GRAM.carb);
 
@@ -156,7 +163,7 @@ export function calculateNutritionPlan(input: NutritionInput, kcalAdjustment = 0
     bmr: Math.round(bmr),
     tdee: Math.round(tdee),
     targetKcal: Math.round(kcal),
-    ...calculateMacros(kcal, proteinWeightKg(input.weightKg, input.heightCm), input.goal),
+    ...calculateMacros(kcal, proteinWeightKg(input.weightKg, input.heightCm), input.goal, input.lowCarb),
     expectedWeeklyChangeKg: Math.round(expected * 100) / 100,
     clampedToFloor: clamped,
   };

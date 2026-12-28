@@ -13,7 +13,7 @@ import { planWorkoutDays } from "@/domain/planner/workout";
 import { planMenusByRules } from "@/domain/planner/meals";
 import { planSoftDays } from "@/domain/planner/soft-workout";
 import { SOFT_CATEGORY, softStyle } from "@/domain/training/soft-exercises";
-import { dietExplanation, proteinNote, softWorkoutExplanation, workoutExplanation } from "@/domain/planner/explain";
+import { dietExplanation, kcalNote, proteinNote, softWorkoutExplanation, workoutExplanation } from "@/domain/planner/explain";
 import { menuTotals, slotToMeal } from "@/domain/nutrition/meal-plan";
 import { createAiProvider } from "@/ai";
 import {
@@ -99,6 +99,7 @@ async function createProgram(userId: string, useAi: boolean) {
     goal: profile.goal,
     pace: profile.pace,
     softTraining: soft,
+    lowCarb: profile.dietPrefs.includes("LOW_CARB"),
   };
   const nutrition = calculateNutritionPlan(input, profile.kcalAdjustment);
   const { split, adjusted } = soft
@@ -163,10 +164,14 @@ async function createProgram(userId: string, useAi: boolean) {
     const workoutDays = softDays ?? planWorkoutDays(days, { goal: profile!.goal, experience: profile!.experience, limitations }, limits);
     const candidates = await loadMealCandidates(profile!.dietPrefs, profile!.excludedFoods);
     const planned = planMenusByRules(candidates, dietProfile);
-    const note = proteinNote(planned.map((m) => menuTotals(m).proteinG), nutrition.proteinG, profile!.dietPrefs);
+    const totals = planned.map(menuTotals);
+    const notes = [
+      kcalNote(totals.map((t) => t.kcal), nutrition.targetKcal),
+      proteinNote(totals.map((t) => t.proteinG), nutrition.proteinG, profile!.dietPrefs),
+    ];
     return {
       workout: { explanation: soft ? softWorkoutExplanation(explainProfile) : workoutExplanation(explainProfile), days: workoutDays },
-      menus: { explanation: [dietExplanation(explainProfile), note].filter(Boolean).join("\n\n"), menus: planned },
+      menus: { explanation: [dietExplanation(explainProfile), ...notes].filter(Boolean).join("\n\n"), menus: planned },
     };
   }
 

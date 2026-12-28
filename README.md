@@ -76,7 +76,7 @@ Programı ve menüleri yapay zeka değil, projedeki kurallar hazırlar:
 | Arayüz | Tailwind CSS v4, Base UI, Recharts |
 | Veri | PostgreSQL, Prisma 7 |
 | Giriş | Better Auth (Google) |
-| Test | Vitest (960+ birim testi), GitHub Actions |
+| Test | Vitest (990+ birim testi), GitHub Actions |
 
 ```
 src/

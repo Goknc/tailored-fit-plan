@@ -110,6 +110,16 @@ describe("calculateMacros", () => {
     const { proteinG, fatG, carbG } = calculateMacros(2500, 75, "GAIN");
     expect(Math.abs(proteinG * 4 + fatG * 9 + carbG * 4 - 2500)).toBeLessThanOrEqual(10);
   });
+
+  it("düşük karbonhidratta kalori ve protein aynı kalır, karbonhidrat %20'ye iner, kalan yağdan gelir", () => {
+    // 2000 kcal: protein 70 · 1.6 = 112 g (448 kcal), karbonhidrat 400 / 4 = 100 g, yağ (2000 − 400 − 448) / 9 = 128 g
+    expect(calculateMacros(2000, 70, "MAINTAIN", true)).toEqual({ proteinG: 112, carbG: 100, fatG: 128 });
+    expect(calculateMacros(2000, 70, "MAINTAIN").proteinG).toBe(112);
+  });
+
+  it("düşük karbonhidratta protein tavana dayansa da yağ kalorinin %40'ının altına inmez", () => {
+    expect(calculateMacros(1500, 200, "LOSE", true).fatG).toBe(Math.round((1500 * 0.4) / 9));
+  });
 });
 
 describe("calculateNutritionPlan", () => {

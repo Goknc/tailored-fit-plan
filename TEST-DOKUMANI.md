@@ -1,6 +1,6 @@
 # TailoredFit: Proje Tanıtımı ve Test Dokümanı
 
-Bu doküman, TailoredFit'i test edecek yapay zeka araçları ve kişiler için hazırlandı. Projeyi hiç bilmediğin varsayılır. Ölçümler ve canlı site bilgileri 25 Aralık 2026 tarihlidir.
+Bu doküman, TailoredFit'i test edecek yapay zeka araçları ve kişiler için hazırlandı. Projeyi hiç bilmediğin varsayılır. Ölçümler ve canlı site bilgileri 28 Aralık 2026 itibarıyla günceldir. Daha eski ölçümler yanında belirtilir.
 
 | | |
 |---|---|
@@ -190,7 +190,7 @@ VKİ = kilo / boy² (metre).
 | Kilo almak | Yavaş %0,25 · orta %0,375 · hızlı %0,5 |
 
 4. **Güvenlik sınırları:** günlük hedef erkekte 1500, kadında 1200 kcal'nin altına inmez. Günlük açık harcamanın %15 (yavaş), %22,5 (orta) ya da %30'unu (hızlı) aşmaz.
-5. **Makrolar:** protein kilo başına 1,6–2,0 g ve kalorinin en çok %40'ı, yağ kalorinin %25'i, kalan karbonhidrat. VKİ 25'in üstünde protein düzeltilmiş kiloya göre hesaplanır.
+5. **Makrolar:** protein kilo başına 1,6–2,0 g ve kalorinin en çok %40'ı, yağ kalorinin %25'i, kalan karbonhidrat. "Düşük karbonhidrat" seçilirse protein aynı kalır, karbonhidrat kalorinin %20'si olur, kalanı yağdan gelir. VKİ 25'in üstünde protein düzeltilmiş kiloya göre hesaplanır.
 
 ### Örnek menüler
 
@@ -543,6 +543,8 @@ Bu sürüm (09f1c71) canlıda üç kez ölçüldü: mobil LCP **3,0 / 3,1 / 3,1 
 
 İkinci tur (7640bbc) canlıda ölçüldü: varsayılan yöntemle dört ölçümde mobil LCP **2,2–2,3 sn**, puan 98–99, **hedef tuttu**. Gerçek yavaşlatmayla iki ölçümde 2,6 sn, puan 93, sınırın hemen üstünde.
 
+**Sayfa açılışları (28 Aralık 2026).** Sunucu, veritabanının bulunduğu Frankfurt bölgesine taşındı. Giriş gerektiren sayfaların canlıda ilk yanıt süresi yaklaşık 770–1250 ms'den **100–300 ms**'ye, besin araması 80–100 ms'ye indi. Uzun süre kimse girmediyse sunucu uykuya geçer ve ilk açılış daha uzun sürer. Ana sayfa bu yüzden arka planda sunucuyu uyandırır.
+
 ### Test edilecekler
 
 - Lighthouse ya da PageSpeed Insights'ı her sayfada en az 3 kez çalıştır, ortancayı yaz.
@@ -609,7 +611,7 @@ Bunları yeni bulgu olarak yazma. Etkisini, önceliğini ya da çözümünü de�
 
 7. Menülerin yağı hedefin ortalama %5–20 üstünde. Çoğu menü %120'nin altında. Düşük kalorili ve vejetaryen hedeflerde tek tek menüler %135'e çıkabilir.
 8. Vegan menüler 110–170 g protein hedeflerinde ortalama %12–21, tek tek menülerde %25'e kadar geride kalıyor. Dört menünün ortalaması hedefin %90'ının altındaysa diyet açıklamasında gerçek rakamlarla bir not çıkar. Yüksek hedeflerde kahvaltıda tofulu menemen sık tekrar eder.
-9. "Düşük karbonhidrat" seçimi besinleri sınırlar, ama karbonhidrat hedefi aynı formülle hesaplanır. Menü ile hedef arasında karbonhidrat ve yağ farkı beklenir.
+9. Tercihler çok daraldığında (ör. vegan ve düşük karbonhidrat birlikte) ve kalori hedefi yüksek olduğunda menüler kalori ya da protein hedefinin altında kalabilir. Dört menünün ortalaması kalori hedefinin %95'inin altındaysa diyet açıklamasında gerçek rakamlarla bir not çıkar. Ekipmansız ortamda "diz" kısıtı seçilirse uygun ön bacak hareketi yoktur, antrenman açıklaması bunu söyler.
 10. Besin değerleri ve etiketleri yaklaşıktır. Alerji desteği yoktur. "Glutensiz" gibi tercihler alerji güvencesi vermez.
 11. Hafif hareketleri bir fizyoterapist incelemedi. Videolar baştan sona izlenmedi, başlık ve kapağa göre seçildi.
 12. CSP satır içi betiğe izin veriyor (`'unsafe-inline'`). `/about` ve `/privacy` statik kalsın diye nonce kullanılmadı.

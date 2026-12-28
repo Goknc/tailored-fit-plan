@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { planWorkoutDays, prescription, type Rng } from "../../src/domain/planner/workout";
 import { planMenusByRules } from "../../src/domain/planner/meals";
-import { dietExplanation, proteinNote, workoutExplanation } from "../../src/domain/planner/explain";
+import { dietExplanation, kcalNote, proteinNote, workoutExplanation } from "../../src/domain/planner/explain";
 import { MAX_PER_MUSCLE_RULES, selectCandidates, type CatalogExercise } from "../../src/domain/training/candidates";
 import { buildProgramDays } from "../../src/domain/training/week-layout";
 import { resolveSplit } from "../../src/domain/training/split";
@@ -23,7 +23,7 @@ import {
   courseKeys, foodGroup, goesTogether, GROUP_FOODS, groupAlternatives, optionIndex, type Course,
 } from "../../src/domain/nutrition/food-groups";
 import { foldForSearch } from "../../src/domain/nutrition/meal-log";
-import { calculateNutritionPlan } from "../../src/domain/nutrition/calculate";
+import { calculateMacros, calculateNutritionPlan } from "../../src/domain/nutrition/calculate";
 import type { FoodSeed } from "../../src/domain/nutrition/foods";
 
 const seed = <T>(name: string): T =>
@@ -392,6 +392,30 @@ describe("menüler standart diyet listesi kalıbındadır", () => {
     expect(proteinNote([110, 114], 140, ["VEGAN"])).toContain("tofu");
     expect(proteinNote([110, 114], 140, ["VEGAN"])).toContain("ortalama 112 g protein veriyor, hedefin ise 140 g");
     expect(proteinNote([110, 114], 140, ["VEGETARIAN"])).not.toContain("tofu");
+  });
+
+  it("düşük karbonhidratta menüler kaloride eksik kalmaz, porsiyonlar gerçekçidir", () => {
+    for (const [prefs, minShare] of [[["LOW_CARB"], 0.9], [["VEGETARIAN", "LOW_CARB"], 0.85], [["VEGAN", "LOW_CARB"], 0.75]] as const)
+      for (const portionStyle of ["VARIED", "LARGE"] as const) {
+        const target = { ...base, ...calculateMacros(2400, 75, "MAINTAIN", true), targetKcal: 2400, mealsPerDay: 5, portionStyle };
+        const menus = planMenusByRules(mealPlanCandidates(foods, [...prefs], []), target, seeded(7));
+        for (const menu of menus) {
+          expect(menuTotals(menu).kcal / 2400, `${prefs} ${portionStyle}`).toBeGreaterThanOrEqual(minShare);
+          expect(menu.filter((i) => i.food.servingUnit === "GLASS").every((i) => i.servings <= 2)).toBe(true);
+        }
+      }
+  }, 60_000);
+
+  it("menüler kalori hedefine yetişmiyorsa gerçek rakamlarla not düşülür", () => {
+    expect(kcalNote([1960, 1950], 2000)).toBeNull();
+    expect(kcalNote([1700, 1800], 2000)).toContain("ortalama 1750 kcal veriyor, hedefin ise 2000 kcal");
+  });
+
+  it("açıklama kısıtla çelişmez: diz hassasiyetinde squat günü yazmaz", () => {
+    const p = { goal: "MUSCLE", experience: "BEGINNER", trainingEnv: "BODYWEIGHT", daysPerWeek: 2, split: "FULL_BODY", limitations: ["KNEE"], dayKeys: ["full_body_a", "full_body_b"] };
+    expect(workoutExplanation(p)).not.toMatch(/squat/i);
+    expect(workoutExplanation(p)).toContain("arka bacak, kalça ve baldıra odaklanıyor");
+    expect(workoutExplanation({ ...p, trainingEnv: "GYM", limitations: [] })).toMatch(/squat/i);
   });
 
   it("dar beslenme tercihlerinde de menü kurulur", () => {
